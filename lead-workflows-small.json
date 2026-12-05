@@ -1,0 +1,67 @@
+{
+  "workflowData": [
+    {
+      "_key": "rule_01Q60000000CGUQEA4",
+      "workflowId": "01Q60000000CGUQEA4",
+      "name": "Lead Interest to Lead Interest (hidden)",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CGUQEA4",
+        "name": "Lead Interest to Lead Interest (hidden)",
+        "objectApiName": "Lead",
+        "active": true,
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "actions": [
+          {
+            "name": "Lead_Interest_to_Lead_Interest_hidden",
+            "type": "FieldUpdate"
+          }
+        ]
+      }
+    },
+    {
+      "_key": "rule_01Q60000000CJuqEAG",
+      "workflowId": "01Q60000000CJuqEAG",
+      "name": "24 Hour Lead Task Notification",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuqEAG",
+        "name": "24 Hour Lead Task Notification",
+        "objectApiName": "Lead",
+        "active": true,
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "actions": [
+          {
+            "name": "Lead_24Hour_Task",
+            "type": "Task"
+          }
+        ]
+      }
+    },
+    {
+      "_key": "rule_01Q0z000000NDoaEAG",
+      "workflowId": "01Q0z000000NDoaEAG",
+      "name": "Lead Notification",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q0z000000NDoaEAG",
+        "name": "Lead Notification",
+        "objectApiName": "Lead",
+        "active": true,
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "actions": [
+          {
+            "name": "Lead_Email_Alert",
+            "type": "EmailAlert"
+          }
+        ]
+      }
+    }
+  ]
+}

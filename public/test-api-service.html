@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>API Service Test</title>
+</head>
+<body>
+    <h1>API Service Test</h1>
+    <button id="testBtn">Test API Call</button>
+    <div id="result"></div>
+
+    <script type="module">
+        import { ApiService } from './js/services/ApiService.js';
+        import { AuthService } from './js/services/AuthService.js';
+
+        const authService = new AuthService();
+        const apiService = new ApiService(authService);
+
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = 'Testing...';
+
+            try {
+                const debtItem = {
+                    category: 'brittle-component',
+                    component: 'Account.TestField__c',
+                    severity: 'high',
+                    priority: 1
+                };
+
+                console.log('Making API call...');
+                const result = await apiService.getTechnicalDebtRecommendations(debtItem);
+                console.log('Result:', result);
+                resultDiv.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.textContent = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

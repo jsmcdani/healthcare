@@ -1,0 +1,262 @@
+{
+  "id": "hypothesis-comprehensive",
+  "name": "Comprehensive What-If Analysis",
+  "description": "Full impact analysis for hypothetical changes with AI-powered remediation planning",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId", "hypothesis"],
+    "optional": ["maxDepth", "includeRemediation"],
+    "defaults": {
+      "maxDepth": 5,
+      "includeRemediation": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "parseHypothesis",
+      "step": "llm/extract",
+      "params": {
+        "input": "$hypothesis",
+        "schema": {
+          "action": {
+            "type": "enum",
+            "values": ["delete", "remove", "rename", "modify", "make_required", "make_optional", "change_type", "deactivate", "deprecate"],
+            "description": "The action being proposed"
+          },
+          "targetType": {
+            "type": "enum",
+            "values": ["field", "object", "user", "profile", "permission_set", "workflow", "flow", "validation_rule", "apex_class", "apex_trigger"],
+            "description": "Type of metadata being changed"
+          },
+          "objectName": {
+            "type": "string",
+            "description": "The object name (e.g., Lead, Account, Opportunity)"
+          },
+          "targetName": {
+            "type": "string",
+            "description": "The specific item name (field API name, class name, etc.)"
+          },
+          "fullTarget": {
+            "type": "string",
+            "description": "Full qualified name (e.g., Lead.Rating__c)"
+          }
+        }
+      }
+    },
+
+    {
+      "id": "getFieldPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions FILTER CONTAINS(fp.field, @fieldName) OR fp.field == @fullTarget LIMIT 50 RETURN { profile: fp.parentName, field: fp.field, readable: fp.permissionsRead, editable: fp.permissionsEdit, type: 'FieldPermission', severity: 'medium' }",
+        "bindVars": {
+          "fieldName": "$parseHypothesis.targetName",
+          "fullTarget": "$parseHypothesis.fullTarget"
+        }
+      },
+      "dependsOn": ["parseHypothesis"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getWorkflowReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER CONTAINS(TO_STRING(w), @fieldName) LIMIT 50 RETURN { name: w.fullName, object: w.objectName, type: 'Workflow', active: w.active, severity: w.active ? 'high' : 'medium' }",
+        "bindVars": {
+          "fieldName": "$parseHypothesis.targetName"
+        }
+      },
+      "dependsOn": ["parseHypothesis"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getFlowReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER CONTAINS(TO_STRING(f), @fieldName) LIMIT 50 RETURN { name: f.fullName, type: 'Flow', processType: f.processType, status: f.status, severity: 'high' }",
+        "bindVars": {
+          "fieldName": "$parseHypothesis.targetName"
+        }
+      },
+      "dependsOn": ["parseHypothesis"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getValidationRuleReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules FILTER CONTAINS(v.errorConditionFormula, @fieldName) LIMIT 50 RETURN { name: v.fullName, object: v.entityDefinitionId, type: 'ValidationRule', active: v.active, formula: v.errorConditionFormula, severity: v.active ? 'high' : 'low' }",
+        "bindVars": {
+          "fieldName": "$parseHypothesis.targetName"
+        }
+      },
+      "dependsOn": ["parseHypothesis"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getApexReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes FILTER CONTAINS(a.body, @fieldName) LIMIT 20 RETURN { name: a.name, type: 'ApexClass', apiVersion: a.apiVersion, severity: 'critical' }",
+        "bindVars": {
+          "fieldName": "$parseHypothesis.targetName"
+        }
+      },
+      "dependsOn": ["parseHypothesis"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getTriggerReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers FILTER CONTAINS(t.body, @fieldName) LIMIT 20 RETURN { name: t.name, object: t.objectName, type: 'ApexTrigger', status: t.status, severity: 'critical' }",
+        "bindVars": {
+          "fieldName": "$parseHypothesis.targetName"
+        }
+      },
+      "dependsOn": ["parseHypothesis"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "mergeAllReferences",
+      "step": "compute/merge",
+      "params": {
+        "sources": [
+          "$getWorkflowReferences",
+          "$getFlowReferences",
+          "$getValidationRuleReferences",
+          "$getApexReferences",
+          "$getTriggerReferences"
+        ],
+        "strategy": "concat"
+      },
+      "dependsOn": ["getWorkflowReferences", "getFlowReferences", "getValidationRuleReferences", "getApexReferences", "getTriggerReferences"]
+    },
+
+    {
+      "id": "categorizeByType",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAllReferences",
+        "groupBy": "type",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["mergeAllReferences"]
+    },
+
+    {
+      "id": "calculateBlastRadius",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getApexReferences.length", "weight": 0.30, "max": 5 },
+          { "value": "$getTriggerReferences.length", "weight": 0.25, "max": 3 },
+          { "value": "$getWorkflowReferences.length", "weight": 0.20, "max": 10 },
+          { "value": "$getFlowReferences.length", "weight": 0.15, "max": 10 },
+          { "value": "$getValidationRuleReferences.length", "weight": 0.10, "max": 5 }
+        ]
+      },
+      "dependsOn": ["getApexReferences", "getTriggerReferences", "getWorkflowReferences", "getFlowReferences", "getValidationRuleReferences"]
+    },
+
+    {
+      "id": "analyzeConsequences",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "hypothesis": "$hypothesis",
+          "parsed": "$parseHypothesis",
+          "blastRadius": "$calculateBlastRadius",
+          "references": {
+            "workflows": "$getWorkflowReferences",
+            "flows": "$getFlowReferences",
+            "validationRules": "$getValidationRuleReferences",
+            "apexClasses": "$getApexReferences",
+            "triggers": "$getTriggerReferences",
+            "permissions": "$getFieldPermissions"
+          },
+          "summary": "$categorizeByType",
+          "totalReferences": "$mergeAllReferences.length"
+        },
+        "question": "You are a Salesforce architect analyzing a proposed change. Based on the hypothesis and all references found:\n\n1. IMMEDIATE BREAKS: What will fail immediately? (Apex errors, formula errors, workflow failures)\n\n2. SILENT FAILURES: What might fail silently? (Reports showing wrong data, processes not triggering)\n\n3. RISK ASSESSMENT: Given the blast radius score and references found, is this change safe? Rate: HIGH RISK / MEDIUM RISK / LOW RISK\n\n4. RECOMMENDATION: Should they proceed? What should they do first?\n\nBe specific and reference actual component names from the data."
+      },
+      "dependsOn": ["calculateBlastRadius", "mergeAllReferences", "categorizeByType", "getFieldPermissions"]
+    },
+
+    {
+      "id": "generateRemediationPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "hypothesis": "$hypothesis",
+          "parsed": "$parseHypothesis",
+          "consequences": "$analyzeConsequences",
+          "references": "$mergeAllReferences",
+          "blastRadius": "$calculateBlastRadius"
+        },
+        "context": "You are a Salesforce architect creating a SAFE remediation plan. Generate a step-by-step checklist:\n\n1. PREREQUISITES: What must be done BEFORE this change?\n2. SAFE ORDER: The exact sequence of changes\n3. VALIDATION: How to verify each step\n4. ROLLBACK: How to undo if something breaks\n\nBe specific with component names. Format as a numbered checklist.",
+        "maxRecommendations": 10
+      },
+      "dependsOn": ["analyzeConsequences"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "hypothesis": "$hypothesis",
+      "parsed": "$parseHypothesis",
+      "blastRadius": "$calculateBlastRadius",
+      "totalReferences": "$mergeAllReferences.length",
+      "referencesByType": "$categorizeByType",
+      "references": {
+        "workflows": "$getWorkflowReferences",
+        "flows": "$getFlowReferences",
+        "validationRules": "$getValidationRuleReferences",
+        "apex": "$getApexReferences",
+        "triggers": "$getTriggerReferences",
+        "permissions": "$getFieldPermissions"
+      },
+      "analysis": "$analyzeConsequences",
+      "remediationPlan": "$generateRemediationPlan"
+    },
+    "uiConfig": {
+      "primaryView": "hypothesis-result",
+      "title": "What-If Analysis: $hypothesis"
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Check permission impact"
+      },
+      {
+        "intent": "cmd:debt",
+        "label": "View technical debt"
+      }
+    ]
+  },
+
+  "cacheable": false,
+  "ttl": 0
+}

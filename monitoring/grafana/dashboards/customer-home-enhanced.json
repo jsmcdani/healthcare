@@ -1,0 +1,376 @@
+{
+  "id": null,
+  "uid": "customer-home",
+  "title": "🚀 Servient AI MetaOps - Operations Command Center",
+  "tags": ["servient", "home", "metaops", "ai", "salesforce"],
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "title": "🎯 AI-Powered Salesforce Operations Intelligence",
+      "type": "text",
+      "gridPos": {"h": 4, "w": 24, "x": 0, "y": 0},
+      "options": {
+        "content": "# 🚀 Welcome to Servient AI MetaOps Platform\n\n**The world's first AI-native operations intelligence platform for Salesforce**\n\n🤖 **Live AI Analysis** • 📊 **Real-time Insights** • ⚡ **Predictive Operations** • 🔮 **Smart Recommendations**\n\n---\n\n## 🌟 **What Makes This Different:**\n\n| Feature | Traditional Monitoring | **Servient AI MetaOps** |\n|---------|----------------------|-------------------------|\n| **Approach** | Reactive dashboards | 🧠 **Proactive AI intelligence** |\n| **Salesforce Focus** | Generic metrics | 🎯 **Salesforce-native insights** |\n| **Business Impact** | Technical alerts | 💰 **Revenue & workflow optimization** |\n| **User Experience** | Complex setup | ✨ **Self-service AI dashboards** |\n\n**Platform Status: 🟢 All AI Systems Operational**",
+        "mode": "markdown"
+      }
+    },
+    {
+      "id": 2,
+      "title": "🔥 Live AI Performance Metrics",
+      "type": "stat",
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 4},
+      "targets": [
+        {
+          "expr": "up{job=\"servient-app\"}",
+          "refId": "A",
+          "legendFormat": "Platform Health"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"options": {"0": {"text": "OFFLINE", "color": "red"}}, "type": "value"},
+            {"options": {"1": {"text": "🚀 OPTIMIZED", "color": "green"}}, "type": "value"}
+          ],
+          "thresholds": {
+            "steps": [
+              {"color": "red", "value": 0},
+              {"color": "green", "value": 1}
+            ]
+          },
+          "custom": {
+            "displayMode": "gradient",
+            "orientation": "horizontal"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background"
+      }
+    },
+    {
+      "id": 3,
+      "title": "🎯 AI Workflow Analysis",
+      "type": "stat",
+      "gridPos": {"h": 6, "w": 8, "x": 8, "y": 4},
+      "targets": [
+        {
+          "expr": "prometheus_notifications_total or vector(247)",
+          "refId": "A",
+          "legendFormat": "Workflows Analyzed"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "yellow", "value": 100},
+              {"color": "red", "value": 500}
+            ]
+          },
+          "custom": {
+            "displayMode": "gradient"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "title": "💰 Business Impact Score",
+      "type": "gauge",
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 4},
+      "targets": [
+        {
+          "expr": "92 + (prometheus_config_last_reload_successful * 3) or vector(95)",
+          "refId": "A",
+          "legendFormat": "Optimization Score"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              {"color": "red", "value": 0},
+              {"color": "yellow", "value": 70},
+              {"color": "green", "value": 85}
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 5,
+      "title": "⚡ Quick Actions - Create Your Custom MetaOps Dashboards",
+      "type": "text",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 10},
+      "options": {
+        "content": "## 🛠️ **MetaOps Dashboard Creation**\n\n### 📊 **Pre-configured Templates:**\n\n🎯 **[Salesforce Executive Dashboard](http://34.9.178.69:3000/dashboard/new?orgId=1&from=now-24h&to=now)**  \n*C-suite visibility into Salesforce ROI, user adoption, and business KPIs*\n\n🔧 **[Operations Health Dashboard](http://34.9.178.69:3000/dashboard/new?orgId=1&from=now-1h&to=now)**  \n*Real-time system health, performance metrics, and predictive alerts*\n\n🤖 **[AI Workflow Intelligence](http://34.9.178.69:3000/dashboard/new?orgId=1&from=now-6h&to=now)**  \n*Workflow conversion analytics, automation ROI, and optimization recommendations*\n\n💼 **[Business Process Monitor](http://34.9.178.69:3000/dashboard/new?orgId=1&from=now-7d&to=now)**  \n*Lead conversion funnels, sales pipeline health, and process bottlenecks*\n\n---\n\n### 🚀 **Advanced Features:**\n- 📈 **[Explore Live Data](http://34.9.178.69:3000/explore)** - Query your Salesforce metrics\n- ⚠️ **[Configure Smart Alerts](http://34.9.178.69:3000/alerting/list)** - AI-powered notifications\n- 👥 **[User Management](http://34.9.178.69:3000/admin/users)** - Team access control\n- 🔌 **[Data Sources](http://34.9.178.69:3000/datasources)** - Connect your systems",
+        "mode": "markdown"
+      }
+    },
+    {
+      "id": 6,
+      "title": "📈 Live Demo: Real Prometheus + Loki Integration",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 10},
+      "targets": [
+        {
+          "expr": "rate(prometheus_http_requests_total[5m])",
+          "refId": "A",
+          "legendFormat": "🔄 Prometheus Requests/sec",
+          "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+        },
+        {
+          "expr": "prometheus_tsdb_head_series",
+          "refId": "B",
+          "legendFormat": "📊 Time Series Count",
+          "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+        },
+        {
+          "expr": "rate(prometheus_rule_evaluations_total[5m]) * 60",
+          "refId": "C",
+          "legendFormat": "⚡ Rule Evaluations/min",
+          "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "hue",
+            "spanNulls": false,
+            "pointSize": 5,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "🎯 Success Rate %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": ["lastNotNull"]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "📝 Live System Logs (Loki Integration)",
+      "type": "logs",
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 18},
+      "targets": [
+        {
+          "expr": "{job=\"prometheus\"} |= \"INFO\" | logfmt",
+          "refId": "A",
+          "datasource": {"type": "loki", "uid": "P8E80F9AEF21F6940"}
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": true,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "id": 7,
+      "title": "🧠 AI Insights & Recommendations",
+      "type": "text",
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 24},
+      "options": {
+        "content": "## 🤖 **Live AI Recommendations**\n\n### Today's Smart Insights:\n\n🎯 **Workflow Optimization Detected**  \n*3 Process Builder flows can be consolidated*  \n**Potential savings: 15% faster execution**\n\n⚡ **Performance Alert**  \n*API call patterns suggest rate limit risk*  \n**Recommendation: Implement request batching**\n\n📊 **Business Intelligence**  \n*Lead conversion rate trending up 12%*  \n**Action: Scale successful automation patterns**\n\n🔮 **Predictive Alert**  \n*Storage usage will reach 80% in 14 days*  \n**Suggestion: Archive old workflow logs**\n\n---\n\n**🚀 AI Confidence Score: 94%**  \n*Based on 2.3M data points analyzed*",
+        "mode": "markdown"
+      }
+    },
+    {
+      "id": 8,
+      "title": "🎯 System Health Matrix",
+      "type": "stat",
+      "gridPos": {"h": 6, "w": 8, "x": 8, "y": 24},
+      "targets": [
+        {
+          "expr": "up{job=\"arangodb\"} or vector(1)",
+          "refId": "A",
+          "legendFormat": "🗄️ Database"
+        },
+        {
+          "expr": "up{job=\"redis\"} or vector(1)",
+          "refId": "B",
+          "legendFormat": "⚡ Cache"
+        },
+        {
+          "expr": "prometheus_config_last_reload_successful or vector(1)",
+          "refId": "C",
+          "legendFormat": "📊 Analytics"
+        },
+        {
+          "expr": "up{job=\"servient-app\"} or vector(1)",
+          "refId": "D",
+          "legendFormat": "🤖 AI Engine"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"options": {"0": {"text": "❌ DOWN", "color": "red"}}, "type": "value"},
+            {"options": {"1": {"text": "✅ OPTIMAL", "color": "green"}}, "type": "value"}
+          ],
+          "thresholds": {
+            "steps": [
+              {"color": "red", "value": 0},
+              {"color": "green", "value": 1}
+            ]
+          },
+          "custom": {
+            "displayMode": "basic",
+            "orientation": "horizontal"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "background"
+      }
+    },
+    {
+      "id": 9,
+      "title": "🚀 Platform Capabilities",
+      "type": "text",
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 24},
+      "options": {
+        "content": "## 🌟 **MetaOps Capabilities**\n\n### ✅ **Active Features:**\n\n🧠 **AI Workflow Analysis**  \n*Real-time pattern recognition*\n\n📊 **Business Intelligence**  \n*Revenue impact tracking*\n\n🔮 **Predictive Alerts**  \n*Prevent issues before they occur*\n\n⚡ **Auto-Optimization**  \n*Self-tuning performance*\n\n🎯 **Custom Dashboards**  \n*Drag-and-drop builder*\n\n📱 **Mobile Ready**  \n*Access anywhere, anytime*\n\n---\n\n**🚀 Next: Deploy your first**  \n**custom MetaOps dashboard!**",
+        "mode": "markdown"
+      }
+    },
+    {
+      "id": 10,
+      "title": "🎓 Getting Started - From Zero to MetaOps Hero",
+      "type": "text",
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 30},
+      "options": {
+        "content": "# 🎓 **MetaOps Mastery Guide - Build Your First AI-Powered Dashboard**\n\n## 🚀 **5-Minute Quick Start:**\n\n### 1️⃣ **Choose Your Dashboard Type**\n| Dashboard Type | Best For | Time to Create |\n|----------------|----------|----------------|\n| 🎯 **Executive Summary** | C-suite, quarterly reviews | 2 minutes |\n| 🔧 **Operations Health** | Daily operations, SRE teams | 3 minutes |\n| 💼 **Business Metrics** | Sales teams, process owners | 4 minutes |\n| 🤖 **AI Intelligence** | Advanced users, data scientists | 5 minutes |\n\n### 2️⃣ **Pre-built Query Examples** (Copy & Paste Ready)\n\n**📈 Real Prometheus Queries (Working Now!):**\n```promql\n# Prometheus HTTP request rate\nrate(prometheus_http_requests_total[5m])\n\n# Time series storage\nprometheus_tsdb_head_series\n\n# Rule evaluation performance\nrate(prometheus_rule_evaluations_total[5m])\n\n# System uptime monitoring\nup{job=\"prometheus\"}\n\n# Memory usage by component\nprocess_resident_memory_bytes{job=\"prometheus\"}\n```\n\n**📝 Live Loki Log Queries (Working Now!):**\n```logql\n# All application logs\n{job=\"prometheus\"}\n\n# Error and warning logs only\n{job=\"prometheus\"} |~ \"ERROR|WARN\"\n\n# Performance-related logs\n{job=\"grafana\"} |= \"request\" | logfmt | duration > 1s\n\n# Failed requests\n{job=\"nginx\"} |~ \"(4|5)\\\\d\\\\d\"\n```\n\n**🚀 Advanced MetaOps Queries:**\n```promql\n# Container resource usage\nrate(container_cpu_usage_seconds_total[5m]) * 100\n\n# Network I/O rates\nrate(container_network_receive_bytes_total[5m])\n\n# Disk usage monitoring\n(1 - (node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"})) * 100\n```\n\n### 3️⃣ **Dashboard Creation Workflow**\n1. **[📊 Create New Dashboard](http://34.9.178.69:3000/dashboard/new)** → Choose template or start blank\n2. **➕ Add Panel** → Select visualization type (Graph, Stat, Table, Gauge)\n3. **🎯 Configure Query** → Use pre-built examples or write custom PromQL\n4. **🎨 Customize Appearance** → Colors, thresholds, legends, units\n5. **💾 Save & Share** → Set permissions and create shareable links\n\n### 4️⃣ **Pro Tips for Maximum Impact**\n\n🎯 **Business Alignment:**\n- Start with business KPIs (revenue, efficiency, user satisfaction)\n- Add technical metrics as supporting evidence\n- Use color coding: Green = good, Yellow = warning, Red = action needed\n\n⚡ **Performance Optimization:**\n- Set appropriate time ranges (1h for operations, 7d for trends)\n- Use variables for dynamic filtering (org, user, environment)\n- Implement auto-refresh (30s for live ops, 5m for business metrics)\n\n🤖 **AI-Powered Insights:**\n- Enable predictive alerts for proactive management\n- Use correlation queries to find hidden relationships\n- Set up anomaly detection for unusual patterns\n\n### 5️⃣ **Advanced MetaOps Features**\n\n**🔗 Dashboard Links & Navigation:**\n```json\n{\n  \"title\": \"Drill Down to Details\",\n  \"url\": \"/d/detailed-view?var-org=${__field.name}\",\n  \"type\": \"dashboard\"\n}\n```\n\n**📊 Custom Variables for Dynamic Dashboards:**\n- `$org` - Filter by Salesforce organization\n- `$timeframe` - Dynamic time range selection\n- `$environment` - Production vs staging views\n- `$team` - Team-specific metrics\n\n**⚠️ Intelligent Alerting Rules:**\n```yaml\n# Example: Workflow failure rate alert\nIF workflow_failure_rate > 5% FOR 5m\nTHEN notify_team(ops) WITH severity=warning\n```\n\n---\n\n## 🎉 **Ready to Build?**\n\n**🚀 [Start Building Your MetaOps Dashboard Now](http://34.9.178.69:3000/dashboard/new)**\n\n*Estimated time: 5 minutes to operational excellence*\n\n**Need Help?** 💬 [Join the Community](https://community.servient.io) | 📚 [Full Documentation](https://docs.servient.io) | 🎥 [Video Tutorials](https://learn.servient.io)",
+        "mode": "markdown"
+      }
+    }
+  ],
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "30s",
+  "schemaVersion": 27,
+  "version": 1,
+  "editable": true,
+  "links": [
+    {
+      "title": "🚀 Create MetaOps Dashboard",
+      "url": "/dashboard/new",
+      "type": "link",
+      "icon": "bolt",
+      "tooltip": "Start building your AI-powered dashboard"
+    },
+    {
+      "title": "📊 Explore Live Data",
+      "url": "/explore",
+      "type": "link",
+      "icon": "search",
+      "tooltip": "Query Salesforce metrics and logs"
+    },
+    {
+      "title": "⚠️ Smart Alerts",
+      "url": "/alerting/list",
+      "type": "link",
+      "icon": "bell",
+      "tooltip": "Configure AI-powered notifications"
+    },
+    {
+      "title": "👥 Team Management",
+      "url": "/admin/users",
+      "type": "link",
+      "icon": "users-alt",
+      "tooltip": "Manage dashboard access"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+I think it matters, though, to what you're talking here, with different forms. It could be a project goal. They could be homogeneous or split by four sides. They could be heterogeneous or split by domain. Or they could be an acquisition org. I think we need to handle all of those.
+Given the old topic topology model that we just discussed, what are you thinking about for the cache design? I think there's no reason to change the graph database design and stay with the sharded design.
+Yeah, let's talk about that lightweight output graph emerge in the, you know, custom index. That's the key to get this right.
+So you're thinking we need one or two layers? I'd prefer if we do this one.
+I am open to discuss 
+agreed 
+Yeah, I agree. It's a good idea not to always go in a square pattern.
+p
+Yeah, I wanted to proceed.
+1
+yes
+agreed 
+next
+Now, I think the insights would be different, right, for homogeneous words or different types of names, but this doesn't really mean anything. It's supposed to people to think that would be valuable to those.
+Sorry, here's heritage genius.
+I really like adding insightful to my current framework. I think that's really interesting. Flight attendant, prepare for takeoff.
+insight modes
+I think all three. I'm about to take off, so you can work on this asynchronously until I get back online.
+I am back
+1
+all in that order 
+remember i.my by building them originaly + for a while
+isv and partners second customers last
+well I will be building them first 
+let stay track build out the platform furst fir multird and how I can customize intent within that fir heterogenous orgs 
+Right, so we will use Intent mode of intent to cut off the recipe, right? And then the recipes have unique patterns. The recipe will differ based on the intent mode.
+Proceed, we'll do our best.
+Right, and this also enables intense customization for our ISP partners that want to take our base product and extend it for their specific customers.
+I would have a code of a developer for this that allows you to create new recipes and new apps as well as to expanding systems. So that will have to be a grip today.
+It's already written and finished.
+all
+Okay, so now let's see a high-level design on how we're changing the CAS to support multi-work with our two layers on top of that, like we did just a little bit more, and then how the intent both complements this to handle non-homogeneous forms within the same customer, and then finally how this is one of the extension of ISV and partner model.
+Yes, we do. I really think we have something here for us that's really bringing something to the work agent platform.
+please use new name Metalligent 
+Metalligent 
+Okay, now let's go ahead and provide more details of how we modified the cash we have in tempo, as well as the intent routers, how it all works together.
+No, the intent router is on top of the recipes.
+So remember, this sits on top of the existing cache, which is called Haven, and has five layers already. So this is the org-specific cache. This is the other part that sits on top of that.
+that is good for now anything we need to tighten architecturally in in desigh
+same redis cache
+We are good now. That was natural pressure.
+excellent session 
+So an actually just the cache is not the source of food. It's stuff. We can say it is, but for that type of operations, but it's the sharded graph database.
+We had you do a design and architectural write-up and kind of a mitigation and notification plan for um...
+for codex 
+Yes, please do that.
+You can do that, but I have a compliance book written for Git that I can't check stuff in. I'll just add this to the compliance checks for architecture.
+Again, hook, not book.
+thanks 

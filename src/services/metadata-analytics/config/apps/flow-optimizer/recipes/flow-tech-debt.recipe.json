@@ -1,0 +1,117 @@
+{
+  "id": "flow-tech-debt",
+  "name": "Flow Technical Debt Analysis",
+  "description": "Comprehensive technical debt analysis for Record-Triggered Flows with LLM-powered insights",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["limit"],
+    "defaults": {
+      "limit": 15
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getSummary",
+      "step": "flowOptimizer/summary",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "getTechDebtFlows",
+      "step": "flowOptimizer/batchAnalyze",
+      "params": {
+        "orgId": "$orgId",
+        "limit": "$limit"
+      }
+    },
+    {
+      "id": "getUndocumented",
+      "step": "flowOptimizer/undocumented",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "getCoalesceOpps",
+      "step": "flowOptimizer/coalesceOpportunities",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalFlows": "$getSummary.summary.totalFlows",
+        "totalObjects": "$getSummary.summary.totalObjects",
+        "techDebtFlows": "$getTechDebtFlows.summary.totalTechDebtFlows",
+        "highComplexity": "$getTechDebtFlows.summary.highComplexity",
+        "undocumented": "$getUndocumented.undocumentedCount",
+        "coalesceOpportunities": "$getCoalesceOpps.opportunityCount",
+        "potentialDmlSavings": "$getCoalesceOpps.totalPotentialReduction"
+      },
+      "techDebtFlows": "$getTechDebtFlows.flows",
+      "undocumentedFlows": "$getUndocumented.flows",
+      "coalesceOpportunities": "$getCoalesceOpps.opportunities",
+      "healthScore": {
+        "formula": "100 - (highComplexity * 5) - (undocumented * 2) - (coalesceOpportunities * 3)",
+        "interpretation": "Higher is better. < 50 = Needs attention, 50-75 = Fair, > 75 = Good"
+      },
+      "recommendations": [
+        "Address high-complexity flows first - they pose the highest maintenance risk",
+        "Document undocumented flows to improve team knowledge transfer",
+        "Coalesce multiple flows on the same object to reduce DML operations",
+        "Consider refactoring flows with complexity score > 30"
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "flow-tech-debt",
+      "title": "Flow Technical Debt Dashboard",
+      "sections": [
+        {
+          "type": "health-score",
+          "data": "$healthScore",
+          "title": "Flow Health Score"
+        },
+        {
+          "type": "counter-grid",
+          "counters": [
+            { "data": "$getSummary.summary.totalFlows", "title": "Total Flows", "icon": "diagram-3" },
+            { "data": "$getTechDebtFlows.summary.highComplexity", "title": "High Complexity", "icon": "exclamation-triangle", "alertType": "danger" },
+            { "data": "$getUndocumented.undocumentedCount", "title": "Undocumented", "icon": "file-text", "alertType": "warning" },
+            { "data": "$getCoalesceOpps.totalPotentialReduction", "title": "DML Savings", "icon": "lightning", "alertType": "success" }
+          ]
+        },
+        {
+          "type": "table",
+          "data": "$getTechDebtFlows.flows",
+          "title": "Flows Needing Attention",
+          "columns": ["label", "triggerObject", "complexityRating", "techDebtIndicators"],
+          "sortBy": "complexityScore",
+          "sortOrder": "desc",
+          "actions": ["analyze", "describe"]
+        },
+        {
+          "type": "table",
+          "data": "$getCoalesceOpps.opportunities",
+          "title": "Coalesce Opportunities",
+          "columns": ["object", "triggerType", "flowCount", "potentialDmlSavings", "priority"],
+          "actions": ["startCoalesce"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:summary", "label": "View summary" },
+      { "intent": "flow:optimize", "label": "Optimization details" },
+      { "intent": "flow:complexity", "label": "Complexity breakdown" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

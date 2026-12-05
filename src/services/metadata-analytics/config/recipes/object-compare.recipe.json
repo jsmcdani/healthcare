@@ -1,0 +1,190 @@
+{
+  "id": "object-compare",
+  "name": "Object Comparison",
+  "description": "Compare two objects side-by-side - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "objectA", "objectB"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "compare:objects:$orgId:$objectA:$objectB",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getObjectAFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.Field, '.') FILTER parts[0] == @objectA COLLECT fieldName = parts[1] WITH COUNT INTO permCount RETURN { field: fieldName, permissions: permCount }",
+        "bindVars": {
+          "objectA": "$objectA"
+        }
+      }
+    },
+    {
+      "id": "getObjectBFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.Field, '.') FILTER parts[0] == @objectB COLLECT fieldName = parts[1] WITH COUNT INTO permCount RETURN { field: fieldName, permissions: permCount }",
+        "bindVars": {
+          "objectB": "$objectB"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "getObjectAWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER w.objectName == @objectA OR w.TableEnumOrId == @objectA RETURN { name: w.name, active: w.active }",
+        "bindVars": {
+          "objectA": "$objectA"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "getObjectBWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER w.objectName == @objectB OR w.TableEnumOrId == @objectB RETURN { name: w.name, active: w.active }",
+        "bindVars": {
+          "objectB": "$objectB"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "statsObjectA",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getObjectAFields",
+        "metrics": {
+          "fieldCount": "count",
+          "totalPermissions": "sum:permissions"
+        }
+      },
+      "dependsOn": ["getObjectAFields"]
+    },
+    {
+      "id": "statsObjectB",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getObjectBFields",
+        "metrics": {
+          "fieldCount": "count",
+          "totalPermissions": "sum:permissions"
+        }
+      },
+      "dependsOn": ["getObjectBFields"]
+    },
+    {
+      "id": "workflowStatsA",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getObjectAWorkflows",
+        "metrics": {
+          "workflowCount": "count",
+          "activeWorkflows": "countWhere:active"
+        }
+      },
+      "dependsOn": ["getObjectAWorkflows"]
+    },
+    {
+      "id": "workflowStatsB",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getObjectBWorkflows",
+        "metrics": {
+          "workflowCount": "count",
+          "activeWorkflows": "countWhere:active"
+        }
+      },
+      "dependsOn": ["getObjectBWorkflows"]
+    },
+    {
+      "id": "buildComparison",
+      "step": "compute/merge",
+      "params": {
+        "sources": [
+          {
+            "objectA": {
+              "name": "$objectA",
+              "fields": "$statsObjectA",
+              "workflows": "$workflowStatsA"
+            },
+            "objectB": {
+              "name": "$objectB",
+              "fields": "$statsObjectB",
+              "workflows": "$workflowStatsB"
+            }
+          }
+        ],
+        "strategy": "object"
+      },
+      "dependsOn": ["statsObjectA", "statsObjectB", "workflowStatsA", "workflowStatsB"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "compare:objects:$orgId:$objectA:$objectB",
+        "value": "$buildComparison",
+        "ttl": 3600
+      },
+      "dependsOn": ["buildComparison"]
+    }
+  ],
+
+  "output": {
+    "data": "$buildComparison",
+    "uiConfig": {
+      "primaryView": "comparison",
+      "title": "$objectA vs $objectB",
+      "sections": [
+        {
+          "type": "comparison",
+          "data": "$buildComparison",
+          "title": "Side-by-Side Comparison",
+          "columns": ["objectA", "objectB"],
+          "metrics": [
+            { "label": "Field Count", "path": "fields.fieldCount" },
+            { "label": "Total Permissions", "path": "fields.totalPermissions" },
+            { "label": "Workflow Rules", "path": "workflows.workflowCount" },
+            { "label": "Active Workflows", "path": "workflows.activeWorkflows" }
+          ]
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "discover:fields",
+        "label": "View $objectA fields",
+        "params": { "object": "$objectA" }
+      },
+      {
+        "intent": "discover:fields",
+        "label": "View $objectB fields",
+        "params": { "object": "$objectB" }
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

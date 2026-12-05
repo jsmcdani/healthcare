@@ -1,0 +1,173 @@
+{
+  "id": "quick-wins",
+  "name": "Quick Wins Analysis",
+  "description": "Identify high-impact, low-effort technical debt fixes",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["maxResults", "category"],
+    "defaults": {
+      "maxResults": 20,
+      "category": "all"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOrphanedCustomFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.isCustom == true AND CONTAINS(f.name, '__c') LET refs = LENGTH(FOR e IN org_@orgId_edges FILTER e._to == f._id OR e._from == f._id RETURN e) FILTER refs == 0 SORT f.lastModifiedDate ASC LIMIT @maxResults RETURN { field: CONCAT(f.objectName, '.', f.name), type: f.type, lastModified: f.lastModifiedDate, effort: 'low', impact: 'medium', action: 'delete' }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:qw-orphaned:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getUnusedValidationRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules FILTER v.active == false SORT v.lastModifiedDate ASC LIMIT @maxResults RETURN { name: v.fullName, active: false, lastModified: v.lastModifiedDate, effort: 'low', impact: 'low', action: 'delete' }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:qw-inactive-vr:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getSimpleFormulaFixes",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.type == 'Formula' AND f.formulaComplexity >= 3 AND f.formulaComplexity <= 5 AND f.dependencyDepth <= 2 SORT f.formulaComplexity DESC LIMIT @maxResults RETURN { field: CONCAT(f.objectName, '.', f.name), complexity: f.formulaComplexity, depth: f.dependencyDepth, effort: 'medium', impact: 'high', action: 'simplify' }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:qw-formulas:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getDeprecatedWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER w.active == true SORT w.lastModifiedDate ASC LIMIT @maxResults RETURN { name: w.fullName, object: w.objectName, active: true, effort: 'medium', impact: 'high', action: 'migrate-to-flow' }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:qw-workflows:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getLowApiVersionApex",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes FILTER TO_NUMBER(c.apiVersion) < 50 SORT c.apiVersion ASC LIMIT @maxResults RETURN { name: c.name, apiVersion: c.apiVersion, effort: 'low', impact: 'medium', action: 'update-api-version' }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:qw-old-apex:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "prioritizeQuickWins",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "QuickWinsSchema",
+        "data": {
+          "orphanedFields": "$getOrphanedCustomFields",
+          "unusedValidationRules": "$getUnusedValidationRules",
+          "simpleFormulaFixes": "$getSimpleFormulaFixes",
+          "deprecatedWorkflows": "$getDeprecatedWorkflows",
+          "lowApiVersionApex": "$getLowApiVersionApex"
+        },
+        "systemPrompt": "You are a Salesforce technical debt prioritization expert. Analyze the provided quick win opportunities and rank them by effort-to-impact ratio. Group them into categories: 'immediate' (do today), 'this-sprint' (do this week), 'backlog' (do when time allows). Provide specific action steps for each.",
+        "temperature": 0.1,
+        "maxTokens": 3000
+      },
+      "dependsOn": ["getOrphanedCustomFields", "getUnusedValidationRules", "getSimpleFormulaFixes", "getDeprecatedWorkflows", "getLowApiVersionApex"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalQuickWins": "$prioritizeQuickWins.total",
+        "estimatedEffort": "$prioritizeQuickWins.totalEffort",
+        "estimatedImpact": "$prioritizeQuickWins.totalImpact"
+      },
+      "immediate": "$prioritizeQuickWins.immediate",
+      "thisSprint": "$prioritizeQuickWins.thisSprint",
+      "backlog": "$prioritizeQuickWins.backlog",
+      "byCategory": {
+        "orphanedFields": "$getOrphanedCustomFields",
+        "unusedValidationRules": "$getUnusedValidationRules",
+        "simpleFormulaFixes": "$getSimpleFormulaFixes",
+        "deprecatedWorkflows": "$getDeprecatedWorkflows",
+        "lowApiVersionApex": "$getLowApiVersionApex"
+      },
+      "actionPlan": "$prioritizeQuickWins.actionPlan"
+    },
+    "uiConfig": {
+      "primaryView": "quick-wins",
+      "title": "Quick Wins - Low Effort, High Impact",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "Total Quick Wins", "value": "$prioritizeQuickWins.total", "icon": "lightning" },
+            { "label": "Est. Effort", "value": "$prioritizeQuickWins.totalEffort", "icon": "clock" },
+            { "label": "Est. Impact", "value": "$prioritizeQuickWins.totalImpact", "icon": "graph-up" }
+          ]
+        },
+        {
+          "type": "priority-cards",
+          "title": "Do Today",
+          "data": "$prioritizeQuickWins.immediate",
+          "severity": "success",
+          "icon": "check-circle"
+        },
+        {
+          "type": "priority-cards",
+          "title": "This Sprint",
+          "data": "$prioritizeQuickWins.thisSprint",
+          "severity": "warning",
+          "icon": "calendar-week"
+        },
+        {
+          "type": "priority-cards",
+          "title": "Backlog",
+          "data": "$prioritizeQuickWins.backlog",
+          "severity": "info",
+          "icon": "list-task"
+        },
+        {
+          "type": "action-checklist",
+          "title": "Action Plan",
+          "data": "$prioritizeQuickWins.actionPlan"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:summary", "label": "View full debt summary", "params": {} },
+      { "intent": "td:orphaned", "label": "All orphaned fields", "params": {} },
+      { "intent": "td:action-plan", "label": "Full action plan", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,10 @@
+{
+  "main": "platform-test.raml",
+  "name": "Platform Test",
+  "groupId": "3b503e19-9057-46c3-a907-af2a68df7a8d",
+  "assetId": "platform-test",
+  "version": "1.0.0",
+  "classifier": "raml",
+  "tags": [],
+  "descriptorVersion": "1.0.0"
+}

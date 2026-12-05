@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact Analysis - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .app-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 1.5rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .app-header .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+        .app-header .brand:hover {
+            color: rgba(255,255,255,0.9);
+        }
+        .nav-back {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-back:hover {
+            color: white;
+        }
+        .main-container {
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* Context-Sensitive Tooltips - hover on wrapper shows tooltip */
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .info-tooltip .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            background: #e9ecef;
+            color: #6c757d;
+            border-radius: 50%;
+            cursor: help;
+            transition: all 0.2s;
+        }
+        .info-tooltip:hover .tooltip-icon {
+            background: #667eea;
+            color: white;
+        }
+        .info-tooltip .tooltip-content {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            padding: 12px 14px;
+            background: #1a1a2e;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+        .info-tooltip .tooltip-content::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #1a1a2e;
+        }
+        .info-tooltip:hover .tooltip-content {
+            opacity: 1;
+            visibility: visible;
+        }
+        .info-tooltip .tooltip-content strong {
+            color: #64b5f6;
+        }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <a class="brand" href="/app.html">
+            <i class="bi bi-cpu"></i>
+            <span>Metalligence</span>
+        </a>
+        <a href="/app.html" class="nav-back">
+            <i class="bi bi-arrow-left"></i> Back to Hub
+        </a>
+    </header>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="mb-1"><i class="bi bi-diagram-3 me-2"></i>Impact Analysis</h4>
+                <p class="text-muted mb-0">Graph-based dependency analysis and blast radius calculations</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="viewGraphBtn" class="btn btn-outline-primary" onclick="viewImpactGraph()" disabled title="Run impact analysis first">
+                    <i class="bi bi-diagram-3"></i> View Impact Graph
+                </button>
+                <button class="btn btn-primary" onclick="loadImpactStats()">
+                    <i class="bi bi-arrow-repeat"></i> Refresh Stats
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-share-fill fs-1 text-primary"></i>
+                        <h3 class="mt-2" id="impactTotalEdges">--</h3>
+                        <p class="text-muted mb-0">
+                            Total Edges
+                            <span class="info-tooltip">
+                                <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                <span class="tooltip-content">
+                                    <strong>Dependency connections</strong> in the org's metadata graph. Each edge represents one component referencing another.<br><br>
+                                    More edges = more complex interdependencies.
+                                </span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-collection fs-1 text-success"></i>
+                        <h3 class="mt-2" id="impactTotalFields">--</h3>
+                        <p class="text-muted mb-0">
+                            Indexed Fields
+                            <span class="info-tooltip">
+                                <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                <span class="tooltip-content">
+                                    <strong>Fields tracked</strong> in the dependency graph. Includes standard and custom fields from all objects in your org.
+                                </span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calculator fs-1 text-warning"></i>
+                        <h3 class="mt-2" id="impactFormulaFields">--</h3>
+                        <p class="text-muted mb-0">
+                            Formula Fields
+                            <span class="info-tooltip">
+                                <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                <span class="tooltip-content">
+                                    <strong>Calculated fields</strong> that reference other fields. These create dependencies - if a referenced field changes, the formula may break.
+                                </span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-layers fs-1 text-info"></i>
+                        <h3 class="mt-2" id="impactEdgeTypes">--</h3>
+                        <p class="text-muted mb-0">
+                            Edge Types
+                            <span class="info-tooltip">
+                                <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                <span class="tooltip-content">
+                                    <strong>Categories of dependencies</strong> such as: formula references, flow assignments, Apex SOQL queries, report columns, validation rules.
+                                </span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Row -->
+        <div class="row g-4">
+            <!-- Left: Field Impact Query -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-search me-2"></i>Field Impact Analysis
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Enter Field (Object.Field format)</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="impactFieldInput" placeholder="e.g., Lead.Status, Opportunity.Amount">
+                                <button class="btn btn-primary" onclick="analyzeFieldImpact()">
+                                    <i class="bi bi-search"></i> Analyze
+                                </button>
+                            </div>
+                            <small class="text-muted">Find all metadata that references this field</small>
+                        </div>
+                        <div id="fieldImpactResults" class="mt-3">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-diagram-3" style="font-size: 48px; opacity: 0.3;"></i>
+                                <p class="mt-2">Enter a field name to see its impact</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Hypothetical Analysis -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-danger text-white">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Hypothetical: "What If I Delete?"
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Field to Delete</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="hypotheticalFieldInput" placeholder="e.g., Lead.Status">
+                                <button class="btn btn-danger" onclick="analyzeHypothetical()">
+                                    <i class="bi bi-trash"></i> What If?
+                                </button>
+                            </div>
+                            <small class="text-muted">See the full blast radius before making changes</small>
+                        </div>
+                        <div id="hypotheticalResults" class="mt-3">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-shield-exclamation" style="font-size: 48px; opacity: 0.3;"></i>
+                                <p class="mt-2">Enter a field to see deletion impact</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cascade Analysis Row -->
+        <div class="row g-4 mt-2">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <i class="bi bi-diagram-2 me-2"></i>Cascade Analysis (Multi-Hop Dependencies)
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label">Field to Trace</label>
+                                <input type="text" class="form-control" id="cascadeFieldInput" placeholder="e.g., Opportunity.Amount">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Depth (hops)</label>
+                                <select class="form-select" id="cascadeDepth">
+                                    <option value="2">2 hops</option>
+                                    <option value="3" selected>3 hops</option>
+                                    <option value="5">5 hops (deep)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-warning w-100" onclick="analyzeCascade()">
+                                    <i class="bi bi-diagram-2"></i> Trace Cascade
+                                </button>
+                            </div>
+                        </div>
+                        <div id="cascadeResults" class="mt-3">
+                            <div class="text-center text-muted py-3">
+                                <small>Trace how changes cascade through formulas and dependencies</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get orgId from URL or localStorage
+        function getOrgId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('orgId') || localStorage.getItem('selectedOrgId') || '';
+        }
+
+        let lastAnalyzedField = null;
+
+        function viewImpactGraph() {
+            if (lastAnalyzedField) {
+                // Open graph viewer or navigate to graph page
+                window.open(`/index.html#impact-analysis?field=${encodeURIComponent(lastAnalyzedField)}`, '_blank');
+            }
+        }
+
+        async function loadImpactStats() {
+            const orgId = getOrgId();
+            try {
+                const response = await fetch(`/api/graph/stats?orgId=${orgId}`, { credentials: 'include' });
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('impactTotalEdges').textContent = result.graph.totalEdges?.toLocaleString() || '0';
+                    document.getElementById('impactTotalFields').textContent = result.graph.totalFields?.toLocaleString() || '0';
+                    document.getElementById('impactEdgeTypes').textContent = result.graph.edgeTypes?.length || '0';
+                    const formulaCount = result.breakdown?.find(b => b.edgeType === 'FORMULA_DEPENDS')?.count || 0;
+                    document.getElementById('impactFormulaFields').textContent = formulaCount.toLocaleString();
+                }
+            } catch (err) {
+                console.error('Failed to load impact stats:', err);
+            }
+        }
+
+        async function analyzeFieldImpact() {
+            const field = document.getElementById('impactFieldInput').value.trim();
+            const orgId = getOrgId();
+            if (!field) return alert('Please enter a field name');
+
+            const resultsDiv = document.getElementById('fieldImpactResults');
+            resultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div><p>Analyzing...</p></div>';
+
+            try {
+                const response = await fetch(`/api/graph/field-impact/${encodeURIComponent(field)}?orgId=${orgId}`, { credentials: 'include' });
+                const result = await response.json();
+
+                if (result.success) {
+                    lastAnalyzedField = field;
+                    const viewGraphBtn = document.getElementById('viewGraphBtn');
+                    if (viewGraphBtn) {
+                        viewGraphBtn.disabled = false;
+                        viewGraphBtn.title = `View impact graph for ${field}`;
+                    }
+
+                    let html = `
+                        <div class="alert alert-info">
+                            <strong>${result.totalReferences}</strong> items reference <code>${field}</code>
+                        </div>`;
+                    if (result.byType && result.byType.length > 0) {
+                        html += '<div class="list-group">';
+                        result.byType.forEach(type => {
+                            const badgeClass = type.edgeType === 'WRITES_FIELD' ? 'danger' :
+                                              type.edgeType === 'READS_FIELD' ? 'primary' :
+                                              type.edgeType === 'FORMULA_DEPENDS' ? 'warning' : 'secondary';
+                            html += `<div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span><strong>${type.sourceType}</strong> <span class="badge bg-${badgeClass}">${type.edgeType}</span></span>
+                                    <span class="badge bg-dark">${type.count}</span>
+                                </div>
+                                <small class="text-muted">${type.items?.slice(0, 5).join(', ')}${type.items?.length > 5 ? '...' : ''}</small>
+                            </div>`;
+                        });
+                        html += '</div>';
+                    } else {
+                        html += '<p class="text-muted">No references found</p>';
+                    }
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = `<div class="alert alert-danger">${result.error || 'Analysis failed'}</div>`;
+                }
+            } catch (err) {
+                resultsDiv.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+            }
+        }
+
+        async function analyzeHypothetical() {
+            const field = document.getElementById('hypotheticalFieldInput').value.trim();
+            const orgId = getOrgId();
+            if (!field) return alert('Please enter a field name');
+
+            const resultsDiv = document.getElementById('hypotheticalResults');
+            resultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-danger"></div><p>Calculating blast radius...</p></div>';
+
+            try {
+                const response = await fetch('/api/graph/hypothetical', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orgId, field, action: 'delete' })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    lastAnalyzedField = field;
+                    const viewGraphBtn = document.getElementById('viewGraphBtn');
+                    if (viewGraphBtn) {
+                        viewGraphBtn.disabled = false;
+                        viewGraphBtn.title = `View impact graph for ${field}`;
+                    }
+
+                    const riskColors = { CRITICAL: 'danger', HIGH: 'warning', MEDIUM: 'info', LOW: 'success', SAFE: 'success' };
+                    let html = `
+                        <div class="alert alert-${riskColors[result.riskLevel] || 'secondary'}">
+                            <h5><i class="bi bi-exclamation-triangle me-2"></i>Risk Level: ${result.riskLevel}</h5>
+                            <p class="mb-0">${result.recommendation}</p>
+                        </div>
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <h4 class="text-danger">${result.summary?.willBreak || 0}</h4>
+                                <small>Will Break</small>
+                            </div>
+                            <div class="col-4">
+                                <h4 class="text-warning">${result.summary?.willLoseDisplay || 0}</h4>
+                                <small>Lose Display</small>
+                            </div>
+                            <div class="col-4">
+                                <h4>${result.summary?.totalImpacted || 0}</h4>
+                                <small>Total Impacted</small>
+                            </div>
+                        </div>
+                    `;
+                    if (result.impact?.willBreak?.length > 0) {
+                        html += '<h6>Breaking Changes:</h6><ul class="list-group list-group-flush mb-2">';
+                        result.impact.willBreak.slice(0, 10).forEach(item => {
+                            html += `<li class="list-group-item list-group-item-danger py-1"><small><strong>${item.type}:</strong> ${item.name}</small></li>`;
+                        });
+                        if (result.impact.willBreak.length > 10) {
+                            html += `<li class="list-group-item py-1 text-muted"><small>...and ${result.impact.willBreak.length - 10} more</small></li>`;
+                        }
+                        html += '</ul>';
+                    }
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = `<div class="alert alert-danger">${result.error || 'Analysis failed'}</div>`;
+                }
+            } catch (err) {
+                resultsDiv.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+            }
+        }
+
+        async function analyzeCascade() {
+            const field = document.getElementById('cascadeFieldInput').value.trim();
+            const depth = document.getElementById('cascadeDepth').value;
+            const orgId = getOrgId();
+            if (!field) return alert('Please enter a field name');
+
+            const resultsDiv = document.getElementById('cascadeResults');
+            resultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-warning"></div><p>Tracing cascade...</p></div>';
+
+            try {
+                const response = await fetch('/api/graph/cascade', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orgId, field, depth: parseInt(depth) })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    const riskColors = { CRITICAL: 'danger', HIGH: 'warning', MEDIUM: 'info', LOW: 'success', SAFE: 'success' };
+                    let html = `
+                        <div class="alert alert-${riskColors[result.riskLevel] || 'secondary'}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex gap-4">
+                                    <div><strong>Total Impacted:</strong> ${result.analysis?.totalImpacted || 0}</div>
+                                    <div><strong>Cascade Depth:</strong> ${result.analysis?.cascadeDepth || 1} hops</div>
+                                    <div><strong>Risk:</strong> ${result.riskLevel}</div>
+                                </div>
+                            </div>
+                            <p class="mb-0"><small>${result.explanation}</small></p>
+                        </div>
+                        <div class="row">
+                    `;
+                    // Store cascade data globally for expand function
+                    window.cascadeData = window.cascadeData || {};
+                    const cascadeId = Date.now();
+                    window.cascadeData[cascadeId] = result.cascade;
+
+                    ['hop1_direct', 'hop2_transitive', 'hop3_deep'].forEach((hop, i) => {
+                        const data = result.cascade?.[hop] || { count: 0, items: [] };
+                        const hopLabel = ['Direct (Hop 1)', 'Transitive (Hop 2)', 'Deep (Hop 3)'][i];
+                        const hopId = `cascade_${hop}_${cascadeId}`;
+                        const initialItems = data.items?.slice(0, 10) || [];
+                        const hasMore = data.items?.length > 10;
+                        const remaining = hasMore ? data.items.length - 10 : 0;
+                        html += `
+                            <div class="col-md-4">
+                                <div class="card ${data.count > 0 ? '' : 'bg-light'}">
+                                    <div class="card-header py-2"><strong>${hopLabel}</strong> <span class="badge bg-dark">${data.count}</span></div>
+                                    <div class="card-body py-2" id="${hopId}" style="max-height: 300px; overflow-y: auto;">
+                                        <div class="cascade-items-preview">
+                                            ${initialItems.map(item =>
+                                                `<div class="small"><span class="badge bg-secondary">${item.type}</span> ${item.name}</div>`
+                                            ).join('') || '<small class="text-muted">None</small>'}
+                                        </div>
+                                        ${hasMore ? `
+                                            <div class="cascade-expand-trigger mt-2">
+                                                <a href="#" class="text-primary small" onclick="expandCascadeItems('${hopId}', ${cascadeId}, '${hop}'); return false;">
+                                                    <i class="bi bi-plus-circle me-1"></i>Show all ${remaining} more items
+                                                </a>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+
+                    // Add expand function if not already defined
+                    if (!window.expandCascadeItems) {
+                        window.expandCascadeItems = function(containerId, cascadeId, hopKey) {
+                            const container = document.getElementById(containerId);
+                            const allItems = window.cascadeData?.[cascadeId]?.[hopKey]?.items || [];
+                            if (!container || !allItems.length) return;
+                            container.innerHTML = allItems.map(item =>
+                                `<div class="small"><span class="badge bg-secondary">${item.type}</span> ${item.name}</div>`
+                            ).join('');
+                            container.style.maxHeight = '400px';
+                        };
+                    }
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = `<div class="alert alert-danger">${result.error || 'Analysis failed'}</div>`;
+                }
+            } catch (err) {
+                resultsDiv.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+            }
+        }
+
+        // Load stats on page load
+        document.addEventListener('DOMContentLoaded', loadImpactStats);
+    </script>
+</body>
+</html>

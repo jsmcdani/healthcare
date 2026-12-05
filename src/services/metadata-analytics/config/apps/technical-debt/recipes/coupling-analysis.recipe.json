@@ -1,0 +1,114 @@
+{
+  "id": "coupling-analysis",
+  "name": "High Coupling Analysis",
+  "description": "Identify components with excessive dependencies that increase change risk",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["threshold", "maxResults"],
+    "defaults": {
+      "threshold": 10,
+      "maxResults": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getHighCouplingFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.inboundRefCount != null AND f.inboundRefCount >= @threshold SORT f.inboundRefCount DESC LIMIT @maxResults RETURN { field: CONCAT(f.objectName, '.', f.name), type: f.type, inboundRefs: f.inboundRefCount, outboundRefs: 0, totalCoupling: f.inboundRefCount, precomputed: true }",
+        "bindVars": { "threshold": "$threshold", "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:high-coupling:$orgId:$threshold",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getCouplingByType",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields LET inboundEdges = (FOR e IN org_@orgId_edges FILTER e._to == f._id RETURN { type: e.edgeType, from: e._from }) FILTER LENGTH(inboundEdges) >= @threshold LET byType = (FOR i IN inboundEdges COLLECT type = i.type WITH COUNT INTO cnt RETURN { type: type, count: cnt }) RETURN { field: CONCAT(f.objectName, '.', f.name), referencesByType: byType }",
+        "bindVars": { "threshold": "$threshold" }
+      },
+      "cache": {
+        "key": "td:coupling-by-type:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "analyzeCoupling",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "CouplingAnalysisSchema",
+        "data": {
+          "highCouplingFields": "$getHighCouplingFields",
+          "couplingByType": "$getCouplingByType"
+        },
+        "systemPrompt": "You are a Salesforce architecture analyst. Analyze high-coupling components and assess: 1) Change risk - what breaks if this field changes, 2) Test coverage needs, 3) Decoupling strategies. Identify 'brittle' components that are both highly coupled AND complex.",
+        "temperature": 0.2,
+        "maxTokens": 3000
+      },
+      "dependsOn": ["getHighCouplingFields", "getCouplingByType"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "highCouplingCount": "$getHighCouplingFields.length",
+        "maxCoupling": "$getHighCouplingFields[0].inboundRefs",
+        "brittleCount": "$analyzeCoupling.brittleCount"
+      },
+      "fields": "$getHighCouplingFields",
+      "byType": "$getCouplingByType",
+      "riskAssessment": "$analyzeCoupling.riskAssessment",
+      "brittleComponents": "$analyzeCoupling.brittleComponents",
+      "recommendations": "$analyzeCoupling.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "coupling-analysis",
+      "title": "High Coupling Analysis",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "High Coupling Fields", "value": "$getHighCouplingFields.length", "icon": "diagram-3" },
+            { "label": "Max References", "value": "$getHighCouplingFields[0].inboundRefs", "icon": "arrow-down-circle" },
+            { "label": "Brittle Components", "value": "$analyzeCoupling.brittleCount", "icon": "exclamation-octagon", "severity": "danger" }
+          ]
+        },
+        {
+          "type": "data-table",
+          "title": "Highly Coupled Fields",
+          "data": "$getHighCouplingFields",
+          "columns": [
+            { "field": "field", "label": "Field" },
+            { "field": "type", "label": "Type" },
+            { "field": "inboundRefs", "label": "Inbound", "format": "badge-danger" },
+            { "field": "outboundRefs", "label": "Outbound" },
+            { "field": "totalCoupling", "label": "Total" }
+          ]
+        },
+        {
+          "type": "alert-list",
+          "title": "Brittle Components (High Risk)",
+          "data": "$analyzeCoupling.brittleComponents",
+          "severity": "danger"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:blast-radius", "label": "Analyze blast radius", "params": {} },
+      { "intent": "td:action-plan", "label": "Create action plan", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

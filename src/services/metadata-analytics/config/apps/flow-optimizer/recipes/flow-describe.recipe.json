@@ -1,0 +1,63 @@
+{
+  "id": "flow-describe",
+  "name": "Flow Documentation",
+  "description": "Find undocumented flows and generate documentation using LLM via FlowOptimizerService",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["flowApiName"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getUndocumented",
+      "step": "flowOptimizer/undocumented",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "undocumentedFlows": "$getUndocumented.flows",
+      "undocumentedCount": "$getUndocumented.undocumentedCount",
+      "recommendation": "Use /describe <flowName> to generate LLM documentation for a specific flow"
+    },
+    "uiConfig": {
+      "primaryView": "flow-describe",
+      "title": "Flow Documentation",
+      "sections": [
+        {
+          "type": "alert",
+          "data": "$getUndocumented.undocumentedCount",
+          "title": "Undocumented Flows",
+          "alertType": "warning",
+          "condition": "$getUndocumented.undocumentedCount > 0",
+          "message": "Flows without descriptions should be documented for maintainability"
+        },
+        {
+          "type": "counter",
+          "data": "$getUndocumented.undocumentedCount",
+          "title": "Need Documentation"
+        },
+        {
+          "type": "table",
+          "data": "$getUndocumented.flows",
+          "title": "Undocumented Flows",
+          "columns": ["apiName", "object", "triggerType", "elementCount", "priority"],
+          "actions": ["describe", "view"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:summary", "label": "View summary" },
+      { "intent": "flow:optimize", "label": "Optimize flows" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

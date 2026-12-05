@@ -1,0 +1,167 @@
+{
+  "id": "debt-summary",
+  "name": "Technical Debt Summary",
+  "description": "Provides comprehensive technical debt overview for an org",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["includeRecommendations"],
+    "defaults": {
+      "includeRecommendations": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "debt:summary:$orgId",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "fieldSprawl",
+      "step": "haven/fieldSprawl",
+      "params": {
+        "orgId": "$orgId"
+      },
+      "parallel": true
+    },
+    {
+      "id": "orphanedFields",
+      "step": "haven/orphanedFields",
+      "params": {
+        "orgId": "$orgId"
+      },
+      "parallel": true
+    },
+    {
+      "id": "highCoupling",
+      "step": "haven/highCoupling",
+      "params": {
+        "orgId": "$orgId",
+        "threshold": 10
+      },
+      "parallel": true
+    },
+    {
+      "id": "formulaChains",
+      "step": "haven/formulaChains",
+      "params": {
+        "orgId": "$orgId",
+        "minDepth": 3
+      },
+      "parallel": true
+    },
+    {
+      "id": "calculateRisk",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$fieldSprawl.sprawlScore", "weight": 0.25, "max": 100 },
+          { "value": "$orphanedFields.count", "weight": 0.20, "max": 50 },
+          { "value": "$highCoupling.maxCoupling", "weight": 0.25, "max": 20 },
+          { "value": "$formulaChains.maxDepth", "weight": 0.30, "max": 10 }
+        ]
+      },
+      "dependsOn": ["fieldSprawl", "orphanedFields", "highCoupling", "formulaChains"]
+    },
+    {
+      "id": "generateInsights",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "fieldSprawl": "$fieldSprawl",
+          "orphanedFields": "$orphanedFields",
+          "highCoupling": "$highCoupling",
+          "formulaChains": "$formulaChains",
+          "riskScore": "$calculateRisk"
+        },
+        "question": "Analyze the technical debt patterns and identify the top 3 areas of concern",
+        "schema": "ClaudeInsightSchema"
+      },
+      "condition": "$includeRecommendations == true",
+      "dependsOn": ["calculateRisk"]
+    },
+    {
+      "id": "formatSummary",
+      "step": "format/summary",
+      "params": {
+        "data": {
+          "riskScore": "$calculateRisk",
+          "fieldSprawl": "$fieldSprawl",
+          "orphanedFields": "$orphanedFields",
+          "highCoupling": "$highCoupling",
+          "formulaChains": "$formulaChains",
+          "insights": "$generateInsights"
+        },
+        "template": "debt-summary"
+      },
+      "dependsOn": ["calculateRisk", "generateInsights"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "debt:summary:$orgId",
+        "value": "$formatSummary",
+        "ttl": 3600
+      },
+      "dependsOn": ["formatSummary"]
+    }
+  ],
+
+  "output": {
+    "data": "$formatSummary",
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Technical Debt Overview",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$calculateRisk",
+          "title": "Overall Risk Score"
+        },
+        {
+          "type": "cards",
+          "data": "$generateInsights.insights",
+          "title": "Key Insights"
+        },
+        {
+          "type": "table",
+          "data": "$highCoupling.items",
+          "title": "High Coupling Components"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "condition": "$fieldSprawl.sprawlScore > 50",
+        "intent": "analyze:field-risk",
+        "label": "Analyze field sprawl details"
+      },
+      {
+        "condition": "$orphanedFields.count > 10",
+        "intent": "analyze:orphaned",
+        "label": "Review orphaned fields"
+      },
+      {
+        "condition": "$highCoupling.maxCoupling > 15",
+        "intent": "analyze:coupling",
+        "label": "Investigate high coupling"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

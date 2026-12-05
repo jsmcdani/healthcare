@@ -1,0 +1,120 @@
+{
+  "id": "apex-summary",
+  "name": "Apex Summary",
+  "description": "Overview of Apex triggers and classes - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers RETURN { type: 'Trigger', id: t._key, name: t.name, object: t.objectName, status: t.status, apiVersion: t.apiVersion }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes RETURN { type: 'Class', id: c._key, name: c.name, status: c.status, apiVersion: c.apiVersion }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "aggregateTriggersByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getTriggers",
+        "groupBy": "object",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getTriggers"]
+    },
+    {
+      "id": "getTopTriggerObjects",
+      "step": "compute/top",
+      "params": {
+        "data": "$aggregateTriggersByObject",
+        "n": 10,
+        "by": "count"
+      },
+      "dependsOn": ["aggregateTriggersByObject"]
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getTriggers",
+        "metrics": {
+          "totalTriggers": "count",
+          "uniqueObjects": "countDistinct:object"
+        }
+      },
+      "dependsOn": ["getTriggers"]
+    },
+    {
+      "id": "calculateClassStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getClasses",
+        "metrics": {
+          "totalClasses": "count"
+        }
+      },
+      "dependsOn": ["getClasses"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "triggerStats": "$calculateStats",
+      "classStats": "$calculateClassStats",
+      "triggers": "$getTriggers",
+      "classes": "$getClasses",
+      "topTriggerObjects": "$getTopTriggerObjects"
+    },
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Apex Overview",
+      "sections": [
+        {
+          "type": "cards",
+          "data": {
+            "triggers": "$calculateStats.totalTriggers",
+            "classes": "$calculateClassStats.totalClasses",
+            "objectsWithTriggers": "$calculateStats.uniqueObjects"
+          },
+          "title": "Summary"
+        },
+        {
+          "type": "cards",
+          "data": "$getTopTriggerObjects",
+          "title": "Objects with Most Triggers"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "cmd:automation",
+        "label": "View all automation"
+      },
+      {
+        "intent": "analyze:coupling",
+        "label": "Find high coupling"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

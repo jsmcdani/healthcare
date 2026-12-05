@@ -1,0 +1,80 @@
+{
+  "id": "isv-guide-back",
+  "name": "ISV Guide - Previous Step",
+  "description": "Go back to the previous guide step",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getSession",
+      "step": "isv/getSession",
+      "params": {
+        "sessionId": "$sessionId"
+      }
+    },
+    {
+      "id": "calculatePrev",
+      "step": "compute/filter",
+      "params": {
+        "data": [
+          { "step": 1, "name": "Domain Definition", "recipe": "isv-guide-domain" },
+          { "step": 2, "name": "Data Scope", "recipe": "isv-guide-data" },
+          { "step": 3, "name": "User Questions", "recipe": "isv-guide-questions" },
+          { "step": 4, "name": "Outputs & Views", "recipe": "isv-guide-outputs" },
+          { "step": 5, "name": "Validate & Deploy", "recipe": "isv-guide-validate" }
+        ],
+        "conditions": {
+          "step": "$getSession.currentStep - 1"
+        }
+      },
+      "dependsOn": ["getSession"]
+    },
+    {
+      "id": "updateSession",
+      "step": "isv/saveGuideState",
+      "params": {
+        "sessionId": "$sessionId",
+        "step": "$getSession.currentStep - 1",
+        "data": {}
+      },
+      "dependsOn": ["calculatePrev"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "previousStep": "$calculatePrev[0]",
+      "canGoBack": "$getSession.currentStep > 1"
+    },
+    "uiConfig": {
+      "primaryView": "guide-previous-step",
+      "title": "Back to Step $calculatePrev[0].step",
+      "sections": [
+        {
+          "type": "progress",
+          "currentStep": "$calculatePrev[0].step",
+          "totalSteps": 5
+        },
+        {
+          "type": "card",
+          "title": "Editing: $calculatePrev[0].name",
+          "data": "$getSession.artifacts"
+        }
+      ]
+    },
+    "nextRecipe": "$calculatePrev[0].recipe",
+    "suggestions": [
+      { "intent": "isv:next-step", "label": "Continue forward" },
+      { "intent": "isv:status", "label": "Check progress" }
+    ]
+  },
+
+  "cacheable": false
+}

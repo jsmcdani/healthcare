@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capability Gallery | Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/session-objective.css">
+    <link rel="stylesheet" href="/css/capability-gallery.css">
+</head>
+<body class="capability-gallery-body">
+    <!-- Persistent Header -->
+    <header class="global-header">
+        <div class="header-left">
+            <a class="brand" href="/">
+                <i class="bi bi-robot"></i>
+                <span>Metalligence</span>
+            </a>
+            <nav class="header-breadcrumbs" id="breadcrumbs">
+                <span class="crumb" data-level="customer">
+                    <i class="bi bi-building"></i>
+                    <span id="customerName">Customer</span>
+                </span>
+                <i class="bi bi-chevron-right separator"></i>
+                <span class="crumb active" data-level="org">
+                    <i class="bi bi-cloud"></i>
+                    <span id="orgName">Organization</span>
+                </span>
+                <i class="bi bi-chevron-right separator"></i>
+                <span class="crumb" data-level="capability">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                    <span>Capabilities</span>
+                </span>
+            </nav>
+        </div>
+        <div class="header-right">
+            <div class="scope-indicator">
+                <i class="bi bi-clock-history"></i>
+                <span id="scopeLabel">Current Snapshot</span>
+            </div>
+            <div class="health-indicator" id="healthIndicator">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <span>Healthy</span>
+            </div>
+            <button class="btn btn-sm btn-outline-light" id="settingsBtn">
+                <i class="bi bi-gear"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <!-- Left Rail -->
+        <aside class="left-rail">
+            <div class="rail-section">
+                <label class="rail-label">Organization</label>
+                <!-- Multi-Select Org Picker -->
+                <div class="multi-org-selector dropdown" id="multiOrgSelector">
+                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle w-100 text-start"
+                            type="button"
+                            id="orgDropdownBtn"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside"
+                            aria-expanded="false">
+                        <span class="selected-orgs-label">Loading...</span>
+                        <span class="org-count-badge d-none"></span>
+                    </button>
+                    <ul class="dropdown-menu w-100" id="orgDropdownMenu" aria-labelledby="orgDropdownBtn">
+                        <li class="dropdown-item-text text-muted small">Loading organizations...</li>
+                    </ul>
+                </div>
+                <!-- Mode Badge (shows when 2+ orgs selected) -->
+                <div class="multi-org-mode-badge d-none" id="multiOrgModeBadge">
+                    <i class="bi bi-layers"></i>
+                    <span id="modeBadgeText">Homogeneous</span>
+                </div>
+            </div>
+
+            <div class="rail-section">
+                <label class="rail-label">Time Mode</label>
+                <div class="btn-group-vertical w-100" role="group">
+                    <input type="radio" class="btn-check" name="timeMode" id="timeCurrent" value="current" checked>
+                    <label class="btn btn-outline-secondary btn-sm text-start" for="timeCurrent">
+                        <i class="bi bi-clock me-2"></i>Current
+                    </label>
+                    <input type="radio" class="btn-check" name="timeMode" id="timeCompare" value="compare">
+                    <label class="btn btn-outline-secondary btn-sm text-start" for="timeCompare">
+                        <i class="bi bi-arrow-left-right me-2"></i>Compare
+                    </label>
+                    <input type="radio" class="btn-check" name="timeMode" id="timeHistory" value="history">
+                    <label class="btn btn-outline-secondary btn-sm text-start" for="timeHistory">
+                        <i class="bi bi-calendar-range me-2"></i>Last 30 days
+                    </label>
+                </div>
+            </div>
+
+            <!-- Org Stats - Collapsible (NOT the hero) -->
+            <div class="rail-section">
+                <button class="rail-collapse-btn" type="button" data-bs-toggle="collapse" data-bs-target="#orgStatsCollapse" aria-expanded="false">
+                    <label class="rail-label mb-0">Org Summary</label>
+                    <i class="bi bi-chevron-down collapse-icon"></i>
+                </button>
+                <div class="collapse" id="orgStatsCollapse">
+                    <div class="org-stats-mini">
+                        <div class="stat-mini"><span id="statObjects">--</span> Objects</div>
+                        <div class="stat-mini"><span id="statFields">--</span> Fields</div>
+                        <div class="stat-mini"><span id="statFlows">--</span> Flows</div>
+                        <div class="stat-mini"><span id="statApex">--</span> Apex</div>
+                        <div class="stat-mini"><span id="statProfiles">--</span> Profiles</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rail-section">
+                <label class="rail-label">Saved Analyses</label>
+                <div class="saved-analyses" id="savedAnalyses">
+                    <p class="text-muted small">No saved analyses yet</p>
+                </div>
+            </div>
+
+            <div class="rail-section mt-auto">
+                <div class="metadata-only-badge">
+                    <i class="bi bi-shield-lock"></i>
+                    <span>Metadata only</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Surface -->
+        <main class="main-surface">
+            <!-- Capability Gallery Header - HERO SECTION -->
+            <section class="gallery-header">
+                <div class="gallery-title">
+                    <h1>What do you want to analyze?</h1>
+                    <p class="text-muted">Select a capability to begin exploring your org's metadata</p>
+                </div>
+                <div class="gallery-controls">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="capabilitySearch" placeholder="Search capabilities...">
+                    </div>
+                    <div class="filter-toggle">
+                        <input type="checkbox" class="btn-check" id="coreOnlyToggle" checked>
+                        <label class="btn btn-outline-secondary btn-sm" for="coreOnlyToggle">
+                            Core Only
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Capability Cards Grid -->
+            <section class="capability-grid" id="capabilityGrid">
+                <!-- System Landscape -->
+                <article class="capability-card" data-capability="system-landscape" data-core="true">
+                    <div class="card-icon bg-primary">
+                        <i class="bi bi-diagram-3"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>System Landscape</h3>
+                        <p class="card-desc">What exists in this org?</p>
+                        <p class="card-includes">Objects, fields, relationships, dependencies</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-success">Good place to start</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Explore <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Automation Topology -->
+                <article class="capability-card" data-capability="automation-topology" data-core="true">
+                    <div class="card-icon bg-info">
+                        <i class="bi bi-lightning-charge"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Automation Topology</h3>
+                        <p class="card-desc">How do automations interact?</p>
+                        <p class="card-includes">Flows, triggers, workflows, process builders</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-warning text-dark">Pre-release check</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Explore <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Change Analysis -->
+                <article class="capability-card" data-capability="change-impact" data-core="true">
+                    <div class="card-icon bg-warning">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Change Analysis</h3>
+                        <p class="card-desc">If I change this, what else is affected?</p>
+                        <p class="card-includes">Blast radius, dependencies, risk assessment</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-info">Most used</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Analyze <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Risk & Fragility -->
+                <article class="capability-card" data-capability="risk-fragility" data-core="true">
+                    <div class="card-icon bg-danger">
+                        <i class="bi bi-shield-exclamation"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Risk & Fragility</h3>
+                        <p class="card-desc">Where is this system likely to fail?</p>
+                        <p class="card-includes">Coupling analysis, orphaned metadata, complexity</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-danger">Compliance signals</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Assess <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Technical Debt -->
+                <article class="capability-card" data-capability="technical-debt" data-core="true">
+                    <div class="card-icon bg-secondary">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Technical Debt</h3>
+                        <p class="card-desc">What should we clean up?</p>
+                        <p class="card-includes">Orphaned fields, unused code, migration roadmap</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-secondary">Prioritized list</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Review <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Data Semantics & Protection -->
+                <article class="capability-card" data-capability="data-protection" data-core="true">
+                    <div class="card-icon bg-success">
+                        <i class="bi bi-lock"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Data Semantics & Protection</h3>
+                        <p class="card-desc">How is data classified and protected?</p>
+                        <p class="card-includes">PII/PHI indicators, permissions, field-level security</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-success">Security audit</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Audit <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Org Documentation -->
+                <article class="capability-card" data-capability="org-documentation" data-core="true">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #6f42c1, #9f7aea);">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Org Documentation</h3>
+                        <p class="card-desc">Generate professional documentation</p>
+                        <p class="card-includes">PDF/Word export, AI summaries, customizable sections</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge" style="background: #6f42c1;">Customer Deliverable</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Generate <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- ============================================
+                     CROSS-ORG CARDS (shown when 2+ orgs selected)
+                     ============================================ -->
+
+                <!-- Schema Comparison -->
+                <article class="capability-card cross-org-card d-none" data-capability="xorg-schema" data-core="true" data-requires-multi-org="true">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                        <i class="bi bi-diagram-3"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Schema Comparison</h3>
+                        <p class="card-desc">Compare objects and fields across orgs</p>
+                        <p class="card-includes">Object drift, field mismatches, type differences</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-primary">Cross-Org</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm card-action">
+                        Compare <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Automation Drift -->
+                <article class="capability-card cross-org-card d-none" data-capability="xorg-automation" data-core="true" data-requires-multi-org="true">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <i class="bi bi-lightning-charge"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Automation Drift</h3>
+                        <p class="card-desc">Find automation differences between orgs</p>
+                        <p class="card-includes">Flow drift, trigger mismatches, active status</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-warning text-dark">Cross-Org</span>
+                    </div>
+                    <button class="btn btn-warning btn-sm card-action">
+                        Compare <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Permission Gaps -->
+                <article class="capability-card cross-org-card d-none" data-capability="xorg-permissions" data-core="true" data-requires-multi-org="true">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Permission Gaps</h3>
+                        <p class="card-desc">Compare security settings across orgs</p>
+                        <p class="card-includes">Profile drift, permission set gaps, access differences</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-purple" style="background: #8b5cf6 !important;">Cross-Org</span>
+                    </div>
+                    <button class="btn btn-sm card-action" style="background: #8b5cf6; border-color: #8b5cf6; color: white;">
+                        Compare <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Full Org Comparison -->
+                <article class="capability-card cross-org-card d-none" data-capability="xorg-full" data-core="true" data-requires-multi-org="true">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Full Org Comparison</h3>
+                        <p class="card-desc">Complete side-by-side org analysis</p>
+                        <p class="card-includes">All categories: schema, automation, permissions</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-success">Comprehensive</span>
+                    </div>
+                    <button class="btn btn-success btn-sm card-action">
+                        Compare All <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Execution Explorer (Advanced) -->
+                <article class="capability-card advanced" data-capability="execution-explorer" data-core="false">
+                    <div class="card-icon bg-dark">
+                        <i class="bi bi-list-ol"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Execution Explorer</h3>
+                        <p class="card-desc">What runs when a record saves?</p>
+                        <p class="card-includes">Trigger order, governor limits, recursion detection</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-dark">Advanced</span>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm card-action">
+                        Explore <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Flow Optimizer (Advanced) -->
+                <article class="capability-card advanced" data-capability="flow-optimizer" data-core="false">
+                    <div class="card-icon bg-dark">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Flow Optimizer</h3>
+                        <p class="card-desc">How can I improve my flows?</p>
+                        <p class="card-includes">DML consolidation, loop optimization, best practices</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-dark">Advanced</span>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm card-action">
+                        Optimize <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+
+                <!-- Apex Analyzer (Advanced) -->
+                <article class="capability-card advanced" data-capability="apex-analyzer" data-core="false">
+                    <div class="card-icon bg-dark">
+                        <i class="bi bi-code-slash"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Apex Analyzer</h3>
+                        <p class="card-desc">What's happening in my Apex code?</p>
+                        <p class="card-includes">Code quality, SOQL in loops, security patterns</p>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge bg-dark">Advanced</span>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm card-action">
+                        Analyze <i class="bi bi-arrow-right"></i>
+                    </button>
+                </article>
+            </section>
+
+            <!-- Legacy UI Toggle -->
+            <section class="legacy-toggle">
+                <a href="/index.html" class="btn btn-link text-muted">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Switch to Legacy UI
+                </a>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/session-objective.js"></script>
+    <script src="/js/capability-gallery.js"></script>
+</body>
+</html>

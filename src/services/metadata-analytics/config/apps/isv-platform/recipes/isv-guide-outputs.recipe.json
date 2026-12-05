@@ -1,0 +1,157 @@
+{
+  "id": "isv-guide-outputs",
+  "name": "ISV Guide - Step 4: Outputs & Views",
+  "description": "Process outputs NLS input and generate recipe uiConfig",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId", "outputsDescription"],
+    "optional": ["intents", "recipeStubs", "dataScope", "motif"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "parseNLS",
+      "step": "llm/extract",
+      "params": {
+        "input": "$outputsDescription",
+        "schema": {
+          "views": {
+            "type": "array",
+            "description": "List of views/screens. Each should have: name (view name), type ('dashboard', 'list', 'detail', 'chart', 'report'), components (array of UI components), primaryData (main data source), filters (available filters)"
+          },
+          "dashboards": {
+            "type": "array",
+            "description": "Dashboard definitions with: name, layout ('grid', 'rows'), widgets (array of widget configs with type, title, dataSource, size)"
+          },
+          "chartTypes": {
+            "type": "array",
+            "description": "Types of charts needed: 'bar', 'line', 'pie', 'donut', 'scatter', 'heatmap', 'treemap', 'gauge'"
+          },
+          "exportFormats": {
+            "type": "array",
+            "description": "Export formats to support: 'pdf', 'csv', 'excel', 'json'"
+          },
+          "interactivity": {
+            "type": "array",
+            "description": "Interactive features: 'drill-down', 'filters', 'sorting', 'search', 'date-range', 'comparison'"
+          }
+        }
+      }
+    },
+    {
+      "id": "generateUIConfigs",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "views": "$parseNLS.views",
+          "dashboards": "$parseNLS.dashboards",
+          "recipeStubs": "$recipeStubs",
+          "intents": "$intents"
+        },
+        "question": "Generate complete uiConfig objects for each recipe. Each uiConfig should include: primaryView, title, sections (with type, title, data binding), and appropriate suggestions for next actions. Match the output format to what each intent/question expects. Return as JSON object mapping intent IDs to their uiConfig.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "generateRecipes",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "recipeStubs": "$recipeStubs",
+          "uiConfigs": "$generateUIConfigs",
+          "dataScope": "$dataScope"
+        },
+        "question": "Expand each recipe stub into a complete recipe JSON. Include: id, name, description, version, input (required/optional/defaults), steps (with proper step types from the platform: haven/query, compute/aggregate, format/table, llm/analyze, etc.), output (data mappings and the generated uiConfig). Return as JSON array of complete recipes.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["generateUIConfigs"]
+    },
+    {
+      "id": "generateSuggestions",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$parseNLS",
+        "question": "Based on these output requirements, suggest: 1) Additional visualizations that would enhance the app, 2) KPI/metric widgets that would be valuable, 3) Alert or notification features, 4) Mobile-friendly alternatives for complex views. Return as JSON with 'additionalViz', 'kpiWidgets', 'alertFeatures', and 'mobileViews' arrays.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "saveProgress",
+      "step": "isv/saveGuideState",
+      "params": {
+        "sessionId": "$sessionId",
+        "step": 4,
+        "data": {
+          "outputs": "$parseNLS",
+          "uiConfigs": "$generateUIConfigs",
+          "recipes": "$generateRecipes",
+          "suggestions": "$generateSuggestions"
+        }
+      },
+      "dependsOn": ["generateRecipes", "generateSuggestions"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "step": 4,
+      "stepName": "Outputs & Views",
+      "artifacts": {
+        "uiConfigs": "$generateUIConfigs",
+        "recipes": "$generateRecipes"
+      },
+      "parsed": "$parseNLS",
+      "suggestions": "$generateSuggestions",
+      "nextStep": {
+        "step": 5,
+        "name": "Validate & Deploy",
+        "prompt": "Ready to validate your app? We'll check all generated artifacts and prepare for deployment."
+      }
+    },
+    "uiConfig": {
+      "primaryView": "guide-step-complete",
+      "title": "Step 4 Complete: Outputs Defined",
+      "sections": [
+        {
+          "type": "table",
+          "title": "Views",
+          "data": "$parseNLS.views",
+          "columns": ["name", "type", "components"]
+        },
+        {
+          "type": "list",
+          "title": "Chart Types",
+          "data": "$parseNLS.chartTypes"
+        },
+        {
+          "type": "counter",
+          "title": "Recipes Generated",
+          "data": "$generateRecipes.length"
+        },
+        {
+          "type": "json-preview",
+          "title": "Generated Recipes",
+          "data": "$generateRecipes",
+          "collapsible": true
+        },
+        {
+          "type": "suggestions",
+          "title": "AI Suggestions",
+          "data": "$generateSuggestions"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:validate", "label": "Validate & Deploy" },
+      { "intent": "isv:preview", "label": "Preview app" },
+      { "intent": "isv:back", "label": "Back to Step 3" }
+    ]
+  },
+
+  "cacheable": false
+}

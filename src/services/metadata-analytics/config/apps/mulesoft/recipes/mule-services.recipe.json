@@ -1,0 +1,42 @@
+{
+  "id": "mule-services",
+  "name": "External Services List",
+  "description": "All external services",
+  "version": "1.0.0",
+  "appId": "mulesoft",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": []
+  },
+
+  "steps": [
+    {
+      "id": "getServices",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR es IN org_@orgId_external_services RETURN { name: es.fullName || es.DeveloperName, schemaType: es.schemaType, registrationStatus: es.registrationStatus }",
+        "bindVars": {}
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalServices": "$getServices.length",
+      "services": "$getServices",
+      "message": "$getServices.length == 0 ? 'No external services found. This metadata type may not be ingested yet.' : ''"
+    },
+    "format": {
+      "template": "external-services"
+    },
+    "suggestions": [
+      { "label": "Connected apps", "command": "/apps" },
+      { "label": "Named credentials", "command": "/credentials" },
+      { "label": "Summary", "command": "/summary" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

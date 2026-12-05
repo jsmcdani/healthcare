@@ -1,0 +1,275 @@
+{
+  "id": "debt-summary",
+  "name": "Technical Debt Summary",
+  "description": "Technical debt analysis with correct taxonomy: Automation Complexity, Schema Coupling, Declarative Logic",
+  "version": "3.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["includeRecommendations"],
+    "defaults": {
+      "includeRecommendations": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "countFieldSprawl",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR obj IN org_@orgId_objects FILTER obj.name NOT LIKE '%ChangeEvent' FILTER obj.name NOT LIKE '%History' FILTER obj.name NOT LIKE '%Share' LET customFields = (FOR f IN org_@orgId_fields FILTER f.objectName == obj.name FILTER f.isCustom == true RETURN f) LET fieldCount = LENGTH(customFields) FILTER fieldCount >= 100 RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:count-sprawl:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getFieldSprawl",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR obj IN org_@orgId_objects FILTER obj.name NOT LIKE '%ChangeEvent' FILTER obj.name NOT LIKE '%History' FILTER obj.name NOT LIKE '%Share' LET customFields = (FOR f IN org_@orgId_fields FILTER f.objectName == obj.name FILTER f.isCustom == true RETURN f) LET fieldCount = LENGTH(customFields) FILTER fieldCount >= 100 SORT fieldCount DESC LIMIT 50 RETURN { component: obj.name, object: obj.name, fieldCount: fieldCount, riskScore: fieldCount > 500 ? 10 : fieldCount > 200 ? 8 : 6 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:field-sprawl:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "countAutomationComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR f IN org_@orgId_flows FILTER f.status == 'Active' LET decisionCount = LENGTH(f.decisions || []) LET assignmentCount = LENGTH(f.assignments || []) LET recordUpdateCount = LENGTH(f.recordUpdates || []) LET recordLookupCount = LENGTH(f.recordLookups || []) LET actionCallCount = LENGTH(f.actionCalls || []) LET loopCount = LENGTH(f.loops || []) LET elemCount = decisionCount + assignmentCount + recordUpdateCount + recordLookupCount + actionCallCount + loopCount FILTER elemCount >= 10 OR decisionCount >= 5 OR loopCount >= 1 RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:count-automation:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getAutomationComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.status == 'Active' LET decisionCount = LENGTH(f.decisions || []) LET assignmentCount = LENGTH(f.assignments || []) LET recordUpdateCount = LENGTH(f.recordUpdates || []) LET recordLookupCount = LENGTH(f.recordLookups || []) LET actionCallCount = LENGTH(f.actionCalls || []) LET loopCount = LENGTH(f.loops || []) LET elemCount = decisionCount + assignmentCount + recordUpdateCount + recordLookupCount + actionCallCount + loopCount LET complexityScore = elemCount + (decisionCount * 2) + (loopCount * 5) FILTER elemCount >= 10 OR decisionCount >= 5 OR loopCount >= 1 SORT complexityScore DESC LIMIT 50 RETURN { component: f.fullName || f.name, processType: f.processType, elementCount: elemCount, decisionCount: decisionCount, loopCount: loopCount, complexityScore: complexityScore, riskScore: complexityScore > 50 ? 10 : complexityScore > 30 ? 8 : complexityScore > 15 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:automation:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "countSchemaCoupling",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR target IN (FOR e IN org_@orgId_edges COLLECT fieldId = e._to WITH COUNT INTO cnt FILTER cnt >= 50 RETURN { fieldId: fieldId }) FOR v IN org_@orgId_fields FILTER v._id == target.fieldId RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:count-coupling:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getSchemaCoupling",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR target IN (FOR e IN org_@orgId_edges COLLECT fieldId = e._to WITH COUNT INTO cnt FILTER cnt >= 50 RETURN { fieldId: fieldId, cnt: cnt }) FOR v IN org_@orgId_fields FILTER v._id == target.fieldId SORT target.cnt DESC LIMIT 50 RETURN { component: v.fullName, isCustom: v.isCustom == true, inboundRefs: target.cnt, changeRisk: target.cnt > 1000 ? 'critical' : target.cnt > 500 ? 'high' : target.cnt > 100 ? 'medium' : 'low', riskScore: target.cnt > 1000 ? 10 : target.cnt > 500 ? 8 : target.cnt > 100 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:coupling:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "countDeclarativeComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR f IN org_@orgId_fields FILTER f.isFormula == true FILTER f.formulaExpression != null LET exprLen = LENGTH(f.formulaExpression || '') FILTER exprLen > 500 RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:count-declarative:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getDeclarativeComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.isFormula == true FILTER f.formulaExpression != null LET exprLen = LENGTH(f.formulaExpression || '') LET nestingDepth = LENGTH(REGEX_SPLIT(f.formulaExpression || '', 'IF\\\\(|CASE\\\\(')) - 1 FILTER exprLen > 500 SORT exprLen DESC LIMIT 50 RETURN { component: f.fullName, expressionLength: exprLen, nestingDepth: nestingDepth, logicType: 'Formula', riskScore: exprLen > 3000 ? 10 : exprLen > 2000 ? 8 : exprLen > 1000 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:declarative:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "countValidationComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR v IN org_@orgId_validation_rules FILTER v.active == true LET exprLen = LENGTH(v.errorConditionFormula || '') FILTER exprLen > 200 RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:count-validation:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getValidationComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules FILTER v.active == true LET exprLen = LENGTH(v.errorConditionFormula || '') LET nestingDepth = LENGTH(REGEX_SPLIT(v.errorConditionFormula || '', 'IF\\\\(|AND\\\\(|OR\\\\(')) - 1 FILTER exprLen > 200 SORT exprLen DESC LIMIT 50 RETURN { component: v.fullName || v.name, objectName: v.entityDefinitionId, expressionLength: exprLen, nestingDepth: nestingDepth, logicType: 'ValidationRule', riskScore: exprLen > 1000 ? 10 : exprLen > 500 ? 8 : exprLen > 300 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:validation:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "countOrphanedFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR f IN org_@orgId_fields FILTER f.isCustom == true FILTER f.inboundRefCount == 0 OR f.inboundRefCount == null FILTER f.objectName NOT LIKE '%ChangeEvent' FILTER f.objectName NOT LIKE '%History' FILTER f.objectName NOT LIKE '%Share' RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:count-orphaned:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.isCustom == true FILTER f.inboundRefCount == 0 OR f.inboundRefCount == null FILTER f.objectName NOT LIKE '%ChangeEvent' FILTER f.objectName NOT LIKE '%History' FILTER f.objectName NOT LIKE '%Share' LIMIT 100 RETURN { component: f.fullName, parentObject: f.objectName, riskScore: 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:orphaned:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "countApexComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR c IN org_@orgId_apex_classes LET lineCount = c.lineCount || 0 LET methodCount = c.methodCount || 0 FILTER lineCount > 500 OR methodCount > 20 RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:count-apex:$orgId", "ttl": 300 },
+      "parallel": true
+    },
+    {
+      "id": "getApexComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes LET lineCount = c.lineCount || 0 LET methodCount = c.methodCount || 0 FILTER lineCount > 500 OR methodCount > 20 SORT lineCount DESC LIMIT 50 RETURN { component: c.name, type: 'ApexClass', lineCount: lineCount, methodCount: methodCount, riskScore: lineCount > 1000 ? 10 : lineCount > 500 ? 8 : 6 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "td:apex:$orgId", "ttl": 300 },
+      "parallel": true
+    },
+
+    {
+      "id": "calculateDebtScore",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "DebtScoreSchema",
+        "data": {
+          "fieldSprawlCount": "$countFieldSprawl[0]",
+          "automationComplexityCount": "$countAutomationComplexity[0]",
+          "schemaCouplingCount": "$countSchemaCoupling[0]",
+          "declarativeComplexityCount": "$countDeclarativeComplexity[0]",
+          "validationComplexityCount": "$countValidationComplexity[0]",
+          "orphanedFieldsCount": "$countOrphanedFields[0]",
+          "apexComplexityCount": "$countApexComplexity[0]",
+          "fieldSprawl": "$getFieldSprawl",
+          "automationComplexity": "$getAutomationComplexity",
+          "schemaCoupling": "$getSchemaCoupling",
+          "declarativeComplexity": "$getDeclarativeComplexity",
+          "validationComplexity": "$getValidationComplexity",
+          "orphanedFields": "$getOrphanedFields",
+          "apexComplexity": "$getApexComplexity"
+        },
+        "systemPrompt": "You are a Salesforce technical debt analyst. Calculate an overall debt score (0-100). Categories: 1) Automation Complexity (Flow/Apex intrinsic metrics), 2) Schema Coupling (field blast radius), 3) Declarative Logic Complexity (formula/validation expression metrics). Higher scores = more debt.",
+        "temperature": 0.1,
+        "maxTokens": 2000
+      },
+      "dependsOn": ["countFieldSprawl", "countAutomationComplexity", "countSchemaCoupling", "countDeclarativeComplexity", "countValidationComplexity", "countOrphanedFields", "countApexComplexity", "getFieldSprawl", "getAutomationComplexity", "getSchemaCoupling", "getDeclarativeComplexity", "getValidationComplexity", "getOrphanedFields", "getApexComplexity"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "overallScore": "$calculateDebtScore.score",
+      "trend": "$calculateDebtScore.trend",
+      "categories": {
+        "automationComplexity": {
+          "count": "$countAutomationComplexity[0]",
+          "items": "$getAutomationComplexity",
+          "description": "Flow/Apex structural complexity (intrinsic metrics)"
+        },
+        "schemaCoupling": {
+          "count": "$countSchemaCoupling[0]",
+          "items": "$getSchemaCoupling",
+          "description": "Field blast radius / change risk (graph metrics)"
+        },
+        "declarativeComplexity": {
+          "count": "$countDeclarativeComplexity[0]",
+          "items": "$getDeclarativeComplexity",
+          "description": "Formula expression complexity (expression-derived metrics)"
+        },
+        "validationComplexity": {
+          "count": "$countValidationComplexity[0]",
+          "items": "$getValidationComplexity",
+          "description": "Validation rule expression complexity"
+        },
+        "fieldSprawl": {
+          "count": "$countFieldSprawl[0]",
+          "items": "$getFieldSprawl",
+          "description": "Objects with 100+ custom fields"
+        },
+        "orphanedFields": {
+          "count": "$countOrphanedFields[0]",
+          "items": "$getOrphanedFields",
+          "description": "Custom fields with zero references"
+        },
+        "apexComplexity": {
+          "count": "$countApexComplexity[0]",
+          "items": "$getApexComplexity",
+          "description": "Apex class size and method count"
+        }
+      },
+      "topPriorities": "$calculateDebtScore.topPriorities",
+      "recommendations": "$calculateDebtScore.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "debt-summary",
+      "title": "Technical Debt Overview",
+      "sections": [
+        {
+          "type": "score-gauge",
+          "title": "Overall Debt Score",
+          "value": "$calculateDebtScore.score",
+          "max": 100,
+          "thresholds": { "good": 30, "warning": 60, "critical": 80 }
+        },
+        {
+          "type": "stats-grid",
+          "title": "Debt by Category",
+          "items": [
+            { "label": "Automation Complexity", "value": "$countAutomationComplexity[0]", "icon": "gear", "category": "automationComplexity" },
+            { "label": "Schema Coupling", "value": "$countSchemaCoupling[0]", "icon": "diagram-3", "category": "schemaCoupling" },
+            { "label": "Formula Complexity", "value": "$countDeclarativeComplexity[0]", "icon": "calculator", "category": "declarativeComplexity" },
+            { "label": "Validation Complexity", "value": "$countValidationComplexity[0]", "icon": "check-circle", "category": "validationComplexity" },
+            { "label": "Apex Complexity", "value": "$countApexComplexity[0]", "icon": "code", "category": "apexComplexity" },
+            { "label": "Field Sprawl", "value": "$countFieldSprawl[0]", "icon": "table", "category": "fieldSprawl" },
+            { "label": "Orphaned Fields", "value": "$countOrphanedFields[0]", "icon": "trash", "category": "orphanedFields" }
+          ]
+        },
+        {
+          "type": "priority-list",
+          "title": "Top Priorities",
+          "data": "$calculateDebtScore.topPriorities"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:quick-wins", "label": "Show quick wins", "params": {} },
+      { "intent": "td:action-plan", "label": "Generate action plan", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test NL → Intent IR Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .test-case {
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .detected {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .not-detected {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .badge-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .badge-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .badge-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Natural Language → Intent IR Detection Test</h1>
+    <p>Tests pattern matching for automatic Intent IR routing</p>
+
+    <div id="results"></div>
+
+    <script src="/js/metadata-analytics.js"></script>
+    <script>
+        // Test cases
+        const testCases = [
+            // Should detect: permissions_exposure
+            { query: "who can access Account.Name", expected: { intentType: 'permissions_exposure', entityName: 'Account.Name' } },
+            { query: "Who can edit User.Email", expected: { intentType: 'permissions_exposure', entityName: 'User.Email' } },
+            { query: "who can view Contact.Phone", expected: { intentType: 'permissions_exposure', entityName: 'Contact.Phone' } },
+            { query: "who can modify Lead.Status", expected: { intentType: 'permissions_exposure', entityName: 'Lead.Status' } },
+
+            // Should detect: impact_analysis
+            { query: "what references Account.Name", expected: { intentType: 'impact_analysis', entityName: 'Account.Name' } },
+            { query: "What uses User.Id", expected: { intentType: 'impact_analysis', entityName: 'User.Id' } },
+            { query: "what depends on Opportunity.Amount", expected: { intentType: 'impact_analysis', entityName: 'Opportunity.Amount' } },
+            { query: "impact of Account.Type", expected: { intentType: 'impact_analysis', entityName: 'Account.Type' } },
+            { query: "blast radius for Contact.Email", expected: { intentType: 'impact_analysis', entityName: 'Contact.Email' } },
+
+            // Should detect: automation_overview
+            { query: "show automation on Lead", expected: { intentType: 'automation_overview', entityName: 'Lead' } },
+            { query: "list workflows for Account", expected: { intentType: 'automation_overview', entityName: 'Account' } },
+            { query: "Show flows on Opportunity", expected: { intentType: 'automation_overview', entityName: 'Opportunity' } },
+
+            // Should NOT detect (use NL controller)
+            { query: "what are the most complex flows", expected: null },
+            { query: "show me validation rules", expected: null },
+            { query: "explain this workflow rule", expected: null }
+        ];
+
+        function runTests() {
+            const resultsDiv = document.getElementById('results');
+            let html = '<h2>Test Results</h2>';
+
+            let passed = 0;
+            let failed = 0;
+
+            testCases.forEach((testCase, i) => {
+                const result = detectIntentIRQuery(testCase.query);
+
+                const shouldDetect = testCase.expected !== null;
+                const didDetect = result.useIntentIR;
+
+                let status = 'PASS';
+                let cssClass = shouldDetect ? 'detected' : 'not-detected';
+
+                if (shouldDetect && !didDetect) {
+                    status = 'FAIL - Should have detected Intent IR';
+                    cssClass = 'test-case';
+                    failed++;
+                } else if (!shouldDetect && didDetect) {
+                    status = 'FAIL - Should NOT have detected Intent IR';
+                    cssClass = 'test-case';
+                    failed++;
+                } else if (shouldDetect && didDetect) {
+                    // Check if intent type and entity match
+                    if (result.intentType !== testCase.expected.intentType) {
+                        status = `FAIL - Expected ${testCase.expected.intentType}, got ${result.intentType}`;
+                        failed++;
+                    } else if (result.entityName !== testCase.expected.entityName) {
+                        status = `FAIL - Expected ${testCase.expected.entityName}, got ${result.entityName}`;
+                        failed++;
+                    } else {
+                        passed++;
+                    }
+                } else {
+                    passed++;
+                }
+
+                html += `
+                    <div class="test-case ${cssClass}">
+                        <strong>Test ${i + 1}:</strong> "${testCase.query}"
+                        <span class="badge ${status === 'PASS' ? 'badge-success' : 'badge-info'}">${status}</span>
+                        <br>
+                `;
+
+                if (didDetect) {
+                    html += `
+                        &nbsp;&nbsp;&nbsp;&nbsp;Detected: <strong>${result.intentType}</strong> on <strong>${result.entityName}</strong>
+                    `;
+                } else {
+                    html += `
+                        &nbsp;&nbsp;&nbsp;&nbsp;Will use: <strong>Natural Language Controller</strong>
+                    `;
+                }
+
+                html += '</div>';
+            });
+
+            html += `
+                <div style="margin-top: 30px; padding: 20px; background-color: ${failed === 0 ? '#d4edda' : '#f8d7da'}; border-radius: 5px;">
+                    <h3>Summary</h3>
+                    <p><strong>Passed:</strong> ${passed}/${testCases.length}</p>
+                    <p><strong>Failed:</strong> ${failed}/${testCases.length}</p>
+                    <p><strong>Success Rate:</strong> ${Math.round(passed/testCases.length*100)}%</p>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Run tests on page load
+        window.onload = runTests;
+    </script>
+</body>
+</html>

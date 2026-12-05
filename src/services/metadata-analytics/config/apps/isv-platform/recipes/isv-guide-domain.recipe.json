@@ -1,0 +1,143 @@
+{
+  "id": "isv-guide-domain",
+  "name": "ISV Guide - Step 1: Domain Definition",
+  "description": "Process domain NLS input and generate motif.json",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId", "domainDescription"],
+    "optional": ["userId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "parseNLS",
+      "step": "llm/extract",
+      "params": {
+        "input": "$domainDescription",
+        "schema": {
+          "appId": {
+            "type": "string",
+            "description": "A short, lowercase, kebab-case identifier for the app (e.g., 'healthcare-compliance', 'sales-analytics')"
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable app name"
+          },
+          "industry": {
+            "type": "string",
+            "description": "Target industry or domain (e.g., 'Healthcare', 'Finance', 'Manufacturing')"
+          },
+          "description": {
+            "type": "string",
+            "description": "1-2 sentence description of what the app does and who it helps"
+          },
+          "capabilities": {
+            "type": "array",
+            "description": "List of 3-5 key capabilities or features the app provides"
+          },
+          "targetUsers": {
+            "type": "array",
+            "description": "Types of users who will use this app (e.g., 'Compliance Officers', 'Sales Managers')"
+          },
+          "primaryColor": {
+            "type": "string",
+            "description": "Suggested primary color as hex code based on industry (e.g., '#2E7D32' for healthcare)"
+          },
+          "icon": {
+            "type": "string",
+            "description": "Suggested icon name (e.g., 'shield-check', 'chart-line', 'users')"
+          }
+        }
+      }
+    },
+    {
+      "id": "generateMotif",
+      "step": "isv/generateMotif",
+      "params": {
+        "parsed": "$parseNLS"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "generateSuggestions",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$parseNLS",
+        "question": "Based on this app domain description, suggest 3 additional capabilities or features that would be valuable. Also suggest any missing user types. Return as JSON with 'suggestedCapabilities' array and 'suggestedUsers' array.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "saveProgress",
+      "step": "isv/saveGuideState",
+      "params": {
+        "sessionId": "$sessionId",
+        "step": 1,
+        "data": {
+          "motif": "$generateMotif",
+          "parsed": "$parseNLS",
+          "suggestions": "$generateSuggestions"
+        }
+      },
+      "dependsOn": ["generateMotif", "generateSuggestions"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "step": 1,
+      "stepName": "Domain Definition",
+      "artifacts": {
+        "motif": "$generateMotif"
+      },
+      "parsed": "$parseNLS",
+      "suggestions": "$generateSuggestions",
+      "nextStep": {
+        "step": 2,
+        "name": "Data Scope",
+        "prompt": "What data entities will your app work with? Describe the types of records, objects, or data your app needs to analyze."
+      }
+    },
+    "uiConfig": {
+      "primaryView": "guide-step-complete",
+      "title": "Step 1 Complete: Domain Defined",
+      "sections": [
+        {
+          "type": "card",
+          "title": "Your App",
+          "data": {
+            "name": "$parseNLS.name",
+            "industry": "$parseNLS.industry",
+            "description": "$parseNLS.description"
+          }
+        },
+        {
+          "type": "list",
+          "title": "Capabilities",
+          "data": "$parseNLS.capabilities"
+        },
+        {
+          "type": "json-preview",
+          "title": "Generated motif.json",
+          "data": "$generateMotif",
+          "collapsible": true
+        },
+        {
+          "type": "suggestions",
+          "title": "AI Suggestions",
+          "data": "$generateSuggestions"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:next-step", "label": "Continue to Step 2" },
+      { "intent": "isv:refine", "label": "Refine domain description" }
+    ]
+  },
+
+  "cacheable": false
+}

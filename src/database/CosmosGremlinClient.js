@@ -74,6 +74,33 @@ export class CosmosGremlinClient {
     }
     clientRegistry.clear();
   }
+
+  /**
+   * Convert GraphBinary Map results to plain JS objects.
+   * GraphBinary returns Map instances with EnumValue keys (T.id, T.label)
+   * and single-element arrays from valueMap (e.g., firstName: ["John"]).
+   * This recursively converts everything to plain objects.
+   */
+  static toPlainObject(value) {
+    if (value instanceof Map) {
+      const obj = {};
+      for (const [k, v] of value.entries()) {
+        // EnumValue keys (T.id, T.label) have an elementName property
+        const key = k && typeof k === 'object' && k.elementName ? k.elementName : k;
+        obj[key] = CosmosGremlinClient.toPlainObject(v);
+      }
+      return obj;
+    }
+    if (Array.isArray(value)) {
+      // Unwrap single-element arrays from valueMap (e.g., ["John"] → "John")
+      if (value.length === 1) {
+        return CosmosGremlinClient.toPlainObject(value[0]);
+      }
+      return value.map(item => CosmosGremlinClient.toPlainObject(item));
+    }
+    return value;
+  }
+
   constructor(config = {}) {
     this.logger = new Logger('CosmosGremlinClient');
     this.alias = config.alias || 'default';
@@ -90,7 +117,7 @@ export class CosmosGremlinClient {
       // Connection settings
       traversalSource: 'g',
       rejectUnauthorized: config.rejectUnauthorized ?? false, // False for local emulator (self-signed cert)
-      mimeType: 'application/vnd.gremlin-v3.0+json'
+      mimeType: 'application/vnd.graphbinary-v1.0'
     };
 
     this.client = null;

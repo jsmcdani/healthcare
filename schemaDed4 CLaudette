@@ -1,0 +1,393 @@
+Got it. Here’s a **complete, object-centric, bidirectional dependency graph schema** you can drop into ArangoDB (or adapt) that supports:
+
+* **Compute nodes** (derived/aggregated “dependency summaries” per object/field/asset)
+* **Typed edges** (read/write/call/trigger/filter/etc.)
+* **Bidirectional traversal** (upstream + downstream)
+* **Fast indexers** for interactive UI and “what depends on X” queries
+
+I’m going to write this as a **graph-first contract** (collections, document shapes, edge shapes, indexes), plus the core traversal patterns it enables.
+
+---
+
+## 1) Collections overview
+
+### Vertex collections
+
+1. `meta_asset`
+
+   * Anything that can participate as a node: Object, Field, Flow, ApexClass, Trigger, ValidationRule, PermissionSet, Report, Layout, EmailTemplate, CustomMetadataType, etc.
+
+2. `meta_compute`
+
+   * Derived “compute nodes” (summaries, rollups, motifs, heat scores, impact snapshots, “dependency capsules”).
+
+3. `meta_snapshot`
+
+   * Run/snapshot metadata for versioning and “diff between runs”.
+
+### Edge collections
+
+1. `meta_ref`
+
+   * Canonical dependency edges (the actual “depends on” facts)
+
+2. `meta_contains`
+
+   * Structural containment edges (Object → Field, Package → Asset, Flow → Element)
+
+3. `meta_observed_in`
+
+   * Optional: trace/telemetry edges (log evidence ties execution to static nodes) — keep separate from dependency graph.
+
+---
+
+## 2) Vertex schema: `meta_asset`
+
+This is your universal node type. Every node has a stable identity and typed semantics.
+
+```json
+{
+  "_key": "asset_<stable-id>",
+  "orgId": "00D…",
+  "snapshotId": "snap_2026_01_11T...",
+  "assetType": "SObject|Field|Flow|ApexClass|ApexTrigger|ValidationRule|FormulaField|PermissionSet|Report|Layout|EmailTemplate|CustomMetadata|...",
+  "name": "Account",
+  "devName": "Account",
+  "namespace": null,
+  "apiVersion": "60.0",
+
+  "identity": {
+    "kind": "sf",
+    "type": "SObject",
+    "qualifiedName": "Account",
+    "qualifiedKey": "SObject:Account"
+  },
+
+  "sf": {
+    "sobject": "Account",
+    "field": null,
+    "recordTypeDevName": null,
+    "toolingId": "01I…",
+    "metadataId": "…"
+  },
+
+  "labels": ["core", "crm"],
+  "tags": ["customer", "tiering"],
+
+  "status": {
+    "isActive": true,
+    "isDeleted": false
+  },
+
+  "hash": {
+    "contentHash": "sha256…",
+    "structureHash": "sha256…"
+  },
+
+  "timestamps": {
+    "ingestedAt": "2026-01-11T22:10:00Z",
+    "sourceLastModified": "2026-01-09T03:12:22Z"
+  }
+}
+```
+
+### Stable ID strategy (important)
+
+Use a deterministic key so edges don’t churn:
+
+* `assetKey = <assetType>:<namespace?>:<qualifiedName>`
+* example:
+
+  * `SObject:Account`
+  * `Field:Account.Industry`
+  * `Flow:Case_AutoAssign`
+  * `ApexClass:MyHandler`
+  * `ApexTrigger:AccountTrigger`
+
+You can embed org+snapshot in fields, but keep `_key` stable for cross-snapshot diffing if you want.
+
+---
+
+## 3) Edge schema: `meta_ref` (the actual dependency)
+
+This is the core of bidirectional dependency analysis.
+
+```json
+{
+  "_from": "meta_asset/Field:Account.Industry",
+  "_to":   "meta_asset/Flow:Account_Update_SLA",
+  "orgId": "00D…",
+  "snapshotId": "snap_2026_01_11T...",
+
+  "refType": "READ|WRITE|FILTER|ASSIGN|INVOKE|TRIGGERED_BY|CONSTRAINED_BY|USES|DEPENDS_ON",
+  "refDomain": "FLOW|APEX|SECURITY|UI|REPORTING|INTEGRATION|FORMULA|VALIDATION",
+
+  "directionHint": "UPSTREAM|DOWNSTREAM", 
+  "confidence": 0.92,
+
+  "evidence": {
+    "source": "tooling|metadata|parse",
+    "parser": "flow-xml|apex-ast|regex|report-metadata",
+    "path": "FlowDefinition/decisions/Decision_1/conditions[0]",
+    "snippet": "Account.Industry = 'Healthcare'"
+  },
+
+  "semantics": {
+    "accessMode": "read|write",
+    "fieldLevel": true,
+    "crud": ["R"],
+    "isIndirect": false,
+    "via": null
+  },
+
+  "attribution": {
+    "package": null,
+    "managed": false
+  }
+}
+```
+
+### Edge direction convention
+
+Pick one and never violate it:
+
+**Recommended:** `_from` = dependency source, `_to` = consumer
+Meaning:
+
+* “X is referenced by Y” → edge from X to Y
+  Example: `Field:Account.Industry` → `Flow:Account_Update_SLA` (Flow depends on field)
+
+Then downstream traversal from an object is “who consumes me”.
+
+Upstream traversal is “what do I consume”.
+
+This makes UI queries easy.
+
+---
+
+## 4) Containment schema: `meta_contains`
+
+Containment is not dependency — keep it separate.
+
+Examples:
+
+* Object contains Field
+* Flow contains Element
+* ApexClass contains Method
+* PermissionSet contains Permission entries
+
+```json
+{
+  "_from": "meta_asset/SObject:Account",
+  "_to":   "meta_asset/Field:Account.Industry",
+  "orgId": "00D…",
+  "snapshotId": "snap_...",
+  "relation": "CONTAINS",
+  "ordinal": 17
+}
+```
+
+---
+
+## 5) Compute nodes: `meta_compute`
+
+Compute nodes are your **fast UX** layer and “recipe outputs”.
+
+Examples:
+
+* `Compute:ObjectDependencySummary:Account`
+* `Compute:ImpactRadius:Account:delete`
+* `Compute:Motif:Account:AutomationHeat`
+* `Compute:FieldRisk:Account.Industry`
+
+```json
+{
+  "_key": "Compute:ObjectDependencySummary:SObject:Account:snap_...",
+  "orgId": "00D…",
+  "snapshotId": "snap_...",
+
+  "computeType": "ObjectDependencySummary|ImpactRadius|Motif|RiskScore|ChangeDelta|ExecutionOverlay",
+  "anchorAssetKey": "SObject:Account",
+
+  "metrics": {
+    "downstream": {
+      "totalConsumers": 83,
+      "byType": { "Flow": 14, "ApexTrigger": 3, "Report": 27, "PermSet": 9 },
+      "writes": 22,
+      "reads": 61
+    },
+    "upstream": {
+      "totalDependencies": 19,
+      "byType": { "Field": 9, "CustomMetadata": 4, "SObject": 3, "ApexClass": 3 }
+    },
+    "heat": 0.78,
+    "risk": 0.66
+  },
+
+  "topFindings": [
+    { "severity": "high", "message": "3 triggers write to Account.OwnerId" },
+    { "severity": "med",  "message": "14 flows reference Account.Industry" }
+  ],
+
+  "materializedAt": "2026-01-11T22:12:00Z",
+  "ttlSeconds": 86400
+}
+```
+
+### Link compute nodes back to graph
+
+Use `meta_ref` edges too, but with `refDomain="COMPUTE"`:
+
+* `SObject:Account` → `Compute:ObjectDependencySummary:Account`
+* `Compute:ObjectDependencySummary:Account` → `Flow:Something` (optional if you want precomputed “top N” edges)
+
+---
+
+## 6) Index strategy (the part your helper keeps missing)
+
+You want fast interactive queries by:
+
+* org
+* snapshot
+* assetType
+* sobject/field
+* refType/refDomain
+* anchorAssetKey (compute nodes)
+* adjacency (graph traversal)
+
+### `meta_asset` indexes
+
+**Persistent** (compound):
+
+1. `(orgId, snapshotId, assetType)`
+2. `(orgId, snapshotId, identity.qualifiedKey)` **unique** within snapshot
+3. `(orgId, snapshotId, sf.sobject)` for object-centric browsing
+4. `(orgId, snapshotId, sf.sobject, sf.field)` for field-level queries
+
+**Fulltext / Inverted**
+
+* `name`, `devName`, maybe `identity.qualifiedName` for search bar UX
+
+### `meta_ref` indexes
+
+1. `(orgId, snapshotId, refDomain, refType)`
+2. `(orgId, snapshotId)` (coarse filter)
+3. Optional: `(orgId, snapshotId, confidence)` if you filter by threshold
+
+Arango already indexes `_from` and `_to` for edge collections — that’s your adjacency accelerator.
+
+### `meta_compute` indexes
+
+1. `(orgId, snapshotId, computeType)`
+2. `(orgId, snapshotId, anchorAssetKey, computeType)` **unique** for one-per-anchor-per-type
+3. Optional TTL index if you want eviction behavior
+
+---
+
+## 7) The 3 canonical queries you must support
+
+### A) Downstream dependencies (who depends on this object?)
+
+Traverse OUTBOUND from anchor:
+
+* Anchor: `meta_asset/SObject:Account`
+* Follow `meta_ref` OUTBOUND (and optionally `meta_contains` OUTBOUND first to include fields)
+
+Logic:
+
+1. Start at `SObject:Account`
+2. Expand to its Fields via `meta_contains`
+3. From both object + fields, traverse `meta_ref OUTBOUND`
+4. Group by assetType/refDomain/refType
+
+### B) Upstream dependencies (what does this object depend on?)
+
+Traverse INBOUND to anchor (because edges are “thing referenced” → “consumer”)
+
+If the anchor is an object:
+
+* It “depends on” parents via relationship nodes (lookups/master-detail)
+* It “depends on” fields/settings used by its own rules (validation/formula)
+
+Often you’ll compute upstream by exploring:
+
+* `meta_ref INBOUND` into `SObject:Account` (less common)
+* plus `meta_ref INBOUND` into `Account`’s contained assets (validation rules, formulas, flows anchored on it)
+  This is why **compute nodes** are useful: upstream for “object” is frequently a derived concept.
+
+### C) Impact radius for a proposed change (delete/rename/field type change)
+
+This is still static. It’s just filtering edges by semantics:
+
+* rename impacts READ/FILTER/ASSIGN references
+* delete impacts everything
+* type change impacts FORMULA/VALIDATION/Flow conversions more
+
+Compute node `ImpactRadius` becomes a filtered subgraph.
+
+---
+
+## 8) Semantics you should standardize (do this or you’ll drown)
+
+### Asset types (minimal but expandable)
+
+* `SObject`, `Field`
+* `Flow`, `FlowElement` (optional)
+* `ApexClass`, `ApexTrigger`, `ApexMethod` (optional)
+* `ValidationRule`, `FormulaField`
+* `PermissionSet`, `Profile`
+* `Report`, `Dashboard`
+* `Layout`, `LightningPage`
+* `EmailTemplate`, `WorkflowAlert`
+* `CustomMetadataType`, `CustomMetadataRecord`, `CustomSetting`
+
+### Ref types (keep tight)
+
+* `READ`, `WRITE`
+* `FILTER` (SOQL WHERE, Flow filters, report filters)
+* `ASSIGN` (sets a field)
+* `INVOKE` (calls Apex action, subflow, invocable, external service)
+* `TRIGGERED_BY` (record-triggered flow, trigger)
+* `CONSTRAINED_BY` (validation rules, required fields)
+* `USES` (generic fallback)
+
+Don’t invent 40 edge types early. You can map many into these.
+
+---
+
+## 9) “Compute node edges” pattern (recommended)
+
+Use `meta_ref` to connect compute nodes too, but always label domain:
+
+Example edges:
+
+* `meta_asset/SObject:Account` → `meta_compute/Compute:ObjectDependencySummary:SObject:Account:snap_...`
+
+  * `refDomain="COMPUTE"`, `refType="USES"`
+* `meta_compute/...Summary...` → `meta_asset/Flow:Account_Update_SLA`
+
+  * `refDomain="COMPUTE"`, `refType="READ"` (or `AGGREGATES` if you add one compute-only type)
+
+This gives you:
+
+* instant drill-down from summary to concrete assets
+* cached “top N” edges without running live traversals each click
+
+---
+
+## 10) The single rule your helper must obey
+
+> **Edges represent references, not runtime.**
+> If the edge can only be discovered by “executing”, it belongs in `meta_observed_in` (telemetry), not `meta_ref` (dependency).
+
+This prevents the “code execution shit” you’re seeing.
+
+---
+
+If you want, I can also give you:
+
+* an **Arango AQL template pack** (downstream/upstream/impact/grouping)
+* a **canonical stable key builder** (so snapshots don’t churn)
+* a **Salesforce-specific mapping table**: “how each metadata type produces which edges”
+
+But the above is the **complete schema contract**: node/edge shapes + compute nodes + indexers that make bidirectional dependency analysis fast and correct.

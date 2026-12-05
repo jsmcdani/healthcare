@@ -1,0 +1,176 @@
+{
+  "id": "action-plan",
+  "name": "Prioritized Action Plan",
+  "description": "Generate a prioritized remediation plan from technical debt analysis with effort estimates and specific steps",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["focusArea", "maxItems"],
+    "defaults": {
+      "focusArea": "all",
+      "maxItems": 20
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/orphanedFields",
+      "params": {
+        "orgId": "$orgId"
+      },
+      "onError": "default",
+      "defaultValue": { "count": 0, "fields": [] }
+    },
+
+    {
+      "id": "getHighCoupling",
+      "step": "haven/highCoupling",
+      "params": {
+        "orgId": "$orgId",
+        "threshold": 5
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": { "maxCoupling": 0, "items": [] }
+    },
+
+    {
+      "id": "getFormulaChains",
+      "step": "haven/formulaChains",
+      "params": {
+        "orgId": "$orgId",
+        "minDepth": 3
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": { "maxDepth": 0, "chains": [] }
+    },
+
+    {
+      "id": "getWorkflowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT WITH COUNT INTO cnt RETURN { total: cnt, active: LENGTH(FOR w2 IN org_@orgId_workflow_rules FILTER w2.Active == true RETURN 1) }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": [{ "total": 0, "active": 0 }]
+    },
+
+    {
+      "id": "getHotspotObjects",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT obj = w.TableEnumOrId WITH COUNT INTO cnt FILTER cnt >= 10 SORT cnt DESC LIMIT 10 RETURN { object: obj, workflowCount: cnt, severity: cnt > 30 ? 'critical' : cnt > 20 ? 'high' : 'medium' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getApexWithoutTests",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes FILTER a.Name NOT LIKE '%Test%' AND a.Name NOT LIKE '%test%' LIMIT 20 RETURN { name: a.Name, apiVersion: a.ApiVersion, lengthCategory: LENGTH(a.Body) > 10000 ? 'large' : LENGTH(a.Body) > 3000 ? 'medium' : 'small' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "calculateOverallDebt",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getOrphanedFields.count", "weight": 0.2, "max": 100 },
+          { "value": "$getHighCoupling.items.length", "weight": 0.25, "max": 20 },
+          { "value": "$getFormulaChains.maxDepth", "weight": 0.15, "max": 10 },
+          { "value": "$getHotspotObjects.length", "weight": 0.2, "max": 10 },
+          { "value": "$getWorkflowCount[0].total", "weight": 0.2, "max": 500 }
+        ]
+      },
+      "dependsOn": ["getOrphanedFields", "getHighCoupling", "getFormulaChains", "getHotspotObjects", "getWorkflowCount"]
+    },
+
+    {
+      "id": "generateActionPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "debtScore": "$calculateOverallDebt",
+          "orphanedFields": "$getOrphanedFields",
+          "highCoupling": "$getHighCoupling",
+          "formulaChains": "$getFormulaChains",
+          "hotspotObjects": "$getHotspotObjects",
+          "workflowStats": "$getWorkflowCount",
+          "apexClasses": "$getApexWithoutTests"
+        },
+        "context": "You are a Salesforce architect creating a PRIORITIZED ACTION PLAN to reduce technical debt. Based on the data provided:\n\n## PRIORITIZATION CRITERIA:\n- **P1 (Do First)**: High impact, low effort - quick wins that reduce risk immediately\n- **P2 (Schedule Soon)**: High impact, medium effort - significant improvements\n- **P3 (Plan For)**: Medium impact, higher effort - strategic improvements\n- **P4 (Consider)**: Lower priority items for future sprints\n\n## FOR EACH ACTION ITEM PROVIDE:\n1. **Priority**: P1/P2/P3/P4\n2. **Category**: (Field Cleanup | Workflow Consolidation | Decoupling | Formula Refactor | Apex Optimization)\n3. **Specific Item**: Name the exact field, object, or component\n4. **Impact**: What problem does fixing this solve?\n5. **Effort Estimate**: (1 hour | 2-4 hours | 1 day | 2-3 days | 1 week+)\n6. **Steps**: 2-3 specific actions to fix it\n7. **Risk if Ignored**: What happens if we don't fix this?\n\n## OUTPUT FORMAT:\nCreate a numbered list of 10-15 actionable items, starting with P1 items.\n\nBe specific - use actual object names, field names, and counts from the data.",
+        "maxRecommendations": 15
+      },
+      "dependsOn": ["calculateOverallDebt"]
+    },
+
+    {
+      "id": "generateExecutiveSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "debtScore": "$calculateOverallDebt",
+          "orphanedCount": "$getOrphanedFields.count",
+          "couplingIssues": "$getHighCoupling.items.length",
+          "hotspots": "$getHotspotObjects.length",
+          "totalWorkflows": "$getWorkflowCount[0].total"
+        },
+        "question": "Generate a 3-4 sentence executive summary of the technical debt situation. Include: overall health score, biggest concern, and recommended immediate action. Be direct and specific."
+      },
+      "dependsOn": ["calculateOverallDebt"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateExecutiveSummary",
+      "debtScore": "$calculateOverallDebt",
+      "metrics": {
+        "orphanedFields": "$getOrphanedFields.count",
+        "highCouplingItems": "$getHighCoupling.items.length",
+        "formulaChainDepth": "$getFormulaChains.maxDepth",
+        "hotspotObjects": "$getHotspotObjects.length",
+        "totalWorkflows": "$getWorkflowCount[0].total",
+        "activeWorkflows": "$getWorkflowCount[0].active"
+      },
+      "details": {
+        "orphanedFields": "$getOrphanedFields.fields",
+        "highCoupling": "$getHighCoupling.items",
+        "formulaChains": "$getFormulaChains.chains",
+        "hotspots": "$getHotspotObjects"
+      },
+      "actionPlan": "$generateActionPlan"
+    },
+    "uiConfig": {
+      "primaryView": "action-plan",
+      "title": "Technical Debt Action Plan"
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:hypothesis",
+        "label": "Analyze specific change impact"
+      },
+      {
+        "intent": "cmd:debt",
+        "label": "View debt details"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

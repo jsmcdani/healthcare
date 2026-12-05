@@ -1,0 +1,143 @@
+{
+  "id": "isv-guide-questions",
+  "name": "ISV Guide - Step 3: User Questions",
+  "description": "Process user questions NLS input and generate intents.json",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId", "questionsDescription"],
+    "optional": ["dataScope", "motif"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "parseNLS",
+      "step": "llm/extract",
+      "params": {
+        "input": "$questionsDescription",
+        "schema": {
+          "questions": {
+            "type": "array",
+            "description": "List of user questions. Each should have: question (the natural language question), category (type: 'analysis', 'lookup', 'comparison', 'trend', 'action'), entities (data entities involved), expectedOutput (what kind of result: 'list', 'count', 'chart', 'summary', 'recommendation')"
+          },
+          "commonPatterns": {
+            "type": "array",
+            "description": "Common phrase patterns users might use (e.g., 'show me', 'find all', 'compare', 'what is the')"
+          },
+          "entityAliases": {
+            "type": "object",
+            "description": "Alternative names users might use for entities (e.g., 'customers' -> 'accounts', 'deals' -> 'opportunities')"
+          }
+        }
+      }
+    },
+    {
+      "id": "generateIntents",
+      "step": "isv/generateIntents",
+      "params": {
+        "parsed": "$parseNLS",
+        "dataScope": "$dataScope"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "generateRecipeStubs",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "questions": "$parseNLS.questions",
+          "dataScope": "$dataScope"
+        },
+        "question": "For each user question, generate a recipe stub that shows: 1) The data steps needed (haven/query, compute/aggregate, etc.), 2) The output format (table, chart, cards, etc.), 3) Key parameters the recipe needs. Return as JSON array of recipe stubs.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "generateSuggestions",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$parseNLS",
+        "question": "Based on these user questions, suggest: 1) Additional questions users might want to ask, 2) Follow-up questions that would naturally come after each question, 3) Power-user variations (with filters, time ranges, etc.). Return as JSON with 'additionalQuestions', 'followUps', and 'powerUserVariations' arrays.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "saveProgress",
+      "step": "isv/saveGuideState",
+      "params": {
+        "sessionId": "$sessionId",
+        "step": 3,
+        "data": {
+          "questions": "$parseNLS",
+          "intents": "$generateIntents",
+          "recipeStubs": "$generateRecipeStubs",
+          "suggestions": "$generateSuggestions"
+        }
+      },
+      "dependsOn": ["generateIntents", "generateRecipeStubs", "generateSuggestions"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "step": 3,
+      "stepName": "User Questions",
+      "artifacts": {
+        "intents": "$generateIntents",
+        "recipeStubs": "$generateRecipeStubs"
+      },
+      "parsed": "$parseNLS",
+      "suggestions": "$generateSuggestions",
+      "nextStep": {
+        "step": 4,
+        "name": "Outputs & Views",
+        "prompt": "How should results be displayed? Describe the dashboards, charts, tables, or other visualizations users should see."
+      }
+    },
+    "uiConfig": {
+      "primaryView": "guide-step-complete",
+      "title": "Step 3 Complete: Questions Defined",
+      "sections": [
+        {
+          "type": "table",
+          "title": "User Questions",
+          "data": "$parseNLS.questions",
+          "columns": ["question", "category", "expectedOutput"]
+        },
+        {
+          "type": "counter",
+          "title": "Intents Generated",
+          "data": "$generateIntents.length"
+        },
+        {
+          "type": "json-preview",
+          "title": "Generated intents.json",
+          "data": "$generateIntents",
+          "collapsible": true
+        },
+        {
+          "type": "json-preview",
+          "title": "Recipe Stubs",
+          "data": "$generateRecipeStubs",
+          "collapsible": true
+        },
+        {
+          "type": "suggestions",
+          "title": "AI Suggestions",
+          "data": "$generateSuggestions"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:next-step", "label": "Continue to Step 4" },
+      { "intent": "isv:add-question", "label": "Add more questions" },
+      { "intent": "isv:back", "label": "Back to Step 2" }
+    ]
+  },
+
+  "cacheable": false
+}

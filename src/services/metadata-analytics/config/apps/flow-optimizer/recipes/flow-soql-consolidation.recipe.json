@@ -1,0 +1,33 @@
+{
+  "id": "flow-soql-consolidation",
+  "name": "SOQL Query Consolidation",
+  "description": "Find multiple Get Records queries on the same object that could be consolidated",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": []
+  },
+
+  "steps": [
+    {
+      "id": "findSoqlOpportunities",
+      "step": "flowOptimizer.soqlConsolidation",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlowsAnalyzed": "$findSoqlOpportunities.totalFlowsAnalyzed",
+      "flowsWithOpportunities": "$findSoqlOpportunities.flowsWithOpportunities",
+      "totalPotentialQuerySavings": "$findSoqlOpportunities.totalPotentialQuerySavings",
+      "findings": "$findSoqlOpportunities.findings"
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

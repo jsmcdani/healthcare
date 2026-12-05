@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IR Plan Transformation Viewer | Servient</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #0f1419;
+      color: #e6edf3;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .controls {
+      background: #161b22;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #30363d;
+    }
+
+    .control-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #8b949e;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #e6edf3;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    .metadata-panel {
+      background: #161b22;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #30363d;
+    }
+
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .metadata-item {
+      background: #0d1117;
+      padding: 12px;
+      border-radius: 6px;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .metadata-label {
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 4px;
+    }
+
+    .metadata-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #e6edf3;
+    }
+
+    .metadata-value.success {
+      color: #3fb950;
+    }
+
+    .metadata-value.warning {
+      color: #d29922;
+    }
+
+    .metadata-value.error {
+      color: #f85149;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+    }
+
+    .tab {
+      padding: 12px 24px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .tab:hover {
+      background: #1c2128;
+    }
+
+    .tab.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .stage-panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      background: #1c2128;
+      padding: 15px 20px;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .stage-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .stage-description {
+      font-size: 14px;
+      color: #8b949e;
+    }
+
+    .stage-body {
+      padding: 20px;
+    }
+
+    .code-block {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 6px;
+      padding: 15px;
+      overflow-x: auto;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .code-block pre {
+      margin: 0;
+      color: #e6edf3;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: #0d1117;
+      padding: 10px 15px;
+      border-radius: 6px;
+      border: 1px solid #21262d;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #8b949e;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #3b82f6;
+    }
+
+    .comparison-view {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .comparison-panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .comparison-header {
+      background: #1c2128;
+      padding: 12px 15px;
+      border-bottom: 1px solid #30363d;
+      font-weight: 600;
+    }
+
+    .comparison-body {
+      padding: 15px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #8b949e;
+      font-size: 16px;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 4px solid #30363d;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      background: #3a1e1e;
+      border: 1px solid #842029;
+      border-radius: 6px;
+      padding: 15px;
+      color: #f85149;
+      margin-bottom: 20px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #8b949e;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #2563eb;
+    }
+
+    .btn:disabled {
+      background: #30363d;
+      cursor: not-allowed;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.success {
+      background: #1a472a;
+      color: #3fb950;
+    }
+
+    .badge.warning {
+      background: #3d2f00;
+      color: #d29922;
+    }
+
+    .badge.error {
+      background: #3a1e1e;
+      color: #f85149;
+    }
+
+    @media (max-width: 1200px) {
+      .comparison-view {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .control-row {
+        flex-direction: column;
+      }
+
+      .tabs {
+        flex-wrap: wrap;
+      }
+
+      .tab {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+  <script src="/js/nav-header.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔍 IR Plan Transformation Viewer</h1>
+      <p class="subtitle">View all stages of the workflow-to-flow transformation pipeline with structured outputs</p>
+    </header>
+
+    <div class="controls">
+      <div class="control-row">
+        <div class="control-group">
+          <label for="orgSelect">Organization</label>
+          <select id="orgSelect">
+            <option value="">Loading organizations...</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="workflowSelect">Workflow Rule</label>
+          <select id="workflowSelect" disabled>
+            <option value="">Select a workflow...</option>
+          </select>
+        </div>
+        <div class="control-group" style="flex: 0 0 auto; min-width: auto;">
+          <label>&nbsp;</label>
+          <button class="btn" id="loadBtn" disabled>Load Transformation</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="errorContainer"></div>
+
+    <div id="metadataPanel" style="display: none;"></div>
+
+    <div id="tabsContainer" style="display: none;">
+      <div class="tabs">
+        <div class="tab active" data-tab="input">📥 Input (Workflow JSON)</div>
+        <div class="tab" data-tab="stage1">🧠 Stage 1 (IR Plan)</div>
+        <div class="tab" data-tab="stage2">✅ Stage 2 (Validation)</div>
+        <div class="tab" data-tab="stage3">📄 Stage 3 (Flow XML)</div>
+        <div class="tab" data-tab="comparison">⚖️ Comparison</div>
+      </div>
+
+      <div id="input" class="tab-content active"></div>
+      <div id="stage1" class="tab-content"></div>
+      <div id="stage2" class="tab-content"></div>
+      <div id="stage3" class="tab-content"></div>
+      <div id="comparison" class="tab-content"></div>
+    </div>
+
+    <div id="emptyState" class="empty-state">
+      <div class="empty-state-icon">📊</div>
+      <h3>No Transformation Selected</h3>
+      <p>Select an organization and workflow to view transformation stages</p>
+    </div>
+  </div>
+
+  <script src="/js/ir-plan-viewer.js"></script>
+</body>
+</html>

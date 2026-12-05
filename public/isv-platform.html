@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce App Builder - Servient</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+
+        /* Guide Panel */
+        .guide-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 160px);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            padding: 20px 30px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .steps-container {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .steps-container::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 3px;
+            background: #e2e8f0;
+            z-index: 0;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #a0aec0;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-circle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step.completed .step-circle {
+            background: #48bb78;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .step.active .step-label {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Guide Content */
+        .guide-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .step-title {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .step-description {
+            color: #718096;
+            margin-bottom: 24px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .prompt-card {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .prompt-label {
+            font-size: 12px;
+            color: #4a5568;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .prompt-text {
+            font-size: 16px;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        .example-card {
+            background: linear-gradient(135deg, #667eea08 0%, #764ba208 100%);
+            border: 1px solid #667eea30;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .example-label {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .example-text {
+            font-size: 14px;
+            color: #4a5568;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 30px;
+            border-top: 2px solid #e2e8f0;
+            background: #f7fafc;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-textarea {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            resize: none;
+            min-height: 100px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .input-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Suggestions */
+        .suggestions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-chip {
+            padding: 6px 14px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-chip:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 160px);
+        }
+
+        .preview-header {
+            padding: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .preview-header h2 {
+            font-size: 18px;
+            color: #2d3748;
+        }
+
+        .preview-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .preview-tab {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: #718096;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .preview-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .preview-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .artifact-item {
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .artifact-header {
+            padding: 12px 16px;
+            background: #edf2f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .artifact-name {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .artifact-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .artifact-status.pending {
+            background: #faf089;
+            color: #744210;
+        }
+
+        .artifact-status.generated {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .artifact-status.error {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+
+        .artifact-preview {
+            padding: 16px;
+            display: none;
+        }
+
+        .artifact-preview.expanded {
+            display: block;
+        }
+
+        .artifact-preview pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Test Panel */
+        .test-panel {
+            border-top: 2px solid #e2e8f0;
+            padding: 20px;
+        }
+
+        .test-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .test-input input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .test-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .test-result {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 14px;
+            color: #4a5568;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #718096;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Activity Log */
+        .activity-log {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #f7fafc;
+            border-left: 4px solid #cbd5e0;
+        }
+
+        .activity-item.thinking {
+            border-left-color: #667eea;
+            background: #ebf4ff;
+        }
+
+        .activity-item.prompt {
+            border-left-color: #ed8936;
+            background: #fffaf0;
+        }
+
+        .activity-item.response {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .activity-item.error {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .activity-item.info {
+            border-left-color: #4299e1;
+            background: #ebf8ff;
+        }
+
+        .activity-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .activity-detail {
+            font-size: 13px;
+            color: #4a5568;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .activity-detail code {
+            background: rgba(0,0,0,0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .activity-detail pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            overflow-x: auto;
+            margin-top: 8px;
+            max-height: 200px;
+        }
+
+        .activity-time {
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .preview-panel {
+                max-height: none;
+            }
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 550px;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #a0aec0;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #4a5568;
+        }
+
+        .modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .app-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .app-card:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .app-info h3 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            color: #2d3748;
+        }
+
+        .app-info p {
+            margin: 0;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .app-info .app-stats {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        .app-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .app-actions .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+        }
+
+        .empty-state p {
+            margin-bottom: 16px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.published {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-badge.draft {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        .status-badge.system {
+            background: #e2e8f0;
+            color: #4a5568;
+            margin-left: 8px;
+        }
+
+        .app-card.system-app {
+            border-left: 3px solid #667eea;
+        }
+
+        .extending-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .extending-banner .icon {
+            font-size: 20px;
+        }
+
+        .extending-banner .text {
+            flex: 1;
+        }
+
+        .extending-banner .text strong {
+            display: block;
+        }
+
+        .extending-banner .text span {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <h1>Salesforce App Builder</h1>
+                <p class="subtitle">Build AI-powered metadata analysis apps with natural language</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="myAppsBtn">My Apps</button>
+                <button class="btn btn-primary" id="newAppBtn" onclick="startNewApp()">+ New App</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Guide Panel -->
+            <div class="guide-panel">
+                <!-- Progress Bar -->
+                <div class="progress-bar">
+                    <div class="steps-container" id="stepsContainer">
+                        <div class="step active" data-step="1">
+                            <div class="step-circle">1</div>
+                            <span class="step-label">Domain</span>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-circle">2</div>
+                            <span class="step-label">Data</span>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-circle">3</div>
+                            <span class="step-label">Questions</span>
+                        </div>
+                        <div class="step" data-step="4">
+                            <div class="step-circle">4</div>
+                            <span class="step-label">Outputs</span>
+                        </div>
+                        <div class="step" data-step="5">
+                            <div class="step-circle">5</div>
+                            <span class="step-label">Deploy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guide Content -->
+                <div class="guide-content" id="guideContent">
+                    <h2 class="step-title">Step 1: Define Your Domain</h2>
+                    <p class="step-description">
+                        Describe your app's domain and what it will help users do. Include the industry,
+                        target users, and main problems it solves.
+                    </p>
+
+                    <div class="prompt-card">
+                        <div class="prompt-label">Your Task</div>
+                        <p class="prompt-text">
+                            Describe your domain and what this app will help users do.
+                        </p>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-label">Example</div>
+                        <p class="example-text">
+                            Healthcare compliance for clinical trials - helps compliance officers ensure
+                            trial protocols are followed, track patient consent, and identify regulatory gaps.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <textarea
+                            class="input-textarea"
+                            id="nlsInput"
+                            placeholder="Describe your app's domain..."
+                        ></textarea>
+                        <div class="input-actions">
+                            <button class="btn btn-secondary" id="backBtn" disabled>Back</button>
+                            <button class="btn btn-primary" id="nextBtn">Next</button>
+                        </div>
+                    </div>
+                    <div class="suggestions" id="suggestions">
+                        <span class="suggestion-chip">Healthcare compliance</span>
+                        <span class="suggestion-chip">Sales analytics</span>
+                        <span class="suggestion-chip">Customer support</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <h2>Generated Artifacts</h2>
+                    <div class="preview-tabs">
+                        <button class="preview-tab active" data-tab="artifacts">Artifacts</button>
+                        <button class="preview-tab" data-tab="activity">Activity</button>
+                        <button class="preview-tab" data-tab="test">Test</button>
+                    </div>
+                </div>
+
+                <div class="preview-content" id="artifactsTab">
+                    <div class="artifact-item" id="motifArtifact">
+                        <div class="artifact-header" onclick="toggleArtifact('motif')">
+                            <span class="artifact-name">motif.json</span>
+                            <span class="artifact-status pending">Pending</span>
+                        </div>
+                        <div class="artifact-preview" id="motifPreview">
+                            <pre>// App definition will appear here after Step 1</pre>
+                        </div>
+                    </div>
+
+                    <div class="artifact-item" id="dataMappingArtifact">
+                        <div class="artifact-header" onclick="toggleArtifact('dataMapping')">
+                            <span class="artifact-name">dataMapping.json</span>
+                            <span class="artifact-status pending">Pending</span>
+                        </div>
+                        <div class="artifact-preview" id="dataMappingPreview">
+                            <pre>// Data mapping will appear here after Step 2</pre>
+                        </div>
+                    </div>
+
+                    <div class="artifact-item" id="intentsArtifact">
+                        <div class="artifact-header" onclick="toggleArtifact('intents')">
+                            <span class="artifact-name">intents.json</span>
+                            <span class="artifact-status pending">Pending</span>
+                        </div>
+                        <div class="artifact-preview" id="intentsPreview">
+                            <pre>// Intents will appear here after Step 3</pre>
+                        </div>
+                    </div>
+
+                    <div class="artifact-item" id="recipesArtifact">
+                        <div class="artifact-header" onclick="toggleArtifact('recipes')">
+                            <span class="artifact-name">recipes/</span>
+                            <span class="artifact-status pending">Pending</span>
+                        </div>
+                        <div class="artifact-preview" id="recipesPreview">
+                            <pre>// Recipes will appear here after Step 3 & 4</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-content" id="activityTab" style="display: none;">
+                    <div class="activity-log" id="activityLog">
+                        <div class="activity-item info">
+                            <div class="activity-icon">🚀</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Ready</div>
+                                <div class="activity-detail">Click "+ New App" to start building. The AI agent will read existing code patterns and generate your app.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-content" id="testTab" style="display: none;">
+                    <div class="test-panel">
+                        <p style="margin-bottom: 16px; color: #718096; font-size: 14px;">
+                            Test your app by entering a query below:
+                        </p>
+                        <div class="test-input">
+                            <input type="text" id="testQuery" placeholder="e.g., Show me compliance gaps">
+                            <button class="btn btn-primary" id="runTestBtn">Test</button>
+                        </div>
+                        <div class="test-result" id="testResult">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">🧪</div>
+                                <p>Enter a query to test your app</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const state = {
+            sessionId: null,
+            currentStep: 1,
+            totalSteps: 5,
+            inputs: {},
+            artifacts: {},
+            suggestions: {},
+            ws: null, // WebSocket connection
+            wsReconnectAttempts: 0,
+            myApps: [], // List of user's apps for My Apps modal
+            extendingFrom: null // Set when extending an existing app
+        };
+
+        // Step definitions - Building metadata analysis apps on Servient platform
+        // Broad metadata capabilities + customization of existing apps
+        const stepDefinitions = [
+            {
+                id: 1,
+                name: 'domain',
+                title: 'Step 1: Define Your App',
+                description: 'Describe your app - what it does and who it helps. The AI agent will read existing patterns and generate a complete app definition.',
+                prompt: 'Describe your Salesforce metadata analysis app and what problems it solves.',
+                example: 'Field impact analyzer - helps admins understand field dependencies before making changes, showing all flows, apex, validation rules, and reports that reference a field.',
+                suggestions: ['Security analysis', 'Impact analysis', 'Compliance monitoring', 'Technical debt', 'Change management', 'Permission audit']
+            },
+            {
+                id: 2,
+                name: 'data',
+                title: 'Step 2: Salesforce Metadata',
+                description: 'What metadata will your app analyze? Available: Objects, Fields, Profiles, Permission Sets, Users, Flows, Apex Classes/Triggers, Validation Rules, Reports, Dashboards, Layouts, and more.',
+                prompt: 'What Salesforce metadata will this app analyze?',
+                example: 'Custom Fields, Formula Fields, Flows, Apex Classes, Validation Rules, Reports',
+                suggestions: ['Profiles & Permission Sets', 'Fields & Formulas', 'Flows & Process Builders', 'Apex Classes & Triggers', 'Validation Rules', 'Reports & Dashboards', 'Users & Assignments']
+            },
+            {
+                id: 3,
+                name: 'questions',
+                title: 'Step 3: User Questions',
+                description: 'What questions should users ask? Think about discovery, analysis, and action. These become natural language commands.',
+                prompt: 'What questions should users be able to ask?',
+                example: 'What references this field?\nShow impact if I delete this object\nWhich users can edit Account.Revenue?\nFind unused automation\nCompare permissions between profiles',
+                suggestions: ['What references...', 'Show impact of...', 'Who can access...', 'Find unused...', 'Compare...', 'Analyze...']
+            },
+            {
+                id: 4,
+                name: 'outputs',
+                title: 'Step 4: Outputs & Views',
+                description: 'How should results be displayed? Tables, graphs, matrices, dashboards, or actionable recommendations.',
+                prompt: 'What should users see as results?',
+                example: 'Dependency graph showing all references\nImpact assessment with risk levels\nPermission comparison matrix\nActionable cleanup recommendations',
+                suggestions: ['Dependency graph', 'Impact matrix', 'Comparison table', 'Risk dashboard', 'Action list', 'Visual diagram']
+            },
+            {
+                id: 5,
+                name: 'validate',
+                title: 'Step 5: Validate & Deploy',
+                description: 'Test your app with real queries, validate the generated artifacts, and deploy to the platform.',
+                prompt: 'Review your app and test it before deploying.',
+                example: null,
+                suggestions: ['Run validation', 'Test query', 'Deploy to platform']
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing ISV Platform...');
+            try {
+                initializeUI();
+                attachEventListeners();
+                console.log('ISV Platform initialized successfully');
+            } catch (error) {
+                console.error('Failed to initialize:', error);
+            }
+        });
+
+        function initializeUI() {
+            console.log('Initializing UI...');
+            try {
+                updateStepUI();
+                updateArtifactsUI();
+            } catch (error) {
+                console.error('Error in initializeUI:', error);
+            }
+        }
+
+        function attachEventListeners() {
+            console.log('Attaching event listeners...');
+
+            // New App button
+            const newAppBtn = document.getElementById('newAppBtn');
+            if (newAppBtn) {
+                newAppBtn.addEventListener('click', () => {
+                    console.log('New App button clicked');
+                    startNewApp();
+                });
+                console.log('New App button listener attached');
+            } else {
+                console.error('New App button not found!');
+            }
+
+            // My Apps button
+            document.getElementById('myAppsBtn').addEventListener('click', showMyApps);
+
+            // Next/Back buttons
+            document.getElementById('nextBtn').addEventListener('click', handleNext);
+            document.getElementById('backBtn').addEventListener('click', handleBack);
+
+            // Preview tabs
+            document.querySelectorAll('.preview-tab').forEach(tab => {
+                tab.addEventListener('click', (e) => switchTab(e.target.dataset.tab));
+            });
+
+            // Suggestion chips
+            document.querySelectorAll('.suggestion-chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    document.getElementById('nlsInput').value += (
+                        document.getElementById('nlsInput').value ? '\n' : ''
+                    ) + e.target.textContent;
+                });
+            });
+
+            // Test button
+            document.getElementById('runTestBtn').addEventListener('click', runTest);
+
+            // Enter key in test input
+            document.getElementById('testQuery').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') runTest();
+            });
+        }
+
+        // ============================================================
+        // WebSocket for Real-Time Activity Streaming
+        // ============================================================
+
+        function connectWebSocket(sessionId) {
+            if (state.ws) {
+                state.ws.close();
+            }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/api/isv/guide/${sessionId}/activity`;
+
+            console.log('Connecting WebSocket:', wsUrl);
+            logActivity('info', 'Connecting', `WebSocket: ${wsUrl}`);
+
+            try {
+                state.ws = new WebSocket(wsUrl);
+
+                state.ws.onopen = () => {
+                    console.log('WebSocket connected');
+                    logActivity('success', 'Connected', 'Real-time activity stream active');
+                    state.wsReconnectAttempts = 0;
+                };
+
+                state.ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        handleWebSocketMessage(data);
+                    } catch (e) {
+                        console.warn('Invalid WebSocket message:', event.data);
+                    }
+                };
+
+                state.ws.onclose = () => {
+                    console.log('WebSocket closed');
+                    // Auto-reconnect if session is still active
+                    if (state.sessionId && state.wsReconnectAttempts < 3) {
+                        state.wsReconnectAttempts++;
+                        setTimeout(() => connectWebSocket(sessionId), 2000);
+                    }
+                };
+
+                state.ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    logActivity('error', 'WebSocket Error', 'Connection issue - will retry');
+                };
+            } catch (error) {
+                console.error('Failed to create WebSocket:', error);
+            }
+        }
+
+        function handleWebSocketMessage(data) {
+            // Handle activity messages from Claude Agent
+            if (data.type === 'activity') {
+                logActivity(data.type, data.title, data.detail, data.data);
+            } else {
+                // Map standard types
+                const typeMap = {
+                    'thinking': 'thinking',
+                    'prompt': 'prompt',
+                    'response': 'response',
+                    'success': 'success',
+                    'error': 'error',
+                    'info': 'info'
+                };
+                const type = typeMap[data.type] || 'info';
+                logActivity(type, data.title || data.type, data.detail || data.message, data.data);
+            }
+        }
+
+        function disconnectWebSocket() {
+            if (state.ws) {
+                state.ws.close();
+                state.ws = null;
+            }
+        }
+
+        async function startNewApp() {
+            console.log('startNewApp() called');
+            clearActivityLog();
+            logActivity('info', 'Starting New App', 'Initializing app builder session...');
+
+            // Disconnect any existing WebSocket
+            disconnectWebSocket();
+
+            try {
+                logActivity('prompt', 'API Request', `POST /api/isv/guide/start`);
+
+                const response = await fetch('/api/isv/guide/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-org-id': getOrgId(),
+                        'x-user-id': getUserId()
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    state.sessionId = data.sessionId;
+                    state.currentStep = 1;
+                    state.inputs = {};
+                    state.artifacts = {};
+
+                    if (data.currentStep) {
+                        state.stepInfo = data.currentStep;
+                    }
+
+                    logActivity('success', 'Session Created', `Session ID: <code>${data.sessionId}</code>`);
+                    logActivity('info', 'Claude Agent Ready', 'AI agent with tool calling enabled for code generation');
+                    logActivity('info', 'Step 1: ' + data.currentStep.title, data.currentStep.prompt);
+
+                    // WebSocket disabled for now - not needed
+                    // connectWebSocket(data.sessionId);
+
+                    updateStepUI();
+                    updateArtifactsUI();
+                    document.getElementById('nlsInput').value = '';
+                    switchTab('activity');
+                } else {
+                    logActivity('error', 'Failed to Start', data.error);
+                    showError(data.error);
+                }
+            } catch (error) {
+                logActivity('error', 'Error', error.message);
+                showError('Failed to start guide: ' + error.message);
+            }
+        }
+
+        async function handleNext() {
+            // Ensure session exists
+            if (!state.sessionId) {
+                alert('Please click "New App" to start a new app first.');
+                return;
+            }
+
+            const input = document.getElementById('nlsInput').value.trim();
+
+            if (!input && state.currentStep < 5) {
+                alert('Please enter a description for this step.');
+                return;
+            }
+
+            if (state.currentStep === 5) {
+                await deployApp();
+                return;
+            }
+
+            const stepName = stepDefinitions[state.currentStep - 1].name;
+            logActivity('thinking', `Processing Step ${state.currentStep}: ${stepName}`, `Input: "${input.substring(0, 100)}${input.length > 100 ? '...' : ''}"`);
+
+            try {
+                logActivity('prompt', 'Sending to AI', `Generating artifacts for ${stepName}...\n\nYour input will be processed by the LLM to generate structured JSON.`);
+
+                const response = await fetch(`/api/isv/guide/${state.sessionId}/step`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-org-id': getOrgId(),
+                        'x-user-id': getUserId()
+                    },
+                    body: JSON.stringify({ input })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Log what was generated
+                    if (data.artifacts) {
+                        Object.keys(data.artifacts).forEach(key => {
+                            state.artifacts[key] = data.artifacts[key];
+                            logActivity('response', `Generated: ${key}`, `AI created ${key} artifact`, data.artifacts[key]);
+                        });
+                    }
+
+                    // Log suggestions if any
+                    if (data.suggestions && (Array.isArray(data.suggestions) ? data.suggestions.length > 0 : Object.keys(data.suggestions).length > 0)) {
+                        logActivity('info', 'AI Suggestions', 'The AI has suggestions for improving your app', data.suggestions);
+                    }
+
+                    // Advance to next step
+                    const nextResponse = await fetch(`/api/isv/guide/${state.sessionId}/next`, {
+                        method: 'POST',
+                        headers: {
+                            'x-org-id': getOrgId(),
+                            'x-user-id': getUserId()
+                        }
+                    });
+
+                    const nextData = await nextResponse.json();
+
+                    if (nextData.success) {
+                        state.currentStep = nextData.stepNumber;
+                        state.stepInfo = nextData.currentStep;
+
+                        logActivity('success', `Step ${state.currentStep - 1} Complete`, `Moving to Step ${state.currentStep}: ${nextData.currentStep.title}`);
+                        logActivity('info', nextData.currentStep.title, nextData.currentStep.prompt);
+
+                        updateStepUI();
+                        updateArtifactsUI();
+                        document.getElementById('nlsInput').value = '';
+                    }
+                } else {
+                    logActivity('error', 'Step Failed', data.error);
+                    showError(data.error);
+                }
+            } catch (error) {
+                logActivity('error', 'Error', error.message);
+                showError('Failed to process step: ' + error.message);
+            }
+        }
+
+        async function handleBack() {
+            if (state.currentStep <= 1) return;
+            if (!state.sessionId) return;
+
+            try {
+                const response = await fetch(`/api/isv/guide/${state.sessionId}/previous`, {
+                    method: 'POST',
+                    headers: {
+                        'x-org-id': getOrgId(),
+                        'x-user-id': getUserId()
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    state.currentStep = data.stepNumber;
+                    state.stepInfo = data.currentStep;
+                    updateStepUI();
+                }
+            } catch (error) {
+                showError('Failed to go back: ' + error.message);
+            }
+        }
+
+        async function deployApp() {
+            try {
+                showLoading('Validating and deploying...');
+
+                // Validate first
+                const validateResponse = await fetch(`/api/isv/guide/${state.sessionId}/validate`, {
+                    method: 'POST',
+                    headers: {
+                        'x-org-id': getOrgId(),
+                        'x-user-id': getUserId()
+                    }
+                });
+
+                const validateData = await validateResponse.json();
+
+                if (!validateData.validation?.passed) {
+                    const errors = validateData.validation?.errors?.map(e => e.message).join('\n') || 'Validation failed';
+                    showError('Validation failed:\n' + errors);
+                    hideLoading();
+                    return;
+                }
+
+                // Deploy
+                const deployResponse = await fetch(`/api/isv/guide/${state.sessionId}/deploy`, {
+                    method: 'POST',
+                    headers: {
+                        'x-org-id': getOrgId(),
+                        'x-user-id': getUserId()
+                    }
+                });
+
+                const deployData = await deployResponse.json();
+                hideLoading();
+
+                if (deployData.success) {
+                    alert(`App deployed successfully!\n\nApp ID: ${deployData.deployment.appId}\nVersion: ${deployData.deployment.version}`);
+                } else {
+                    showError(deployData.error);
+                }
+            } catch (error) {
+                showError('Failed to deploy: ' + error.message);
+            }
+        }
+
+        async function runTest() {
+            const query = document.getElementById('testQuery').value.trim();
+            if (!query) return;
+
+            if (!state.sessionId) {
+                showError('Please start or continue a guide session first');
+                return;
+            }
+
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>Testing...</div>';
+
+            try {
+                const response = await fetch(`/api/isv/guide/${state.sessionId}/test`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-org-id': getOrgId(),
+                        'x-user-id': getUserId()
+                    },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.result?.success) {
+                    const confidence = data.result.matchedIntent?.confidence;
+                    const confidencePercent = confidence ? (confidence * 100).toFixed(0) : 'N/A';
+                    resultDiv.innerHTML = `
+                        <div style="color: #276749; margin-bottom: 8px;">✓ Intent matched: ${data.result.matchedIntent?.id || 'N/A'}</div>
+                        <div style="color: #718096; margin-bottom: 8px;">Confidence: ${confidencePercent}%</div>
+                        <div style="color: #718096;">Recipe: ${data.result.recipe || 'N/A'}</div>
+                        <pre style="margin-top: 12px; background: #edf2f7; padding: 12px; border-radius: 6px; font-size: 12px; overflow: auto; max-height: 300px;">${JSON.stringify(data.result.result, null, 2)}</pre>
+                    `;
+                } else {
+                    const errorMsg = data.result?.error || data.error || 'No match found';
+                    const suggestions = data.result?.suggestions || [];
+                    resultDiv.innerHTML = `
+                        <div style="color: #9b2c2c;">✗ ${errorMsg}</div>
+                        ${suggestions.length > 0 ? `
+                            <div style="margin-top: 12px; color: #718096;">Try these:</div>
+                            <ul style="margin-left: 20px; color: #4a5568;">
+                                ${suggestions.map(s => `<li>${s.command || s}: ${s.description || ''}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div style="color: #9b2c2c;">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function showMyApps() {
+            try {
+                logActivity('info', 'Loading Apps', 'Fetching your apps...');
+
+                const response = await fetch(`/api/isv/apps?userId=${getUserId()}`, {
+                    headers: {
+                        'x-user-id': getUserId(),
+                        'x-org-id': getOrgId()
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    state.myApps = data.apps || [];
+                    renderMyAppsModal();
+                } else {
+                    logActivity('error', 'Load Failed', data.error || 'Failed to load apps');
+                }
+            } catch (error) {
+                console.error('Error loading apps:', error);
+                logActivity('error', 'Load Failed', error.message);
+            }
+        }
+
+        function renderMyAppsModal() {
+            // Remove existing modal if any
+            const existing = document.querySelector('.modal-overlay');
+            if (existing) existing.remove();
+
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.onclick = (e) => {
+                if (e.target === modal) closeMyAppsModal();
+            };
+
+            // Separate system apps and user apps
+            const systemApps = state.myApps.filter(a => a.isSystem);
+            const userApps = state.myApps.filter(a => !a.isSystem);
+
+            const renderAppCard = (app) => {
+                const intentsCount = app.intents?.intents?.length || 0;
+                const recipesCount = Array.isArray(app.recipes) ? app.recipes.length : (app.recipes?.length || 0);
+                return `
+                    <div class="app-card ${app.isSystem ? 'system-app' : ''}">
+                        <div class="app-info">
+                            <h3>${app.name || app.appId}${app.isSystem ? ' <span class="status-badge system">System</span>' : ''}</h3>
+                            <p>
+                                <span class="status-badge ${app.status || 'draft'}">${app.status || 'draft'}</span>
+                                v${app.version || '1.0.0'}
+                            </p>
+                            <div class="app-stats">
+                                ${intentsCount} intents • ${recipesCount} recipes
+                            </div>
+                        </div>
+                        <div class="app-actions">
+                            <button class="btn btn-primary" onclick="extendApp('${app.appId}')">Extend</button>
+                            <button class="btn btn-secondary" onclick="viewApp('${app.appId}')">View</button>
+                        </div>
+                    </div>
+                `;
+            };
+
+            let appsHtml = '';
+            if (state.myApps.length === 0) {
+                appsHtml = `<div class="empty-state">
+                     <p>No apps found.</p>
+                     <button class="btn btn-primary" onclick="closeMyAppsModal(); startNewApp();">+ New App</button>
+                   </div>`;
+            } else {
+                if (systemApps.length > 0) {
+                    appsHtml += `<h4 style="margin: 0 0 12px 0; color: #4a5568; font-size: 13px; text-transform: uppercase;">System Apps</h4>`;
+                    appsHtml += systemApps.map(renderAppCard).join('');
+                }
+                if (userApps.length > 0) {
+                    appsHtml += `<h4 style="margin: 16px 0 12px 0; color: #4a5568; font-size: 13px; text-transform: uppercase;">My Apps</h4>`;
+                    appsHtml += userApps.map(renderAppCard).join('');
+                }
+            }
+
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>My Apps</h2>
+                        <button class="modal-close" onclick="closeMyAppsModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        ${appsHtml}
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function closeMyAppsModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) modal.remove();
+        }
+
+        async function extendApp(appId) {
+            closeMyAppsModal();
+            clearActivityLog();
+            logActivity('info', 'Extending App', `Loading ${appId}...`);
+
+            // Disconnect any existing WebSocket
+            disconnectWebSocket();
+
+            try {
+                const response = await fetch(`/api/isv/guide/start-extend/${appId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-user-id': getUserId(),
+                        'x-org-id': getOrgId()
+                    },
+                    body: JSON.stringify({ startStep: 3 })
+                });
+
+                const data = await response.json();
+                console.log('Extend session response:', data);
+
+                if (data.success) {
+                    state.sessionId = data.sessionId;
+                    state.currentStep = data.currentStep.id;
+                    state.extendingFrom = data.extendingFrom;
+                    stepDefinitions = stepDefinitions || [];
+
+                    logActivity('success', 'Extension Session Started',
+                        `Extending "${data.extendingFrom.name}" v${data.extendingFrom.version}`);
+                    logActivity('info', 'Existing Content',
+                        `${data.existingArtifacts.intentsCount} intents, ${data.existingArtifacts.recipesCount} recipes loaded`);
+
+                    // Show extending banner in step content
+                    showExtendingBanner(data.extendingFrom);
+
+                    updateStepUI();
+                    updateArtifactsUI();
+                    switchTab('activity');
+
+                    // WebSocket disabled for now
+                    // connectWebSocket(data.sessionId);
+                } else {
+                    logActivity('error', 'Failed to Start Extension', data.error);
+                }
+            } catch (error) {
+                console.error('Error starting extend session:', error);
+                logActivity('error', 'Extension Failed', error.message);
+            }
+        }
+
+        function showExtendingBanner(extendingFrom) {
+            const stepContent = document.querySelector('.step-content');
+            if (!stepContent) return;
+
+            // Remove existing banner
+            const existingBanner = stepContent.querySelector('.extending-banner');
+            if (existingBanner) existingBanner.remove();
+
+            const banner = document.createElement('div');
+            banner.className = 'extending-banner';
+            banner.innerHTML = `
+                <div class="icon">+</div>
+                <div class="text">
+                    <strong>Extending: ${extendingFrom.name}</strong>
+                    <span>Adding new features to v${extendingFrom.version}</span>
+                </div>
+            `;
+
+            stepContent.insertBefore(banner, stepContent.firstChild);
+        }
+
+        async function viewApp(appId) {
+            // TODO: Implement view app details
+            alert(`View app: ${appId}\n\nThis feature will show app details and allow you to test queries.`);
+        }
+
+        function updateStepUI() {
+            const stepDef = stepDefinitions[state.currentStep - 1];
+
+            // Update progress bar
+            document.querySelectorAll('.step').forEach((el, index) => {
+                el.classList.remove('active', 'completed');
+                if (index + 1 === state.currentStep) {
+                    el.classList.add('active');
+                } else if (index + 1 < state.currentStep) {
+                    el.classList.add('completed');
+                }
+            });
+
+            // Update content
+            document.querySelector('.step-title').textContent = stepDef.title;
+            document.querySelector('.step-description').textContent = stepDef.description;
+            document.querySelector('.prompt-text').textContent = stepDef.prompt;
+
+            if (stepDef.example) {
+                document.querySelector('.example-card').style.display = 'block';
+                document.querySelector('.example-text').textContent = stepDef.example;
+            } else {
+                document.querySelector('.example-card').style.display = 'none';
+            }
+
+            // Update suggestions
+            const suggestionsDiv = document.getElementById('suggestions');
+            suggestionsDiv.innerHTML = stepDef.suggestions.map(s =>
+                `<span class="suggestion-chip">${s}</span>`
+            ).join('');
+
+            // Reattach event listeners
+            document.querySelectorAll('.suggestion-chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    const input = document.getElementById('nlsInput');
+                    input.value += (input.value ? '\n' : '') + e.target.textContent;
+                });
+            });
+
+            // Update buttons
+            document.getElementById('backBtn').disabled = state.currentStep <= 1;
+            document.getElementById('nextBtn').textContent = state.currentStep === 5 ? 'Deploy' : 'Next';
+
+            // Update input placeholder
+            document.getElementById('nlsInput').placeholder = stepDef.prompt;
+        }
+
+        function updateArtifactsUI() {
+            // Update artifact statuses based on state.artifacts
+            const artifactConfig = [
+                { id: 'motif', key: 'motif', step: 1, label: 'motif.json' },
+                { id: 'dataMapping', key: 'dataMapping', step: 2, label: 'dataMapping.json' },
+                { id: 'intents', key: 'intents', step: 3, label: 'intents.json' },
+                { id: 'recipes', key: 'recipes', step: 3, label: 'recipes/' }
+            ];
+
+            artifactConfig.forEach(({ id, key, step, label }) => {
+                const artifactEl = document.getElementById(`${id}Artifact`);
+                if (!artifactEl) return;
+
+                const statusEl = artifactEl.querySelector('.artifact-status');
+                const previewEl = document.getElementById(`${id}Preview`);
+                const preEl = previewEl?.querySelector('pre');
+
+                const artifactData = state.artifacts[key];
+                const hasData = artifactData && (
+                    Array.isArray(artifactData) ? artifactData.length > 0 : Object.keys(artifactData).length > 0
+                );
+
+                if (hasData) {
+                    statusEl.textContent = 'Generated';
+                    statusEl.className = 'artifact-status generated';
+                    if (preEl) {
+                        preEl.textContent = JSON.stringify(artifactData, null, 2);
+                    }
+                    // Auto-expand to show generated content
+                    previewEl?.classList.add('expanded');
+                } else if (state.currentStep > step) {
+                    statusEl.textContent = 'Skipped';
+                    statusEl.className = 'artifact-status pending';
+                } else if (state.currentStep === step) {
+                    statusEl.textContent = 'In Progress';
+                    statusEl.className = 'artifact-status pending';
+                } else {
+                    statusEl.textContent = 'Pending';
+                    statusEl.className = 'artifact-status pending';
+                }
+            });
+
+            // Log current artifacts for debugging
+            console.log('Current artifacts:', Object.keys(state.artifacts));
+        }
+
+        function toggleArtifact(id) {
+            const preview = document.getElementById(`${id}Preview`);
+            preview.classList.toggle('expanded');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+            document.getElementById('artifactsTab').style.display = tab === 'artifacts' ? 'block' : 'none';
+            document.getElementById('activityTab').style.display = tab === 'activity' ? 'block' : 'none';
+            document.getElementById('testTab').style.display = tab === 'test' ? 'block' : 'none';
+        }
+
+        // Activity logging
+        function logActivity(type, title, detail, showJson = null) {
+            const icons = {
+                thinking: '🤔',
+                prompt: '📤',
+                response: '📥',
+                error: '❌',
+                info: 'ℹ️',
+                success: '✅'
+            };
+
+            const log = document.getElementById('activityLog');
+            const item = document.createElement('div');
+            item.className = `activity-item ${type}`;
+
+            let detailHtml = detail;
+            if (showJson) {
+                detailHtml += `<pre>${JSON.stringify(showJson, null, 2).substring(0, 1000)}${JSON.stringify(showJson).length > 1000 ? '...' : ''}</pre>`;
+            }
+
+            item.innerHTML = `
+                <div class="activity-icon">${icons[type] || '📌'}</div>
+                <div class="activity-content">
+                    <div class="activity-title">${title}</div>
+                    <div class="activity-detail">${detailHtml}</div>
+                    <div class="activity-time">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+
+            log.appendChild(item);
+            log.scrollTop = log.scrollHeight;
+
+            // Auto-switch to activity tab when something interesting happens
+            if (type === 'thinking' || type === 'prompt') {
+                switchTab('activity');
+            }
+        }
+
+        function clearActivityLog() {
+            document.getElementById('activityLog').innerHTML = '';
+        }
+
+        function showLoading(message) {
+            // Could show a loading overlay
+            console.log('Loading:', message);
+        }
+
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+
+        function getUserId() {
+            // Get user ID from session or generate one
+            return localStorage.getItem('servient_user_id') || (() => {
+                const id = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('servient_user_id', id);
+                return id;
+            })();
+        }
+
+        function getOrgId() {
+            // Get org ID from session or use default
+            return localStorage.getItem('servient_org_id') || 'test-org';
+        }
+
+        function hideLoading() {
+            // Hide loading overlay if implemented
+            console.log('Loading complete');
+        }
+    </script>
+</body>
+</html>

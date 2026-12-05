@@ -1,0 +1,97 @@
+{
+  "appId": "labels",
+  "version": "1.0.0",
+
+  "intents": [
+    {
+      "id": "label:summary",
+      "description": "Summary of label mismatches with analysis",
+      "triggers": ["/summary", "/overview", "/mismatches"],
+      "patterns": [
+        { "regex": "(?:show|get|find).*label.*mismatch", "weight": 0.95 },
+        { "regex": "(?:label|naming).*(?:summary|overview|issues?)", "weight": 0.9 },
+        { "regex": "(?:fields?|labels?).*(?:don't|dont|do\\s+not)\\s+match", "weight": 0.9 }
+      ],
+      "recipe": "label-mismatch",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "label:worst",
+      "description": "Worst label mismatches by severity",
+      "triggers": ["/worst", "/critical", "/severe"],
+      "patterns": [
+        { "regex": "(?:worst|most\\s+severe|critical).*(?:mismatch|naming)", "weight": 0.95 },
+        { "regex": "(?:biggest|largest).*(?:mismatch|discrepanc)", "weight": 0.9 }
+      ],
+      "recipe": "label-mismatch",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "label:by-object",
+      "description": "Mismatches grouped by object",
+      "triggers": ["/by-object", "/objects"],
+      "patterns": [
+        { "regex": "(?:mismatch|label).*(?:by|per|group).*object", "weight": 0.95 },
+        { "regex": "(?:which|what)\\s+objects?.*(?:mismatch|naming)", "weight": 0.9 },
+        { "regex": "objects?.*(?:most|many).*mismatch", "weight": 0.85 }
+      ],
+      "recipe": "label-mismatch",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "label:object-detail",
+      "description": "Mismatches for a specific object",
+      "triggers": ["/object"],
+      "patterns": [
+        { "regex": "(?:mismatch|label).*(?:on|for|in)\\s+(\\w+)", "weight": 0.9, "groups": { "object": 1 } },
+        { "regex": "(\\w+)\\s+(?:mismatch|label\\s+issue)", "weight": 0.85, "groups": { "object": 1 } }
+      ],
+      "recipe": "label-mismatch",
+      "confidenceThreshold": 0.8,
+      "entities": {
+        "object": { "type": "string", "required": true, "extractFrom": "pattern" }
+      }
+    },
+    {
+      "id": "label:impact",
+      "description": "Impact analysis for fields with label mismatches",
+      "triggers": ["/impact", "/analyze"],
+      "patterns": [
+        { "regex": "impact.*(?:label|mismatch|naming)", "weight": 0.95 },
+        { "regex": "analyze.*(?:label|naming).*(?:issue|problem)", "weight": 0.9 }
+      ],
+      "recipe": "impact-analysis",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "label:field-detail",
+      "description": "Details about a specific field's label vs name",
+      "triggers": ["/field"],
+      "patterns": [
+        { "regex": "(?:show|tell).*about.*field\\s+(.+)", "weight": 0.9, "groups": { "field": 1 } },
+        { "regex": "(?:details|info).*(?:for|on)\\s+(.+)", "weight": 0.85, "groups": { "field": 1 } }
+      ],
+      "recipe": "field-inventory",
+      "confidenceThreshold": 0.8,
+      "entities": {
+        "field": { "type": "string", "required": true, "extractFrom": "pattern" }
+      }
+    },
+    {
+      "id": "label:help",
+      "description": "Available commands in Labels app",
+      "triggers": ["/help", "/commands", "/?"],
+      "patterns": [
+        { "regex": "(?:what|show|list).*(?:can\\s+you\\s+do|commands?|help)", "weight": 0.9 },
+        { "regex": "help", "weight": 0.8 }
+      ],
+      "recipe": "show-help",
+      "confidenceThreshold": 0.8
+    }
+  ],
+
+  "fallback": {
+    "message": "I specialize in finding label mismatches and naming inconsistencies. Try commands like /summary, /worst, /by-object, or /object Lead. Type /help for all available commands.",
+    "suggestions": ["/summary", "/worst", "/by-object", "/help"]
+  }
+}

@@ -1,0 +1,294 @@
+Absolutely. Below is a field-tested playbook you can drop straight into your template system. It covers (1) best-practice conversion of a single Workflow Rule (WFR) to Flow, and (2) object-level consolidation of many WFRs into one (or a few) Flows. I’m writing it in your preferred “macro-style, text prompts” format with deterministic steps you can chain in your orchestrator (system → plan → tasks). Use or trim as needed.
+
+---
+
+# 1) Practitioner Guide — Map Workflow Rules → Flow
+
+### A. Ground rules (Salesforce-safe)
+
+* **One primary record-triggered Flow per object per context**
+
+  * *Before-save* (fast path): purely same-record field updates.
+  * *After-save* (full path): emails, tasks, related-record DML, callouts, subflows, platform events.
+* **Use entry criteria over formula-true** where possible (fewer runtime evals, clearer debug).
+* **Prefer Scheduled Paths** for time-based actions; avoid Pause unless needed.
+* **Turn off recursion** unless you intentionally mimic “Re-evaluate Workflow Rules after Field Change”.
+* **Name for audit**: `OBJ_RT_Before_vNN` and `OBJ_RT_After_vNN`. Decisions named `DEC_<Purpose>`, scheduled paths `SCH_<Offset>_<Purpose>`, etc.
+* **One decision per concern**: translate WFR criteria into *one Decision node outcome*; keep outcomes mutually exclusive where possible.
+
+### B. Element-by-element mapping matrix
+
+| Workflow Rule element                           | Flow equivalent                                                                                     | Notes / gotchas                                                                                                                                 |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Evaluation criteria: created, created\&edited   | Flow trigger: “A record is created / created or updated”                                            | If WFR was “created and any edit to subsequently meet criteria”, map to **created or updated** with **entry condition** mirroring WFR criteria. |
+| Rule Criteria (Field/Formula)                   | Entry Conditions + Decision outcome                                                                 | Put the *broad* criteria in entry; put the *specific* test in Decision if multiple actions split.                                               |
+| Field Update (same record)                      | **Before-save**: Assignment                                                                         | Fast path; massive CPU savings.                                                                                                                 |
+| Field Update (cross-object)                     | **After-save**: Get + Update Records                                                                | Requires DML; not allowed in before-save.                                                                                                       |
+| Email Alert                                     | After-save: **Action: Email Alert** (re-use same WorkflowAlert) or **Send Email**                   | Prefer referencing existing Email Alert (preserves templates, headers).                                                                         |
+| Task creation                                   | After-save: Create Records (Task)                                                                   | Mirror WFR owner/relatedTo logic.                                                                                                               |
+| Outbound Message                                | After-save: **Flow HTTP Callout** (Named Credential) or **Invocable Apex**                          | If legacy endpoint/signature, wrap in Invocable.                                                                                                |
+| Time-Based action queue                         | **Scheduled Path** at offsets                                                                       | 1:1 migrate every time trigger; be mindful of “re-eval” semantics (see below).                                                                  |
+| “Re-evaluate Workflow Rules after Field Change” | Either: enable **Flow recursion** + guard conditions **OR** explicitly branch to re-check decisions | Prefer *no recursion* + explicit guards unless you truly need cascades.                                                                         |
+
+### C. Decision: Before-save vs After-save (deterministic)
+
+* **All actions same-record & no emails/tasks/callouts?** → **Before-save**.
+* **Any cross-record DML, email, task, platform events, callouts, subflow?** → **After-save**.
+* **Mixed?** Split: do same-record value derivations in Before-save; do the rest in After-save. Keep both Flows’ criteria aligned.
+
+### D. Handling “Re-evaluate” semantics safely
+
+* Default to **no recursion**.
+* If original WFR depended on its own field updates triggering other rules:
+
+  * Implement **explicit stage flags** (e.g., `Automation_Stage__c`) or **“changed” checks** in Decisions.
+  * If you must enable recursion, add **entry guards** like `ISCHANGED(<field>)` outcomes and **“already processed”** boolean markers.
+
+### E. Time-based actions → Scheduled Paths
+
+* For each WFR time trigger (e.g., 7 days after CreatedDate): add a **Scheduled Path** with the same offset relative to a stable date field.
+* If the WFR was “remove from queue when criteria no longer true”, replicate with a **schedule-only path** whose criteria includes the condition at run time (scheduled path re-checks entry condition at execution).
+
+### F. Ordering & conflict control (when multiple WFR overlap)
+
+* Build a **priority matrix**: if two rules mutate the same field, define **winner** deterministically.
+* In a single Flow, order Decision outcomes top-down by priority.
+* Make mutually exclusive conditions when possible (e.g., add tie-breaker checks).
+
+### G. Fault handling & observability
+
+* Every DML/callout: **Fault path → Log Subflow** (or Platform Event) with: Object, RecordId, FlowVersion, Outcome, Error.
+* Add a lightweight **Guard Subflow** to centralize common “Eligibility” tests (record type allowed, status not Closed, etc.).
+
+---
+
+# 2) Assessment & Recommendations Model (for your discovery tool)
+
+### A. Canonical extraction (what to pull)
+
+For each WFR:
+
+* Name, Active?, Object, Evaluation Criteria
+* Criteria (field filter vs formula), referenced fields
+* Actions (immediate / time-based): type, parameters (email alert id, template id, field updates list, task fields, outbound message endpoint)
+* “Re-evaluate after update” flag
+* Any cross-object references in formulas
+
+### B. Complexity score (0–10) for migration effort
+
+* +2 if formula criteria uses cross-object references
+* +2 if uses **time-based** queue
+* +2 if **outbound message / callout**
+* +2 if **re-evaluate** enabled
+* +1 if >3 actions; +1 if actions span >1 concern (field+email+task)
+  Use this to **bucket**: *Simple (0–2)* → Before-save; *Moderate (3–5)* → After-save; *Complex (6–10)* → After-save + Subflows.
+
+### C. Recommendation rubric
+
+* **Simple**: single Before-save Flow outcome.
+* **Moderate**: one After-save Flow outcome; consider shared subflows for email/task creation.
+* **Complex**: split into **Entry Router Flow** (decisions only) → **Subflows per concern** (Email, Task, Update Related, Callout).
+* Flag “risk”: re-eval, time-based against volatile fields, conflicting field updates.
+
+---
+
+# 3) Consolidation by Object (coalescing many WFRs)
+
+### A. Target pattern
+
+* **Per object**: at most **one Before-save** and **one After-save** record-triggered Flow.
+* Inside each:
+
+  1. **Guard** (record type / state gates)
+  2. **Router Decision** with **one outcome per original WFR** (named `WFR_<OriginalName>`)
+  3. For non-trivial outcomes: **Subflow** encapsulating that rule’s actions
+  4. Shared utilities: Email subflow, Task subflow, Related-update subflow, HTTP subflow.
+
+### B. De-dup & conflict rules
+
+* Build a **field-write matrix** (rows = outcomes, cols = fields). If >1 outcome writes the same field:
+
+  * Add **priority** column; higher priority outcome sets field; lower ones check `NOT(ISCHANGED(field))` or skip.
+* Merge **identical email alerts** into one reusable subflow; parameterize template or recipient type if needed.
+* If multiple outcomes share schedule offsets, **one Scheduled Path** can branch by Decision at execution time.
+
+### C. Performance & limits
+
+* Keep **Before-save** lean (assignments only).
+* Push reusable logic into **Subflows** to keep the main diagram small.
+* Watch Scheduled Path count (limit per Flow); group by offset where possible.
+* Avoid large Decision trees with heavy formulas; prefer **entry conditions** and “precomputed” helper fields when necessary.
+
+---
+
+# 4) Minimal, Deterministic Templates (System / Plan / Task)
+
+> You can paste these directly into your prompt engine. They are macro-style, not JSON, with explicit output expectations.
+
+## 4.1 SYSTEM — “WFR→Flow Converter (Deterministic)”
+
+```
+ROLE: Salesforce Automation Migration Expert
+GOAL: Convert a single Salesforce Workflow Rule into one or more Flows following platform best practices.
+
+CONSTRAINTS:
+- Prefer Before-save for same-record field updates only.
+- Use After-save for emails, tasks, related DML, callouts, subflows, and scheduled paths.
+- No recursion unless explicitly requested; otherwise use guards.
+- Preserve functional equivalence of timing and criteria.
+- Output MUST be in two parts:
+  (A) DESIGN_SPEC: human-readable, step-by-step build plan
+  (B) FLOW_MODEL: canonical, machine-readable structure my codegen will turn into Flow XML
+
+ASSUME:
+- Email Alerts and Templates referenced by API names exist and are reusable.
+- Named Credentials exist for any callouts (else mark TODO).
+```
+
+## 4.2 PLAN — “Single WFR Migration Plan”
+
+```
+INPUTS:
+- WFR: {Name, Object, Active, EvalMode, CriteriaType, Criteria, ReEvalFlag, ActionsImmediate[], ActionsTimeBased[]}
+- ORG_CAPS: {AllowRecursion:false|true}
+
+STEPS:
+1) Decide Trigger Context:
+   - If all actions are same-record field updates -> BEFORE_SAVE
+   - Else -> AFTER_SAVE
+2) Define ENTRY_CONDITIONS exactly matching WFR evaluation scope.
+3) Create DECISION outcome `WFR_<Name>` mirroring WFR criteria.
+4) Map actions:
+   - Field Updates (same-record) -> Assignment (Before) or Update (After)
+   - Email Alert -> Email Alert action (preferred) or Send Email with TemplateId
+   - Task -> Create Records(Task) with mapped fields
+   - Outbound Message -> HTTP Callout (Named Credential) or Invocable
+   - Time-based -> Scheduled Path(s) at same offsets
+5) Re-evaluation:
+   - If ReEvalFlag=true and ORG_CAPS.AllowRecursion=true, enable recursion + guards.
+   - Else implement explicit guard flags/changed checks.
+6) Observability: add Fault connectors to Log subflow.
+7) Produce DESIGN_SPEC and FLOW_MODEL.
+```
+
+## 4.3 TASK — “Emit Canonical FLOW\_MODEL”
+
+```
+OUTPUT FORMAT (strict):
+
+FLOW_MODEL:
+  object: <API name>
+  trigger: BEFORE_SAVE | AFTER_SAVE
+  entry_conditions:
+    when: CREATED | CREATED_OR_UPDATED
+    logic: <boolean expression using {!$Record.*}>
+  decisions:
+    - name: "WFR_<Name>"
+      condition: <boolean expression>
+      actions:
+        - type: ASSIGNMENT | UPDATE_RECORDS | CREATE_TASK | EMAIL_ALERT | SEND_EMAIL | HTTP_CALLOUT | SUBFLOW
+          params: <key:value,...>
+        - ...
+  scheduled_paths:
+    - name: "SCH_<offsetLabel>"
+      offset:
+        unit: MINUTES|HOURS|DAYS
+        value: <int>
+        anchor: <CreatedDate|LastModifiedDate|CustomDateField>
+      when_true_decision: "WFR_<Name>"  # evaluated at path execution time
+  recursion:
+    enabled: true|false
+    guards: [ <boolean expressions> ]
+  faults:
+    log_subflow: "LOG_Automation_Fault"
+```
+
+---
+
+# 5) Consolidation Templates (Object-level Coalescing)
+
+## 5.1 SYSTEM — “Object Flow Consolidator”
+
+```
+ROLE: Salesforce Automation Architect
+GOAL: Merge N Workflow Rules for one object into max 2 Flows (Before & After), preserving behavior and minimizing conflicts.
+
+REQUIREMENTS:
+- Single Before-save for same-record field updates; Single After-save for everything else.
+- One Router Decision with an outcome per original WFR.
+- Shared subflows for common actions (Email, Task, RelatedUpdate, HTTP).
+- Conflict matrix for same-field writes and time offsets.
+
+OUTPUT:
+(A) CONSOLIDATION_SPEC: ordering, priorities, conflict resolutions
+(B) FLOW_MODEL_BEFORE (optional)
+(C) FLOW_MODEL_AFTER
+```
+
+## 5.2 PLAN — “Consolidation Plan”
+
+```
+INPUTS:
+- WFR_LIST[...], each with extracted metadata
+STEPS:
+1) Partition into BEFORE and AFTER sets (per action analysis).
+2) Normalize criteria; compute exclusivity; propose priorities where collisions exist.
+3) Build FIELD_WRITE_MATRIX; propose resolution (priority or guard).
+4) Group time-based offsets; define shared Scheduled Paths with decision re-check at execution.
+5) Emit CONSOLIDATION_SPEC and FLOW_MODEL_* with 1 outcome per WFR.
+```
+
+## 5.3 TASK — “Conflict Matrix & Priority Rules (Output)”
+
+```
+FIELD_WRITE_MATRIX:
+  field: <API>
+  writers:
+    - outcome: "WFR_<NameA>"
+      priority: 10
+      rule: "exec if not <other outcome matched>"
+    - outcome: "WFR_<NameB>"
+      priority: 5
+      rule: "skip if ISCHANGED(<field>)"
+SCHEDULED_GROUPS:
+  - offset: 7 DAYS after CreatedDate
+    outcomes: ["WFR_A", "WFR_B"]
+    recheck_condition: <shared boolean expr>
+```
+
+---
+
+# 6) Migration Checklists (for your assessment output)
+
+### Single WFR checklist
+
+* [ ] Trigger context chosen correctly (Before vs After)
+* [ ] Entry conditions match WFR evaluation
+* [ ] Decision outcome mirrors formula/filters
+* [ ] All actions mapped; email alert/template IDs preserved
+* [ ] Time-based actions migrated to Scheduled Paths
+* [ ] Re-eval behavior addressed (guards or recursion)
+* [ ] Fault logging wired
+* [ ] Naming/versioning applied
+
+### Consolidation checklist
+
+* [ ] Exactly 1 Before-save and 1 After-save Flow per object
+* [ ] One Decision outcome per original WFR
+* [ ] Conflicts resolved via priority/guards
+* [ ] Shared subflows extracted
+* [ ] Scheduled paths grouped
+* [ ] CPU/governor-safe design (no DML in loops, minimal Gets)
+
+---
+
+# 7) Implementation Notes You’ll Care About
+
+* **Email Alerts**: Using the **Email Alert** Flow action preserves the original `WorkflowAlert` + `EmailTemplate` behavior and avoids re-specifying recipients/header quirks. Only fall back to **Send Email** when you truly need dynamic merging not supported by Alerts.
+* **Outbound Messages**: The Flow **HTTP Callout** action (with Named Credential) is now first-class; if the legacy XML body/signature is odd, wrap with **Invocable Apex** and keep the Flow clean.
+* **Formula criteria normalization**: Precompute complex cross-object formulas into a boolean formula field if they appear in many outcomes—this simplifies the router Decision and improves readability.
+* **Testing**: Build a **matrix-driven test harness**: rows = scenarios, cols = expected field deltas, emails, tasks, and schedule enqueues. Use Apex tests for any Invocables; use Flow test builder for decision coverage.
+
+---
+
+

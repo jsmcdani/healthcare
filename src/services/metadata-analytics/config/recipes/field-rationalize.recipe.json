@@ -1,0 +1,131 @@
+{
+  "id": "field-rationalize",
+  "name": "Field Rationalization Plan",
+  "description": "Analyze field sprawl and generate safe field cleanup/consolidation plan",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["targetObject"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getFieldCountsByObject",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.field, '.') LET obj = parts[0] COLLECT object = obj WITH COUNT INTO fieldCount FILTER fieldCount > 50 SORT fieldCount DESC LIMIT 15 RETURN { object: object, fieldCount: fieldCount, sprawlLevel: fieldCount > 200 ? 'critical' : fieldCount > 100 ? 'high' : 'medium' }",
+        "bindVars": {}
+      },
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/orphanedFields",
+      "params": {
+        "orgId": "$orgId"
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": { "count": 0, "fields": [] }
+    },
+
+    {
+      "id": "getDuplicateLikeFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.field, '.') LET fieldName = parts[1] FILTER fieldName LIKE '%_old%' OR fieldName LIKE '%_backup%' OR fieldName LIKE '%_copy%' OR fieldName LIKE '%_v2%' OR fieldName LIKE '%_new%' OR fieldName LIKE '%_temp%' OR fieldName LIKE '%_test%' OR fieldName LIKE '%2%' LIMIT 30 RETURN { field: fp.field, pattern: 'potential_duplicate', reason: 'naming suggests duplicate/backup' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getUnusedCustomFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions FILTER CONTAINS(fp.field, '__c') FILTER fp.permissionsRead == false AND fp.permissionsEdit == false LIMIT 30 RETURN { field: fp.field, issue: 'no_permissions', severity: 'low' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "calculateFieldDebt",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getOrphanedFields.count", "weight": 0.35, "max": 100 },
+          { "value": "$getDuplicateLikeFields.length", "weight": 0.25, "max": 30 },
+          { "value": "$getFieldCountsByObject[0].fieldCount", "weight": 0.25, "max": 300 },
+          { "value": "$getUnusedCustomFields.length", "weight": 0.15, "max": 30 }
+        ]
+      },
+      "dependsOn": ["getOrphanedFields", "getDuplicateLikeFields", "getFieldCountsByObject", "getUnusedCustomFields"]
+    },
+
+    {
+      "id": "generateRationalizationPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "fieldSprawl": "$getFieldCountsByObject",
+          "orphanedFields": "$getOrphanedFields",
+          "duplicateCandidates": "$getDuplicateLikeFields",
+          "unusedFields": "$getUnusedCustomFields",
+          "fieldDebt": "$calculateFieldDebt"
+        },
+        "context": "You are a Salesforce architect creating a FIELD RATIONALIZATION PLAN. Goal: reduce field sprawl safely.\n\n## APPROACH:\n1. **Safe Deletes**: Fields with no references (orphaned)\n2. **Consolidation**: Duplicate/backup fields that can be merged\n3. **Archive Strategy**: Fields to deprecate over time\n4. **Data Migration**: Fields that need data moved before deletion\n\n## FOR EACH RECOMMENDATION:\n1. **Action**: Delete / Consolidate / Archive / Migrate\n2. **Field(s)**: Exact field API names\n3. **Object**: Parent object\n4. **Risk Level**: Low/Medium/High\n5. **Prerequisites**: What to check first (reports, formulas, integrations)\n6. **Steps**: Specific actions\n7. **Effort**: Time estimate\n8. **Data Impact**: Will data be lost? How to backup?\n\n## OUTPUT:\nGrouped by action type. Start with safe deletes (quick wins), then consolidation opportunities.\n\nIMPORTANT: For each delete, specify:\n- Export data first? (Y/N)\n- Check reports? (Y/N)\n- Check formulas? (Y/N)\n- Check integrations? (Y/N)",
+        "maxRecommendations": 15
+      },
+      "dependsOn": ["calculateFieldDebt"]
+    },
+
+    {
+      "id": "generateSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "sprawlObjects": "$getFieldCountsByObject.length",
+          "orphanedCount": "$getOrphanedFields.count",
+          "duplicateCount": "$getDuplicateLikeFields.length",
+          "fieldDebt": "$calculateFieldDebt"
+        },
+        "question": "Generate a 3-sentence field health summary. Include: number of objects with sprawl, estimated fields that could be removed, and recommended first action."
+      },
+      "dependsOn": ["calculateFieldDebt"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateSummary",
+      "fieldDebtScore": "$calculateFieldDebt",
+      "analysis": {
+        "objectsWithSprawl": "$getFieldCountsByObject",
+        "orphanedFields": "$getOrphanedFields",
+        "duplicateCandidates": "$getDuplicateLikeFields",
+        "unusedFields": "$getUnusedCustomFields"
+      },
+      "rationalizationPlan": "$generateRationalizationPlan"
+    },
+    "uiConfig": {
+      "primaryView": "field-rationalize",
+      "title": "Field Rationalization Plan"
+    },
+    "suggestions": [
+      { "intent": "analyze:hypothesis", "label": "Check impact before deleting field" },
+      { "intent": "cmd:quick-wins", "label": "Quick wins" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

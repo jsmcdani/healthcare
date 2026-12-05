@@ -1,0 +1,99 @@
+# Pre-commit hooks for Servient Platform
+# Install with: npm run setup:hooks
+
+repos:
+  # JavaScript/Node.js linting and formatting
+  - repo: local
+    hooks:
+      - id: eslint
+        name: ESLint
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && npx eslint --fix "$@"' --
+        language: system
+        files: \.(js|mjs)$
+        exclude: node_modules/
+
+      - id: prettier
+        name: Prettier Format
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && npx prettier --write "$@"' --
+        language: system
+        files: \.(js|mjs|json|md)$
+        exclude: node_modules/
+
+      - id: quick-tests
+        name: Quick Tests
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && npm run test:quick'
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: api-health-check
+        name: API Health Check
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && npm run test:health'
+        language: system
+        pass_filenames: false
+        files: ^src/api/
+
+      - id: service-validation
+        name: Service Validation
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && node scripts/validate-services.js'
+        language: system
+        pass_filenames: false
+        files: ^src/services/
+
+  # Git best practices
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+
+  # Security checks
+  - repo: local
+    hooks:
+      - id: audit-security
+        name: NPM Security Audit
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && npm audit --audit-level moderate'
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-secrets
+        name: Check for Secrets
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && node scripts/check-secrets.js "$@"' --
+        language: system
+        files: \.(js|mjs|json|env)$
+
+      - id: no-hardcoded-org-ids
+        name: No Hardcoded Org IDs
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && node scripts/pre-commit-check.js --check-org-ids'
+        language: system
+        files: ^src/
+        pass_filenames: false
+
+      - id: no-debug-files
+        name: No Debug Files in Commit
+        entry: bash -c 'if git diff --cached --name-only | grep -E "^(test-|check-|debug-|verify-).*\.(js|mjs)$"; then echo "Debug files should not be committed"; exit 1; fi'
+        language: system
+        pass_filenames: false
+
+  # SOC2 Compliance
+  - repo: local
+    hooks:
+      - id: soc2-compliance
+        name: SOC2 Compliance Check
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && node scripts/pre-commit-check.js --soc2'
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: orgagent-contract
+        name: OrgAgent Contract Validation
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && node scripts/validate-orgagent-contract.mjs'
+        language: system
+        pass_filenames: false
+        always_run: true

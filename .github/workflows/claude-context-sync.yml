@@ -1,0 +1,272 @@
+name: Claude Context Synchronization
+
+on:
+  push:
+    branches: [feature/*, main]
+    paths:
+      - '**.js'
+      - '**.md'
+      - 'test-results/**'
+  schedule:
+    - cron: '*/30 * * * *'  # Every 30 minutes
+  workflow_dispatch:  # Allow manual triggering
+
+jobs:
+  sync-context:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 10  # Get recent history for context
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci --only=production || npm install
+
+      - name: Extract Claude Session Context
+        run: |
+          # Create context directory
+          mkdir -p .claude-context/latest-tests
+
+          # Extract git context
+          git log --oneline -10 > .claude-context/recent-commits.txt
+          git diff --stat HEAD~5 > .claude-context/recent-changes.txt || echo "No changes" > .claude-context/recent-changes.txt
+
+          # Find recent test results
+          find test-results -name "*.json" -type f -mtime -1 2>/dev/null | while read file; do
+            cp "$file" .claude-context/latest-tests/ 2>/dev/null || true
+          done
+
+      - name: Production Health Monitoring
+        run: |
+          # Monitor production environment if accessible
+          echo '{"status": "checking", "timestamp": "'$(date -u +"%Y-%m-%d %H:%M:%S UTC")'"}' > .claude-context/prod-health.json
+
+          # Check if this is production environment
+          if [ "${{ github.ref_name }}" = "main" ] && command -v gcloud &> /dev/null; then
+            # Try to get production health
+            if gcloud compute ssh ubuntu@mcp-servops-vm1 --zone us-central1-a \
+               --command "curl -s -m 10 http://localhost:3001/health" > .claude-context/prod-health-raw.json 2>/dev/null; then
+              echo '{"status": "healthy", "details":' > .claude-context/prod-health.json
+              cat .claude-context/prod-health-raw.json >> .claude-context/prod-health.json
+              echo '}' >> .claude-context/prod-health.json
+            else
+              echo '{"status": "unreachable", "message": "Production health check failed", "timestamp": "'$(date -u +"%Y-%m-%d %H:%M:%S UTC")'"}' > .claude-context/prod-health.json
+            fi
+          else
+            echo '{"status": "not_production", "message": "Health monitoring only active on main branch", "branch": "'${{ github.ref_name }}'"}' > .claude-context/prod-health.json
+          fi
+
+      - name: Security Validation
+        run: |
+          # Enhanced security validation with hardcoded credential detection
+          echo '{"approvalRequired": false, "securityIssues": [], "highImpactChanges": [], "criticalVulnerabilities": []}' > .claude-context/security-validation.json
+
+          # Check for high-impact files
+          CHANGED_FILES=$(git diff --name-only HEAD~1 2>/dev/null || echo "")
+          HIGH_IMPACT_FILES=""
+          SECURITY_ISSUES=""
+          CRITICAL_VULNS=""
+
+          if echo "$CHANGED_FILES" | grep -E "(docker-compose|\.env|package\.json|Dockerfile|\.github/workflows)" >/dev/null 2>&1; then
+            HIGH_IMPACT_FILES="Infrastructure files modified"
+          fi
+
+          # Check for production secrets in repository
+          if grep -r "PROD\|prod\|production" .env* 2>/dev/null | grep -v "NODE_ENV" >/dev/null 2>&1; then
+            SECURITY_ISSUES="Production secrets detected in commit"
+          fi
+
+          # Enhanced hardcoded credential detection
+          if git diff HEAD~1 | grep -iE "(password|secret|key|token)" | grep -E "\+.*=" >/dev/null 2>&1; then
+            SECURITY_ISSUES="${SECURITY_ISSUES} Potential credentials in diff"
+          fi
+
+          # Check for hardcoded fallback credentials (CRITICAL)
+          if grep -r -E "(username.*||.*password.*||.*clientId.*||.*clientSecret.*||)" src/ 2>/dev/null | grep -v "process.env" >/dev/null 2>&1; then
+            CRITICAL_VULNS="Hardcoded fallback credentials detected in source code"
+          fi
+
+          # Check for exposed API keys in source
+          if grep -r -E "['\"][0-9a-fA-F]{32,}['\"]|['\"]sk-[a-zA-Z0-9]{32,}['\"]" src/ 2>/dev/null >/dev/null 2>&1; then
+            CRITICAL_VULNS="${CRITICAL_VULNS} Exposed API keys in source code"
+          fi
+
+          # Check for weak authentication patterns
+          if grep -r -E "(password.*=.*123|secret.*=.*dev|token.*=.*test)" . 2>/dev/null >/dev/null 2>&1; then
+            SECURITY_ISSUES="${SECURITY_ISSUES} Weak authentication patterns detected"
+          fi
+
+          # Generate security validation report
+          cat > .claude-context/security-validation.json << EOF
+          {
+            "approvalRequired": $([ -n "$HIGH_IMPACT_FILES" ] || [ -n "$CRITICAL_VULNS" ] && echo "true" || echo "false"),
+            "securityIssues": $([ -n "$SECURITY_ISSUES" ] && echo '["'"$SECURITY_ISSUES"'"]' || echo "[]"),
+            "criticalVulnerabilities": $([ -n "$CRITICAL_VULNS" ] && echo '["'"$CRITICAL_VULNS"'"]' || echo "[]"),
+            "highImpactChanges": $([ -n "$HIGH_IMPACT_FILES" ] && echo '["'"$HIGH_IMPACT_FILES"'"]' || echo "[]"),
+            "changedFiles": $(echo "$CHANGED_FILES" | jq -R -s 'split("\n") | map(select(length > 0))'),
+            "deploymentBlocked": $([ -n "$CRITICAL_VULNS" ] && echo "true" || echo "false"),
+            "timestamp": "$(date -u +"%Y-%m-%d %H:%M:%S UTC")"
+          }
+          EOF
+
+      - name: Generate Context Summary
+        run: |
+          node scripts/generate-claude-context.js || echo "Context generation script not found"
+
+      - name: Create Context Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: claude-context-${{ github.sha }}
+          path: |
+            .claude-context/
+            CLAUDE_CONTEXT.md
+          retention-days: 7
+
+      - name: Generate Unified Context Document
+        run: |
+          cat > CLAUDE_CONTEXT.md << 'EOF'
+          # Claude DEV-PROD Synchronization Context
+
+          **Generated**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+          **Branch**: ${{ github.ref_name }}
+          **Commit**: ${{ github.sha }}
+          **Triggered By**: ${{ github.actor }}
+
+          ## 📊 Current Status
+
+          ### Recent Commits
+          ```
+          $(git log --oneline -5)
+          ```
+
+          ### Production Health Status
+          $(if [ -f .claude-context/prod-health.json ]; then
+            HEALTH_STATUS=$(jq -r '.status' .claude-context/prod-health.json 2>/dev/null)
+            case "$HEALTH_STATUS" in
+              "healthy") echo "🟢 **HEALTHY** - Production containers running normally" ;;
+              "unreachable") echo "🔴 **UNREACHABLE** - Cannot connect to production environment" ;;
+              "not_production") echo "🟡 **DEV MODE** - Health monitoring disabled (not main branch)" ;;
+              *) echo "⚪ **UNKNOWN** - Health status unclear" ;;
+            esac
+            echo ""
+            jq -r '.message // .details.status // "No additional details"' .claude-context/prod-health.json 2>/dev/null
+          else
+            echo "⚪ **UNKNOWN** - No health data available"
+          fi)
+
+          ### Security & Approval Status
+          $(if [ -f .claude-context/security-validation.json ]; then
+            APPROVAL_REQ=$(jq -r '.approvalRequired' .claude-context/security-validation.json 2>/dev/null)
+            SECURITY_ISSUES=$(jq -r '.securityIssues | length' .claude-context/security-validation.json 2>/dev/null)
+            if [ "$APPROVAL_REQ" = "true" ]; then
+              echo "⚠️ **APPROVAL REQUIRED** - High-impact changes detected"
+              jq -r '.highImpactChanges[]' .claude-context/security-validation.json 2>/dev/null | sed 's/^/  - /'
+            elif [ "$SECURITY_ISSUES" != "0" ]; then
+              echo "🔒 **SECURITY REVIEW** - Potential security issues detected"
+              jq -r '.securityIssues[]' .claude-context/security-validation.json 2>/dev/null | sed 's/^/  - /'
+            else
+              echo "✅ **SECURITY CLEAR** - No security issues or approval gates triggered"
+            fi
+          else
+            echo "⚪ **VALIDATION PENDING** - Security validation in progress"
+          fi)
+
+          ### Test Results Summary
+          $(if [ -f .claude-context/test-status.json ]; then
+            jq -r '.summary' .claude-context/test-status.json 2>/dev/null || echo "No test results available"
+          else
+            echo "No test results available"
+          fi)
+
+          ### Active Work Items
+          $(if [ -f .claude-context/recent-work.json ]; then
+            jq -r '.activeTasks[]' .claude-context/recent-work.json 2>/dev/null | sed 's/^/- /' || echo "- No active tasks identified"
+          else
+            echo "- No active tasks identified"
+          fi)
+
+          ## 🎯 Next Actions for Partner Claude
+
+          $(if [ -f .claude-context/next-actions.json ]; then
+            jq -r '.[]' .claude-context/next-actions.json 2>/dev/null | sed 's/^/1. /' | nl -w1 -s'. ' || echo "1. Continue with planned tasks"
+          else
+            echo "1. Continue with planned tasks"
+          fi)
+
+          ## 📁 Context Files
+
+          The following context files are available in this sync:
+          - `.claude-context/summary.json` - Complete context summary
+          - `.claude-context/recent-commits.txt` - Recent commit history
+          - `.claude-context/recent-changes.txt` - File change statistics
+          - `.claude-context/test-status.json` - Test results summary
+          - `.claude-context/latest-tests/` - Recent test result files
+          - `.claude-context/prod-health.json` - Production environment health status
+          - `.claude-context/security-validation.json` - Security analysis and approval gates
+          - `.claude-context/claude-status.json` - Inter-Claude coordination status
+
+          ## 🔄 Synchronization Instructions
+
+          **For Claude PROD**: Pull this branch and review the context files before continuing work.
+          **For Claude DEV**: Your context has been preserved. Partner Claude can continue from this point.
+
+          ---
+          *This context was automatically synchronized by GitHub Actions*
+          EOF
+
+      - name: Commit Context Updates
+        run: |
+          git config --local user.email "claude-sync@anthropic.com"
+          git config --local user.name "Claude Sync Bot"
+
+          # Add context files
+          git add -f .claude-context/ CLAUDE_CONTEXT.md 2>/dev/null || true
+
+          # Only commit if there are changes
+          if git diff --staged --quiet; then
+            echo "No context changes to commit"
+          else
+            git commit -m "🔄 Claude Context Sync: ${{ github.event_name }} trigger
+
+          Branch: ${{ github.ref_name }}
+          Test Success Rate: $(jq -r '.testStatus.successRate' .claude-context/summary.json 2>/dev/null || echo 'N/A')%
+          Modified Files: $(git diff --name-only HEAD~1 2>/dev/null | wc -l || echo '0')
+
+          Auto-generated by Claude Context Sync workflow" || echo "Commit failed"
+
+            git push || echo "Push failed - may need to pull first"
+          fi
+
+      - name: Create Summary
+        run: |
+          echo "## 🤖 Claude Context Synchronized" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- **Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch**: ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Triggered By**: ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f .claude-context/summary.json ]; then
+            echo "### Test Status" >> $GITHUB_STEP_SUMMARY
+            echo "$(jq -r '.testStatus.summary' .claude-context/summary.json 2>/dev/null || echo 'No test data')" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Next Actions" >> $GITHUB_STEP_SUMMARY
+            jq -r '.nextActions[]' .claude-context/summary.json 2>/dev/null | while read action; do
+              echo "- $action" >> $GITHUB_STEP_SUMMARY
+            done || echo "- Continue with planned tasks" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Notify on Failure
+        if: failure()
+        run: |
+          echo "⚠️ Context sync failed. Manual intervention may be required." >> $GITHUB_STEP_SUMMARY
+          echo "Error details available in workflow logs." >> $GITHUB_STEP_SUMMARY

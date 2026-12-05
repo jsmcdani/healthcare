@@ -1,0 +1,155 @@
+{
+  "id": "system-status",
+  "name": "System & Org Status",
+  "description": "Overview of org metadata and system health - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "system:status:$orgId",
+        "layer": "L1"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getObjectCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR op IN org_@orgId_object_permissions COLLECT obj = op.SobjectType WITH COUNT INTO cnt RETURN 1",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getWorkflowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT WITH COUNT INTO cnt RETURN { total: cnt, active: LENGTH(FOR w2 IN org_@orgId_workflow_rules FILTER w2.active == true RETURN 1) }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFlowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows COLLECT WITH COUNT INTO cnt RETURN { total: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": [{ "total": 0 }]
+    },
+    {
+      "id": "getProfileCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles COLLECT WITH COUNT INTO cnt RETURN { total: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "getPermSetCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR ps IN org_@orgId_permission_sets COLLECT WITH COUNT INTO cnt RETURN { total: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFieldPermCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions COLLECT WITH COUNT INTO cnt RETURN { total: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "buildSummary",
+      "step": "compute/merge",
+      "params": {
+        "sources": [
+          {
+            "objects": "$getObjectCount",
+            "workflows": "$getWorkflowCount",
+            "flows": "$getFlowCount",
+            "profiles": "$getProfileCount",
+            "permissionSets": "$getPermSetCount",
+            "fieldPermissions": "$getFieldPermCount"
+          }
+        ],
+        "strategy": "object"
+      },
+      "dependsOn": ["getObjectCount", "getWorkflowCount", "getFlowCount", "getProfileCount", "getPermSetCount", "getFieldPermCount"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "system:status:$orgId",
+        "value": "$buildSummary",
+        "ttl": 1800
+      },
+      "dependsOn": ["buildSummary"]
+    }
+  ],
+
+  "output": {
+    "data": "$buildSummary",
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Org Status",
+      "sections": [
+        {
+          "type": "cards",
+          "data": "$buildSummary",
+          "title": "Metadata Counts",
+          "cardConfig": {
+            "items": [
+              { "label": "Objects", "value": "$getObjectCount.length" },
+              { "label": "Workflows", "value": "$getWorkflowCount[0].total" },
+              { "label": "Flows", "value": "$getFlowCount[0].total" },
+              { "label": "Profiles", "value": "$getProfileCount[0].total" },
+              { "label": "Permission Sets", "value": "$getPermSetCount[0].total" },
+              { "label": "Field Permissions", "value": "$getFieldPermCount[0].total" }
+            ]
+          }
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "cmd:debt",
+        "label": "View technical debt"
+      },
+      {
+        "intent": "discover:objects",
+        "label": "List all objects"
+      },
+      {
+        "intent": "analyze:security",
+        "label": "Run security audit"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

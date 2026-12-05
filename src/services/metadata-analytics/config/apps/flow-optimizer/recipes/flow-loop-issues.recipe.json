@@ -1,0 +1,33 @@
+{
+  "id": "flow-loop-issues",
+  "name": "Loop Optimization Issues",
+  "description": "Find flows with DML operations inside loops (governor limit anti-pattern)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": []
+  },
+
+  "steps": [
+    {
+      "id": "findLoopIssues",
+      "step": "flowOptimizer.loopOptimization",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlowsWithLoops": "$findLoopIssues.totalFlowsWithLoops",
+      "flowsWithIssues": "$findLoopIssues.flowsWithIssues",
+      "highSeverityCount": "$findLoopIssues.highSeverityCount",
+      "findings": "$findLoopIssues.findings"
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

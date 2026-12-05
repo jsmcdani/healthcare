@@ -1,0 +1,123 @@
+{
+  "id": "hypothesis-analysis",
+  "name": "What-If Hypothesis Analysis",
+  "description": "Analyze the impact of hypothetical changes before making them",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "hypothesis"],
+    "optional": ["targetComponent", "changeType"],
+    "defaults": {
+      "changeType": "modify"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "parseHypothesis",
+      "step": "llm/extract",
+      "params": {
+        
+        
+        "schema": "HypothesisParseSchema",
+        "data": {
+          "hypothesis": "$hypothesis",
+          "targetComponent": "$targetComponent"
+        },
+        "systemPrompt": "Extract the target component(s) and proposed change from the hypothesis. Identify: 1) What is being changed (field, class, flow, etc), 2) The type of change (delete, modify, rename, deprecate), 3) Any conditions or scope mentioned.",
+        "temperature": 0.1,
+        "maxTokens": 500
+      }
+    },
+    {
+      "id": "getAffectedComponents",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v, e, p IN 1..3 INBOUND @componentId org_@orgId_edges RETURN { component: v.name || v.fullName || CONCAT(v.objectName, '.', v.name), type: SPLIT(v._id, '/')[0], pathLength: LENGTH(p.edges), edgeTypes: p.edges[*].edgeType }",
+        "bindVars": { "componentId": "$parseHypothesis.componentId" }
+      },
+      "cache": {
+        "key": "td:hypothesis-affected:$orgId:$hypothesis",
+        "ttl": 300
+      },
+      "dependsOn": ["parseHypothesis"]
+    },
+    {
+      "id": "simulateChange",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "HypothesisResultSchema",
+        "data": {
+          "hypothesis": "$hypothesis",
+          "parsedHypothesis": "$parseHypothesis",
+          "affectedComponents": "$getAffectedComponents",
+          "changeType": "$changeType"
+        },
+        "systemPrompt": "You are a Salesforce change impact simulator. Analyze the hypothetical change and predict: 1) Immediate failures (compile errors, broken references), 2) Runtime issues (null pointers, missing data), 3) Business process impacts, 4) Data integrity risks. Provide a go/no-go recommendation with conditions.",
+        "temperature": 0.2,
+        "maxTokens": 4000
+      },
+      "dependsOn": ["parseHypothesis", "getAffectedComponents"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "hypothesis": "$hypothesis",
+      "parsed": "$parseHypothesis",
+      "summary": {
+        "recommendation": "$simulateChange.recommendation",
+        "riskLevel": "$simulateChange.riskLevel",
+        "affectedCount": "$getAffectedComponents.length"
+      },
+      "immediateImpacts": "$simulateChange.immediateImpacts",
+      "runtimeRisks": "$simulateChange.runtimeRisks",
+      "businessImpacts": "$simulateChange.businessImpacts",
+      "prerequisites": "$simulateChange.prerequisites",
+      "mitigationSteps": "$simulateChange.mitigationSteps"
+    },
+    "uiConfig": {
+      "primaryView": "hypothesis-analysis",
+      "title": "What-If Analysis",
+      "sections": [
+        {
+          "type": "hypothesis-card",
+          "title": "Hypothesis",
+          "content": "$hypothesis"
+        },
+        {
+          "type": "recommendation-banner",
+          "recommendation": "$simulateChange.recommendation",
+          "riskLevel": "$simulateChange.riskLevel"
+        },
+        {
+          "type": "impact-breakdown",
+          "title": "Predicted Impacts",
+          "sections": [
+            { "title": "Immediate (Compile-time)", "data": "$simulateChange.immediateImpacts", "severity": "danger" },
+            { "title": "Runtime Risks", "data": "$simulateChange.runtimeRisks", "severity": "warning" },
+            { "title": "Business Process", "data": "$simulateChange.businessImpacts", "severity": "info" }
+          ]
+        },
+        {
+          "type": "checklist",
+          "title": "Prerequisites Before Change",
+          "data": "$simulateChange.prerequisites"
+        },
+        {
+          "type": "action-steps",
+          "title": "Mitigation Steps",
+          "data": "$simulateChange.mitigationSteps"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:blast-radius", "label": "Detailed blast radius", "params": { "component": "$parseHypothesis.targetComponent" } },
+      { "intent": "td:action-plan", "label": "Create action plan", "params": {} }
+    ]
+  },
+
+  "cacheable": false
+}

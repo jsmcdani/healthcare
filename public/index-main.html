@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metalligence - Salesforce Platform Intelligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/dashboard.css" rel="stylesheet">
+    <link href="/css/session-objective.css" rel="stylesheet">
+    <script src="/js/session-objective.js"></script>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="header-left">
+            <i class="bi bi-robot"></i>
+            <div class="header-title">
+                <h5>Metalligence</h5>
+                <small>Salesforce Platform Intelligence</small>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="/app.html" class="btn btn-sm btn-outline-light me-3" title="Try the new App UI">
+                <i class="bi bi-grid-3x3-gap me-1"></i>New UI
+            </a>
+            <select class="org-selector" id="orgSelector">
+                <option value="">Loading orgs...</option>
+            </select>
+            <div class="system-health" id="systemHealth">
+                <span class="status-indicator"></span>
+                <small>Loading...</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#dashboard">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#services">
+                    <i class="bi bi-grid-3x3-gap"></i> Business Services
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#analytics">
+                    <i class="bi bi-graph-up-arrow"></i> Metadata Analytics
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ops" id="admin-tab">
+                    <i class="bi bi-gear-fill"></i> Administration
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#dev" id="dev-tab">
+                    <i class="bi bi-code-slash"></i> Development
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#impact-analysis" id="impact-tab">
+                    <i class="bi bi-diagram-3"></i> Impact Analysis
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#metadata-changes" id="metadata-changes-tab">
+                    <i class="bi bi-clock-history"></i> Metadata Changes
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tech-debt" id="tech-debt-tab">
+                    <i class="bi bi-bug"></i> Technical Debt
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#flow-optimizer" id="flow-optimizer-tab">
+                    <i class="bi bi-diagram-3-fill"></i> Flow Optimizer
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#execution-explorer" id="execution-explorer-tab">
+                    <i class="bi bi-list-ol"></i> Execution Explorer
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#code-analyzer" id="code-analyzer-tab">
+                    <i class="bi bi-code-square"></i> Code Analyzer
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="tab-content">
+
+            <!-- Dashboard Tab -->
+            <div class="tab-pane fade show active" id="dashboard">
+                <div class="dashboard-content" id="dashboardContent">
+                    <!-- Loaded by dashboard.js -->
+                </div>
+            </div>
+
+            <!-- Business Services Tab -->
+            <div class="tab-pane fade" id="services">
+                <div class="services-layout">
+                    <!-- Left: Service Menu -->
+                    <div class="service-menu">
+                        <div class="service-category-header">ANALYSIS</div>
+                        <div class="service-item" onclick="loadService('label-mismatches')">
+                            <i class="bi bi-tags"></i>
+                            <span>Label Mismatches</span>
+                            <span class="service-badge">Ready</span>
+                        </div>
+                        <div class="service-item" onclick="loadService('technical-debt')">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Technical Debt</span>
+                            <span class="service-badge">Ready</span>
+                        </div>
+                        <div class="service-item" onclick="loadService('permission-sets')">
+                            <i class="bi bi-shield-lock"></i>
+                            <span>Permission Sets</span>
+                            <span class="service-badge">Ready</span>
+                        </div>
+                        <div class="service-category-header">CONVERTERS</div>
+                        <div class="service-item" id="workflow-rules-item" onclick="loadService('workflow-rules')">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>Workflow Rules</span>
+                            <span class="service-badge">Ready</span>
+                        </div>
+                        <div class="service-category-header">INTEGRATIONS</div>
+                        <div class="service-item" onclick="loadService('mulesoft-discovery')">
+                            <i class="bi bi-cloud-arrow-up"></i>
+                            <span>MuleSoft Discovery</span>
+                            <span class="service-badge">Ready</span>
+                        </div>
+                    </div>
+
+                    <!-- Middle: Service Content -->
+                    <div class="service-content" id="serviceContent">
+                        <div class="empty-state">
+                            <i class="bi bi-grid-3x3-gap" style="font-size: 64px; opacity: 0.3;"></i>
+                            <h4 class="mt-4">Select a Service</h4>
+                            <p>Choose a business service from the left menu to begin</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Natural Language Control (NLS) -->
+                    <div class="ai-assistant" id="aiAssistantPanel">
+                        <iframe src="/ai-assistant.html" class="full-iframe" style="border: none; width: 100%; height: 100%;"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata Analytics Tab - Command Center -->
+            <div class="tab-pane fade" id="analytics">
+                <style>
+                    #analytics {
+                        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                        height: 100%;
+                        padding: 24px;
+                        overflow-y: auto;
+                        overflow-x: hidden;
+                    }
+                    .command-center {
+                        max-width: 1200px;
+                        margin: 0 auto;
+                    }
+                    .smart-input-container {
+                        position: relative;
+                        margin-bottom: 32px;
+                    }
+                    .smart-input {
+                        width: 100%;
+                        padding: 20px 60px 20px 24px;
+                        font-size: 1.1rem;
+                        border: 2px solid rgba(255,255,255,0.1);
+                        border-radius: 16px;
+                        background: rgba(255,255,255,0.05);
+                        color: white;
+                        transition: all 0.3s;
+                    }
+                    .smart-input:focus {
+                        outline: none;
+                        border-color: #667eea;
+                        background: rgba(255,255,255,0.1);
+                        box-shadow: 0 0 30px rgba(102,126,234,0.3);
+                    }
+                    .smart-input::placeholder {
+                        color: rgba(255,255,255,0.5);
+                    }
+                    .input-submit-btn {
+                        position: absolute;
+                        right: 12px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        border: none;
+                        width: 44px;
+                        height: 44px;
+                        border-radius: 12px;
+                        color: white;
+                        cursor: pointer;
+                        transition: transform 0.2s;
+                    }
+                    .input-submit-btn:hover {
+                        transform: translateY(-50%) scale(1.05);
+                    }
+                    .command-dropdown {
+                        position: absolute;
+                        top: 100%;
+                        left: 0;
+                        right: 0;
+                        background: #1e1e3f;
+                        border: 1px solid rgba(255,255,255,0.1);
+                        border-radius: 12px;
+                        margin-top: 8px;
+                        max-height: 300px;
+                        overflow-y: auto;
+                        z-index: 100;
+                        display: none;
+                    }
+                    .command-dropdown.show { display: block; }
+                    .command-item {
+                        padding: 12px 16px;
+                        cursor: pointer;
+                        border-bottom: 1px solid rgba(255,255,255,0.05);
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .command-item:hover {
+                        background: rgba(102,126,234,0.2);
+                    }
+                    .command-item code {
+                        color: #667eea;
+                        background: rgba(102,126,234,0.2);
+                        padding: 2px 8px;
+                        border-radius: 4px;
+                    }
+                    .command-item .desc {
+                        color: rgba(255,255,255,0.7);
+                        font-size: 0.9rem;
+                    }
+                    .org-pulse {
+                        background: rgba(255,255,255,0.05);
+                        border-radius: 16px;
+                        padding: 20px;
+                        margin-bottom: 24px;
+                    }
+                    .pulse-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 16px;
+                        color: white;
+                    }
+                    .pulse-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                        gap: 16px;
+                    }
+                    .pulse-item {
+                        background: rgba(255,255,255,0.05);
+                        border-radius: 12px;
+                        padding: 20px;
+                        text-align: center;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                        border-left: 3px solid transparent;
+                    }
+                    .pulse-item:hover {
+                        background: rgba(255,255,255,0.1);
+                        transform: translateY(-2px);
+                    }
+                    .pulse-value {
+                        font-size: 2.2rem;
+                        font-weight: 700;
+                        margin-bottom: 4px;
+                        color: #667eea;
+                    }
+                    .pulse-label {
+                        color: rgba(255,255,255,0.6);
+                        font-size: 0.85rem;
+                    }
+                    /* Type-based styling */
+                    .pulse-score .pulse-value { color: #ffc107; }
+                    .pulse-score { border-left-color: #ffc107; }
+                    .pulse-risk .pulse-value { color: #ff5252; }
+                    .pulse-risk { border-left-color: #ff5252; }
+                    .pulse-cleanup .pulse-value { color: #ff9800; }
+                    .pulse-cleanup { border-left-color: #ff9800; }
+                    .pulse-action .pulse-value { color: #29b6f6; }
+                    .pulse-action { border-left-color: #29b6f6; }
+                    .pulse-count .pulse-value { color: #667eea; }
+                    .pulse-count { border-left-color: #667eea; }
+                    .pulse-bar {
+                        height: 8px;
+                        background: rgba(255,255,255,0.1);
+                        border-radius: 4px;
+                        overflow: hidden;
+                    }
+                    .pulse-bar-fill {
+                        height: 100%;
+                        border-radius: 4px;
+                        transition: width 0.5s;
+                    }
+                    .pulse-bar-fill.good { background: linear-gradient(90deg, #00c853, #69f0ae); }
+                    .pulse-bar-fill.warning { background: linear-gradient(90deg, #ffc107, #ffeb3b); }
+                    .pulse-bar-fill.danger { background: linear-gradient(90deg, #ff5252, #ff8a80); }
+                    .pulse-value {
+                        color: white;
+                        font-size: 1.2rem;
+                        font-weight: 600;
+                        margin-top: 8px;
+                    }
+                    .panels-row {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 24px;
+                        margin-bottom: 24px;
+                    }
+                    @media (max-width: 768px) {
+                        .panels-row { grid-template-columns: 1fr; }
+                    }
+                    .panel {
+                        background: rgba(255,255,255,0.05);
+                        border-radius: 16px;
+                        padding: 20px;
+                    }
+                    .panel-header {
+                        color: white;
+                        font-size: 0.9rem;
+                        font-weight: 600;
+                        margin-bottom: 16px;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                    }
+                    .quick-action {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        padding: 12px;
+                        background: rgba(255,255,255,0.05);
+                        border-radius: 10px;
+                        margin-bottom: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                        color: white;
+                        text-decoration: none;
+                    }
+                    .quick-action:hover {
+                        background: rgba(102,126,234,0.3);
+                        transform: translateX(4px);
+                    }
+                    .quick-action code {
+                        color: #667eea;
+                        font-size: 0.85rem;
+                    }
+                    .quick-action .action-label {
+                        color: rgba(255,255,255,0.9);
+                        font-size: 0.9rem;
+                    }
+                    .alert-item {
+                        display: flex;
+                        align-items: flex-start;
+                        gap: 12px;
+                        padding: 12px;
+                        background: rgba(255,82,82,0.1);
+                        border-left: 3px solid #ff5252;
+                        border-radius: 0 10px 10px 0;
+                        margin-bottom: 8px;
+                        color: rgba(255,255,255,0.9);
+                        font-size: 0.9rem;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+                    .alert-item:hover {
+                        background: rgba(255,82,82,0.2);
+                    }
+                    .alert-item.warning {
+                        background: rgba(255,193,7,0.1);
+                        border-left-color: #ffc107;
+                    }
+                    .suggestions-row {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 12px;
+                    }
+                    .suggestion-chip {
+                        background: rgba(255,255,255,0.05);
+                        border: 1px solid rgba(255,255,255,0.1);
+                        border-radius: 20px;
+                        padding: 8px 16px;
+                        color: rgba(255,255,255,0.8);
+                        font-size: 0.85rem;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+                    .suggestion-chip:hover {
+                        background: rgba(102,126,234,0.2);
+                        border-color: #667eea;
+                        color: white;
+                    }
+                    .results-container {
+                        background: rgba(255,255,255,0.05);
+                        border-radius: 16px;
+                        padding: 24px;
+                        margin-top: 24px;
+                        margin-bottom: 24px;
+                        display: none;
+                        max-height: calc(100vh - 400px);
+                        min-height: 200px;
+                        overflow-y: auto;
+                        overflow-x: hidden;
+                    }
+                    .results-container.show { display: block; }
+                    .results-content {
+                        color: rgba(255,255,255,0.9);
+                        min-height: 100px;
+                    }
+                    .results-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 16px;
+                        padding-bottom: 16px;
+                        border-bottom: 1px solid rgba(255,255,255,0.1);
+                    }
+                    .results-title {
+                        color: white;
+                        font-size: 1.1rem;
+                        font-weight: 600;
+                    }
+                    .results-meta {
+                        display: flex;
+                        gap: 8px;
+                    }
+                    .meta-badge {
+                        background: rgba(255,255,255,0.1);
+                        padding: 4px 10px;
+                        border-radius: 12px;
+                        font-size: 0.75rem;
+                        color: rgba(255,255,255,0.7);
+                    }
+                    .loading-overlay {
+                        display: none;
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: rgba(0,0,0,0.7);
+                        z-index: 1000;
+                        justify-content: center;
+                        align-items: center;
+                    }
+                    .loading-overlay.show { display: flex; }
+                    .loading-content {
+                        text-align: center;
+                        color: white;
+                    }
+                    .loading-spinner {
+                        width: 48px;
+                        height: 48px;
+                        border: 3px solid rgba(255,255,255,0.2);
+                        border-top-color: #667eea;
+                        border-radius: 50%;
+                        animation: spin 1s linear infinite;
+                        margin: 0 auto 16px;
+                    }
+                    @keyframes spin {
+                        to { transform: rotate(360deg); }
+                    }
+                </style>
+
+                <div class="command-center">
+                    <!-- 1. Persona Selector FIRST -->
+                    <div class="persona-selector">
+                        <button class="persona-btn active" data-persona="architect" onclick="setPersona('architect')">
+                            <i class="bi bi-diagram-3"></i>
+                            <span class="persona-title">Architect</span>
+                            <span class="persona-sub">Health & Risk</span>
+                        </button>
+                        <button class="persona-btn" data-persona="admin" onclick="setPersona('admin')">
+                            <i class="bi bi-gear-wide-connected"></i>
+                            <span class="persona-title">Admin</span>
+                            <span class="persona-sub">Ops & Cleanup</span>
+                        </button>
+                        <button class="persona-btn" data-persona="developer" onclick="setPersona('developer')">
+                            <i class="bi bi-code-slash"></i>
+                            <span class="persona-title">Developer</span>
+                            <span class="persona-sub">Code & Impact</span>
+                        </button>
+                    </div>
+                    <style>
+                        .persona-selector {
+                            display: flex;
+                            gap: 12px;
+                            margin-bottom: 24px;
+                        }
+                        .persona-btn {
+                            flex: 1;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            gap: 4px;
+                            background: rgba(255,255,255,0.03);
+                            border: 1px solid rgba(255,255,255,0.1);
+                            color: rgba(255,255,255,0.6);
+                            padding: 16px 20px;
+                            border-radius: 12px;
+                            cursor: pointer;
+                            transition: all 0.2s;
+                        }
+                        .persona-btn i {
+                            font-size: 1.5rem;
+                            margin-bottom: 4px;
+                        }
+                        .persona-btn .persona-title {
+                            font-weight: 600;
+                            font-size: 0.95rem;
+                        }
+                        .persona-btn .persona-sub {
+                            font-size: 0.75rem;
+                            opacity: 0.7;
+                        }
+                        .persona-btn:hover {
+                            background: rgba(255,255,255,0.08);
+                            border-color: rgba(255,255,255,0.2);
+                            color: white;
+                        }
+                        .persona-btn.active {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            border-color: transparent;
+                            color: white;
+                        }
+                        .persona-btn.active .persona-sub {
+                            opacity: 0.9;
+                        }
+                    </style>
+
+                    <!-- Org Pulse - Persona-driven metrics -->
+                    <div class="org-pulse" id="orgPulsePanel">
+                        <div class="pulse-header">
+                            <span><i class="bi bi-activity"></i> <span id="pulseTitle">Architect View</span></span>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <span class="meta-badge" id="pulseOrgId">Select org above</span>
+                                <span class="meta-badge" id="pulseLastUpdated" style="font-size: 0.75rem; opacity: 0.7;">-</span>
+                            </div>
+                        </div>
+                        <div class="pulse-grid" id="pulseGrid">
+                            <!-- Dynamically populated based on persona -->
+                        </div>
+                    </div>
+
+                    <!-- 3. Smart Input -->
+                    <div class="smart-input-container">
+                        <input
+                            type="text"
+                            id="metadataQuery"
+                            class="smart-input"
+                            placeholder="Ask anything about your org, or type / for commands..."
+                            autocomplete="off"
+                        >
+                        <button class="input-submit-btn" onclick="executeMetadataQuery()">
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                        <div class="command-dropdown" id="commandDropdown">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- 4. Results Container -->
+                    <div class="results-container" id="metadataResponseContainer">
+                        <div class="results-header">
+                            <span class="results-title" id="resultsTitle">Results</span>
+                            <div class="results-meta">
+                                <span class="meta-badge" id="routingLevel">-</span>
+                                <span class="meta-badge" id="responseTime">-</span>
+                                <span class="meta-badge" id="dataSource">-</span>
+                            </div>
+                        </div>
+                        <div class="results-content" id="metadataResponseContent">
+                            <!-- Results inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Two Column Layout -->
+                    <div class="panels-row">
+                        <!-- Quick Actions - Persona driven -->
+                        <div class="panel" id="quickActionsPanel">
+                            <div class="panel-header">
+                                <i class="bi bi-lightning-charge"></i> Quick Actions
+                            </div>
+                            <div class="quick-actions-list">
+                                <!-- Populated by setPersona() -->
+                            </div>
+                        </div>
+
+                        <!-- Insights - Context aware -->
+                        <div class="panel" id="insightsPanel">
+                            <div class="panel-header">
+                                <i class="bi bi-lightbulb"></i> Insights
+                            </div>
+                            <div class="insights-list">
+                                <div class="insight-item" style="color: rgba(255,255,255,0.6); font-size: 0.9rem; padding: 12px;">
+                                    <i class="bi bi-info-circle"></i>
+                                    Select an org and run queries to see insights
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggested Questions - Persona driven -->
+                    <div class="panel" id="suggestionsPanel">
+                        <div class="panel-header">
+                            <i class="bi bi-chat-dots"></i> Try Asking
+                        </div>
+                        <div class="suggestions-row">
+                            <!-- Populated by setPersona() -->
+                        </div>
+                    </div>
+
+                    <!-- Capability Launcher -->
+                    <div class="panel" id="capabilitiesPanel">
+                        <div class="panel-header">
+                            <i class="bi bi-diagram-3"></i> Capabilities
+                        </div>
+                        <div class="capability-card p-3 bg-dark text-white rounded-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h6 class="mb-1 text-white">Change Analysis</h6>
+                                    <p class="text-muted mb-0 small">Answer "If I change this metadata, what else is affected?" using the Session Objective UI.</p>
+                                </div>
+                                <span class="badge bg-info text-dark">New</span>
+                            </div>
+                            <button class="btn btn-outline-light w-100" onclick="launchChangeImpact()">
+                                <i class="bi bi-arrow-up-right-square me-1"></i> Open Change Analysis
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Loading Overlay -->
+                <div class="loading-overlay" id="metadataQueryStatus">
+                    <div class="loading-content">
+                        <div class="loading-spinner"></div>
+                        <div id="metadataQueryStatusText">Analyzing...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Administration Tab -->
+            <div class="tab-pane fade" id="ops">
+                <style>
+                    #ops .admin-header {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        padding: 24px;
+                        border-radius: 12px;
+                        margin-bottom: 20px;
+                    }
+
+                    #ops .admin-header h2 {
+                        margin: 0;
+                        font-size: 28px;
+                        font-weight: 700;
+                    }
+
+                    #ops .admin-header .subtitle {
+                        font-size: 14px;
+                        opacity: 0.9;
+                        margin-top: 4px;
+                    }
+
+                    #ops .status-badge {
+                        display: inline-flex;
+                        align-items: center;
+                        padding: 8px 16px;
+                        background: #48bb78;
+                        color: white;
+                        border-radius: 20px;
+                        font-size: 14px;
+                        font-weight: 600;
+                    }
+
+                    #ops .status-badge.offline {
+                        background: #f56565;
+                    }
+
+                    #ops .admin-stats-grid {
+                        display: grid;
+                        grid-template-columns: repeat(4, 1fr);
+                        gap: 16px;
+                        margin-bottom: 20px;
+                    }
+
+                    #ops .admin-stat-card {
+                        background: white;
+                        padding: 20px;
+                        border-radius: 8px;
+                        border: 1px solid #dee2e6;
+                    }
+
+                    #ops .admin-stat-value {
+                        font-size: 32px;
+                        font-weight: 700;
+                        color: #2d3748;
+                        margin-bottom: 4px;
+                    }
+
+                    #ops .admin-stat-label {
+                        font-size: 14px;
+                        color: #718096;
+                    }
+
+                    #ops .admin-main-grid {
+                        display: grid;
+                        grid-template-columns: 320px 1fr;
+                        gap: 20px;
+                        height: calc(100vh - 380px);
+                        min-height: 400px;
+                    }
+
+                    #ops .admin-sidebar {
+                        background: white;
+                        border-radius: 8px;
+                        padding: 20px;
+                        border: 1px solid #dee2e6;
+                        overflow-y: auto;
+                        height: 100%;
+                    }
+
+                    #ops .admin-sidebar h3 {
+                        font-size: 16px;
+                        color: #2d3748;
+                        margin-bottom: 16px;
+                        padding-bottom: 12px;
+                        border-bottom: 2px solid #e2e8f0;
+                    }
+
+                    #ops .tool-category {
+                        margin-bottom: 20px;
+                    }
+
+                    #ops .tool-category h4 {
+                        font-size: 13px;
+                        color: #4a5568;
+                        font-weight: 600;
+                        margin-bottom: 8px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                    }
+
+                    #ops .tool-list {
+                        list-style: none;
+                        padding: 0;
+                        margin: 0;
+                    }
+
+                    #ops .tool-item {
+                        padding: 8px 12px;
+                        margin: 4px 0;
+                        background: #f7fafc;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                        font-size: 13px;
+                        color: #4a5568;
+                    }
+
+                    #ops .tool-item:hover {
+                        background: #edf2f7;
+                        color: #2d3748;
+                        transform: translateX(4px);
+                    }
+
+                    #ops .tool-count {
+                        float: right;
+                        background: #667eea;
+                        color: white;
+                        padding: 2px 8px;
+                        border-radius: 10px;
+                        font-size: 11px;
+                        font-weight: 600;
+                    }
+
+                    #ops .admin-chat-panel {
+                        background: white;
+                        border-radius: 8px;
+                        border: 1px solid #dee2e6;
+                        display: flex;
+                        flex-direction: column;
+                        height: 100%;
+                    }
+
+                    #ops .admin-chat-header {
+                        padding: 16px 20px;
+                        border-bottom: 2px solid #e2e8f0;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+
+                    #ops .admin-chat-header h4 {
+                        font-size: 18px;
+                        color: #2d3748;
+                        margin: 0;
+                    }
+
+                    #ops .admin-chat-messages {
+                        flex: 1;
+                        overflow-y: auto;
+                        padding: 20px;
+                        background: #f7fafc;
+                    }
+
+                    #ops .admin-message {
+                        margin-bottom: 16px;
+                        display: flex;
+                        gap: 12px;
+                    }
+
+                    #ops .admin-message.user {
+                        flex-direction: row-reverse;
+                    }
+
+                    #ops .admin-message-avatar {
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-weight: 600;
+                        color: white;
+                        flex-shrink: 0;
+                        font-size: 14px;
+                    }
+
+                    #ops .admin-message.user .admin-message-avatar {
+                        background: #667eea;
+                    }
+
+                    #ops .admin-message.assistant .admin-message-avatar {
+                        background: #48bb78;
+                    }
+
+                    #ops .admin-message-content {
+                        max-width: 70%;
+                        background: white;
+                        padding: 12px 16px;
+                        border-radius: 12px;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    }
+
+                    #ops .admin-message.user .admin-message-content {
+                        background: #667eea;
+                        color: white;
+                    }
+
+                    #ops .admin-message-time {
+                        font-size: 11px;
+                        color: #a0aec0;
+                        margin-top: 4px;
+                    }
+
+                    #ops .admin-message.user .admin-message-time {
+                        color: rgba(255,255,255,0.8);
+                    }
+
+                    #ops .admin-tools-used {
+                        font-size: 12px;
+                        color: #718096;
+                        margin-top: 8px;
+                        padding: 8px;
+                        background: #edf2f7;
+                        border-radius: 6px;
+                        font-family: 'Courier New', monospace;
+                    }
+
+                    #ops .admin-chat-input-container {
+                        padding: 16px 20px;
+                        border-top: 2px solid #e2e8f0;
+                        background: white;
+                    }
+
+                    #ops .admin-quick-commands {
+                        display: flex;
+                        gap: 8px;
+                        margin-bottom: 12px;
+                        flex-wrap: wrap;
+                    }
+
+                    #ops .admin-quick-command {
+                        padding: 6px 12px;
+                        background: #edf2f7;
+                        border: none;
+                        border-radius: 6px;
+                        font-size: 12px;
+                        color: #4a5568;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+
+                    #ops .admin-quick-command:hover {
+                        background: #667eea;
+                        color: white;
+                    }
+
+                    #ops .admin-chat-input-wrapper {
+                        display: flex;
+                        gap: 12px;
+                    }
+
+                    #ops .admin-chat-input {
+                        flex: 1;
+                        padding: 10px 14px;
+                        border: 2px solid #e2e8f0;
+                        border-radius: 6px;
+                        font-size: 14px;
+                        outline: none;
+                        transition: border-color 0.2s;
+                    }
+
+                    #ops .admin-chat-input:focus {
+                        border-color: #667eea;
+                    }
+
+                    #ops .admin-send-button {
+                        padding: 10px 20px;
+                        background: #667eea;
+                        color: white;
+                        border: none;
+                        border-radius: 6px;
+                        font-size: 14px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+
+                    #ops .admin-send-button:hover {
+                        background: #5a67d8;
+                    }
+
+                    #ops .admin-send-button:disabled {
+                        background: #cbd5e0;
+                        cursor: not-allowed;
+                    }
+
+                    #ops .admin-loading {
+                        display: none;
+                        text-align: center;
+                        padding: 20px;
+                        color: #718096;
+                    }
+
+                    #ops .admin-loading.active {
+                        display: block;
+                    }
+
+                    #ops .admin-empty-state {
+                        text-align: center;
+                        padding: 60px 20px;
+                        color: #a0aec0;
+                    }
+
+                    #ops .admin-empty-state-icon {
+                        font-size: 48px;
+                        margin-bottom: 16px;
+                    }
+                </style>
+
+                <div class="container-fluid p-4">
+                    <!-- Header -->
+                    <div class="admin-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2>🤖 Platform Administration</h2>
+                                <div class="subtitle">Claude Admin Agent - Natural Language Platform Management</div>
+                            </div>
+                            <span class="status-badge" id="adminStatusBadge">● Agent Ready</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-value" id="adminTotalTools">127</div>
+                            <div class="admin-stat-label">Total Tools Available</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-value" id="adminCommandCount">0</div>
+                            <div class="admin-stat-label">Commands Executed</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-value" id="adminSuccessRate">100%</div>
+                            <div class="admin-stat-label">Success Rate</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-value" id="adminActiveConv">0</div>
+                            <div class="admin-stat-label">Active Conversations</div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid -->
+                    <div class="admin-main-grid">
+                        <!-- Sidebar -->
+                        <div class="admin-sidebar">
+                            <h3>Available Tools</h3>
+
+                            <div class="tool-category">
+                                <h4>Organization Management <span class="tool-count">5</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List all organizations')">List Organizations</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Create a new organization')">Create Organization</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get organization details')">Get Org Details</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Update organization settings')">Update Organization</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Delete organization')">Delete Organization</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Salesforce Integration <span class="tool-count">4</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Add Salesforce connection')">Add Connection</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Test Salesforce connection')">Test Connection</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Discover Salesforce metadata')">Discover Metadata</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Remove Salesforce connection')">Remove Connection</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Service Configuration <span class="tool-count">3</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Configure services for org')">Configure Services</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get service status')">Service Status</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Complete org setup')">Complete Setup</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Feature Flags <span class="tool-count">5</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List all feature flags')">List Flags</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Enable feature')">Enable Feature</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Disable feature')">Disable Feature</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Configure rollout')">Configure Rollout</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Check feature status')">Check Status</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Prompt Management <span class="tool-count">4</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List all prompts')">List Prompts</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get prompt details')">Get Prompt</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Update prompt')">Update Prompt</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Activate prompt')">Activate Prompt</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>LLM Configuration <span class="tool-count">3</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Get LLM configuration')">Get Config</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Update LLM configuration')">Update Config</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Test LLM connection')">Test Connection</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Cache Management <span class="tool-count">3</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Get cache policies')">Get Policies</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Update cache policy')">Update Policy</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Clear cache')">Clear Cache</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>AI LLM Recommendations <span class="tool-count">7</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Analyze LLM usage patterns')">Analyze Usage</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Show available LLM profiles')">View Profiles</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Recommend optimal LLM settings')">Get Recommendations</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Apply LLM profile')">Apply Profile</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Configure task routing for LLM')">Task Routing</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Show Claude model capabilities')">Model Capabilities</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Reset LLM configuration')">Reset Config</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Recipe Management <span class="tool-count">5</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List all recipes')">List Recipes</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get recipe details')">Get Recipe</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Run a recipe')">Run Recipe</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get recipe history')">Recipe History</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Validate recipe')">Validate Recipe</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>System Health <span class="tool-count">6</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Get system health')">System Health</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get service health')">Service Health</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get error summary')">Error Summary</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get performance stats')">Performance Stats</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List registered services')">List Services</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get environment info')">Environment Info</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Graph Query <span class="tool-count">6</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Run graph query')">Run Query</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get graph stats')">Graph Stats</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Explore edges')">Explore Edges</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Find node connections')">Node Connections</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get collection schema')">Collection Schema</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List org collections')">List Collections</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Flow Operations <span class="tool-count">6</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List org flows')">List Flows</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get flow details')">Flow Details</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get execution order')">Execution Order</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Find flow dependencies')">Flow Dependencies</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List workflow rules')">Workflow Rules</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Compare flows')">Compare Flows</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Job Queue <span class="tool-count">8</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List active jobs')">Active Jobs</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get job status')">Job Status</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Cancel job')">Cancel Job</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Retry failed job')">Retry Job</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List scheduled tasks')">Scheduled Tasks</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Run system task')">Run Task</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get job history')">Job History</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Alerting <span class="tool-count">8</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Configure alert')">Configure Alert</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List alerts')">List Alerts</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get triggered alerts')">Triggered Alerts</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Acknowledge alert')">Acknowledge Alert</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Configure notification channel')">Notification Channel</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Test notification')">Test Notification</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List notification channels')">List Channels</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Delete alert')">Delete Alert</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Scheduled Tasks <span class="tool-count">8</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List scheduled tasks')">List Tasks</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Create scheduled task')">Create Task</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Update scheduled task')">Update Task</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Enable/disable task')">Toggle Task</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Trigger task now')">Trigger Now</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get task history')">Task History</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Delete scheduled task')">Delete Task</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get task templates')">Task Templates</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Cost Management <span class="tool-count">7</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Get LLM costs')">LLM Costs</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get cost summary')">Cost Summary</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Set spending limit')">Spending Limit</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get spending limits')">View Limits</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get cost forecast')">Cost Forecast</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get cost anomalies')">Cost Anomalies</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Record LLM cost')">Record Cost</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Entity Management <span class="tool-count">12</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Create entity')">Create Entity</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List entities')">List Entities</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get entity')">Get Entity</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Update entity')">Update Entity</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Delete entity')">Delete Entity</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Discover capabilities')">Discover Caps</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Register service')">Register Service</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Register agent')">Register Agent</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get entity relationships')">Relationships</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Query entities by org')">Query by Org</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get registry stats')">Registry Stats</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Bulk update entities')">Bulk Update</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Database Management <span class="tool-count">6</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Create database backup')">Create Backup</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List backups')">List Backups</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Restore backup')">Restore Backup</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Migrate to cluster')">Migrate Cluster</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get database stats')">DB Stats</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Enable cluster mode')">Enable Cluster</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Metadata Ingestion <span class="tool-count">5</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('Trigger metadata ingestion')">Trigger Ingestion</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get ingestion status')">Ingestion Status</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Analyze technical debt')">Analyze Debt</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get metadata summary')">Metadata Summary</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Clear metadata cache')">Clear Metadata</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>User Management <span class="tool-count">13</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List users')">List Users</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get user details')">Get User</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Create user')">Create User</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Update user')">Update User</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Delete user')">Delete User</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Assign user to org')">Assign to Org</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Invite user')">Invite User</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Reset user password')">Reset Password</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Unlock user')">Unlock User</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List pending users')">Pending Users</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('List pending invites')">Pending Invites</li>
+                                </ul>
+                            </div>
+
+                            <div class="tool-category">
+                                <h4>Session & Audit <span class="tool-count">6</span></h4>
+                                <ul class="tool-list">
+                                    <li class="tool-item" onclick="adminInsertCommand('List active sessions')">Active Sessions</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get user sessions')">User Sessions</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Revoke session')">Revoke Session</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Revoke all user sessions')">Revoke All</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('View audit log')">Audit Log</li>
+                                    <li class="tool-item" onclick="adminInsertCommand('Get security summary')">Security Summary</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Chat Panel -->
+                        <div class="admin-chat-panel">
+                            <div class="admin-chat-header">
+                                <h4>Admin Agent Chat</h4>
+                                <span class="text-muted small">127 tools loaded</span>
+                            </div>
+
+                            <div class="admin-chat-messages" id="adminChatMessages">
+                                <div class="admin-empty-state">
+                                    <div class="admin-empty-state-icon">💬</div>
+                                    <div>Start a conversation with the Admin Agent</div>
+                                    <div class="small text-muted mt-2">Try: "List all organizations" or "Show me cache statistics"</div>
+                                </div>
+                            </div>
+
+                            <div class="admin-loading" id="adminLoading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <div class="mt-2">Agent is thinking...</div>
+                            </div>
+
+                            <div class="admin-chat-input-container">
+                                <div class="admin-quick-commands">
+                                    <button class="admin-quick-command" onclick="adminSendQuickCommand('List all organizations')">List Orgs</button>
+                                    <button class="admin-quick-command" onclick="adminSendQuickCommand('Show feature flags')">Feature Flags</button>
+                                    <button class="admin-quick-command" onclick="adminSendQuickCommand('Get cache statistics')">Cache Stats</button>
+                                    <button class="admin-quick-command" onclick="adminSendQuickCommand('Test LLM connection')">Test LLM</button>
+                                    <button class="admin-quick-command" onclick="adminSendQuickCommand('Show all prompts')">Prompts</button>
+                                </div>
+                                <div class="admin-chat-input-wrapper">
+                                    <input
+                                        type="text"
+                                        class="admin-chat-input"
+                                        id="adminChatInput"
+                                        placeholder="Ask anything... (e.g., 'Create a new org for Acme Corp')"
+                                        onkeypress="adminHandleKeyPress(event)"
+                                    >
+                                    <button class="admin-send-button" id="adminSendButton" onclick="adminSendMessage()">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    let adminConversationId = null;
+                    let adminMessageCount = 0;
+                    let adminSuccessCount = 0;
+
+                    function adminFormatTime() {
+                        return new Date().toLocaleTimeString('en-US', {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    }
+
+                    function adminAddMessage(role, content, toolsUsed = []) {
+                        const messagesDiv = document.getElementById('adminChatMessages');
+
+                        // Remove empty state on first message
+                        const emptyState = messagesDiv.querySelector('.admin-empty-state');
+                        if (emptyState) {
+                            emptyState.remove();
+                        }
+
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = `admin-message ${role}`;
+
+                        const avatar = document.createElement('div');
+                        avatar.className = 'admin-message-avatar';
+                        avatar.textContent = role === 'user' ? 'U' : '🤖';
+
+                        const contentDiv = document.createElement('div');
+                        contentDiv.className = 'admin-message-content';
+
+                        // Format content (support markdown-like formatting)
+                        let formattedContent = content
+                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/\n/g, '<br>');
+
+                        contentDiv.innerHTML = formattedContent;
+
+                        const timeDiv = document.createElement('div');
+                        timeDiv.className = 'admin-message-time';
+                        timeDiv.textContent = adminFormatTime();
+
+                        contentDiv.appendChild(timeDiv);
+
+                        // Add tools used if present
+                        if (toolsUsed && toolsUsed.length > 0) {
+                            const toolsDiv = document.createElement('div');
+                            toolsDiv.className = 'admin-tools-used';
+                            toolsDiv.textContent = `🔧 Tools: ${toolsUsed.map(t => t.name).join(', ')}`;
+                            contentDiv.appendChild(toolsDiv);
+                        }
+
+                        messageDiv.appendChild(avatar);
+                        messageDiv.appendChild(contentDiv);
+                        messagesDiv.appendChild(messageDiv);
+
+                        // Scroll to bottom
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    }
+
+                    async function adminSendMessage() {
+                        const input = document.getElementById('adminChatInput');
+                        const message = input.value.trim();
+
+                        if (!message) return;
+
+                        // Add user message
+                        adminAddMessage('user', message);
+                        input.value = '';
+
+                        // Update UI
+                        document.getElementById('adminSendButton').disabled = true;
+                        document.getElementById('adminLoading').classList.add('active');
+
+                        try {
+                            // Send to admin agent API
+                            const response = await fetch('/api/admin/agent/command', {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-User-Id': 'admin@platform.com'
+                                },
+                                body: JSON.stringify({
+                                    message: message,
+                                    conversationId: adminConversationId
+                                })
+                            });
+
+                            const data = await response.json();
+
+                            if (data.success) {
+                                // Update conversation ID
+                                adminConversationId = data.conversationId;
+
+                                // Add assistant response
+                                adminAddMessage('assistant', data.response, data.toolsUsed);
+
+                                // Update stats
+                                adminMessageCount++;
+                                adminSuccessCount++;
+                                adminUpdateStats();
+                            } else {
+                                adminAddMessage('assistant', `❌ Error: ${data.error}`);
+                                adminMessageCount++;
+                                adminUpdateStats();
+                            }
+
+                        } catch (error) {
+                            adminAddMessage('assistant', `❌ Connection error: ${error.message}`);
+                            adminMessageCount++;
+                            adminUpdateStats();
+                        } finally {
+                            document.getElementById('adminSendButton').disabled = false;
+                            document.getElementById('adminLoading').classList.remove('active');
+                            input.focus();
+                        }
+                    }
+
+                    function adminSendQuickCommand(command) {
+                        document.getElementById('adminChatInput').value = command;
+                        adminSendMessage();
+                    }
+
+                    function adminInsertCommand(command) {
+                        document.getElementById('adminChatInput').value = command;
+                        document.getElementById('adminChatInput').focus();
+                    }
+
+                    function adminHandleKeyPress(event) {
+                        if (event.key === 'Enter') {
+                            adminSendMessage();
+                        }
+                    }
+
+                    function adminUpdateStats() {
+                        document.getElementById('adminCommandCount').textContent = adminMessageCount;
+                        const rate = adminMessageCount > 0 ? Math.round((adminSuccessCount / adminMessageCount) * 100) : 100;
+                        document.getElementById('adminSuccessRate').textContent = rate + '%';
+                        document.getElementById('adminActiveConv').textContent = adminConversationId ? '1' : '0';
+                    }
+
+                    // Check agent status on tab activation
+                    async function adminCheckAgentStatus() {
+                        try {
+                            const response = await fetch('/api/admin/agent/status');
+                            const data = await response.json();
+
+                            const badge = document.getElementById('adminStatusBadge');
+                            if (data.success && data.initialized) {
+                                badge.textContent = '● Agent Ready';
+                                badge.classList.remove('offline');
+                            } else {
+                                badge.textContent = '● Agent Offline';
+                                badge.classList.add('offline');
+                            }
+                        } catch (error) {
+                            const badge = document.getElementById('adminStatusBadge');
+                            badge.textContent = '● Agent Offline';
+                            badge.classList.add('offline');
+                        }
+                    }
+
+                    // Initialize when tab is shown
+                    document.getElementById('admin-tab')?.addEventListener('shown.bs.tab', function () {
+                        adminCheckAgentStatus();
+                        document.getElementById('adminChatInput')?.focus();
+                    });
+                </script>
+            </div>
+
+            <!-- Development Tab -->
+            <div class="tab-pane fade" id="dev">
+                <iframe src="/dev-panel.html" style="width: 100%; height: calc(100vh - 200px); border: none; border-radius: 8px;"></iframe>
+            </div>
+
+            <!-- Impact Analysis Tab -->
+            <div class="tab-pane fade" id="impact-analysis" style="height: calc(100vh - 120px); overflow-y: auto;">
+                <div class="impact-analysis-container" style="padding: 24px; background: #f8f9fa;">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h4 class="mb-1"><i class="bi bi-diagram-3 me-2"></i>Impact Analysis</h4>
+                            <p class="text-muted mb-0">Graph-based dependency analysis and blast radius calculations</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button id="viewGraphBtn" class="btn btn-outline-primary" onclick="graphViewer.showNodeGraph(window.lastAnalyzedField)" disabled title="Run impact analysis first">
+                                <i class="bi bi-diagram-3"></i> View Impact Graph
+                            </button>
+                            <button class="btn btn-primary" onclick="loadImpactStats()">
+                                <i class="bi bi-arrow-repeat"></i> Refresh Stats
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-share-fill fs-1 text-primary"></i>
+                                    <h3 class="mt-2" id="impactTotalEdges">--</h3>
+                                    <p class="text-muted mb-0">Total Edges</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-collection fs-1 text-success"></i>
+                                    <h3 class="mt-2" id="impactTotalFields">--</h3>
+                                    <p class="text-muted mb-0">Indexed Fields</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-calculator fs-1 text-warning"></i>
+                                    <h3 class="mt-2" id="impactFormulaFields">--</h3>
+                                    <p class="text-muted mb-0">Formula Fields</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-layers fs-1 text-info"></i>
+                                    <h3 class="mt-2" id="impactEdgeTypes">--</h3>
+                                    <p class="text-muted mb-0">Edge Types</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Row -->
+                    <div class="row g-4">
+                        <!-- Left: Field Impact Query -->
+                        <div class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <i class="bi bi-search me-2"></i>Field Impact Analysis
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Enter Field (Object.Field format)</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="impactFieldInput" placeholder="e.g., Lead.Status, Opportunity.Amount">
+                                            <button class="btn btn-primary" onclick="analyzeFieldImpact()">
+                                                <i class="bi bi-search"></i> Analyze
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">Find all metadata that references this field</small>
+                                    </div>
+                                    <div id="fieldImpactResults" class="mt-3">
+                                        <div class="text-center text-muted py-4">
+                                            <i class="bi bi-diagram-3" style="font-size: 48px; opacity: 0.3;"></i>
+                                            <p class="mt-2">Enter a field name to see its impact</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Hypothetical Analysis -->
+                        <div class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>Hypothetical: "What If I Delete?"
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Field to Delete</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="hypotheticalFieldInput" placeholder="e.g., Lead.Status">
+                                            <button class="btn btn-danger" onclick="analyzeHypothetical()">
+                                                <i class="bi bi-trash"></i> What If?
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">See the full blast radius before making changes</small>
+                                    </div>
+                                    <div id="hypotheticalResults" class="mt-3">
+                                        <div class="text-center text-muted py-4">
+                                            <i class="bi bi-shield-exclamation" style="font-size: 48px; opacity: 0.3;"></i>
+                                            <p class="mt-2">Enter a field to see deletion impact</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cascade Analysis Row -->
+                    <div class="row g-4 mt-2">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-warning text-dark">
+                                    <i class="bi bi-diagram-2 me-2"></i>Cascade Analysis (Multi-Hop Dependencies)
+                                </div>
+                                <div class="card-body">
+                                    <div class="row align-items-end">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Field to Trace</label>
+                                            <input type="text" class="form-control" id="cascadeFieldInput" placeholder="e.g., Opportunity.Amount">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Depth (hops)</label>
+                                            <select class="form-select" id="cascadeDepth">
+                                                <option value="2">2 hops</option>
+                                                <option value="3" selected>3 hops</option>
+                                                <option value="5">5 hops (deep)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <button class="btn btn-warning w-100" onclick="analyzeCascade()">
+                                                <i class="bi bi-diagram-2"></i> Trace Cascade
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="cascadeResults" class="mt-3">
+                                        <div class="text-center text-muted py-3">
+                                            <small>Trace how changes cascade through formulas and dependencies</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    // Impact Analysis Tab Functions
+                    async function loadImpactStats() {
+                        const orgId = window.currentOrgId || document.getElementById('orgSelector')?.value;
+                        try {
+                            const response = await fetch(`/api/graph/stats?orgId=${orgId}`, { credentials: 'include' });
+                            const result = await response.json();
+                            if (result.success) {
+                                document.getElementById('impactTotalEdges').textContent = result.graph.totalEdges?.toLocaleString() || '0';
+                                document.getElementById('impactTotalFields').textContent = result.graph.totalFields?.toLocaleString() || '0';
+                                document.getElementById('impactEdgeTypes').textContent = result.graph.edgeTypes?.length || '0';
+                                // Count formula edges
+                                const formulaCount = result.breakdown?.find(b => b.edgeType === 'FORMULA_DEPENDS')?.count || 0;
+                                document.getElementById('impactFormulaFields').textContent = formulaCount.toLocaleString();
+                            }
+                        } catch (err) {
+                            console.error('Failed to load impact stats:', err);
+                        }
+                    }
+
+                    async function analyzeFieldImpact() {
+                        const field = document.getElementById('impactFieldInput').value.trim();
+                        const orgId = window.currentOrgId || document.getElementById('orgSelector')?.value;
+                        if (!field) return alert('Please enter a field name');
+
+                        const resultsDiv = document.getElementById('fieldImpactResults');
+                        resultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div><p>Analyzing...</p></div>';
+
+                        try {
+                            const response = await fetch(`/api/graph/field-impact/${encodeURIComponent(field)}?orgId=${orgId}`, { credentials: 'include' });
+                            const result = await response.json();
+
+                            if (result.success) {
+                                // Store the analyzed field and enable the View Graph button
+                                window.lastAnalyzedField = field;
+                                const viewGraphBtn = document.getElementById('viewGraphBtn');
+                                if (viewGraphBtn) {
+                                    viewGraphBtn.disabled = false;
+                                    viewGraphBtn.title = `View impact graph for ${field}`;
+                                }
+
+                                let html = `
+                                    <div class="alert alert-info d-flex justify-content-between align-items-center">
+                                        <span><strong>${result.totalReferences}</strong> items reference <code>${field}</code></span>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="graphViewer.showNodeGraph('${field}')">
+                                            <i class="bi bi-diagram-3"></i> View Graph
+                                        </button>
+                                    </div>`;
+                                if (result.byType && result.byType.length > 0) {
+                                    html += '<div class="list-group">';
+                                    result.byType.forEach(type => {
+                                        const badgeClass = type.edgeType === 'WRITES_FIELD' ? 'danger' :
+                                                          type.edgeType === 'READS_FIELD' ? 'primary' :
+                                                          type.edgeType === 'FORMULA_DEPENDS' ? 'warning' : 'secondary';
+                                        html += `<div class="list-group-item">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span><strong>${type.sourceType}</strong> <span class="badge bg-${badgeClass}">${type.edgeType}</span></span>
+                                                <span class="badge bg-dark">${type.count}</span>
+                                            </div>
+                                            <small class="text-muted">${type.items?.slice(0, 5).join(', ')}${type.items?.length > 5 ? '...' : ''}</small>
+                                        </div>`;
+                                    });
+                                    html += '</div>';
+                                } else {
+                                    html += '<p class="text-muted">No references found</p>';
+                                }
+                                resultsDiv.innerHTML = html;
+                            } else {
+                                resultsDiv.innerHTML = `<div class="alert alert-danger">${result.error || 'Analysis failed'}</div>`;
+                            }
+                        } catch (err) {
+                            resultsDiv.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+                        }
+                    }
+
+                    async function analyzeHypothetical() {
+                        const field = document.getElementById('hypotheticalFieldInput').value.trim();
+                        const orgId = window.currentOrgId || document.getElementById('orgSelector')?.value;
+                        if (!field) return alert('Please enter a field name');
+
+                        const resultsDiv = document.getElementById('hypotheticalResults');
+                        resultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-danger"></div><p>Calculating blast radius...</p></div>';
+
+                        try {
+                            const response = await fetch('/api/graph/hypothetical', {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ orgId, field, action: 'delete' })
+                            });
+                            const result = await response.json();
+
+                            if (result.success) {
+                                // Store the analyzed field and enable the View Graph button
+                                window.lastAnalyzedField = field;
+                                const viewGraphBtn = document.getElementById('viewGraphBtn');
+                                if (viewGraphBtn) {
+                                    viewGraphBtn.disabled = false;
+                                    viewGraphBtn.title = `View impact graph for ${field}`;
+                                }
+
+                                const riskColors = { CRITICAL: 'danger', HIGH: 'warning', MEDIUM: 'info', LOW: 'success', SAFE: 'success' };
+                                let html = `
+                                    <div class="alert alert-${riskColors[result.riskLevel] || 'secondary'} d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h5><i class="bi bi-exclamation-triangle me-2"></i>Risk Level: ${result.riskLevel}</h5>
+                                            <p class="mb-0">${result.recommendation}</p>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-light" onclick="graphViewer.showNodeGraph('${field}')">
+                                            <i class="bi bi-diagram-3"></i> View Graph
+                                        </button>
+                                    </div>
+                                    <div class="row text-center mb-3">
+                                        <div class="col-4">
+                                            <h4 class="text-danger">${result.summary?.willBreak || 0}</h4>
+                                            <small>Will Break</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <h4 class="text-warning">${result.summary?.willLoseDisplay || 0}</h4>
+                                            <small>Lose Display</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <h4>${result.summary?.totalImpacted || 0}</h4>
+                                            <small>Total Impacted</small>
+                                        </div>
+                                    </div>
+                                `;
+                                if (result.impact?.willBreak?.length > 0) {
+                                    html += '<h6>Breaking Changes:</h6><ul class="list-group list-group-flush mb-2">';
+                                    result.impact.willBreak.slice(0, 10).forEach(item => {
+                                        html += `<li class="list-group-item list-group-item-danger py-1"><small><strong>${item.type}:</strong> ${item.name}</small></li>`;
+                                    });
+                                    if (result.impact.willBreak.length > 10) {
+                                        html += `<li class="list-group-item py-1 text-muted"><small>...and ${result.impact.willBreak.length - 10} more</small></li>`;
+                                    }
+                                    html += '</ul>';
+                                }
+                                resultsDiv.innerHTML = html;
+                            } else {
+                                resultsDiv.innerHTML = `<div class="alert alert-danger">${result.error || 'Analysis failed'}</div>`;
+                            }
+                        } catch (err) {
+                            resultsDiv.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+                        }
+                    }
+
+                    async function analyzeCascade() {
+                        const field = document.getElementById('cascadeFieldInput').value.trim();
+                        const depth = document.getElementById('cascadeDepth').value;
+                        const orgId = window.currentOrgId || document.getElementById('orgSelector')?.value;
+                        if (!field) return alert('Please enter a field name');
+
+                        const resultsDiv = document.getElementById('cascadeResults');
+                        resultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-warning"></div><p>Tracing cascade...</p></div>';
+
+                        try {
+                            const response = await fetch('/api/graph/cascade', {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ orgId, field, depth: parseInt(depth) })
+                            });
+                            const result = await response.json();
+
+                            if (result.success) {
+                                const riskColors = { CRITICAL: 'danger', HIGH: 'warning', MEDIUM: 'info', LOW: 'success', SAFE: 'success' };
+                                let html = `
+                                    <div class="alert alert-${riskColors[result.riskLevel] || 'secondary'}">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="d-flex gap-4">
+                                                <div><strong>Total Impacted:</strong> ${result.analysis?.totalImpacted || 0}</div>
+                                                <div><strong>Cascade Depth:</strong> ${result.analysis?.cascadeDepth || 1} hops</div>
+                                                <div><strong>Risk:</strong> ${result.riskLevel}</div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-light" onclick="graphViewer.showNodeGraph('${field}')">
+                                                <i class="bi bi-diagram-3"></i> View Graph
+                                            </button>
+                                        </div>
+                                        <p class="mb-0"><small>${result.explanation}</small></p>
+                                    </div>
+                                    <div class="row">
+                                `;
+                                // Store cascade data globally for expand function
+                                window.cascadeData = window.cascadeData || {};
+                                const cascadeId = Date.now();
+                                window.cascadeData[cascadeId] = result.cascade;
+
+                                ['hop1_direct', 'hop2_transitive', 'hop3_deep'].forEach((hop, i) => {
+                                    const data = result.cascade?.[hop] || { count: 0, items: [] };
+                                    const hopLabel = ['Direct (Hop 1)', 'Transitive (Hop 2)', 'Deep (Hop 3)'][i];
+                                    const hopId = `cascade_${hop}_${cascadeId}`;
+                                    const initialItems = data.items?.slice(0, 10) || [];
+                                    const hasMore = data.items?.length > 10;
+                                    const remaining = hasMore ? data.items.length - 10 : 0;
+                                    html += `
+                                        <div class="col-md-4">
+                                            <div class="card ${data.count > 0 ? '' : 'bg-light'}">
+                                                <div class="card-header py-2"><strong>${hopLabel}</strong> <span class="badge bg-dark">${data.count}</span></div>
+                                                <div class="card-body py-2" id="${hopId}" style="max-height: 300px; overflow-y: auto;">
+                                                    <div class="cascade-items-preview">
+                                                        ${initialItems.map(item =>
+                                                            `<div class="small"><span class="badge bg-secondary">${item.type}</span> ${item.name}</div>`
+                                                        ).join('') || '<small class="text-muted">None</small>'}
+                                                    </div>
+                                                    ${hasMore ? `
+                                                        <div class="cascade-expand-trigger mt-2">
+                                                            <a href="#" class="text-primary small" onclick="expandCascadeItems('${hopId}', ${cascadeId}, '${hop}'); return false;">
+                                                                <i class="bi bi-plus-circle me-1"></i>Show all ${remaining} more items
+                                                            </a>
+                                                        </div>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                });
+                                html += '</div>';
+
+                                // Add expand function if not already defined
+                                if (!window.expandCascadeItems) {
+                                    window.expandCascadeItems = function(containerId, cascadeId, hopKey) {
+                                        const container = document.getElementById(containerId);
+                                        const allItems = window.cascadeData?.[cascadeId]?.[hopKey]?.items || [];
+                                        if (!container || !allItems.length) return;
+                                        container.innerHTML = allItems.map(item =>
+                                            `<div class="small"><span class="badge bg-secondary">${item.type}</span> ${item.name}</div>`
+                                        ).join('');
+                                        container.style.maxHeight = '400px';
+                                    };
+                                }
+                                resultsDiv.innerHTML = html;
+                            } else {
+                                resultsDiv.innerHTML = `<div class="alert alert-danger">${result.error || 'Analysis failed'}</div>`;
+                            }
+                        } catch (err) {
+                            resultsDiv.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+                        }
+                    }
+
+                    // Load stats when tab is shown
+                    document.getElementById('impact-tab')?.addEventListener('shown.bs.tab', loadImpactStats);
+                </script>
+            </div>
+
+            <!-- Metadata Changes Tab -->
+            <div class="tab-pane fade" id="metadata-changes" style="height: calc(100vh - 120px); overflow-y: auto;">
+                <div class="metadata-changes-container" style="padding: 24px; background: #f8f9fa;">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h4 class="mb-1"><i class="bi bi-clock-history me-2"></i>Metadata Changes</h4>
+                            <p class="text-muted mb-0">Track recent changes, view timeline, and get AI recommendations</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <div class="btn-group">
+                                <button class="btn btn-outline-secondary" onclick="loadMetadataChanges(24)">24 Hours</button>
+                                <button class="btn btn-outline-secondary active" onclick="loadMetadataChanges(72)">3 Days</button>
+                                <button class="btn btn-outline-secondary" onclick="loadMetadataChanges(168)">Week</button>
+                            </div>
+                            <button class="btn btn-primary" onclick="loadMetadataChanges()">
+                                <i class="bi bi-arrow-repeat"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stats -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card h-100 border-start border-primary border-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="text-muted mb-1">Recent Changes</h6>
+                                            <h3 id="mcTotalChanges">--</h3>
+                                        </div>
+                                        <i class="bi bi-clock-history fs-1 text-primary opacity-50"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card h-100 border-start border-danger border-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="text-muted mb-1">High Risk</h6>
+                                            <h3 id="mcCriticalCount" class="text-danger">--</h3>
+                                        </div>
+                                        <i class="bi bi-exclamation-triangle fs-1 text-danger opacity-50"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card h-100 border-start border-warning border-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="text-muted mb-1">Avg Blast Radius</h6>
+                                            <h3 id="mcAvgBlastRadius" class="text-warning">--</h3>
+                                        </div>
+                                        <i class="bi bi-diagram-3 fs-1 text-warning opacity-50"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card h-100 border-start border-success border-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="text-muted mb-1">Recommendations</h6>
+                                            <h3 id="mcRecommendationCount" class="text-success">--</h3>
+                                        </div>
+                                        <i class="bi bi-lightbulb fs-1 text-success opacity-50"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-tabs for Changes/Timeline/Recommendations -->
+                    <ul class="nav nav-pills mb-3" id="changesSubTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#changesListTab">
+                                <i class="bi bi-list-ul"></i> Changes
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#timelineTab">
+                                <i class="bi bi-clock-history"></i> Timeline
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#recommendationsTab">
+                                <i class="bi bi-lightbulb"></i> AI Recommendations
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Changes List -->
+                        <div class="tab-pane fade show active" id="changesListTab">
+                            <div class="card">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">Metadata Changes</h6>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-secondary active" onclick="filterMcChanges('all')">All</button>
+                                        <button class="btn btn-outline-success" onclick="filterMcChanges('Added')">Added</button>
+                                        <button class="btn btn-outline-primary" onclick="filterMcChanges('Modified')">Modified</button>
+                                        <button class="btn btn-outline-danger" onclick="filterMcChanges('Removed')">Removed</button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Object</th>
+                                                    <th>Type</th>
+                                                    <th>Change</th>
+                                                    <th>Risk</th>
+                                                    <th>Blast Radius</th>
+                                                    <th>Detected</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="mcChangesTableBody">
+                                                <tr>
+                                                    <td colspan="7" class="text-center text-muted py-5">
+                                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                                        Loading changes...
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Timeline -->
+                        <div class="tab-pane fade" id="timelineTab">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="mcTimeline" class="change-timeline" style="padding-left: 30px; position: relative;">
+                                        <div class="text-center text-muted py-5">
+                                            <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
+                                            Loading timeline...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendations -->
+                        <div class="tab-pane fade" id="recommendationsTab">
+                            <div id="mcRecommendations">
+                                <div class="text-center text-muted py-5">
+                                    <i class="bi bi-lightbulb fs-1 d-block mb-2"></i>
+                                    Loading recommendations...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    .change-timeline::before {
+                        content: '';
+                        position: absolute;
+                        left: 10px;
+                        top: 0;
+                        bottom: 0;
+                        width: 2px;
+                        background: #dee2e6;
+                    }
+                    .timeline-item {
+                        position: relative;
+                        margin-bottom: 16px;
+                    }
+                    .timeline-item::before {
+                        content: '';
+                        position: absolute;
+                        left: -24px;
+                        top: 8px;
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 50%;
+                        background: white;
+                        border: 2px solid #0d6efd;
+                    }
+                    .timeline-item.added::before { border-color: #198754; }
+                    .timeline-item.modified::before { border-color: #0d6efd; }
+                    .timeline-item.removed::before { border-color: #dc3545; }
+                    .recommendation-card {
+                        border-left: 4px solid #0d6efd;
+                        transition: box-shadow 0.2s;
+                    }
+                    .recommendation-card:hover {
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                    }
+                    .recommendation-card.high-risk { border-left-color: #dc3545; }
+                    .recommendation-card.medium-risk { border-left-color: #ffc107; }
+                </style>
+
+                <script>
+                    // Metadata Changes Tab Functions
+                    let mcChanges = [];
+                    let mcFilter = 'all';
+                    let mcHoursAgo = 72;
+
+                    async function loadMetadataChanges(hoursAgo = 72) {
+                        mcHoursAgo = hoursAgo;
+                        const orgId = window.currentOrgId || document.getElementById('orgSelector')?.value;
+
+                        try {
+                            const response = await fetch('/api/analytics/recipe/metadata-changes', {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ orgId, since: `${hoursAgo}h`, limit: 100 })
+                            });
+                            const data = await response.json();
+
+                            if (data.success && data.result) {
+                                const result = data.result.data || data.result;
+                                mcChanges = result.recentChanges || [];
+                                updateMcStats(mcChanges);
+                                renderMcChangesTable(mcChanges);
+                                renderMcTimeline(mcChanges);
+                                renderMcRecommendations(mcChanges);
+                            } else {
+                                showMcError('Failed to load changes');
+                            }
+                        } catch (err) {
+                            console.error('Error loading changes:', err);
+                            showMcError(err.message);
+                        }
+                    }
+
+                    function updateMcStats(changes) {
+                        document.getElementById('mcTotalChanges').textContent = changes.length;
+                        const critical = changes.filter(c => (c.riskScore || 0) >= 7);
+                        document.getElementById('mcCriticalCount').textContent = critical.length;
+                        const totalImpacts = changes.reduce((sum, c) => sum + (c.totalImpacts || 0), 0);
+                        document.getElementById('mcAvgBlastRadius').textContent = changes.length > 0 ? Math.round(totalImpacts / changes.length) : 0;
+                        document.getElementById('mcRecommendationCount').textContent = critical.length;
+                    }
+
+                    function filterMcChanges(type) {
+                        mcFilter = type;
+                        renderMcChangesTable(mcChanges);
+                        // Update button states
+                        document.querySelectorAll('#changesListTab .btn-group .btn').forEach(btn => {
+                            btn.classList.remove('active');
+                            if (btn.textContent.trim() === type || (type === 'all' && btn.textContent.trim() === 'All')) {
+                                btn.classList.add('active');
+                            }
+                        });
+                    }
+
+                    function renderMcChangesTable(changes) {
+                        const tbody = document.getElementById('mcChangesTableBody');
+                        const filtered = mcFilter === 'all' ? changes : changes.filter(c => c.changeType === mcFilter);
+
+                        if (filtered.length === 0) {
+                            tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No changes found</td></tr>`;
+                            return;
+                        }
+
+                        tbody.innerHTML = filtered.map(change => {
+                            const riskLevel = change.riskScore >= 8 ? 'critical' : change.riskScore >= 6 ? 'high' : change.riskScore >= 4 ? 'medium' : 'low';
+                            const riskBadge = { critical: 'danger', high: 'warning', medium: 'info', low: 'success' }[riskLevel];
+                            const changeBadge = { Added: 'success', Modified: 'primary', Removed: 'danger' }[change.changeType] || 'secondary';
+                            const icons = { CustomField: 'bi-tag', ApexClass: 'bi-code-square', Flow: 'bi-diagram-3', WorkflowRule: 'bi-gear', ValidationRule: 'bi-shield-check', ApexTrigger: 'bi-lightning' };
+
+                            return `<tr style="cursor:pointer" onclick="viewMcBlastRadius('${change.objectName}')">
+                                <td><i class="${icons[change.metadataType] || 'bi-file-earmark'} me-2"></i><strong>${change.objectName || 'Unknown'}</strong></td>
+                                <td><span class="badge bg-secondary">${change.metadataType || 'Unknown'}</span></td>
+                                <td><span class="badge bg-${changeBadge}">${change.changeType}</span></td>
+                                <td><span class="badge bg-${riskBadge}">${change.riskScore || 0}/10</span></td>
+                                <td>
+                                    <div class="progress" style="height:8px;width:100px;">
+                                        <div class="progress-bar bg-${riskBadge}" style="width:${Math.min((change.totalImpacts || 0) * 2, 100)}%"></div>
+                                    </div>
+                                    <small class="text-muted">${change.totalImpacts || 0}</small>
+                                </td>
+                                <td><small>${change.detectedAt ? new Date(change.detectedAt).toLocaleString() : 'Unknown'}</small></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-primary" title="View dependency graph" onclick="event.stopPropagation();viewMcBlastRadius('${change.objectName}')">
+                                            <i class="bi bi-diagram-3"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary" title="Open Change Analysis" onclick="event.stopPropagation();openChangeImpactFromChange(${mcChanges.indexOf(change)})">
+                                            <i class="bi bi-arrow-up-right-square"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        }).join('');
+                    }
+
+                    function renderMcTimeline(changes) {
+                        const timeline = document.getElementById('mcTimeline');
+                        if (changes.length === 0) {
+                            timeline.innerHTML = `<div class="text-center text-muted py-5"><i class="bi bi-clock-history fs-1 d-block mb-2"></i>No changes to display</div>`;
+                            return;
+                        }
+
+                        // Group by date
+                        const grouped = changes.reduce((acc, c) => {
+                            const date = new Date(c.detectedAt).toLocaleDateString();
+                            if (!acc[date]) acc[date] = [];
+                            acc[date].push(c);
+                            return acc;
+                        }, {});
+
+                        timeline.innerHTML = Object.entries(grouped).map(([date, dateChanges]) => `
+                            <div class="mb-4">
+                                <h6 class="text-muted mb-3">${date}</h6>
+                                ${dateChanges.map(c => {
+                                    const changeBadge = { Added: 'success', Modified: 'primary', Removed: 'danger' }[c.changeType] || 'secondary';
+                                    return `<div class="timeline-item ${c.changeType?.toLowerCase() || ''}">
+                                        <div class="card mb-2">
+                                            <div class="card-body py-2">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <strong>${c.objectName}</strong>
+                                                        <span class="badge bg-${changeBadge} ms-2">${c.changeType}</span>
+                                                        <small class="text-muted ms-2">${c.metadataType}</small>
+                                                    </div>
+                                                    <small class="text-muted">${new Date(c.detectedAt).toLocaleTimeString()}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        `).join('');
+                    }
+
+                    function renderMcRecommendations(changes) {
+                        const container = document.getElementById('mcRecommendations');
+                        const highRisk = changes.filter(c => (c.riskScore || 0) >= 7);
+
+                        if (highRisk.length === 0) {
+                            container.innerHTML = `<div class="text-center text-muted py-5">
+                                <i class="bi bi-check-circle fs-1 d-block mb-2 text-success"></i>
+                                <h5>No High-Risk Changes</h5>
+                                <p>All recent metadata changes are low to medium risk</p>
+                            </div>`;
+                            return;
+                        }
+
+                        container.innerHTML = highRisk.map(change => {
+                            const recs = getMcRecommendations(change);
+                            return `<div class="card recommendation-card ${change.riskScore >= 8 ? 'high-risk' : 'medium-risk'} mb-3">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">${change.objectName}</h6>
+                                    <span class="badge bg-${change.riskScore >= 8 ? 'danger' : 'warning'}">${change.riskScore >= 8 ? 'Critical' : 'High'} Risk</span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-2"><strong>Change:</strong> <span class="badge bg-${change.changeType === 'Removed' ? 'danger' : change.changeType === 'Added' ? 'success' : 'primary'}">${change.changeType}</span> ${change.metadataType}</p>
+                                    <p class="mb-3"><strong>Impact:</strong> ${change.totalImpacts || 0} components affected</p>
+                                    <h6 class="mb-2"><i class="bi bi-lightbulb text-warning"></i> Recommended Actions:</h6>
+                                    <ol class="mb-0">${recs.map(r => `<li>${r}</li>`).join('')}</ol>
+                                </div>
+                            </div>`;
+                        }).join('');
+                    }
+
+                    function getMcRecommendations(change) {
+                        const recs = [];
+                        if (change.changeType === 'Removed') {
+                            recs.push('Review all dependent components before proceeding');
+                            recs.push('Create backup deployment package');
+                            recs.push('Plan rollback strategy if needed');
+                        } else if (change.changeType === 'Modified') {
+                            recs.push('Test modified component in sandbox environment');
+                            recs.push('Review impact on dependent workflows and processes');
+                            recs.push('Update documentation to reflect changes');
+                        } else if (change.changeType === 'Added') {
+                            recs.push('Validate new component follows org standards');
+                            recs.push('Review security and sharing settings');
+                            recs.push('Document purpose and usage');
+                        }
+                    if ((change.totalImpacts || 0) > 10) {
+                        recs.push('HIGH IMPACT: Schedule change review with stakeholders');
+                    }
+                    return recs;
+                }
+
+                let changeImpactSessionInitialized = false;
+
+                function ensureChangeImpactSession() {
+                    if (changeImpactSessionInitialized || !window.SessionObjective) {
+                        return;
+                    }
+                    try {
+                        SessionObjective.init('change-impact', {
+                            name: 'Change Analysis',
+                            question: 'If I change or remove this metadata, what else is affected?',
+                            icon: 'bi-diagram-3'
+                        });
+                        changeImpactSessionInitialized = true;
+                    } catch (error) {
+                        console.warn('Failed to initialize Change Analysis session objective', error);
+                    }
+                }
+
+                function normalizeTargetTypeForImpact(metadataType = 'metadata') {
+                    if (!metadataType) return 'metadata';
+                    const clean = metadataType.toString().toLowerCase();
+                    if (clean.includes('workflow')) return 'workflow';
+                    if (clean.includes('flow')) return 'flow';
+                    if (clean.includes('validation')) return 'validation_rule';
+                    if (clean.includes('permission')) return 'permission';
+                    if (clean.includes('profile')) return 'profile';
+                    if (clean.includes('apex')) return 'apex';
+                    if (clean.includes('trigger')) return 'trigger';
+                    if (clean.includes('field')) return 'field';
+                    if (clean.includes('object')) return 'object';
+                    return clean.replace(/[^a-z0-9_]/g, '') || 'metadata';
+                }
+
+                function openChangeImpactFromChange(index) {
+                    const change = mcChanges[index];
+                    if (!change) return;
+                    const targetName = change.objectName || change.componentName || change.name || change.metadataFullName;
+                    const metadataType = change.metadataType || change.type;
+                    const objectName = (change.objectName && change.objectName.includes('.'))
+                        ? change.objectName.split('.')[0]
+                        : change.objectName;
+                    launchChangeImpact(targetName, metadataType, objectName);
+                }
+
+                function launchChangeImpact(targetName, metadataType, objectName) {
+                    ensureChangeImpactSession();
+                    if (window.SessionObjective) {
+                        if (targetName) {
+                            const normalizedType = normalizeTargetTypeForImpact(metadataType);
+                            SessionObjective.setTarget({
+                                targetId: `${normalizedType}:${targetName}`,
+                                targetType: normalizedType,
+                                targetName,
+                                objectName: objectName || null,
+                                displayLabel: targetName
+                            });
+                        } else if (SessionObjective.clearTarget) {
+                            SessionObjective.clearTarget();
+                        }
+                    }
+                    const params = new URLSearchParams();
+                    if (targetName) params.set('target', targetName);
+                    if (metadataType) params.set('type', metadataType);
+                    const url = params.toString() ? `/change-impact.html?${params.toString()}` : '/change-impact.html';
+                    window.location.href = url;
+                }
+
+                async function viewMcBlastRadius(objectName) {
+                        // Open the graph viewer directly for this field/object
+                        if (typeof graphViewer !== 'undefined' && graphViewer.showNodeGraph) {
+                            graphViewer.showNodeGraph(objectName);
+                        } else {
+                            // Fallback: Switch to Impact Analysis tab and fill in the field
+                            const impactTab = document.getElementById('impact-tab');
+                            if (impactTab) {
+                                const tab = new bootstrap.Tab(impactTab);
+                                tab.show();
+                                setTimeout(() => {
+                                    const input = document.getElementById('impactFieldInput');
+                                    if (input) {
+                                        input.value = objectName;
+                                        analyzeFieldImpact();
+                                    }
+                                }, 100);
+                            }
+                        }
+                    }
+
+                    function showMcError(message) {
+                        document.getElementById('mcChangesTableBody').innerHTML = `<tr><td colspan="7" class="text-center text-danger py-5">
+                            <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>${message}</td></tr>`;
+                    }
+
+                    // Load changes when tab is shown
+                    document.getElementById('metadata-changes-tab')?.addEventListener('shown.bs.tab', () => loadMetadataChanges(mcHoursAgo));
+                </script>
+            </div>
+
+            <!-- Technical Debt Tab -->
+            <div class="tab-pane fade" id="tech-debt">
+                <iframe src="/technical-debt-dashboard.html" style="width: 100%; height: calc(100vh - 120px); border: none;"></iframe>
+            </div>
+            <!-- Flow Optimizer Tab -->
+            <div class="tab-pane fade" id="flow-optimizer">
+                <iframe src="/flow-optimizer.html" style="width: 100%; height: calc(100vh - 120px); border: none;"></iframe>
+            </div>
+
+            <!-- Execution Explorer Tab -->
+            <div class="tab-pane fade" id="execution-explorer">
+                <iframe src="/execution-explorer.html" style="width: 100%; height: calc(100vh - 120px); border: none;"></iframe>
+            </div>
+
+            <!-- Code Analyzer Tab -->
+            <div class="tab-pane fade" id="code-analyzer">
+                <iframe src="/apex-analyzer.html" style="width: 100%; height: calc(100vh - 120px); border: none;"></iframe>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Graph Viewer Modal -->
+    <div class="modal fade" id="graphViewerModal" tabindex="-1" aria-labelledby="graphViewerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content" style="background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1);">
+                <div class="modal-header border-bottom border-secondary">
+                    <h5 class="modal-title text-white" id="graphViewerModalLabel">
+                        <i class="bi bi-diagram-3 me-2"></i>
+                        <span id="graphViewerTitle">Graph View</span>
+                    </h5>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-light btn-sm" onclick="graphViewer.zoomIn()"><i class="bi bi-zoom-in"></i></button>
+                            <button class="btn btn-outline-light btn-sm" onclick="graphViewer.zoomOut()"><i class="bi bi-zoom-out"></i></button>
+                            <button class="btn btn-outline-light btn-sm" onclick="graphViewer.fit()"><i class="bi bi-arrows-fullscreen"></i></button>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body p-0" style="height: 70vh;">
+                    <div id="graphViewerContainer" style="width: 100%; height: 100%; background: #16213e;"></div>
+                    <div id="graphViewerLoading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none;">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <div class="text-white mt-2">Loading graph...</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary d-flex justify-content-between">
+                    <div class="text-muted small">
+                        <span id="graphViewerStats">-- nodes, -- edges</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <!-- Legend - colors match typeColors -->
+                        <div class="d-flex align-items-center gap-2 me-3 flex-wrap">
+                            <span class="badge" style="background: #4a90d9;">Field</span>
+                            <span class="badge" style="background: #3498db;">Formula</span>
+                            <span class="badge" style="background: #27ae60;">Flow</span>
+                            <span class="badge" style="background: #8e44ad;">Apex</span>
+                            <span class="badge" style="background: #e74c3c;">Trigger</span>
+                            <span class="badge" style="background: #f39c12;">Report</span>
+                            <span class="badge" style="background: #1abc9c;">Layout</span>
+                            <span class="badge" style="background: #e91e63;">Validation</span>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Graph Viewer Styles */
+        #graphViewerContainer {
+            position: relative;
+        }
+        .graph-tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 250px;
+        }
+        .graph-tooltip .tooltip-type {
+            color: #667eea;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 10px;
+        }
+        .graph-tooltip .tooltip-label {
+            font-weight: 500;
+            margin-top: 2px;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/lib/cytoscape.min.js"></script>
+
+    <script>
+        // Graph Viewer - Reusable component for displaying graph slices
+        const graphViewer = {
+            cy: null,
+            modal: null,
+
+            init() {
+                this.modal = new bootstrap.Modal(document.getElementById('graphViewerModal'));
+            },
+
+            // Color mapping for node types - matches recipe nodeStyles
+            typeColors: {
+                Field: '#4a90d9',
+                FormulaField: '#3498db',
+                Flow: '#27ae60',
+                ApexClass: '#8e44ad',
+                ApexTrigger: '#e74c3c',
+                ValidationRule: '#e91e63',
+                Report: '#f39c12',
+                Layout: '#1abc9c',
+                FlexiPage: '#16a085',
+                Dashboard: '#9b59b6',
+                WorkflowRule: '#c0392b',
+                ProcessBuilder: '#2980b9',
+                EmailAlert: '#d35400',
+                Object: '#4299e1',
+                Unknown: '#718096'
+            },
+
+            // Show graph for a specific node (NODE_NEIGHBORHOOD mode)
+            async showNodeGraph(nodeId, nodeType = null) {
+                const orgId = window.currentOrgId || document.getElementById('orgSelector')?.value;
+                if (!orgId) {
+                    alert('Please select an org first');
+                    return;
+                }
+
+                document.getElementById('graphViewerTitle').textContent = `Impact Graph: ${nodeId}`;
+                document.getElementById('graphViewerLoading').style.display = 'block';
+                this.modal.show();
+
+                try {
+                    // Use AI-centric recipe-based approach for field impact
+                    const response = await fetch('/api/analytics/recipe/field-impact-graph', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            orgId,
+                            field: nodeId,
+                            maxDepth: 2,
+                            maxNodes: 50
+                        })
+                    });
+
+                    const result = await response.json();
+                    // Recipe returns: { success, result: { success, data, uiConfig } }
+                    const recipeResult = result.result || result;
+                    if (recipeResult.success && recipeResult.data?.graph) {
+                        const graph = recipeResult.data.graph;
+                        this.renderGraph(graph.nodes, graph.edges);
+                        document.getElementById('graphViewerStats').textContent =
+                            `${graph.nodeCount} nodes, ${graph.edgeCount} edges | Risk: ${recipeResult.data.riskScore?.level || 'N/A'}`;
+                    } else {
+                        this.showError(recipeResult.error || result.error || 'No graph data returned');
+                    }
+                } catch (err) {
+                    this.showError(err.message);
+                } finally {
+                    document.getElementById('graphViewerLoading').style.display = 'none';
+                }
+            },
+
+            // Show risk cluster graph
+            async showHotspotGraph() {
+                const orgId = window.currentOrgId || document.getElementById('orgSelector')?.value;
+                if (!orgId) {
+                    alert('Please select an org first');
+                    return;
+                }
+
+                document.getElementById('graphViewerTitle').textContent = 'Risk Cluster Graph';
+                document.getElementById('graphViewerLoading').style.display = 'block';
+                this.modal.show();
+
+                try {
+                    // Use AI-centric recipe-based approach
+                    const response = await fetch('/api/analytics/recipe/risk-cluster-view', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            orgId,
+                            maxNodes: 40
+                        })
+                    });
+
+                    const result = await response.json();
+                    // Recipe returns: { success, result: { success, data, uiConfig } }
+                    const recipeResult = result.result || result;
+                    if (recipeResult.success && recipeResult.data?.graph) {
+                        const graph = recipeResult.data.graph;
+                        this.renderGraph(graph.nodes, graph.edges);
+                        document.getElementById('graphViewerStats').textContent =
+                            `${graph.nodeCount} nodes, ${graph.edgeCount} edges | Risk: ${recipeResult.data.riskScore?.level || 'N/A'}`;
+                    } else {
+                        this.showError(recipeResult.error || result.error || 'No graph data returned');
+                    }
+                } catch (err) {
+                    this.showError(err.message);
+                } finally {
+                    document.getElementById('graphViewerLoading').style.display = 'none';
+                }
+            },
+
+            // Render graph using Cytoscape.js
+            renderGraph(nodes, edges) {
+                const container = document.getElementById('graphViewerContainer');
+
+                // Destroy existing instance
+                if (this.cy) {
+                    this.cy.destroy();
+                }
+
+                // Convert to Cytoscape format
+                const elements = [
+                    ...nodes.map(n => ({
+                        data: {
+                            id: n.id,
+                            label: n.label,
+                            type: n.type,
+                            flags: n.flags || [],
+                            metrics: n.metrics || {}
+                        }
+                    })),
+                    ...edges.map(e => ({
+                        data: {
+                            id: e.id,
+                            source: e.from,
+                            target: e.to,
+                            edgeType: e.type,
+                            label: e.label
+                        }
+                    }))
+                ];
+
+                this.cy = cytoscape({
+                    container,
+                    elements,
+                    style: [
+                        {
+                            selector: 'node',
+                            style: {
+                                'background-color': (ele) => this.typeColors[ele.data('type')] || '#718096',
+                                'label': 'data(label)',
+                                'color': '#ffffff',
+                                'text-valign': 'bottom',
+                                'text-halign': 'center',
+                                'font-size': '10px',
+                                'text-margin-y': '5px',
+                                'width': (ele) => ele.data('flags')?.includes('center') ? 50 : ele.data('flags')?.includes('hotspot') ? 40 : 30,
+                                'height': (ele) => ele.data('flags')?.includes('center') ? 50 : ele.data('flags')?.includes('hotspot') ? 40 : 30,
+                                'border-width': (ele) => ele.data('flags')?.includes('center') ? 4 : 0,
+                                'border-color': '#ffffff',
+                                'text-wrap': 'ellipsis',
+                                'text-max-width': '80px'
+                            }
+                        },
+                        {
+                            selector: 'node[?flags]',
+                            style: {
+                                'opacity': (ele) => ele.data('flags')?.includes('hop2') ? 0.6 : 1
+                            }
+                        },
+                        {
+                            selector: 'edge',
+                            style: {
+                                'width': 1.5,
+                                'line-color': '#4a5568',
+                                'target-arrow-color': '#4a5568',
+                                'target-arrow-shape': 'triangle',
+                                'curve-style': 'bezier',
+                                'opacity': 0.7
+                            }
+                        },
+                        {
+                            selector: 'edge[edgeType="FORMULA_DEPENDS"]',
+                            style: { 'line-color': '#9f7aea', 'target-arrow-color': '#9f7aea' }
+                        },
+                        {
+                            selector: 'edge[edgeType="READS_FIELD"]',
+                            style: { 'line-color': '#48bb78', 'target-arrow-color': '#48bb78' }
+                        },
+                        {
+                            selector: 'edge[edgeType="WRITES_FIELD"]',
+                            style: { 'line-color': '#f56565', 'target-arrow-color': '#f56565' }
+                        },
+                        {
+                            selector: 'edge[edgeType="TRIGGERS_ON"]',
+                            style: { 'line-color': '#ed8936', 'target-arrow-color': '#ed8936' }
+                        }
+                    ],
+                    layout: {
+                        name: 'cose',
+                        animate: true,
+                        animationDuration: 500,
+                        nodeRepulsion: 8000,
+                        idealEdgeLength: 100,
+                        gravity: 0.5,
+                        padding: 50
+                    },
+                    minZoom: 0.2,
+                    maxZoom: 3
+                });
+
+                // Add tooltip on hover
+                this.cy.on('mouseover', 'node', (e) => {
+                    const node = e.target;
+                    this.showTooltip(e.renderedPosition, node.data());
+                });
+
+                this.cy.on('mouseout', 'node', () => {
+                    this.hideTooltip();
+                });
+
+                // Click to highlight connections
+                this.cy.on('tap', 'node', (e) => {
+                    const node = e.target;
+                    this.cy.elements().removeClass('highlighted dimmed');
+                    node.addClass('highlighted');
+                    node.neighborhood().addClass('highlighted');
+                    this.cy.elements().not(node.neighborhood().add(node)).addClass('dimmed');
+                });
+
+                // Click background to reset
+                this.cy.on('tap', (e) => {
+                    if (e.target === this.cy) {
+                        this.cy.elements().removeClass('highlighted dimmed');
+                    }
+                });
+            },
+
+            showTooltip(pos, data) {
+                let tooltip = document.getElementById('graphTooltip');
+                if (!tooltip) {
+                    tooltip = document.createElement('div');
+                    tooltip.id = 'graphTooltip';
+                    tooltip.className = 'graph-tooltip';
+                    document.body.appendChild(tooltip);
+                }
+
+                tooltip.innerHTML = `
+                    <div class="tooltip-type">${data.type}</div>
+                    <div class="tooltip-label">${data.label}</div>
+                    ${data.metrics?.inboundCount ? `<div class="text-muted mt-1">${data.metrics.inboundCount} references</div>` : ''}
+                `;
+
+                const modalRect = document.getElementById('graphViewerContainer').getBoundingClientRect();
+                tooltip.style.left = (modalRect.left + pos.x + 15) + 'px';
+                tooltip.style.top = (modalRect.top + pos.y - 10) + 'px';
+                tooltip.style.display = 'block';
+            },
+
+            hideTooltip() {
+                const tooltip = document.getElementById('graphTooltip');
+                if (tooltip) tooltip.style.display = 'none';
+            },
+
+            showError(message) {
+                const container = document.getElementById('graphViewerContainer');
+                container.innerHTML = `
+                    <div class="d-flex flex-column align-items-center justify-content-center h-100 text-white">
+                        <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3"></i>
+                        <h5>Error Loading Graph</h5>
+                        <p class="text-muted">${message}</p>
+                    </div>
+                `;
+            },
+
+            zoomIn() { if (this.cy) this.cy.zoom(this.cy.zoom() * 1.2); },
+            zoomOut() { if (this.cy) this.cy.zoom(this.cy.zoom() / 1.2); },
+            fit() { if (this.cy) this.cy.fit(50); }
+        };
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => graphViewer.init());
+    </script>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/dashboard.js"></script>
+    <script src="/js/ai-assistant-panel.js"></script>
+    <script src="/js/ai-assistant-init.js"></script>
+    <script src="/js/metadata-analytics.js"></script>
+    <!-- loadService() function is in dashboard.js -->
+</body>
+</html>

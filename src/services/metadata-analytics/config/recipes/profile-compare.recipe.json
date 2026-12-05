@@ -1,0 +1,106 @@
+{
+  "id": "profile-compare",
+  "name": "Profile Permission Comparison",
+  "description": "Compare permissions between two profiles or permission sets",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "profile1", "profile2"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "comparePermissions",
+      "step": "analysis/comparePermissions",
+      "params": {
+        "orgId": "$orgId",
+        "profile1": "$profile1",
+        "profile2": "$profile2"
+      }
+    },
+    {
+      "id": "getProfile1Perms",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles FILTER p.Name == @profile1 RETURN p",
+        "bindVars": {
+          "profile1": "$profile1"
+        }
+      }
+    },
+    {
+      "id": "getProfile2Perms",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles FILTER p.Name == @profile2 RETURN p",
+        "bindVars": {
+          "profile2": "$profile2"
+        }
+      }
+    },
+    {
+      "id": "identifyDifferences",
+      "step": "compute/filter",
+      "params": {
+        "data": "$comparePermissions.differences",
+        "conditions": {
+          "field": "type",
+          "op": "in",
+          "value": ["object", "field", "tab", "apex", "visualforce"]
+        }
+      },
+      "dependsOn": ["comparePermissions"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "profile1": "$profile1",
+      "profile2": "$profile2",
+      "comparison": "$comparePermissions",
+      "significantDifferences": "$identifyDifferences",
+      "summary": {
+        "profile1Only": "$comparePermissions.profile1Only",
+        "profile2Only": "$comparePermissions.profile2Only",
+        "common": "$comparePermissions.common"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "profile-compare",
+      "title": "Permission Comparison: $profile1 vs $profile2",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$comparePermissions.profile1Only.length",
+          "title": "Only in $profile1"
+        },
+        {
+          "type": "counter",
+          "data": "$comparePermissions.profile2Only.length",
+          "title": "Only in $profile2"
+        },
+        {
+          "type": "table",
+          "data": "$identifyDifferences",
+          "title": "Permission Differences",
+          "columns": ["type", "name", "$profile1", "$profile2"]
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Full security audit"
+      },
+      {
+        "intent": "analyze:permissions-exposure",
+        "label": "Check specific field access"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

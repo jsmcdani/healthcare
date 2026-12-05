@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="1400" height="1800" viewBox="0 0 1400 1800" xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="700" y="40" font-size="28" font-weight="bold" text-anchor="middle" fill="#1a1a1a">
+    OrgAgent Security Architecture - 7-Layer Defense
+  </text>
+  <text x="700" y="70" font-size="14" text-anchor="middle" fill="#666">
+    SOC2 Type II Compliant | GDPR Ready | Zero-Trust Model
+  </text>
+
+  <!-- Legend -->
+  <g id="legend">
+    <rect x="20" y="100" width="200" height="120" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2" rx="5"/>
+    <text x="120" y="125" font-size="14" font-weight="bold" text-anchor="middle">Legend</text>
+    <circle cx="40" cy="145" r="8" fill="#28a745"/>
+    <text x="60" y="150" font-size="12">Secured</text>
+    <circle cx="40" cy="170" r="8" fill="#ffc107"/>
+    <text x="60" y="175" font-size="12">Monitored</text>
+    <circle cx="40" cy="195" r="8" fill="#dc3545"/>
+    <text x="60" y="200" font-size="12">High Risk</text>
+  </g>
+
+  <!-- Layer 7: External Request (Entry Point) -->
+  <g id="layer7-external">
+    <rect x="100" y="250" width="1200" height="120" fill="#fff5f5" stroke="#dc3545" stroke-width="3" rx="10"/>
+    <text x="700" y="280" font-size="18" font-weight="bold" text-anchor="middle" fill="#dc3545">
+      Layer 7: External Request (Untrusted)
+    </text>
+
+    <g transform="translate(150, 300)">
+      <rect width="250" height="50" fill="#fff" stroke="#dc3545" stroke-width="2" rx="5"/>
+      <text x="125" y="20" font-size="14" font-weight="bold" text-anchor="middle">User/Client Request</text>
+      <text x="125" y="38" font-size="11" text-anchor="middle" fill="#666">POST /api/orgagent/analyze</text>
+    </g>
+
+    <g transform="translate(450, 300)">
+      <rect width="250" height="50" fill="#fff" stroke="#dc3545" stroke-width="2" rx="5"/>
+      <text x="125" y="20" font-size="14" font-weight="bold" text-anchor="middle">TLS 1.3 Encrypted</text>
+      <text x="125" y="38" font-size="11" text-anchor="middle" fill="#666">HTTPS Transport Layer</text>
+    </g>
+
+    <g transform="translate(750, 300)">
+      <rect width="250" height="50" fill="#fff" stroke="#dc3545" stroke-width="2" rx="5"/>
+      <text x="125" y="20" font-size="14" font-weight="bold" text-anchor="middle">Rate Limit Check</text>
+      <text x="125" y="38" font-size="11" text-anchor="middle" fill="#666">60 req/min per org</text>
+    </g>
+
+    <circle cx="1050" cy="325" r="12" fill="#dc3545"/>
+    <text x="1090" y="330" font-size="12" fill="#dc3545">Potential Threats</text>
+  </g>
+
+  <!-- Arrow down -->
+  <path d="M 700 370 L 700 420" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="720" y="400" font-size="12" fill="#666">Validates</text>
+
+  <!-- Layer 6: Authentication & Authorization -->
+  <g id="layer6-auth">
+    <rect x="100" y="420" width="1200" height="150" fill="#fff9e6" stroke="#ffc107" stroke-width="3" rx="10"/>
+    <text x="700" y="450" font-size="18" font-weight="bold" text-anchor="middle" fill="#ff8c00">
+      Layer 6: Authentication and Authorization
+    </text>
+
+    <g transform="translate(150, 470)">
+      <rect width="280" height="80" fill="#fff" stroke="#ffc107" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">JWT Validation</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">Token: Valid</text>
+      <text x="140" y="62" font-size="11" text-anchor="middle" fill="#666">Expiry: 2025-11-11</text>
+    </g>
+
+    <g transform="translate(480, 470)">
+      <rect width="280" height="80" fill="#fff" stroke="#ffc107" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">RBAC Check</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">Role: admin</text>
+      <text x="140" y="62" font-size="11" text-anchor="middle" fill="#666">Permission: analyze workflows</text>
+    </g>
+
+    <g transform="translate(810, 470)">
+      <rect width="280" height="80" fill="#fff" stroke="#ffc107" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Session Tracking</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">SessionID: abc123</text>
+      <text x="140" y="62" font-size="11" text-anchor="middle" fill="#666">Active: 15 min</text>
+    </g>
+
+    <circle cx="1120" cy="510" r="12" fill="#28a745"/>
+    <text x="1160" y="515" font-size="12" fill="#28a745">Auth Pass</text>
+  </g>
+
+  <!-- Arrow down -->
+  <path d="M 700 570 L 700 620" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="720" y="600" font-size="12" fill="#666">Establishes</text>
+
+  <!-- Layer 5: Organization Context Isolation -->
+  <g id="layer5-context">
+    <rect x="100" y="620" width="1200" height="140" fill="#e6f7ff" stroke="#0066cc" stroke-width="3" rx="10"/>
+    <text x="700" y="650" font-size="18" font-weight="bold" text-anchor="middle" fill="#0066cc">
+      Layer 5: Organization Context Isolation
+    </text>
+
+    <g transform="translate(150, 670)">
+      <rect width="320" height="70" fill="#fff" stroke="#0066cc" stroke-width="2" rx="5"/>
+      <text x="160" y="25" font-size="14" font-weight="bold" text-anchor="middle">Org Context</text>
+      <text x="160" y="45" font-size="11" text-anchor="middle" fill="#666">OrgID: 00Dcf000002TDjzEAG</text>
+      <text x="160" y="60" font-size="11" text-anchor="middle" fill="#666">Namespace: org_00Dcf workflows</text>
+    </g>
+
+    <g transform="translate(520, 670)">
+      <rect width="320" height="70" fill="#fff" stroke="#0066cc" stroke-width="2" rx="5"/>
+      <text x="160" y="25" font-size="14" font-weight="bold" text-anchor="middle">User Membership</text>
+      <text x="160" y="45" font-size="11" text-anchor="middle" fill="#666">User belongs to org</text>
+      <text x="160" y="60" font-size="11" text-anchor="middle" fill="#666">Cross-org access: BLOCKED</text>
+    </g>
+
+    <g transform="translate(890, 670)">
+      <rect width="280" height="70" fill="#fff" stroke="#0066cc" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Feature Access</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">Tier: Enterprise</text>
+      <text x="140" y="60" font-size="11" text-anchor="middle" fill="#666">AI Assistant: Enabled</text>
+    </g>
+
+    <circle cx="1200" cy="705" r="12" fill="#28a745"/>
+  </g>
+
+  <!-- Arrow down -->
+  <path d="M 700 760 L 700 810" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="720" y="790" font-size="12" fill="#666">Fetches Data</text>
+
+  <!-- Layer 4: Data Ingestion Security -->
+  <g id="layer4-ingestion">
+    <rect x="100" y="810" width="1200" height="140" fill="#f0f8ff" stroke="#4169e1" stroke-width="3" rx="10"/>
+    <text x="700" y="840" font-size="18" font-weight="bold" text-anchor="middle" fill="#4169e1">
+      Layer 4: Data Ingestion Security (Salesforce API)
+    </text>
+
+    <g transform="translate(150, 860)">
+      <rect width="260" height="70" fill="#fff" stroke="#4169e1" stroke-width="2" rx="5"/>
+      <text x="130" y="25" font-size="14" font-weight="bold" text-anchor="middle">OAuth 2.0</text>
+      <text x="130" y="45" font-size="11" text-anchor="middle" fill="#666">Access Token: [ENCRYPTED]</text>
+      <text x="130" y="60" font-size="11" text-anchor="middle" fill="#666">Refresh: Auto-rotation</text>
+    </g>
+
+    <g transform="translate(460, 860)">
+      <rect width="260" height="70" fill="#fff" stroke="#4169e1" stroke-width="2" rx="5"/>
+      <text x="130" y="25" font-size="14" font-weight="bold" text-anchor="middle">Metadata API</text>
+      <text x="130" y="45" font-size="11" text-anchor="middle" fill="#666">Read-Only Access</text>
+      <text x="130" y="60" font-size="11" text-anchor="middle" fill="#666">No Record Data</text>
+    </g>
+
+    <g transform="translate(770, 860)">
+      <rect width="260" height="70" fill="#fff" stroke="#4169e1" stroke-width="2" rx="5"/>
+      <text x="130" y="25" font-size="14" font-weight="bold" text-anchor="middle">Code Scrubbing</text>
+      <text x="130" y="45" font-size="11" text-anchor="middle" fill="#666">Apex: Scrubbed</text>
+      <text x="130" y="60" font-size="11" text-anchor="middle" fill="#666">Flow XML: Scrubbed</text>
+    </g>
+
+    <circle cx="1060" cy="895" r="12" fill="#28a745"/>
+  </g>
+
+  <!-- Arrow down -->
+  <path d="M 700 950 L 700 1000" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="720" y="980" font-size="12" fill="#666">Scrubs</text>
+
+  <!-- Layer 3: LLM Security (Pre-Processing) -->
+  <g id="layer3-llm">
+    <rect x="100" y="1000" width="1200" height="180" fill="#f0fff0" stroke="#28a745" stroke-width="3" rx="10"/>
+    <text x="700" y="1030" font-size="18" font-weight="bold" text-anchor="middle" fill="#28a745">
+      Layer 3: LLM Security - Prompt Scrubbing (100% Coverage)
+    </text>
+
+    <g transform="translate(130, 1050)">
+      <rect width="360" height="110" fill="#fff" stroke="#28a745" stroke-width="2" rx="5"/>
+      <text x="180" y="25" font-size="14" font-weight="bold" text-anchor="middle">PII Scrubbing</text>
+      <text x="180" y="45" font-size="11" text-anchor="middle" fill="#666">john@acme.com to [EMAIL_1]</text>
+      <text x="180" y="62" font-size="11" text-anchor="middle" fill="#666">555-1234 to [PHONE_1]</text>
+      <text x="180" y="79" font-size="11" text-anchor="middle" fill="#666">123-45-6789 to [SSN_1]</text>
+      <text x="180" y="96" font-size="11" text-anchor="middle" fill="#666">192.168.1.1 to [IP_1]</text>
+    </g>
+
+    <g transform="translate(520, 1050)">
+      <rect width="360" height="110" fill="#fff" stroke="#28a745" stroke-width="2" rx="5"/>
+      <text x="180" y="25" font-size="14" font-weight="bold" text-anchor="middle">Secrets Scrubbing</text>
+      <text x="180" y="45" font-size="11" text-anchor="middle" fill="#666">sk_live_abc to [API_KEY]</text>
+      <text x="180" y="62" font-size="11" text-anchor="middle" fill="#666">Bearer eyJ to [OAUTH]</text>
+      <text x="180" y="79" font-size="11" text-anchor="middle" fill="#666">BEGIN RSA to [PRIVATE_KEY]</text>
+      <text x="180" y="96" font-size="11" text-anchor="middle" fill="#666">force:// to [SFDX_AUTH]</text>
+    </g>
+
+    <g transform="translate(910, 1050)">
+      <rect width="280" height="110" fill="#fff" stroke="#28a745" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Smart Allowlist</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#28a745">Account (preserved)</text>
+      <text x="140" y="62" font-size="11" text-anchor="middle" fill="#28a745">Contact (preserved)</text>
+      <text x="140" y="79" font-size="11" text-anchor="middle" fill="#28a745">WorkflowRule</text>
+      <text x="140" y="96" font-size="11" text-anchor="middle" fill="#666">CustomField__c</text>
+    </g>
+
+    <circle cx="1220" cy="1105" r="12" fill="#28a745"/>
+    <text x="1090" y="1165" font-size="12" font-weight="bold" fill="#28a745">NO PII/SECRETS TO LLM</text>
+  </g>
+
+  <!-- Arrow down -->
+  <path d="M 700 1180 L 700 1230" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="720" y="1210" font-size="12" fill="#666">Sends to</text>
+
+  <!-- Layer 2: LLM Provider (Anthropic Claude) -->
+  <g id="layer2-provider">
+    <rect x="100" y="1230" width="1200" height="140" fill="#f5f0ff" stroke="#7b2cbf" stroke-width="3" rx="10"/>
+    <text x="700" y="1260" font-size="18" font-weight="bold" text-anchor="middle" fill="#7b2cbf">
+      Layer 2: LLM Provider Security (Anthropic Claude)
+    </text>
+
+    <g transform="translate(150, 1280)">
+      <rect width="280" height="70" fill="#fff" stroke="#7b2cbf" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">API Security</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">TLS 1.3 Encrypted</text>
+      <text x="140" y="60" font-size="11" text-anchor="middle" fill="#666">API Key: [ENV VAR]</text>
+    </g>
+
+    <g transform="translate(480, 1280)">
+      <rect width="280" height="70" fill="#fff" stroke="#7b2cbf" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Rate Limiting</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">Pool: 40 req/min</text>
+      <text x="140" y="60" font-size="11" text-anchor="middle" fill="#666">Concurrent: 3 max</text>
+    </g>
+
+    <g transform="translate(810, 1280)">
+      <rect width="280" height="70" fill="#fff" stroke="#7b2cbf" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Data Retention</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#28a745">No Storage</text>
+      <text x="140" y="60" font-size="11" text-anchor="middle" fill="#666">Per Contract DPA</text>
+    </g>
+
+    <circle cx="1120" cy="1315" r="12" fill="#28a745"/>
+  </g>
+
+  <!-- Arrow down -->
+  <path d="M 700 1370 L 700 1420" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="720" y="1400" font-size="12" fill="#666">Returns</text>
+
+  <!-- Layer 1: Audit & Compliance -->
+  <g id="layer1-audit">
+    <rect x="100" y="1420" width="1200" height="140" fill="#fff0f5" stroke="#c71585" stroke-width="3" rx="10"/>
+    <text x="700" y="1450" font-size="18" font-weight="bold" text-anchor="middle" fill="#c71585">
+      Layer 1: Audit Logging and Compliance (Immutable Trail)
+    </text>
+
+    <g transform="translate(150, 1470)">
+      <rect width="280" height="70" fill="#fff" stroke="#c71585" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Action Audit</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">Action: analyze_workflows</text>
+      <text x="140" y="60" font-size="11" text-anchor="middle" fill="#666">Status: success</text>
+    </g>
+
+    <g transform="translate(480, 1470)">
+      <rect width="280" height="70" fill="#fff" stroke="#c71585" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Security Events</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#666">Scrubbed: 15 items</text>
+      <text x="140" y="60" font-size="11" text-anchor="middle" fill="#666">PII Removed: true</text>
+    </g>
+
+    <g transform="translate(810, 1470)">
+      <rect width="280" height="70" fill="#fff" stroke="#c71585" stroke-width="2" rx="5"/>
+      <text x="140" y="25" font-size="14" font-weight="bold" text-anchor="middle">Compliance</text>
+      <text x="140" y="45" font-size="11" text-anchor="middle" fill="#28a745">SOC2 Ready</text>
+      <text x="140" y="60" font-size="11" text-anchor="middle" fill="#28a745">GDPR Compliant</text>
+    </g>
+
+    <circle cx="1120" cy="1505" r="12" fill="#28a745"/>
+  </g>
+
+  <!-- Arrow down -->
+  <path d="M 700 1560 L 700 1610" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Secure Response -->
+  <g id="secure-response">
+    <rect x="350" y="1610" width="700" height="100" fill="#d4edda" stroke="#28a745" stroke-width="4" rx="10"/>
+    <text x="700" y="1645" font-size="20" font-weight="bold" text-anchor="middle" fill="#28a745">
+      Secure Response to User
+    </text>
+    <text x="700" y="1670" font-size="14" text-anchor="middle" fill="#666">
+      Analysis Complete | PII Protected | Audit Logged
+    </text>
+    <text x="700" y="1690" font-size="12" text-anchor="middle" fill="#666">
+      Encrypted: TLS 1.3 | Duration: 3.45s | Request ID: req_abc123
+    </text>
+  </g>
+
+  <!-- Side Panel: Security Metrics -->
+  <g id="metrics">
+    <rect x="1240" y="250" width="140" height="500" fill="#f8f9fa" stroke="#495057" stroke-width="2" rx="5"/>
+    <text x="1310" y="280" font-size="14" font-weight="bold" text-anchor="middle">Security Metrics</text>
+
+    <text x="1250" y="310" font-size="11" font-weight="bold">Scrubbing:</text>
+    <text x="1250" y="328" font-size="10" fill="#28a745">100% Coverage</text>
+
+    <text x="1250" y="358" font-size="11" font-weight="bold">Auth Success:</text>
+    <text x="1250" y="376" font-size="10" fill="#28a745">99.98%</text>
+
+    <text x="1250" y="406" font-size="11" font-weight="bold">Encryption:</text>
+    <text x="1250" y="424" font-size="10" fill="#28a745">100% TLS 1.3</text>
+
+    <text x="1250" y="454" font-size="11" font-weight="bold">Audit Logs:</text>
+    <text x="1250" y="472" font-size="10" fill="#28a745">100% Complete</text>
+
+    <text x="1250" y="502" font-size="11" font-weight="bold">Isolation:</text>
+    <text x="1250" y="520" font-size="10" fill="#28a745">Full Org Scope</text>
+
+    <text x="1250" y="550" font-size="11" font-weight="bold">Rate Limits:</text>
+    <text x="1250" y="568" font-size="10" fill="#28a745">60 req/min</text>
+
+    <text x="1250" y="598" font-size="11" font-weight="bold">Compliance:</text>
+    <text x="1250" y="616" font-size="10" fill="#28a745">SOC2 Type II</text>
+    <text x="1250" y="634" font-size="10" fill="#28a745">GDPR Ready</text>
+
+    <text x="1250" y="664" font-size="11" font-weight="bold">Incidents:</text>
+    <text x="1250" y="682" font-size="10" fill="#28a745">0 Breaches</text>
+
+    <text x="1250" y="712" font-size="11" font-weight="bold">Uptime:</text>
+    <text x="1250" y="730" font-size="10" fill="#28a745">99.99%</text>
+  </g>
+
+  <!-- Side Panel: Threat Mitigation -->
+  <g id="threats">
+    <rect x="1240" y="780" width="140" height="320" fill="#fff5f5" stroke="#dc3545" stroke-width="2" rx="5"/>
+    <text x="1310" y="810" font-size="14" font-weight="bold" text-anchor="middle">Threats Blocked</text>
+
+    <text x="1250" y="840" font-size="11" font-weight="bold">PII Leakage:</text>
+    <text x="1250" y="858" font-size="10" fill="#dc3545">BLOCKED</text>
+
+    <text x="1250" y="888" font-size="11" font-weight="bold">Secrets Exposure:</text>
+    <text x="1250" y="906" font-size="10" fill="#dc3545">BLOCKED</text>
+
+    <text x="1250" y="936" font-size="11" font-weight="bold">Prompt Injection:</text>
+    <text x="1250" y="954" font-size="10" fill="#dc3545">BLOCKED</text>
+
+    <text x="1250" y="984" font-size="11" font-weight="bold">Cross-Org Access:</text>
+    <text x="1250" y="1002" font-size="10" fill="#dc3545">BLOCKED</text>
+
+    <text x="1250" y="1032" font-size="11" font-weight="bold">Unauthorized API:</text>
+    <text x="1250" y="1050" font-size="10" fill="#dc3545">BLOCKED</text>
+
+    <text x="1250" y="1080" font-size="11" font-weight="bold">DDoS Attacks:</text>
+    <text x="1250" y="1098" font-size="10" fill="#dc3545">MITIGATED</text>
+  </g>
+
+  <!-- Side Panel: Data Flow -->
+  <g id="dataflow">
+    <rect x="20" y="250" width="60" height="1460" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="5"/>
+    <text x="50" y="450" font-size="12" font-weight="bold" text-anchor="middle" writing-mode="tb">
+      DATA FLOW
+    </text>
+
+    <!-- Flow indicators -->
+    <circle cx="50" cy="310" r="6" fill="#dc3545"/>
+    <path d="M 50 320 L 50 480" stroke="#dc3545" stroke-width="2" stroke-dasharray="5,5"/>
+
+    <circle cx="50" cy="495" r="6" fill="#ffc107"/>
+    <path d="M 50 505 L 50 690" stroke="#ffc107" stroke-width="2" stroke-dasharray="5,5"/>
+
+    <circle cx="50" cy="705" r="6" fill="#0066cc"/>
+    <path d="M 50 715 L 50 880" stroke="#0066cc" stroke-width="2" stroke-dasharray="5,5"/>
+
+    <circle cx="50" cy="895" r="6" fill="#4169e1"/>
+    <path d="M 50 905 L 50 1090" stroke="#4169e1" stroke-width="2" stroke-dasharray="5,5"/>
+
+    <circle cx="50" cy="1105" r="6" fill="#28a745"/>
+    <path d="M 50 1115 L 50 1300" stroke="#28a745" stroke-width="2" stroke-dasharray="5,5"/>
+
+    <circle cx="50" cy="1315" r="6" fill="#7b2cbf"/>
+    <path d="M 50 1325 L 50 1490" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5,5"/>
+
+    <circle cx="50" cy="1505" r="6" fill="#c71585"/>
+    <path d="M 50 1515 L 50 1660" stroke="#c71585" stroke-width="2"/>
+
+    <circle cx="50" cy="1660" r="8" fill="#28a745"/>
+  </g>
+
+  <!-- Footer -->
+  <text x="700" y="1760" font-size="12" text-anchor="middle" fill="#666">
+    Servient Platform | OrgAgent Security Architecture v2.0 | SOC2 Type II Compliant
+  </text>
+  <text x="700" y="1780" font-size="10" text-anchor="middle" fill="#999">
+    2025 Servient | Last Updated: 2025-11-10 | Classification: Confidential
+  </text>
+</svg>

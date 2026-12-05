@@ -1,0 +1,4702 @@
+{
+	"ClinicalDocument": {
+		"realmCode": {
+			"_code": "US"
+		},
+		"typeId": {
+			"_root": "2.16.840.1.113883.1.3",
+			"_extension": "POCD_HD000040"
+		},
+		"templateId": [
+			{
+				"_root": "2.16.840.1.113883.10.20.22.1.1"
+			},
+			{
+				"_root": "2.16.840.1.113883.10.20.22.1.2"
+			}
+		],
+		"id": {
+			"_extension": "05397a63-f4f8-42b2-8e10-04476978d35e",
+			"_root": "2.16.840.1.113883.3.72"
+		},
+		"code": {
+			"_codeSystem": "2.16.840.1.113883.6.1",
+			"_codeSystemName": "LOINC",
+			"_code": "34133-9",
+			"_displayName": "Summarization of Episode Note"
+		},
+		"title": "Community Health and Hospitals: Health Summary",
+		"effectiveTime": {
+			"_value": "20120912000000-0000"
+		},
+		"confidentialityCode": {
+			"_code": "N",
+			"_codeSystem": "2.16.840.1.113883.5.25"
+		},
+		"languageCode": {
+			"_code": "en-US"
+		},
+		"recordTarget": {
+			"patientRole": {
+				"id": [
+					{
+						"_extension": "1",
+						"_root": "2.16.840.1.113883.4.6"
+					},
+					{
+						"_extension": "000-10-5230",
+						"_root": "2.16.840.1.113883.4.1"
+					}
+				],
+				"addr": {
+					"streetAddressLine": "1357 Amber Drive",
+					"city": "Beaverton",
+					"state": "OR",
+					"postalCode": "97006",
+					"country": "US",
+					"_use": "HP"
+				},
+				"telecom": {
+					"_value": "tel:(816)276-6909",
+					"_use": "HP"
+				},
+				"patient": {
+					"name": {
+						"given": "Myra",
+						"family": "Jones",
+						"_use": "L"
+					},
+					"administrativeGenderCode": {
+						"_code": "F",
+						"_codeSystem": "2.16.840.1.113883.5.1",
+						"_displayName": "Female"
+					},
+					"birthTime": {
+						"_value": "19470501"
+					},
+					"maritalStatusCode": {
+						"_code": "M",
+						"_displayName": "Married",
+						"_codeSystem": "2.16.840.1.113883.5.2",
+						"_codeSystemName": "MaritalStatusCode"
+					},
+					"religiousAffiliationCode": {
+						"_code": "1013",
+						"_displayName": "Christian (non-Catholic, non-specific)",
+						"_codeSystemName": "HL7 Religious Affiliation ",
+						"_codeSystem": "2.16.840.1.113883.5.1076"
+					},
+					"raceCode": {
+						"_code": "2106-3",
+						"_displayName": "White",
+						"_codeSystem": "2.16.840.1.113883.6.238",
+						"_codeSystemName": "Race and Ethnicity - CDC"
+					},
+					"ethnicGroupCode": {
+						"_code": "2186-5",
+						"_displayName": "Not Hispanic or Latino",
+						"_codeSystem": "2.16.840.1.113883.6.238",
+						"_codeSystemName": "Race and Ethnicity - CDC"
+					},
+					"birthplace": {
+						"place": {
+							"addr": {
+								"city": "Beaverton",
+								"state": "OR",
+								"postalCode": "97006",
+								"country": "US"
+							}
+						}
+					},
+					"languageCommunication": {
+						"languageCode": {
+							"_code": "eng"
+						},
+						"modeCode": {
+							"_code": "ESP",
+							"_displayName": "Expressed spoken",
+							"_codeSystem": "2.16.840.1.113883.5.60",
+							"_codeSystemName": "LanguageAbilityMode"
+						},
+						"preferenceInd": {
+							"_value": "true"
+						}
+					}
+				},
+				"providerOrganization": {
+					"id": {
+						"_root": "1.1.1.1.1.1.1.1.4"
+					},
+					"name": "Community Health and Hospitals",
+					"telecom": {
+						"_use": "WP",
+						"_value": "tel: 555-555-5000"
+					},
+					"addr": {
+						"streetAddressLine": "1002 Healthcare Dr",
+						"city": "Portland",
+						"state": "OR",
+						"postalCode": "97266",
+						"country": "US"
+					}
+				}
+			}
+		},
+		"author": {
+			"time": {
+				"_value": "20050813000000+0500"
+			},
+			"assignedAuthor": {
+				"id": {
+					"_extension": "111111",
+					"_root": "2.16.840.1.113883.4.6"
+				},
+				"addr": {
+					"streetAddressLine": "1002 Healthcare Drive",
+					"city": "Portland",
+					"state": "OR",
+					"postalCode": "97266",
+					"country": "US"
+				},
+				"telecom": {
+					"_use": "WP",
+					"_value": "tel:555-555-1002"
+				},
+				"assignedPerson": {
+					"name": {
+						"prefix": "Dr",
+						"given": "Henry",
+						"family": "Seven"
+					}
+				}
+			}
+		},
+		"dataEnterer": {
+			"assignedEntity": {
+				"id": {
+					"_root": "2.16.840.1.113883.4.6",
+					"_extension": "999999943252"
+				},
+				"addr": {
+					"streetAddressLine": "1002 Healthcare Drive",
+					"city": "Portland",
+					"state": "OR",
+					"postalCode": "97266",
+					"country": "US"
+				},
+				"telecom": {
+					"_use": "WP",
+					"_value": "tel:555-555-1002"
+				},
+				"assignedPerson": {
+					"name": {
+						"given": "Mary",
+						"family": "McDonald"
+					}
+				}
+			}
+		},
+		"informant": [
+			{
+				"assignedEntity": {
+					"id": {
+						"_extension": "KP00017",
+						"_root": "2.16.840.1.113883.19.5"
+					},
+					"addr": {
+						"streetAddressLine": "1002 Healthcare Drive",
+						"city": "Portland",
+						"state": "OR",
+						"postalCode": "97266",
+						"country": "US"
+					},
+					"telecom": {
+						"_use": "WP",
+						"_value": "tel:555-555-1002"
+					},
+					"assignedPerson": {
+						"name": {
+							"given": "Henry",
+							"family": "Seven"
+						}
+					}
+				}
+			},
+			{
+				"relatedEntity": {
+					"code": {
+						"_code": "SPS",
+						"_displayName": "SPOUSE",
+						"_codeSystem": "2.16.840.1.113883.1.11.19563",
+						"_codeSystemName": "Personal Relationship Role Type Value Set"
+					},
+					"relatedPerson": {
+						"name": {
+							"given": "Frank",
+							"family": "Jones"
+						}
+					},
+					"_classCode": "PRS"
+				}
+			}
+		],
+		"custodian": {
+			"assignedCustodian": {
+				"representedCustodianOrganization": {
+					"id": {
+						"_extension": "99999999",
+						"_root": "2.16.840.1.113883.4.6"
+					},
+					"name": "Community Health and Hospitals",
+					"telecom": {
+						"_value": "tel: 555-555-1002",
+						"_use": "WP"
+					},
+					"addr": {
+						"streetAddressLine": "1002 Healthcare Drive",
+						"city": "Portland",
+						"state": "OR",
+						"postalCode": "97266",
+						"country": "US",
+						"_use": "WP"
+					}
+				}
+			}
+		},
+		"informationRecipient": {
+			"intendedRecipient": {
+				"informationRecipient": {
+					"name": {
+						"given": "Henry",
+						"family": "Seven"
+					}
+				},
+				"receivedOrganization": {
+					"name": "Community Health and Hospitals"
+				}
+			}
+		},
+		"legalAuthenticator": {
+			"time": {
+				"_value": "20120813"
+			},
+			"signatureCode": {
+				"_code": "S"
+			},
+			"assignedEntity": {
+				"id": {
+					"_extension": "999999999",
+					"_root": "2.16.840.1.113883.4.6"
+				},
+				"addr": {
+					"streetAddressLine": "1002 Healthcare Drive",
+					"city": "Portland",
+					"state": "OR",
+					"postalCode": "97266",
+					"country": "US"
+				},
+				"telecom": {
+					"_use": "WP",
+					"_value": "tel:555-555-1002"
+				},
+				"assignedPerson": {
+					"name": {
+						"given": "Henry",
+						"family": "Seven"
+					}
+				}
+			}
+		},
+		"authenticator": {
+			"time": {
+				"_value": "20120813"
+			},
+			"signatureCode": {
+				"_code": "S"
+			},
+			"assignedEntity": {
+				"id": {
+					"_extension": "999999999",
+					"_root": "2.16.840.1.113883.4.6"
+				},
+				"addr": {
+					"streetAddressLine": "1002 Healthcare Drive",
+					"city": "Portland",
+					"state": "OR",
+					"postalCode": "97266",
+					"country": "US"
+				},
+				"telecom": {
+					"_use": "WP",
+					"_value": "tel:555-555-1002"
+				},
+				"assignedPerson": {
+					"name": {
+						"given": "Henry",
+						"family": "Seven"
+					}
+				}
+			}
+		},
+		"participant": [
+			{
+				"associatedEntity": {
+					"code": {
+						"_code": "GPARNT",
+						"_displayName": "Grand Parent",
+						"_codeSystem": "2.16.840.1.113883.1.11.19563",
+						"_codeSystemName": "Personal Relationship Role Type Value Set"
+					},
+					"addr": {
+						"streetAddressLine": "1357 Amber Drive",
+						"city": "Beaverton",
+						"state": "OR",
+						"postalCode": "97006",
+						"country": "US",
+						"_use": "HP"
+					},
+					"telecom": {
+						"_value": "tel:(555)555-2006",
+						"_use": "WP"
+					},
+					"associatedPerson": {
+						"name": {
+							"prefix": "Mr.",
+							"given": "Ralph",
+							"family": "Jones"
+						}
+					},
+					"_classCode": "PRS"
+				},
+				"_typeCode": "IND"
+			},
+			{
+				"associatedEntity": {
+					"code": {
+						"_code": "SPS",
+						"_displayName": "SPOUSE",
+						"_codeSystem": "2.16.840.1.113883.1.11.19563",
+						"_codeSystemName": "Personal Relationship Role Type Value Set"
+					},
+					"addr": {
+						"streetAddressLine": "1357 Amber Drive",
+						"city": "Beaverton",
+						"state": "OR",
+						"postalCode": "97006",
+						"country": "US",
+						"_use": "HP"
+					},
+					"telecom": {
+						"_value": "tel:(555)555-2006",
+						"_use": "WP"
+					},
+					"associatedPerson": {
+						"name": {
+							"prefix": "Mr.",
+							"given": "Frank",
+							"family": "Jones"
+						}
+					},
+					"_classCode": "PRS"
+				},
+				"_typeCode": "IND"
+			}
+		],
+		"documentationOf": {
+			"serviceEvent": {
+				"code": {
+					"_code": "233604007",
+					"_codeSystem": "2.16.840.1.113883.6.96",
+					"_codeSystemName": "SNOMED-CT",
+					"_displayName": "Pnuemonia"
+				},
+				"effectiveTime": {
+					"low": {
+						"_value": "20120806"
+					},
+					"high": {
+						"_value": "20120813"
+					}
+				},
+				"performer": {
+					"functionCode": {
+						"originalText": "Primary Care Provider",
+						"_code": "PP",
+						"_displayName": "Primary Care Provider",
+						"_codeSystem": "2.16.840.1.113883.12.443",
+						"_codeSystemName": "Provider Role"
+					},
+					"time": {
+						"low": {
+							"_value": "20120806"
+						},
+						"high": {
+							"_value": "20120813"
+						}
+					},
+					"assignedEntity": {
+						"id": {
+							"_extension": "PseudoMD-1",
+							"_root": "2.16.840.1.113883.4.6"
+						},
+						"code": {
+							"_code": "208D00000X",
+							"_displayName": "General Practice",
+							"_codeSystemName": "Provider Codes",
+							"_codeSystem": "2.16.840.1.113883.6.101"
+						},
+						"addr": {
+							"streetAddressLine": "1002 Healthcare Dr",
+							"city": "Portland",
+							"state": "OR",
+							"postalCode": "97266",
+							"country": "US"
+						},
+						"telecom": {
+							"_value": "tel:+1-555-555-5000",
+							"_use": "WP"
+						},
+						"assignedPerson": {
+							"name": {
+								"prefix": "Dr.",
+								"given": "Henry",
+								"family": "Seven"
+							}
+						},
+						"representedOrganization": {
+							"id": {
+								"_root": "2.16.840.1.113883.19.5.9999.1393"
+							},
+							"name": "Community Health and Hospitals",
+							"telecom": {
+								"_value": "tel:+1-555-555-5000",
+								"_use": "WP"
+							},
+							"addr": {
+								"streetAddressLine": "1002 Healthcare Drive",
+								"city": "Portland",
+								"state": "OR",
+								"postalCode": "97266",
+								"country": "US"
+							}
+						}
+					},
+					"_typeCode": "PRF"
+				},
+				"_classCode": "PCPR"
+			},
+			"_typeCode": "DOC"
+		},
+		"componentOf": {
+			"encompassingEncounter": {
+				"id": {
+					"_extension": "1",
+					"_root": "2.16.840.1.113883.4.6"
+				},
+				"code": {
+					"_code": "233604007",
+					"_codeSystem": "2.16.840.1.113883.6.96",
+					"_codeSystemName": "SNOMED-CT",
+					"_displayName": "Pnuemonia"
+				},
+				"effectiveTime": {
+					"low": {
+						"_value": "20120806"
+					},
+					"high": {
+						"_value": "20120813"
+					}
+				},
+				"responsibleParty": {
+					"assignedEntity": {
+						"id": {
+							"_root": "2.16.840.1.113883.4.6"
+						},
+						"assignedPerson": {
+							"name": {
+								"prefix": "Dr",
+								"given": "Bob",
+								"family": "Administrator"
+							}
+						}
+					}
+				},
+				"location": {
+					"healthCareFacility": {
+						"id": {
+							"_root": "2.16.840.1.113883.4.6"
+						}
+					}
+				}
+			}
+		},
+		"component": {
+			"structuredBody": {
+				"component": [
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.6.1"
+							},
+							"code": {
+								"_code": "48765-2",
+								"_codeSystem": "2.16.840.1.113883.6.1"
+							},
+							"title": "ALLERGIES, ADVERSE REACTIONS, ALERTS",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Substance",
+												"Reaction",
+												"Severity",
+												"Status"
+											]
+										}
+									},
+									"tbody": {
+										"tr": [
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "product1",
+															"__text": "Penicillin G benzathine"
+														}
+													},
+													{
+														"content": {
+															"_ID": "reaction1",
+															"__text": "Hives"
+														}
+													},
+													{
+														"content": {
+															"_ID": "severity1",
+															"__text": "Moderate to severe"
+														}
+													},
+													"Inactive"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "product2",
+															"__text": "Codeine"
+														}
+													},
+													{
+														"content": {
+															"_ID": "reaction2",
+															"__text": "Shortness of Breath"
+														}
+													},
+													{
+														"content": {
+															"_ID": "severity2",
+															"__text": "Moderate"
+														}
+													},
+													"Active"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "product3",
+															"__text": "Aspirin"
+														}
+													},
+													{
+														"content": {
+															"_ID": "reaction3",
+															"__text": "Hives"
+														}
+													},
+													{
+														"content": {
+															"_ID": "severity3",
+															"__text": "Mild to moderate"
+														}
+													},
+													"Active"
+												]
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": [
+								{
+									"act": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.30"
+										},
+										"id": {
+											"_root": "36e3e930-7b14-11db-9fe1-0800200c9a66",
+											"_extension": "1000"
+										},
+										"code": {
+											"_code": "48765-2",
+											"_codeSystem": "2.16.840.1.113883.6.1",
+											"_codeSystemName": "LOINC",
+											"_displayName": "Allergies, adverse reactions, alerts"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20070501"
+											},
+											"high": {
+												"_value": "20120806"
+											}
+										},
+										"entryRelationship": {
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.7"
+												},
+												"id": {
+													"_root": "4adc1020-7b14-11db-9fe1-0800200c9a66",
+													"_extension": "1001"
+												},
+												"code": {
+													"_code": "ASSERTION",
+													"_codeSystem": "2.16.840.1.113883.5.4"
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"low": {
+														"_nullFlavor": "UNK"
+													},
+													"high": {
+														"_value": "20120806"
+													}
+												},
+												"value": {
+													"originalText": {
+														"reference": {
+															"_value": "#reaction1"
+														}
+													},
+													"_xsi:type": "CD",
+													"_code": "419511003",
+													"_displayName": "Propensity to adverse reaction to drug",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_codeSystemName": "SNOMED CT"
+												},
+												"participant": {
+													"participantRole": {
+														"playingEntity": {
+															"code": {
+																"originalText": {
+																	"reference": {
+																		"_value": "#product1"
+																	}
+																},
+																"_code": "7982",
+																"_displayName": "Penicillin G benzathine",
+																"_codeSystem": "2.16.840.1.113883.6.88",
+																"_codeSystemName": "RxNorm"
+															},
+															"_classCode": "MMAT"
+														},
+														"_classCode": "MANU"
+													},
+													"_typeCode": "CSM"
+												},
+												"entryRelationship": [
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.28"
+															},
+															"code": {
+																"_code": "33999-4",
+																"_codeSystem": "2.16.840.1.113883.6.1",
+																"_codeSystemName": "LOINC",
+																"_displayName": "Status"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CE",
+																"_code": "73425007",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Inactive"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.9"
+															},
+															"id": {
+																"_root": "4adc1020-7b14-11db-9fe1-0800200c9a64",
+																"_extension": "1002"
+															},
+															"code": {
+																"_nullFlavor": "NA"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#reaction1"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"low": {
+																	"_value": "20070501"
+																}
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "247472004",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Hives"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "MFST",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.8"
+															},
+															"code": {
+																"_xsi:type": "CE",
+																"_code": "SEV",
+																"_displayName": "Severity Observation",
+																"_codeSystem": "2.16.840.1.113883.5.4",
+																"_codeSystemName": "ActCode"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#severity1"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "371924009",
+																"_displayName": "Moderate to severe",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													}
+												],
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ"
+										},
+										"_classCode": "ACT",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"act": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.30"
+										},
+										"id": {
+											"_root": "36e3e930-7b14-11db-9fe1-0800200c9a66",
+											"_extension": "1003"
+										},
+										"code": {
+											"_code": "48765-2",
+											"_codeSystem": "2.16.840.1.113883.6.1",
+											"_codeSystemName": "LOINC",
+											"_displayName": "Allergies, adverse reactions, alerts"
+										},
+										"statusCode": {
+											"_code": "active"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20060501"
+											}
+										},
+										"entryRelationship": {
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.7"
+												},
+												"id": {
+													"_root": "4adc1020-7b14-11db-9fe1-0800200c9a66",
+													"_extension": "1004"
+												},
+												"code": {
+													"_code": "ASSERTION",
+													"_codeSystem": "2.16.840.1.113883.5.4"
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"low": {
+														"_value": "20060501"
+													}
+												},
+												"value": {
+													"originalText": {
+														"reference": {
+															"_value": "#reaction2"
+														}
+													},
+													"_xsi:type": "CD",
+													"_code": "419511003",
+													"_displayName": "Propensity to adverse reaction to drug",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_codeSystemName": "SNOMED CT"
+												},
+												"participant": {
+													"participantRole": {
+														"playingEntity": {
+															"code": {
+																"originalText": {
+																	"reference": {
+																		"_value": "#product2"
+																	}
+																},
+																"_code": "2670",
+																"_displayName": "Codeine",
+																"_codeSystem": "2.16.840.1.113883.6.88",
+																"_codeSystemName": "RxNorm"
+															},
+															"_classCode": "MMAT"
+														},
+														"_classCode": "MANU"
+													},
+													"_typeCode": "CSM"
+												},
+												"entryRelationship": [
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.28"
+															},
+															"code": {
+																"_code": "33999-4",
+																"_codeSystem": "2.16.840.1.113883.6.1",
+																"_codeSystemName": "LOINC",
+																"_displayName": "Status"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CE",
+																"_code": "55561003",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Active"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.9"
+															},
+															"id": {
+																"_root": "4adc1020-7b14-11db-9fe1-0800200c9a64",
+																"_extension": "1005"
+															},
+															"code": {
+																"_nullFlavor": "NA"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#reaction2"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"low": {
+																	"_value": "20060501"
+																}
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "267036007",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Shortness of Breath"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "MFST",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.8"
+															},
+															"code": {
+																"_xsi:type": "CE",
+																"_code": "SEV",
+																"_displayName": "Severity Observation",
+																"_codeSystem": "2.16.840.1.113883.5.4",
+																"_codeSystemName": "ActCode"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#severity2"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "6736007",
+																"_displayName": "Moderate",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													}
+												],
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ"
+										},
+										"_classCode": "ACT",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"act": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.30"
+										},
+										"id": {
+											"_root": "36e3e930-7b14-11db-9fe1-0800200c9a66",
+											"_extension": "1006"
+										},
+										"code": {
+											"_code": "48765-2",
+											"_codeSystem": "2.16.840.1.113883.6.1",
+											"_codeSystemName": "LOINC",
+											"_displayName": "Allergies, adverse reactions, alerts"
+										},
+										"statusCode": {
+											"_code": "active"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20080501"
+											}
+										},
+										"entryRelationship": {
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.7"
+												},
+												"id": {
+													"_root": "4adc1020-7b14-11db-9fe1-0800200c9a66",
+													"_extension": "1007"
+												},
+												"code": {
+													"_code": "ASSERTION",
+													"_codeSystem": "2.16.840.1.113883.5.4"
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"low": {
+														"_value": "20080501"
+													}
+												},
+												"value": {
+													"originalText": {
+														"reference": {
+															"_value": "#reaction3"
+														}
+													},
+													"_xsi:type": "CD",
+													"_code": "419511003",
+													"_displayName": "Propensity to adverse reaction to drug",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_codeSystemName": "SNOMED CT"
+												},
+												"participant": {
+													"participantRole": {
+														"playingEntity": {
+															"code": {
+																"originalText": {
+																	"reference": {
+																		"_value": "#product3"
+																	}
+																},
+																"_code": "1191",
+																"_displayName": "Aspirin",
+																"_codeSystem": "2.16.840.1.113883.6.88",
+																"_codeSystemName": "RxNorm"
+															},
+															"_classCode": "MMAT"
+														},
+														"_classCode": "MANU"
+													},
+													"_typeCode": "CSM"
+												},
+												"entryRelationship": [
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.28"
+															},
+															"code": {
+																"_code": "33999-4",
+																"_codeSystem": "2.16.840.1.113883.6.1",
+																"_codeSystemName": "LOINC",
+																"_displayName": "Status"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CE",
+																"_code": "55561003",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Active"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.9"
+															},
+															"id": {
+																"_root": "4adc1020-7b14-11db-9fe1-0800200c9a64",
+																"_extension": "1008"
+															},
+															"code": {
+																"_nullFlavor": "NA"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#reaction3"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"low": {
+																	"_value": "20080501"
+																}
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "247472004",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Hives"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "MFST",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.8"
+															},
+															"code": {
+																"_xsi:type": "CE",
+																"_code": "SEV",
+																"_displayName": "Severity Observation",
+																"_codeSystem": "2.16.840.1.113883.5.4",
+																"_codeSystemName": "ActCode"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#severity3"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "371923003",
+																"_displayName": "Mild to moderate",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													}
+												],
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ"
+										},
+										"_classCode": "ACT",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.22.1"
+							},
+							"code": {
+								"_code": "46240-8",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "History of encounters"
+							},
+							"title": "ENCOUNTERS",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Encounter",
+												"Performer",
+												"Location",
+												"Date"
+											]
+										}
+									},
+									"tbody": {
+										"tr": {
+											"td": [
+												{
+													"content": {
+														"_ID": "Encounter1"
+													},
+													"__text": "Pnuemonia"
+												},
+												"Dr Henry Seven",
+												"Community Health and Hospitals",
+												"20120806"
+											]
+										}
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": {
+								"encounter": {
+									"templateId": {
+										"_root": "2.16.840.1.113883.10.20.22.4.49"
+									},
+									"id": {
+										"_root": "2a620155-9d11-439e-92b3-5d9815ff4de8",
+										"_extension": "2000"
+									},
+									"code": {
+										"originalText": {
+											"reference": {
+												"_value": "#Encounter1"
+											},
+											"__text": "Mild Fever"
+										},
+										"_code": "99222",
+										"_displayName": "InPatient Admission",
+										"_codeSystemName": "CPT",
+										"_codeSystem": "2.16.840.1.113883.6.12",
+										"_codeSystemVersion": "4"
+									},
+									"effectiveTime": {
+										"_value": "20120806"
+									},
+									"performer": {
+										"assignedEntity": {
+											"id": {
+												"_root": "2a620155-9d11-439e-92a3-5d9815ff4de8",
+												"_extension": "2001"
+											},
+											"code": {
+												"_code": "59058001",
+												"_codeSystem": "2.16.840.1.113883.6.96",
+												"_codeSystemName": "SNOMED CT",
+												"_displayName": "General Physician"
+											}
+										}
+									},
+									"participant": {
+										"participantRole": {
+											"templateId": {
+												"_root": "2.16.840.1.113883.10.20.22.4.32"
+											},
+											"code": {
+												"_code": "1160-1",
+												"_codeSystem": "2.16.840.1.113883.6.259",
+												"_codeSystemName": "HealthcareServiceLocation",
+												"_displayName": "Urgent Care Center"
+											},
+											"addr": {
+												"streetAddressLine": "1002 Healthcare Dr",
+												"city": "Portland",
+												"state": "OR",
+												"postalCode": "97266",
+												"country": "US"
+											},
+											"telecom": {
+												"_nullFlavor": "UNK"
+											},
+											"playingEntity": {
+												"name": "Community Health and Hospitals",
+												"_classCode": "PLC"
+											},
+											"_classCode": "SDLOC"
+										},
+										"_typeCode": "LOC"
+									},
+									"entryRelationship": [
+										{
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.19"
+												},
+												"id": {
+													"_root": "db734647-fc99-424c-a864-7e3cda82e703",
+													"_extension": "45665"
+												},
+												"code": {
+													"_code": "404684003",
+													"_displayName": "Finding",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_codeSystemName": "SNOMED CT"
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"low": {
+														"_value": "20120806"
+													}
+												},
+												"value": {
+													"_xsi:type": "CD",
+													"_code": "233604007",
+													"_displayName": "Pneumonia",
+													"_codeSystem": "2.16.840.1.113883.6.96"
+												},
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "RSON"
+										},
+										{
+											"act": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.80"
+												},
+												"id": {
+													"_root": "5a784260-6856-4f38-9638-80c751aff2fb",
+													"_extension": "2002"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "29308-4",
+													"_codeSystem": "2.16.840.1.113883.6.1",
+													"_codeSystemName": "LOINC",
+													"_displayName": "ENCOUNTER DIAGNOSIS"
+												},
+												"statusCode": {
+													"_code": "active"
+												},
+												"effectiveTime": {
+													"low": {
+														"_value": "20120806"
+													}
+												},
+												"entryRelationship": {
+													"observation": {
+														"templateId": {
+															"_root": "2.16.840.1.113883.10.20.22.4.4"
+														},
+														"id": {
+															"_root": "ab1791b0-5c71-11db-b0de-0800200c9a66",
+															"_extension": "2003"
+														},
+														"code": {
+															"_code": "409586006",
+															"_codeSystem": "2.16.840.1.113883.6.96",
+															"_displayName": "Complaint"
+														},
+														"statusCode": {
+															"_code": "completed"
+														},
+														"effectiveTime": {
+															"low": {
+																"_value": "20120806"
+															}
+														},
+														"value": {
+															"_xsi:type": "CD",
+															"_code": "233604007",
+															"_codeSystem": "2.16.840.1.113883.6.96",
+															"_displayName": "Pneumonia"
+														},
+														"_classCode": "OBS",
+														"_moodCode": "EVN",
+														"_negationInd": "false"
+													},
+													"_typeCode": "SUBJ",
+													"_inversionInd": "false"
+												},
+												"_classCode": "ACT",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ",
+											"_inversionInd": "false"
+										}
+									],
+									"_classCode": "ENC",
+									"_moodCode": "EVN"
+								},
+								"_typeCode": "DRIV"
+							}
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.2.1"
+							},
+							"code": {
+								"_code": "11369-6",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "History of immunizations"
+							},
+							"title": "IMMUNIZATIONS",
+							"text": {
+								"content": {
+									"_ID": "immunSect"
+								},
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Vaccine",
+												"Date",
+												"Status"
+											]
+										}
+									},
+									"tbody": {
+										"tr": [
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "immun1"
+														},
+														"__text": "Pneumococcal (Pneumovax) Vaccine"
+													},
+													"August 2012",
+													"Completed"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "immun2"
+														},
+														"__text": "Influenza virus vaccine, IM"
+													},
+													"May 2012",
+													"Completed"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "immun4"
+														},
+														"__text": "Tetanus and diphtheria toxoids,\n\t\t\t\t\t\t\t\t\t\tIM"
+													},
+													"Apr 2012",
+													"Completed"
+												]
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": [
+								{
+									"substanceAdministration": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.52"
+										},
+										"id": {
+											"_root": "e6f1ba43-c0ed-4b9b-9f12-f435d8ad8f92",
+											"_extension": "3000"
+										},
+										"text": {
+											"reference": {
+												"_value": "#immun1"
+											}
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"_xsi:type": "IVL_TS",
+											"_value": "20120810"
+										},
+										"doseQuantity": {
+											"_value": "0.5",
+											"_unit": "ml"
+										},
+										"consumable": {
+											"manufacturedProduct": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.54"
+												},
+												"manufacturedMaterial": {
+													"code": {
+														"originalText": "Pnuemococcal polysaccharide vaccine, 23\n\t\t\t\t\t\t\t\t\t\t\t\tvalent (Pnuemovax)",
+														"_code": "33",
+														"_codeSystem": "2.16.840.1.113883.12.292",
+														"_displayName": "pneumococcal polysaccharide vaccine, 23 valent",
+														"_codeSystemName": "CVX"
+													}
+												},
+												"manufacturerOrganization": {
+													"name": "Merck Research Laboratories"
+												},
+												"_classCode": "MANU"
+											}
+										},
+										"entryRelationship": {
+											"act": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.20"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "171044003",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "immunization education"
+												},
+												"text": {
+													"reference": {
+														"_value": "#immunSect"
+													},
+													"__text": "Injection site reactions\n\t\t\t\t\t\t\t\t\t\t(e.g., pain, redness, swelling, hard lump), muscle/joint\n\t\t\t\t\t\t\t\t\t\taches, or fever may occur. Ask your doctor whether you\n\t\t\t\t\t\t\t\t\t\tshould take a fever/pain reducer (e.g., acetaminophen) to\n\t\t\t\t\t\t\t\t\t\thelp treat these symptoms. Nausea and vomiting may also\n\t\t\t\t\t\t\t\t\t\toccur. If any of these effects persist or worsen, tell your\n\t\t\t\t\t\t\t\t\t\tdoctor or pharmacist promptly."
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"_classCode": "ACT",
+												"_moodCode": "INT"
+											},
+											"_typeCode": "SUBJ",
+											"_inversionInd": "true"
+										},
+										"_classCode": "SBADM",
+										"_moodCode": "EVN",
+										"_negationInd": "false"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"substanceAdministration": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.52"
+										},
+										"id": {
+											"_root": "e6f1ba43-c0ed-4b9b-9f12-f435d8ad8f92",
+											"_extension": "3001"
+										},
+										"text": {
+											"reference": {
+												"_value": "#immun2"
+											}
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"_xsi:type": "IVL_TS",
+											"_value": "20120510"
+										},
+										"doseQuantity": {
+											"_value": "50",
+											"_unit": "mcg"
+										},
+										"consumable": {
+											"manufacturedProduct": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.54"
+												},
+												"manufacturedMaterial": {
+													"code": {
+														"originalText": "Influenza virus vaccine",
+														"_code": "88",
+														"_codeSystem": "2.16.840.1.113883.12.292",
+														"_displayName": "Influenza virus vaccine",
+														"_codeSystemName": "CVX"
+													}
+												},
+												"manufacturerOrganization": {
+													"name": "Health LS - Immuno Inc."
+												},
+												"_classCode": "MANU"
+											}
+										},
+										"entryRelationship": {
+											"act": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.20"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "171044003",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "immunization education"
+												},
+												"text": {
+													"reference": {
+														"_value": "#immunSect"
+													},
+													"__text": "Possible flu-like symptoms\n\t\t\t\t\t\t\t\t\t\tfor three days."
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"_classCode": "ACT",
+												"_moodCode": "INT"
+											},
+											"_typeCode": "SUBJ",
+											"_inversionInd": "true"
+										},
+										"_classCode": "SBADM",
+										"_moodCode": "EVN",
+										"_negationInd": "false"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"substanceAdministration": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.52"
+										},
+										"id": {
+											"_root": "e6f1ba43-c0ed-4b9b-9f12-f435d8ad8f92",
+											"_extension": "3002"
+										},
+										"text": {
+											"reference": {
+												"_value": "#immun4"
+											}
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"_xsi:type": "IVL_TS",
+											"_value": "20120401"
+										},
+										"doseQuantity": {
+											"_value": "50",
+											"_unit": "mcg"
+										},
+										"consumable": {
+											"manufacturedProduct": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.54"
+												},
+												"manufacturedMaterial": {
+													"code": {
+														"originalText": "Tetanus and diphtheria toxoids -\n\t\t\t\t\t\t\t\t\t\t\t\tpreservative free",
+														"_code": "103",
+														"_codeSystem": "2.16.840.1.113883.12.292",
+														"_displayName": "Tetanus and diphtheria toxoids - preservative free",
+														"_codeSystemName": "CVX"
+													}
+												},
+												"manufacturerOrganization": {
+													"name": "Health LS - Immuno Inc."
+												},
+												"_classCode": "MANU"
+											}
+										},
+										"entryRelationship": {
+											"act": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.20"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "171044003",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "immunization education"
+												},
+												"text": {
+													"reference": {
+														"_value": "#immunSect"
+													},
+													"__text": "Possible flu-like symptoms\n\t\t\t\t\t\t\t\t\t\tfor three days."
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"_classCode": "ACT",
+												"_moodCode": "INT"
+											},
+											"_typeCode": "SUBJ",
+											"_inversionInd": "true"
+										},
+										"_classCode": "SBADM",
+										"_moodCode": "EVN",
+										"_negationInd": "false"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.1.1"
+							},
+							"code": {
+								"_code": "10160-0",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "HISTORY OF MEDICATION USE"
+							},
+							"title": "MEDICATIONS",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Medication",
+												"Directions",
+												"Start Date",
+												"End Date",
+												"Status",
+												"Indications",
+												"Fill Instructions"
+											]
+										}
+									},
+									"tbody": {
+										"tr": [
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "Med2",
+															"__text": "Ciprofloxacin"
+														}
+													},
+													"500mg oral tabs, 1 tab by mouth every 12 hours for 3\n\t\t\t\t\t\t\t\t\t\tdays",
+													"20120806",
+													"20120809",
+													"Completed",
+													"Pneumonia (233604007 SNOMED CT)",
+													{
+														"content": {
+															"_ID": "Fill",
+															"__text": "Generic Substitition Allowed"
+														}
+													}
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "Med1",
+															"__text": "Albuterol 0.09 MG/ACTUAT inhalant\n\t\t\t\t\t\t\t\t\t\t\tsolution"
+														}
+													},
+													"0.09 MG/ACTUAT inhalant solution, 2 puffs every 6 hours as\n\t\t\t\t\t\t\t\t\t\tneeded for shortness of breath, as needed for wheezing",
+													"20120806",
+													"20120813",
+													"Completed",
+													"Asthma (195967001 SNOMED CT)",
+													{
+														"content": {
+															"_ID": "Filllns"
+														},
+														"list": {
+															"item": [
+																"Generic Substitition Allowed",
+																"Label In Spanish",
+																"Repeat: 1"
+															],
+															"_listType": "unordered"
+														}
+													}
+												]
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": [
+								{
+									"substanceAdministration": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.16"
+										},
+										"id": {
+											"_root": "cdbd33f0-6cde-11db-9fe1-0800200c9a66",
+											"_extension": "4000"
+										},
+										"text": {
+											"reference": {
+												"_value": "#Med2"
+											},
+											"__text": "Ciprofloxacin"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": [
+											{
+												"low": {
+													"_value": "20120806"
+												},
+												"high": {
+													"_value": "20120809"
+												},
+												"_xsi:type": "IVL_TS"
+											},
+											{
+												"period": {
+													"_value": "12",
+													"_unit": "h"
+												},
+												"_xsi:type": "PIVL_TS",
+												"_institutionSpecified": "true",
+												"_operator": "A"
+											}
+										],
+										"routeCode": {
+											"_code": "C38288",
+											"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+											"_codeSystemName": "NCI Thesaurus",
+											"_displayName": "ORAL"
+										},
+										"doseQuantity": {
+											"_value": "500",
+											"_unit": "mg"
+										},
+										"administrationUnitCode": {
+											"_code": "C48542",
+											"_displayName": "TABLET",
+											"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+											"_codeSystemName": "NCI Thesaurus"
+										},
+										"consumable": {
+											"manufacturedProduct": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.23"
+												},
+												"id": {
+													"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8",
+													"_extension": "4001"
+												},
+												"manufacturedMaterial": {
+													"code": {
+														"originalText": {
+															"reference": {
+																"_value": "#Med2"
+															}
+														},
+														"_code": "309309",
+														"_codeSystem": "2.16.840.1.113883.6.88",
+														"_displayName": "Ciprofloxacin 500 MG Oral Tablet"
+													}
+												},
+												"manufacturerOrganization": {
+													"name": "Bayer A.G."
+												},
+												"_classCode": "MANU"
+											}
+										},
+										"performer": {
+											"assignedEntity": {
+												"id": {
+													"_nullFlavor": "NI"
+												},
+												"addr": {
+													"_nullFlavor": "UNK"
+												},
+												"telecom": {
+													"_nullFlavor": "UNK"
+												},
+												"representedOrganization": {
+													"id": {
+														"_root": "2.16.840.1.113883.19.5.9999.1393"
+													},
+													"name": "Community Health and Hospitals",
+													"telecom": {
+														"_nullFlavor": "UNK"
+													},
+													"addr": {
+														"_nullFlavor": "UNK"
+													}
+												}
+											}
+										},
+										"entryRelationship": {
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.19"
+												},
+												"id": {
+													"_root": "db734647-fc99-424c-a864-7e3cda82e703",
+													"_extension": "45665"
+												},
+												"code": {
+													"_code": "404684003",
+													"_displayName": "Finding",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_codeSystemName": "SNOMED CT"
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"low": {
+														"_nullFlavor": "UNK"
+													},
+													"high": {
+														"_value": "20120813"
+													}
+												},
+												"value": {
+													"_xsi:type": "CD",
+													"_code": "233604007",
+													"_displayName": "Pneumonia",
+													"_codeSystem": "2.16.840.1.113883.6.96"
+												},
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "RSON"
+										},
+										"_classCode": "SBADM",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"substanceAdministration": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.16"
+										},
+										"id": {
+											"_root": "cdbd33f0-6cde-11db-9fe1-0800200c9a66",
+											"_extension": "4002"
+										},
+										"text": {
+											"reference": {
+												"_value": "#Med1"
+											},
+											"__text": "0.09 MG/ACTUAT inhalant solution, 2 puffs"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": [
+											{
+												"low": {
+													"_value": "20120806"
+												},
+												"high": {
+													"_value": "20120813"
+												},
+												"_xsi:type": "IVL_TS"
+											},
+											{
+												"period": {
+													"_value": "6",
+													"_unit": "h"
+												},
+												"_xsi:type": "PIVL_TS",
+												"_institutionSpecified": "true",
+												"_operator": "A"
+											}
+										],
+										"routeCode": {
+											"_code": "C38216",
+											"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+											"_codeSystemName": "NCI Thesaurus",
+											"_displayName": "RESPIRATORY (INHALATION)"
+										},
+										"doseQuantity": {
+											"_value": "0.09",
+											"_unit": "mg/actuat"
+										},
+										"rateQuantity": {
+											"_value": "90",
+											"_unit": "ml/min"
+										},
+										"administrationUnitCode": {
+											"_code": "C42944",
+											"_displayName": "INHALANT",
+											"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+											"_codeSystemName": "NCI Thesaurus"
+										},
+										"consumable": {
+											"manufacturedProduct": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.23"
+												},
+												"id": {
+													"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8",
+													"_extension": "4003"
+												},
+												"manufacturedMaterial": {
+													"code": {
+														"originalText": {
+															"reference": {
+																"_value": "#Med1"
+															}
+														},
+														"_code": "573621",
+														"_codeSystem": "2.16.840.1.113883.6.88",
+														"_displayName": "Albuterol 0.09 MG/ACTUAT [Proventil]"
+													}
+												},
+												"manufacturerOrganization": {
+													"name": "Medication Factory Inc."
+												},
+												"_classCode": "MANU"
+											}
+										},
+										"performer": {
+											"assignedEntity": {
+												"id": {
+													"_nullFlavor": "NI"
+												},
+												"addr": {
+													"_nullFlavor": "UNK"
+												},
+												"telecom": {
+													"_nullFlavor": "UNK"
+												},
+												"representedOrganization": {
+													"id": {
+														"_root": "2.16.840.1.113883.19.5.9999.1393"
+													},
+													"name": "Community Health and Hospitals",
+													"telecom": {
+														"_nullFlavor": "UNK"
+													},
+													"addr": {
+														"_nullFlavor": "UNK"
+													}
+												}
+											}
+										},
+										"participant": {
+											"participantRole": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.24"
+												},
+												"code": {
+													"_code": "412307009",
+													"_displayName": "drug vehicle",
+													"_codeSystem": "2.16.840.1.113883.6.96"
+												},
+												"playingEntity": {
+													"code": {
+														"_code": "324049",
+														"_displayName": "Aerosol",
+														"_codeSystem": "2.16.840.1.113883.6.88",
+														"_codeSystemName": "RxNorm"
+													},
+													"name": "Aerosol",
+													"_classCode": "MMAT"
+												},
+												"_classCode": "MANU"
+											},
+											"_typeCode": "CSM"
+										},
+										"entryRelationship": [
+											{
+												"observation": {
+													"templateId": {
+														"_root": "2.16.840.1.113883.10.20.22.4.19"
+													},
+													"id": {
+														"_root": "db734647-fc99-424c-a864-7e3cda82e703",
+														"_extension": "45665"
+													},
+													"code": {
+														"_code": "404684003",
+														"_displayName": "Finding",
+														"_codeSystem": "2.16.840.1.113883.6.96",
+														"_codeSystemName": "SNOMED CT"
+													},
+													"statusCode": {
+														"_code": "completed"
+													},
+													"effectiveTime": {
+														"low": {
+															"_nullFlavor": "UNK"
+														},
+														"high": {
+															"_value": "20120813"
+														}
+													},
+													"value": {
+														"_xsi:type": "CD",
+														"_code": "195967001",
+														"_displayName": "Asthma",
+														"_codeSystem": "2.16.840.1.113883.6.96"
+													},
+													"_classCode": "OBS",
+													"_moodCode": "EVN"
+												},
+												"_typeCode": "RSON"
+											},
+											{
+												"supply": {
+													"templateId": {
+														"_root": "2.16.840.1.113883.10.20.22.4.17"
+													},
+													"id": {
+														"_nullFlavor": "NI"
+													},
+													"statusCode": {
+														"_code": "completed"
+													},
+													"effectiveTime": {
+														"low": {
+															"_value": "20120806"
+														},
+														"high": {
+															"_value": "20120813"
+														},
+														"_xsi:type": "IVL_TS"
+													},
+													"repeatNumber": {
+														"_value": "1"
+													},
+													"quantity": {
+														"_value": "75"
+													},
+													"product": {
+														"manufacturedProduct": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.23"
+															},
+															"id": {
+																"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8",
+																"_extension": "4004"
+															},
+															"manufacturedMaterial": {
+																"code": {
+																	"originalText": {
+																		"reference": {
+																			"_value": "#Med1"
+																		}
+																	},
+																	"_code": "573621",
+																	"_codeSystem": "2.16.840.1.113883.6.88",
+																	"_displayName": "Albuterol 0.09 MG/ACTUAT [Proventil]"
+																}
+															},
+															"manufacturerOrganization": {
+																"name": "Medication Factory Inc."
+															},
+															"_classCode": "MANU"
+														}
+													},
+													"performer": {
+														"assignedEntity": {
+															"id": {
+																"_extension": "2981823",
+																"_root": "2.16.840.1.113883.19.5.9999.456"
+															},
+															"addr": {
+																"streetAddressLine": "1002 Healthcare\n\t\t\t\t\t\t\t\t\t\t\t\tDr",
+																"city": "Portland",
+																"state": "OR",
+																"postalCode": "97266",
+																"country": "US"
+															}
+														}
+													},
+													"author": {
+														"time": {
+															"_nullFlavor": "UNK"
+														},
+														"assignedAuthor": {
+															"id": {
+																"_root": "2a620155-9d11-439e-92b3-5d9815fe4de8",
+																"_extension": "4005"
+															},
+															"addr": {
+																"_nullFlavor": "UNK"
+															},
+															"telecom": {
+																"_nullFlavor": "UNK"
+															},
+															"assignedPerson": {
+																"name": {
+																	"prefix": "Dr.",
+																	"given": "Henry",
+																	"family": "Seven"
+																}
+															}
+														}
+													},
+													"entryRelationship": {
+														"act": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.20"
+															},
+															"code": {
+																"_xsi:type": "CE",
+																"_code": "409073007",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "instruction"
+															},
+															"text": "label in spanish",
+															"statusCode": {
+																"_code": "completed"
+															},
+															"_classCode": "ACT",
+															"_moodCode": "INT"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													},
+													"_classCode": "SPLY",
+													"_moodCode": "INT"
+												},
+												"_typeCode": "REFR"
+											},
+											{
+												"supply": {
+													"templateId": {
+														"_root": "2.16.840.1.113883.10.20.22.4.18"
+													},
+													"id": {
+														"_root": "1.2.3.4.56789.1",
+														"_extension": "cb734647-fc99-424c-a864-7e3cda82e704"
+													},
+													"statusCode": {
+														"_code": "completed"
+													},
+													"effectiveTime": {
+														"_value": "20120806"
+													},
+													"repeatNumber": {
+														"_value": "1"
+													},
+													"product": {
+														"manufacturedProduct": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.23"
+															},
+															"id": {
+																"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8",
+																"_extension": "4006"
+															},
+															"manufacturedMaterial": {
+																"code": {
+																	"originalText": {
+																		"reference": {
+																			"_value": "#Med1"
+																		}
+																	},
+																	"_code": "573621",
+																	"_codeSystem": "2.16.840.1.113883.6.88",
+																	"_displayName": "Albuterol 0.09 MG/ACTUAT [Proventil]"
+																}
+															},
+															"manufacturerOrganization": {
+																"name": "Medication Factory Inc."
+															},
+															"_classCode": "MANU"
+														}
+													},
+													"performer": {
+														"time": {
+															"_nullFlavor": "UNK"
+														},
+														"assignedEntity": {
+															"id": {
+																"_root": "2.16.840.1.113883.19.5.9999.456",
+																"_extension": "2981823"
+															},
+															"addr": {
+																"streetAddressLine": "1002 Healthcare\n\t\t\t\t\t\t\t\t\t\t\t\tDr",
+																"city": "Portland",
+																"state": "OR",
+																"postalCode": "97266",
+																"country": "US"
+															},
+															"telecom": {
+																"_nullFlavor": "UNK"
+															},
+															"assignedPerson": {
+																"name": {
+																	"prefix": "Dr.",
+																	"given": "Henry",
+																	"family": "Seven"
+																}
+															},
+															"representedOrganization": {
+																"id": {
+																	"_root": "2.16.840.1.113883.19.5.9999.1393"
+																},
+																"name": "Community Health and Hospitals",
+																"telecom": {
+																	"_nullFlavor": "UNK"
+																},
+																"addr": {
+																	"_nullFlavor": "UNK"
+																}
+															}
+														}
+													},
+													"_classCode": "SPLY",
+													"_moodCode": "EVN"
+												},
+												"_typeCode": "REFR"
+											}
+										],
+										"precondition": {
+											"templateId": {
+												"_root": "2.16.840.1.113883.10.20.22.4.25"
+											},
+											"criterion": {
+												"code": {
+													"_code": "ASSERTION",
+													"_codeSystem": "2.16.840.1.113883.5.4"
+												},
+												"value": {
+													"_xsi:type": "CE",
+													"_code": "56018004",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "Wheezing"
+												}
+											},
+											"_typeCode": "PRCN"
+										},
+										"_classCode": "SBADM",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.10"
+							},
+							"code": {
+								"_code": "18776-5",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "Treatment plan"
+							},
+							"title": "CARE PLAN",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": "Planned Activity"
+										}
+									},
+									"tbody": {
+										"tr": {
+											"td": {
+												"br": [
+													"",
+													"",
+													"",
+													"",
+													""
+												],
+												"__text": "Goal: Avoidance of exacerbations and hospitalizations\n\t\t\t\t\t\t\t\t\t\tthrough effective disease management. \n Instructions:\n\t\t\t\t\t\t\t\t\t\t\n Asthma education provided at discharge.\n Sputum\n\t\t\t\t\t\t\t\t\t\tCulture on August 16th. \n Follow-up with Dr. George\n\t\t\t\t\t\t\t\t\t\tPotomac on August 20th. \n Chest X-Ray on August 26th."
+											}
+										}
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": [
+								{
+									"encounter": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.40"
+										},
+										"id": {
+											"_root": "9a6d1bac-17d3-4195-89a4-1121bc809b4d",
+											"_extension": "5000"
+										},
+										"code": {
+											"_code": "99241",
+											"_displayName": "Office consultation - 15 minutes",
+											"_codeSystemName": "CPT",
+											"_codeSystem": "2.16.840.1.113883.6.12"
+										},
+										"effectiveTime": {
+											"center": {
+												"_value": "20120820"
+											}
+										},
+										"entryRelationship": {
+											"act": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.20"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "409073007",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "instruction"
+												},
+												"text": "Follow up with Dr George Potomac for Asthma",
+												"statusCode": {
+													"_code": "completed"
+												},
+												"_classCode": "ACT",
+												"_moodCode": "INT"
+											},
+											"_typeCode": "SUBJ",
+											"_inversionInd": "true"
+										},
+										"_moodCode": "INT",
+										"_classCode": "ENC"
+									}
+								},
+								{
+									"procedure": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.41"
+										},
+										"id": {
+											"_root": "9a6d1bac-17d3-4195-89c4-1121bc809b5a",
+											"_extension": "5001"
+										},
+										"code": {
+											"_code": "168731009",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Chest X-Ray",
+											"_codeSystemName": "SNOMED-CT"
+										},
+										"statusCode": {
+											"_code": "new"
+										},
+										"effectiveTime": {
+											"center": {
+												"_value": "20120826"
+											}
+										},
+										"_moodCode": "RQO",
+										"_classCode": "PROC"
+									}
+								},
+								{
+									"observation": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.44"
+										},
+										"id": {
+											"_root": "9a6d1bac-17d3-4195-89a4-1121bc809b4a",
+											"_extension": "5002"
+										},
+										"code": {
+											"_code": "624-7",
+											"_codeSystem": "2.16.840.1.113883.6.1",
+											"_displayName": "Sputum Culture"
+										},
+										"statusCode": {
+											"_code": "new"
+										},
+										"effectiveTime": {
+											"center": {
+												"_value": "20120820"
+											}
+										},
+										"_classCode": "OBS",
+										"_moodCode": "RQO"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.11.1"
+							},
+							"code": {
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_code": "10183-2",
+								"_displayName": " HOSPITAL DISCHARGE MEDICATIONS "
+							},
+							"title": "HOSPITAL DISCHARGE MEDICATIONS",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Medication",
+												"Directions",
+												"Start Date",
+												"Status",
+												"Indications",
+												"Fill Instructions"
+											]
+										}
+									},
+									"tbody": {
+										"tr": [
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "DM2",
+															"__text": "Ciprofloxacin"
+														}
+													},
+													"500mg oral tabs, 1 tab by mouth every 12 hours for 3\n\t\t\t\t\t\t\t\t\t\tdays",
+													"20120806",
+													"Active",
+													"Pneumonia (233604007 SNOMED CT)",
+													{
+														"content": {
+															"_ID": "Fill_DM",
+															"__text": "Generic Substitition Allowed"
+														}
+													}
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "DM",
+															"__text": "120 ACTUAT Fluticasone propionate 0.11\n\t\t\t\t\t\t\t\t\t\t\tMG/ACTUAT Metered Dose Inhaler"
+														}
+													},
+													{
+														"content": {
+															"_ID": "DM1",
+															"__text": "0.11 MG/ACTUAT Metered Dose Once\n\t\t\t\t\t\t\t\t\t\t\tDaily"
+														}
+													},
+													"20120813",
+													"Active",
+													"Asthma (195967001 SNOMED CT) -- Wheezing",
+													{
+														"content": {
+															"_ID": "FillIns_DM",
+															"__text": "Generic Substitition\n\t\t\t\t\t\t\t\t\t\t\tAllowed"
+														}
+													}
+												]
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": [
+								{
+									"act": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.35"
+										},
+										"id": {
+											"_root": "5a784260-6856-4f38-9638-80c751aff2fb",
+											"_extension": "600999"
+										},
+										"code": {
+											"_code": "10183-2",
+											"_codeSystem": "2.16.840.1.113883.6.1",
+											"_codeSystemName": "LOINC",
+											"_displayName": "Discharge medication"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20120806"
+											},
+											"high": {
+												"_value": "20120809"
+											}
+										},
+										"entryRelationship": {
+											"substanceAdministration": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.16"
+												},
+												"id": {
+													"_root": "cdbd33f0-6cde-11db-9fe1-0800200c9a66",
+													"_extension": "6000"
+												},
+												"text": {
+													"reference": {
+														"_value": "#DM2"
+													},
+													"__text": "Ciprofloxacin"
+												},
+												"statusCode": {
+													"_code": "active"
+												},
+												"effectiveTime": [
+													{
+														"low": {
+															"_value": "20120806"
+														},
+														"high": {
+															"_value": "20120809"
+														},
+														"_xsi:type": "IVL_TS"
+													},
+													{
+														"period": {
+															"_value": "12",
+															"_unit": "h"
+														},
+														"_xsi:type": "PIVL_TS",
+														"_institutionSpecified": "true",
+														"_operator": "A"
+													}
+												],
+												"routeCode": {
+													"_code": "C38288",
+													"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+													"_codeSystemName": "NCI Thesaurus",
+													"_displayName": "ORAL"
+												},
+												"doseQuantity": {
+													"_value": "500",
+													"_unit": "mg"
+												},
+												"administrationUnitCode": {
+													"_code": "C42744",
+													"_displayName": "ORAL",
+													"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+													"_codeSystemName": "NCI Thesaurus"
+												},
+												"consumable": {
+													"manufacturedProduct": {
+														"templateId": {
+															"_root": "2.16.840.1.113883.10.20.22.4.23"
+														},
+														"id": {
+															"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8",
+															"_extension": "6001"
+														},
+														"manufacturedMaterial": {
+															"code": {
+																"originalText": {
+																	"reference": {
+																		"_value": "#DM2"
+																	}
+																},
+																"_code": "309309",
+																"_codeSystem": "2.16.840.1.113883.6.88",
+																"_displayName": "Ciprofloxacin 500 MG Oral Tablet"
+															}
+														},
+														"manufacturerOrganization": {
+															"name": "Bayer A.G."
+														},
+														"_classCode": "MANU"
+													}
+												},
+												"performer": {
+													"assignedEntity": {
+														"id": {
+															"_nullFlavor": "NI"
+														},
+														"addr": {
+															"_nullFlavor": "UNK"
+														},
+														"telecom": {
+															"_nullFlavor": "UNK"
+														},
+														"representedOrganization": {
+															"id": {
+																"_root": "2.16.840.1.113883.19.5.9999.1393"
+															},
+															"name": "Community Health and Hospitals",
+															"telecom": {
+																"_nullFlavor": "UNK"
+															},
+															"addr": {
+																"_nullFlavor": "UNK"
+															}
+														}
+													}
+												},
+												"participant": {
+													"participantRole": {
+														"templateId": {
+															"_root": "2.16.840.1.113883.10.20.22.4.24"
+														},
+														"code": {
+															"_code": "412307009",
+															"_displayName": "drug vehicle",
+															"_codeSystem": "2.16.840.1.113883.6.96"
+														},
+														"playingEntity": {
+															"code": {
+																"_code": "10311",
+																"_displayName": "Tablet",
+																"_codeSystem": "2.16.840.1.113883.6.88",
+																"_codeSystemName": "RxNorm"
+															},
+															"name": "Tablet",
+															"_classCode": "MMAT"
+														},
+														"_classCode": "MANU"
+													},
+													"_typeCode": "CSM"
+												},
+												"entryRelationship": {
+													"observation": {
+														"templateId": {
+															"_root": "2.16.840.1.113883.10.20.22.4.19"
+														},
+														"id": {
+															"_root": "db734647-fc99-424c-a864-7e3cda82e703",
+															"_extension": "45665"
+														},
+														"code": {
+															"_code": "404684003",
+															"_displayName": "Finding",
+															"_codeSystem": "2.16.840.1.113883.6.96",
+															"_codeSystemName": "SNOMED CT"
+														},
+														"statusCode": {
+															"_code": "completed"
+														},
+														"effectiveTime": {
+															"low": {
+																"_nullFlavor": "UNK"
+															},
+															"high": {
+																"_value": "20120813"
+															}
+														},
+														"value": {
+															"_xsi:type": "CD",
+															"_code": "233604007",
+															"_displayName": "Pneumonia",
+															"_codeSystem": "2.16.840.1.113883.6.96"
+														},
+														"_classCode": "OBS",
+														"_moodCode": "EVN"
+													},
+													"_typeCode": "RSON"
+												},
+												"_classCode": "SBADM",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ"
+										},
+										"_classCode": "ACT",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"act": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.35"
+										},
+										"id": {
+											"_root": "5a784260-6856-4f38-9638-80c751aff2fb",
+											"_extension": "6001"
+										},
+										"code": {
+											"_code": "10183-2",
+											"_codeSystem": "2.16.840.1.113883.6.1",
+											"_codeSystemName": "LOINC",
+											"_displayName": "Discharge medication"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20120813"
+											},
+											"high": {
+												"_value": "20120813"
+											}
+										},
+										"entryRelationship": {
+											"substanceAdministration": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.16"
+												},
+												"id": {
+													"_root": "cdbd33f0-6cde-11db-9fe1-0800200c9a66"
+												},
+												"text": {
+													"reference": {
+														"_value": "#DM1"
+													},
+													"__text": "0.11 MG/ACTUAT Metered Dose Once\n\t\t\t\t\t\t\t\t\t\tDaily"
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": [
+													{
+														"low": {
+															"_value": "20120813"
+														},
+														"high": {
+															"_value": "20120813"
+														},
+														"_xsi:type": "IVL_TS"
+													},
+													{
+														"period": {
+															"_value": "24",
+															"_unit": "h"
+														},
+														"_xsi:type": "PIVL_TS",
+														"_institutionSpecified": "true",
+														"_operator": "A"
+													}
+												],
+												"routeCode": {
+													"_code": "C38216",
+													"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+													"_codeSystemName": "NCI Thesaurus",
+													"_displayName": "RESPIRATORY (INHALATION)"
+												},
+												"doseQuantity": {
+													"_value": "1",
+													"_unit": "mg/actuat"
+												},
+												"rateQuantity": {
+													"_value": "110",
+													"_unit": "ml/min"
+												},
+												"maxDoseQuantity": {
+													"numerator": {
+														"_nullFlavor": "UNK"
+													},
+													"denominator": {
+														"_nullFlavor": "UNK"
+													},
+													"_nullFlavor": "UNK"
+												},
+												"administrationUnitCode": {
+													"_code": "C42944",
+													"_displayName": "INHALANT",
+													"_codeSystem": "2.16.840.1.113883.3.26.1.1",
+													"_codeSystemName": "NCI Thesaurus"
+												},
+												"consumable": {
+													"manufacturedProduct": {
+														"templateId": {
+															"_root": "2.16.840.1.113883.10.20.22.4.23"
+														},
+														"id": {
+															"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8"
+														},
+														"manufacturedMaterial": {
+															"code": {
+																"originalText": {
+																	"reference": {
+																		"_value": "#DM"
+																	}
+																},
+																"translation": {
+																	"_code": "896001",
+																	"_displayName": "120 ACTUAT Fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler",
+																	"_codeSystem": "2.16.840.1.113883.6.88",
+																	"_codeSystemName": "RxNorm"
+																},
+																"_code": "896001",
+																"_codeSystem": "2.16.840.1.113883.6.88",
+																"_displayName": "120 ACTUAT Fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler"
+															}
+														},
+														"manufacturerOrganization": {
+															"name": "Medication Factory Inc."
+														},
+														"_classCode": "MANU"
+													}
+												},
+												"performer": {
+													"assignedEntity": {
+														"id": {
+															"_nullFlavor": "NI"
+														},
+														"addr": {
+															"_nullFlavor": "UNK"
+														},
+														"telecom": {
+															"_nullFlavor": "UNK"
+														},
+														"representedOrganization": {
+															"id": {
+																"_root": "2.16.840.1.113883.19.5.9999.1395"
+															},
+															"name": "Community Health and Hospitals",
+															"telecom": {
+																"_nullFlavor": "UNK"
+															},
+															"addr": {
+																"_nullFlavor": "UNK"
+															}
+														}
+													}
+												},
+												"participant": {
+													"participantRole": {
+														"templateId": {
+															"_root": "2.16.840.1.113883.10.20.22.4.24"
+														},
+														"code": {
+															"_code": "412307009",
+															"_displayName": "drug vehicle",
+															"_codeSystem": "2.16.840.1.113883.6.96"
+														},
+														"playingEntity": {
+															"code": {
+																"_code": "324049",
+																"_displayName": "Aerosol",
+																"_codeSystem": "2.16.840.1.113883.6.88",
+																"_codeSystemName": "RxNorm"
+															},
+															"name": "Aerosol",
+															"_classCode": "MMAT"
+														},
+														"_classCode": "MANU"
+													},
+													"_typeCode": "CSM"
+												},
+												"entryRelationship": [
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.19"
+															},
+															"id": {
+																"_root": "db734647-fc99-424c-a864-7e3cda82e703",
+																"_extension": "45665"
+															},
+															"code": {
+																"_code": "404684003",
+																"_displayName": "Finding",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"low": {
+																	"_value": "20110113"
+																}
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "195967001",
+																"_displayName": "Asthma",
+																"_codeSystem": "2.16.840.1.113883.6.96"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "RSON"
+													},
+													{
+														"supply": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.17"
+															},
+															"id": {
+																"_nullFlavor": "NI"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"low": {
+																	"_value": "20120813"
+																},
+																"high": {
+																	"_nullFlavor": "UNK"
+																},
+																"_xsi:type": "IVL_TS"
+															},
+															"repeatNumber": {
+																"_value": "1"
+															},
+															"quantity": {
+																"_value": "75"
+															},
+															"product": {
+																"manufacturedProduct": {
+																	"templateId": {
+																		"_root": "2.16.840.1.113883.10.20.22.4.23"
+																	},
+																	"id": {
+																		"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8",
+																		"_extension": "6010"
+																	},
+																	"manufacturedMaterial": {
+																		"code": {
+																			"originalText": {
+																				"reference": {
+																					"_value": "#DM"
+																				}
+																			},
+																			"translation": {
+																				"_code": "896001",
+																				"_displayName": "120 ACTUAT Fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler",
+																				"_codeSystem": "2.16.840.1.113883.6.88",
+																				"_codeSystemName": "RxNorm"
+																			},
+																			"_code": "896001",
+																			"_codeSystem": "2.16.840.1.113883.6.88",
+																			"_displayName": "120 ACTUAT Fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler"
+																		}
+																	},
+																	"manufacturerOrganization": {
+																		"name": "Medication Factory Inc."
+																	},
+																	"_classCode": "MANU"
+																}
+															},
+															"performer": {
+																"assignedEntity": {
+																	"id": {
+																		"_extension": "2981825",
+																		"_root": "2.16.840.1.113883.19.5.9999.456"
+																	},
+																	"addr": {
+																		"streetAddressLine": "1002 Healthcare\n\t\t\t\t\t\t\t\t\t\t\t\tDr",
+																		"city": "Portland",
+																		"state": "OR",
+																		"postalCode": "97266",
+																		"country": "US"
+																	}
+																}
+															},
+															"author": {
+																"time": {
+																	"_nullFlavor": "UNK"
+																},
+																"assignedAuthor": {
+																	"id": {
+																		"_root": "2a620155-9d11-439e-92b3-5d9815fe4de8"
+																	},
+																	"addr": {
+																		"_nullFlavor": "UNK"
+																	},
+																	"telecom": {
+																		"_nullFlavor": "UNK"
+																	},
+																	"assignedPerson": {
+																		"name": {
+																			"prefix": "Dr.",
+																			"given": "Henry",
+																			"family": "Seven"
+																		}
+																	}
+																}
+															},
+															"entryRelationship": {
+																"act": {
+																	"templateId": {
+																		"_root": "2.16.840.1.113883.10.20.22.4.20"
+																	},
+																	"code": {
+																		"_xsi:type": "CE",
+																		"_code": "409073007",
+																		"_codeSystem": "2.16.840.1.113883.6.96",
+																		"_displayName": "instruction"
+																	},
+																	"text": {
+																		"reference": {
+																			"_value": "#FillIns_DM"
+																		},
+																		"__text": "Generic\n\t\t\t\t\t\t\t\t\t\t\t\tSubstitution Allowed"
+																	},
+																	"statusCode": {
+																		"_code": "completed"
+																	},
+																	"_classCode": "ACT",
+																	"_moodCode": "INT"
+																},
+																"_typeCode": "SUBJ",
+																"_inversionInd": "true"
+															},
+															"_classCode": "SPLY",
+															"_moodCode": "INT"
+														},
+														"_typeCode": "REFR"
+													},
+													{
+														"supply": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.18"
+															},
+															"id": {
+																"_root": "1.2.3.4.56789.1",
+																"_extension": "cb734647-fc99-424c-a864-7e3cda82e704"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"_value": "20120813"
+															},
+															"repeatNumber": {
+																"_value": "1"
+															},
+															"product": {
+																"manufacturedProduct": {
+																	"templateId": {
+																		"_root": "2.16.840.1.113883.10.20.22.4.23"
+																	},
+																	"id": {
+																		"_root": "2a620155-9d11-439e-92b3-5d9815ff4ee8",
+																		"_extension": "6011"
+																	},
+																	"manufacturedMaterial": {
+																		"code": {
+																			"originalText": {
+																				"reference": {
+																					"_value": "#DM"
+																				}
+																			},
+																			"translation": {
+																				"_code": "896001",
+																				"_displayName": "120 ACTUAT Fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler",
+																				"_codeSystem": "2.16.840.1.113883.6.88",
+																				"_codeSystemName": "RxNorm"
+																			},
+																			"_code": "896001",
+																			"_codeSystem": "2.16.840.1.113883.6.88",
+																			"_displayName": "120 ACTUAT Fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler"
+																		}
+																	},
+																	"manufacturerOrganization": {
+																		"name": "Medication Factory Inc."
+																	},
+																	"_classCode": "MANU"
+																}
+															},
+															"performer": {
+																"time": {
+																	"_nullFlavor": "UNK"
+																},
+																"assignedEntity": {
+																	"id": {
+																		"_root": "2.16.840.1.113883.19.5.9999.456",
+																		"_extension": "2981825"
+																	},
+																	"addr": {
+																		"streetAddressLine": "1002 Healthcare\n\t\t\t\t\t\t\t\t\t\t\t\tDr",
+																		"city": "Portland",
+																		"state": "OR",
+																		"postalCode": "97266",
+																		"country": "US"
+																	},
+																	"telecom": {
+																		"_nullFlavor": "UNK"
+																	},
+																	"assignedPerson": {
+																		"name": {
+																			"prefix": "Dr.",
+																			"given": "Henry",
+																			"family": "Seven"
+																		}
+																	},
+																	"representedOrganization": {
+																		"id": {
+																			"_root": "2.16.840.1.113883.19.5.9999.1395"
+																		},
+																		"name": "Community Health and Hospitals",
+																		"telecom": {
+																			"_nullFlavor": "UNK"
+																		},
+																		"addr": {
+																			"_nullFlavor": "UNK"
+																		}
+																	}
+																}
+															},
+															"_classCode": "SPLY",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "REFR"
+													}
+												],
+												"precondition": {
+													"templateId": {
+														"_root": "2.16.840.1.113883.10.20.22.4.25"
+													},
+													"criterion": {
+														"code": {
+															"_code": "ASSERTION",
+															"_codeSystem": "2.16.840.1.113883.5.4"
+														},
+														"value": {
+															"_xsi:type": "CE",
+															"_code": "56018004",
+															"_codeSystem": "2.16.840.1.113883.6.96",
+															"_displayName": "Wheezing"
+														}
+													},
+													"_typeCode": "PRCN"
+												},
+												"_classCode": "SBADM",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ"
+										},
+										"_classCode": "ACT",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "1.3.6.1.4.1.19376.1.5.3.1.3.1"
+							},
+							"code": {
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_code": "42349-1",
+								"_displayName": "REASON FOR REFERRAL"
+							},
+							"title": "REASON FOR REFERRAL",
+							"text": {
+								"paragraph": {
+									"br": "",
+									"__text": "Patient with a history of moderate persistent asthma.\n\n\t\t\t\t\t\t\tPatient presented to with acute onset shortness of breath with fevers,\n\t\t\t\t\t\t\tchills, and cough productive of greenish sputum for the past 2 days."
+								}
+							}
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.5.1"
+							},
+							"code": {
+								"_code": "11450-4",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "PROBLEM LIST"
+							},
+							"title": "PROBLEMS",
+							"text": {
+								"content": {
+									"_ID": "problems"
+								},
+								"list": {
+									"item": [
+										{
+											"content": {
+												"br": "",
+												"_ID": "problem1",
+												"__text": "Pneumonia (age at onset - 65): Status -\n\t\t\t\t\t\t\t\t\tResolved \n Health status: Symptom Free"
+											}
+										},
+										{
+											"content": {
+												"br": "",
+												"_ID": "problem2",
+												"__text": "Asthma (age at onset - 65): Status - Active\n\t\t\t\t\t\t\t\t\t\n Health status: Symptom Free"
+											}
+										}
+									],
+									"_listType": "ordered"
+								}
+							},
+							"entry": [
+								{
+									"act": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.3"
+										},
+										"id": {
+											"_root": "ec8a6ff8-ed4b-4f7e-82c3-e98e58b45de7",
+											"_extension": "7000"
+										},
+										"code": {
+											"_code": "CONC",
+											"_codeSystem": "2.16.840.1.113883.5.6",
+											"_displayName": "Concern"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20120806"
+											},
+											"high": {
+												"_value": "20120806"
+											}
+										},
+										"entryRelationship": {
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.4"
+												},
+												"id": {
+													"_root": "ab1791b0-5c71-11db-b0de-0800200c9a66",
+													"_extension": "7001"
+												},
+												"code": {
+													"_code": "409586006",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "Complaint"
+												},
+												"text": {
+													"reference": {
+														"_value": "#problem1"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"low": {
+														"_value": "20120806"
+													}
+												},
+												"value": {
+													"_xsi:type": "CD",
+													"_code": "233604007",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "Pneumonia"
+												},
+												"entryRelationship": [
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.31"
+															},
+															"code": {
+																"_code": "445518008",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Age At Onset"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "PQ",
+																"_value": "65",
+																"_unit": "a"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.5"
+															},
+															"code": {
+																"_xsi:type": "CE",
+																"_code": "11323-3",
+																"_codeSystem": "2.16.840.1.113883.6.1",
+																"_codeSystemName": "LOINC",
+																"_displayName": "Health status"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#problems"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "162467007",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT",
+																"_displayName": "Symptom Free"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "REFR"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.6"
+															},
+															"code": {
+																"_xsi:type": "CE",
+																"_code": "33999-4",
+																"_codeSystem": "2.16.840.1.113883.6.1",
+																"_codeSystemName": "LOINC",
+																"_displayName": "Status"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#problem2"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "413322009",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT",
+																"_displayName": "Resolved"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "REFR"
+													}
+												],
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ"
+										},
+										"_classCode": "ACT",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"act": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.3"
+										},
+										"id": {
+											"_root": "ec8a6ff8-ed4b-4f7e-82c3-e98e58b45de7",
+											"_extension": "7002"
+										},
+										"code": {
+											"_code": "CONC",
+											"_codeSystem": "2.16.840.1.113883.5.6",
+											"_displayName": "Concern"
+										},
+										"statusCode": {
+											"_code": "active"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20070103"
+											}
+										},
+										"entryRelationship": {
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.4"
+												},
+												"id": {
+													"_root": "ab1791b0-5c71-11db-b0de-0800200c9a66",
+													"_extension": "7003"
+												},
+												"code": {
+													"_code": "409586006",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "Complaint"
+												},
+												"text": {
+													"reference": {
+														"_value": "#problem2"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"low": {
+														"_value": "20070103"
+													}
+												},
+												"value": {
+													"_xsi:type": "CD",
+													"_code": "195967001",
+													"_codeSystem": "2.16.840.1.113883.6.96",
+													"_displayName": "Asthma"
+												},
+												"entryRelationship": [
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.31"
+															},
+															"code": {
+																"_code": "445518008",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_displayName": "Age At Onset"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "PQ",
+																"_value": "65",
+																"_unit": "a"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "SUBJ",
+														"_inversionInd": "true"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.5"
+															},
+															"code": {
+																"_xsi:type": "CE",
+																"_code": "11323-3",
+																"_codeSystem": "2.16.840.1.113883.6.1",
+																"_codeSystemName": "LOINC",
+																"_displayName": "Health status"
+															},
+															"text": {
+																"reference": {
+																	"_value": "#problems"
+																}
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"value": {
+																"_xsi:type": "CD",
+																"_code": "162467007",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT",
+																"_displayName": "Symptom Free"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "REFR"
+													}
+												],
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											},
+											"_typeCode": "SUBJ"
+										},
+										"_classCode": "ACT",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.7.1"
+							},
+							"code": {
+								"_code": "47519-4",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "HISTORY OF PROCEDURES"
+							},
+							"title": "PROCEDURES",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Procedure",
+												"Date"
+											]
+										}
+									},
+									"tbody": {
+										"tr": [
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "Proc1",
+															"__text": "Oxygen administration by mask"
+														}
+													},
+													"8/06/2012"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "Proc2",
+															"__text": "Chest X-Ray"
+														}
+													},
+													"8/11/2012"
+												]
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": [
+								{
+									"procedure": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.14"
+										},
+										"id": {
+											"_extension": "123456789a",
+											"_root": "2.16.840.1.113883.19"
+										},
+										"code": {
+											"originalText": {
+												"reference": {
+													"_value": "#Proc1"
+												}
+											},
+											"_code": "371908008",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Oxygen administration by mask",
+											"_codeSystemName": "SNOMED-CT"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"_value": "20120806"
+										},
+										"performer": {
+											"assignedEntity": {
+												"id": {
+													"_root": "2.16.840.1.113883.19.5",
+													"_extension": "1234"
+												},
+												"addr": {
+													"streetAddressLine": "1002 Healthcare Dr",
+													"city": "Portland",
+													"state": "OR",
+													"postalCode": "97266",
+													"country": "US"
+												},
+												"telecom": {
+													"_use": "WP",
+													"_value": "(555)555-555-1234"
+												},
+												"representedOrganization": {
+													"id": {
+														"_root": "2.16.840.1.113883.19.5"
+													},
+													"name": "Community Health and Hospitals",
+													"telecom": {
+														"_nullFlavor": "UNK"
+													},
+													"addr": {
+														"_nullFlavor": "UNK"
+													}
+												}
+											}
+										},
+										"participant": {
+											"participantRole": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.32"
+												},
+												"code": {
+													"_code": "1160-1",
+													"_codeSystem": "2.16.840.1.113883.6.259",
+													"_codeSystemName": "HealthcareServiceLocation",
+													"_displayName": "Urgent Care Center"
+												},
+												"addr": {
+													"streetAddressLine": "1002 Healthcare Dr",
+													"city": "Portland",
+													"state": "OR",
+													"postalCode": "97266",
+													"country": "US"
+												},
+												"telecom": {
+													"_nullFlavor": "UNK"
+												},
+												"playingEntity": {
+													"name": "Community Health and Hospitals",
+													"_classCode": "PLC"
+												},
+												"_classCode": "SDLOC"
+											},
+											"_typeCode": "LOC"
+										},
+										"_classCode": "PROC",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"procedure": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.14"
+										},
+										"id": {
+											"_extension": "123456789b",
+											"_root": "2.16.840.1.113883.19"
+										},
+										"code": {
+											"originalText": {
+												"reference": {
+													"_value": "#Proc2"
+												}
+											},
+											"_code": "168731009",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Chest X-Ray",
+											"_codeSystemName": "SNOMED-CT"
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"_value": "20120811"
+										},
+										"priorityCode": {
+											"_code": "CR",
+											"_codeSystem": "2.16.840.1.113883.5.7",
+											"_codeSystemName": "ActPriority",
+											"_displayName": "Callback results"
+										},
+										"methodCode": {
+											"_nullFlavor": "UNK"
+										},
+										"targetSiteCode": {
+											"_code": "82094008",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_codeSystemName": "SNOMED CT",
+											"_displayName": "Lower Respiratory Tract Structure"
+										},
+										"performer": {
+											"assignedEntity": {
+												"id": {
+													"_root": "2.16.840.1.113883.19.5",
+													"_extension": "1234"
+												},
+												"addr": {
+													"streetAddressLine": "1002 Healthcare Dr",
+													"city": "Portland",
+													"state": "OR",
+													"postalCode": "97266",
+													"country": "US"
+												},
+												"telecom": {
+													"_use": "WP",
+													"_value": "(555)555-555-1234"
+												},
+												"representedOrganization": {
+													"id": {
+														"_root": "2.16.840.1.113883.19.5"
+													},
+													"name": "Community Health and Hospitals",
+													"telecom": {
+														"_nullFlavor": "UNK"
+													},
+													"addr": {
+														"_nullFlavor": "UNK"
+													}
+												}
+											}
+										},
+										"participant": {
+											"participantRole": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.32"
+												},
+												"code": {
+													"_code": "1160-1",
+													"_codeSystem": "2.16.840.1.113883.6.259",
+													"_codeSystemName": "HealthcareServiceLocation",
+													"_displayName": "Urgent Care Center"
+												},
+												"addr": {
+													"streetAddressLine": "1002 Healthcare Dr",
+													"city": "Portland",
+													"state": "OR",
+													"postalCode": "97266",
+													"country": "US"
+												},
+												"telecom": {
+													"_nullFlavor": "UNK"
+												},
+												"playingEntity": {
+													"name": "Community Health and Hospitals",
+													"_classCode": "PLC"
+												},
+												"_classCode": "SDLOC"
+											},
+											"_typeCode": "LOC"
+										},
+										"_classCode": "PROC",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.14"
+							},
+							"code": {
+								"_code": "47420-5",
+								"_codeSystem": "2.16.840.1.113883.6.1"
+							},
+							"title": "FUNCTIONAL STATUS",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Functional Condition",
+												"Effective Dates",
+												"Condition Status"
+											]
+										}
+									},
+									"tbody": {
+										"tr": [
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "fs1",
+															"__text": "Dependence on cane"
+														}
+													},
+													"2008",
+													"Active"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "fs2",
+															"__text": "Memory impairment"
+														}
+													},
+													"2008",
+													"Active"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "fs3",
+															"__text": "Amnesia"
+														}
+													},
+													"2008",
+													"Active"
+												]
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": [
+								{
+									"observation": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.68"
+										},
+										"id": {
+											"_root": "ab1791b0-5c71-11db-b0de-0800200c9a66",
+											"_extension": "8000"
+										},
+										"code": {
+											"_xsi:type": "CE",
+											"_code": "409586006",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Complaint"
+										},
+										"text": {
+											"reference": {
+												"_value": "#fs1"
+											}
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20081101"
+											},
+											"high": {
+												"_nullFlavor": "UNK"
+											}
+										},
+										"value": {
+											"_xsi:type": "CD",
+											"_code": "105504002",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Dependence on Cane"
+										},
+										"_classCode": "OBS",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"observation": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.68"
+										},
+										"id": {
+											"_root": "ab1791b0-5c71-11db-b0de-0800200c9a66",
+											"_extension": "8001"
+										},
+										"code": {
+											"_xsi:type": "CE",
+											"_code": "409586006",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Complaint"
+										},
+										"text": {
+											"reference": {
+												"_value": "#fs2"
+											}
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20081101"
+											},
+											"high": {
+												"_nullFlavor": "UNK"
+											}
+										},
+										"value": {
+											"_xsi:type": "CD",
+											"_code": "386807006",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Memory Impairment"
+										},
+										"_classCode": "OBS",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								},
+								{
+									"observation": {
+										"templateId": {
+											"_root": "2.16.840.1.113883.10.20.22.4.73"
+										},
+										"id": {
+											"_root": "ab1791b0-5c71-11db-b0de-0800200c9a66",
+											"_extension": "8003"
+										},
+										"code": {
+											"_xsi:type": "CE",
+											"_code": "373930000",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Cognitive Function Finding"
+										},
+										"text": {
+											"reference": {
+												"_value": "#fs3"
+											}
+										},
+										"statusCode": {
+											"_code": "completed"
+										},
+										"effectiveTime": {
+											"low": {
+												"_value": "20081101"
+											},
+											"high": {
+												"_nullFlavor": "UNK"
+											}
+										},
+										"value": {
+											"_xsi:type": "CD",
+											"_code": "48167000",
+											"_codeSystem": "2.16.840.1.113883.6.96",
+											"_displayName": "Amnesia"
+										},
+										"_classCode": "OBS",
+										"_moodCode": "EVN"
+									},
+									"_typeCode": "DRIV"
+								}
+							]
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.3.1"
+							},
+							"code": {
+								"_code": "30954-2",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "RESULTS"
+							},
+							"title": "RESULTS",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": [
+											{
+												"th": {
+													"_colspan": "2",
+													"__text": "LABORATORY INFORMATION"
+												}
+											},
+											{
+												"th": {
+													"_colspan": "2",
+													"__text": "Blood chemistry"
+												}
+											}
+										]
+									},
+									"tbody": {
+										"tr": [
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "result1",
+															"__text": "HGB (12-16 g/dl)"
+														}
+													},
+													"10.2 on 2012-08-10"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "result2",
+															"__text": "WBC (4.3-10.8 10+3/ul)"
+														}
+													},
+													"12.3 -- HIGH on 2012-08-10"
+												]
+											},
+											{
+												"td": [
+													{
+														"content": {
+															"_ID": "result3",
+															"__text": "PLT (150-350 x 10+3/ul)"
+														}
+													},
+													"123 -- LOW on 2012-08-10"
+												]
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": {
+								"organizer": {
+									"templateId": {
+										"_root": "2.16.840.1.113883.10.20.22.4.1"
+									},
+									"id": {
+										"_root": "7d5a02b0-67a4-11db-bd13-0800200c9a66",
+										"_extension": "9000"
+									},
+									"code": {
+										"_xsi:type": "CE",
+										"_code": "43789009",
+										"_displayName": "CBC WO DIFFERENTIAL",
+										"_codeSystem": "2.16.840.1.113883.6.96",
+										"_codeSystemName": "SNOMED CT"
+									},
+									"statusCode": {
+										"_code": "completed"
+									},
+									"component": [
+										{
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.2"
+												},
+												"id": {
+													"_root": "107c2dc0-67a5-11db-bd13-0800200c9a66",
+													"_extension": "9001"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "30313-1",
+													"_displayName": "HGB",
+													"_codeSystem": "2.16.840.1.113883.6.1",
+													"_codeSystemName": "LOINC"
+												},
+												"text": {
+													"reference": {
+														"_value": "#result1"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"_value": "20120810"
+												},
+												"value": {
+													"_xsi:type": "PQ",
+													"_value": "10.2",
+													"_unit": "g/dl"
+												},
+												"interpretationCode": {
+													"_code": "N",
+													"_codeSystem": "2.16.840.1.113883.5.83"
+												},
+												"methodCode": "",
+												"targetSiteCode": "",
+												"referenceRange": {
+													"observationRange": {
+														"text": "12-16 g/dl"
+													}
+												},
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											}
+										},
+										{
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.2"
+												},
+												"id": {
+													"_root": "107c2dc0-67a5-11db-bd13-0800200c9a66",
+													"_extension": "9002"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "33765-9",
+													"_displayName": "WBC",
+													"_codeSystem": "2.16.840.1.113883.6.1",
+													"_codeSystemName": "LOINC"
+												},
+												"text": {
+													"reference": {
+														"_value": "#result2"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"_value": "20120810"
+												},
+												"value": {
+													"_xsi:type": "PQ",
+													"_value": "12.3",
+													"_unit": "10+3/ul"
+												},
+												"interpretationCode": {
+													"_code": "H",
+													"_codeSystem": "2.16.840.1.113883.5.83"
+												},
+												"methodCode": "",
+												"targetSiteCode": "",
+												"referenceRange": {
+													"observationRange": {
+														"value": {
+															"low": {
+																"_value": "4.3",
+																"_unit": "10+3/ul"
+															},
+															"high": {
+																"_value": "10.8",
+																"_unit": "10+3/ul"
+															},
+															"_xsi:type": "IVL_PQ"
+														}
+													}
+												},
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											}
+										},
+										{
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.2"
+												},
+												"id": {
+													"_root": "107c2dc0-67a5-11db-bd13-0800200c9a66",
+													"_extension": "9002"
+												},
+												"code": {
+													"_xsi:type": "CE",
+													"_code": "26515-7",
+													"_displayName": "Platelets [#/volume] in Blood",
+													"_codeSystem": "2.16.840.1.113883.6.1",
+													"_codeSystemName": "LOINC"
+												},
+												"text": {
+													"reference": {
+														"_value": "#result3"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"_value": "20120810"
+												},
+												"value": {
+													"_xsi:type": "PQ",
+													"_value": "123",
+													"_unit": "10+3/ul"
+												},
+												"interpretationCode": {
+													"_code": "L",
+													"_codeSystem": "2.16.840.1.113883.5.83"
+												},
+												"methodCode": "",
+												"targetSiteCode": "",
+												"referenceRange": {
+													"observationRange": {
+														"value": {
+															"low": {
+																"_value": "150",
+																"_unit": "10+3/ul"
+															},
+															"high": {
+																"_value": "350",
+																"_unit": "10+3/ul"
+															},
+															"_xsi:type": "IVL_PQ"
+														}
+													}
+												},
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											}
+										}
+									],
+									"_classCode": "BATTERY",
+									"_moodCode": "EVN"
+								},
+								"_typeCode": "DRIV"
+							}
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.17"
+							},
+							"code": {
+								"_code": "29762-2",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_displayName": "Social History"
+							},
+							"title": "SOCIAL HISTORY",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												"Social History Element",
+												"Description",
+												"Effective Dates"
+											]
+										}
+									},
+									"tbody": {
+										"tr": {
+											"td": [
+												{
+													"content": {
+														"_ID": "soc1"
+													},
+													"__text": "smoking"
+												},
+												"Former Smoker - Smoked 1 pack per day from 2005 to 2011",
+												"May 1st, 2005 to Feb 27th, 2011"
+											]
+										}
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": {
+								"observation": {
+									"templateId": {
+										"_root": "2.16.840.1.113883.10.20.22.4.78"
+									},
+									"id": {
+										"_extension": "123456789",
+										"_root": "2.16.840.1.113883.19"
+									},
+									"code": {
+										"_code": "ASSERTION",
+										"_codeSystem": "2.16.840.1.113883.5.4"
+									},
+									"statusCode": {
+										"_code": "completed"
+									},
+									"effectiveTime": {
+										"low": {
+											"_value": "20050501"
+										},
+										"high": {
+											"_value": "20110227"
+										}
+									},
+									"value": {
+										"originalText": {
+											"reference": {
+												"_value": "#soc1"
+											}
+										},
+										"_xsi:type": "CD",
+										"_code": "8517006",
+										"_displayName": "Former smoker",
+										"_codeSystem": "2.16.840.1.113883.6.96"
+									},
+									"_classCode": "OBS",
+									"_moodCode": "EVN"
+								},
+								"_typeCode": "DRIV"
+							}
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.4.1"
+							},
+							"code": {
+								"_code": "8716-3",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "VITAL SIGNS"
+							},
+							"title": "VITAL SIGNS",
+							"text": {
+								"table": {
+									"thead": {
+										"tr": {
+											"th": [
+												{
+													"_align": "left",
+													"__text": "Date / Time:"
+												},
+												"August 13, 2012"
+											]
+										}
+									},
+									"tbody": {
+										"tr": [
+											{
+												"th": {
+													"_align": "left",
+													"__text": "Height"
+												},
+												"td": {
+													"content": {
+														"_ID": "vit2",
+														"__text": "69 inches"
+													}
+												}
+											},
+											{
+												"th": {
+													"_align": "left",
+													"__text": "Weight"
+												},
+												"td": {
+													"content": {
+														"_ID": "vit4",
+														"__text": "194 lbs"
+													}
+												}
+											},
+											{
+												"th": {
+													"_align": "left",
+													"__text": "Blood Pressure"
+												},
+												"td": {
+													"content": {
+														"_ID": "vit6",
+														"__text": "145/88 mmHg"
+													}
+												}
+											}
+										]
+									},
+									"_border": "1",
+									"_width": "100%"
+								}
+							},
+							"entry": {
+								"organizer": {
+									"templateId": {
+										"_root": "2.16.840.1.113883.10.20.22.4.26"
+									},
+									"id": {
+										"_root": "c6f88320-67ad-11db-bd13-0800200c9a66",
+										"_extension": "1100"
+									},
+									"code": {
+										"_code": "46680005",
+										"_codeSystem": "2.16.840.1.113883.6.96",
+										"_codeSystemName": "SNOMED -CT",
+										"_displayName": "Vital signs"
+									},
+									"statusCode": {
+										"_code": "completed"
+									},
+									"effectiveTime": {
+										"_value": "20120813"
+									},
+									"component": [
+										{
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.27"
+												},
+												"id": {
+													"_root": "c6f88321-67ad-11db-bd13-0800200c9a66",
+													"_extension": "1101"
+												},
+												"code": {
+													"_code": "8302-2",
+													"_codeSystem": "2.16.840.1.113883.6.1",
+													"_codeSystemName": "LOINC",
+													"_displayName": "Height"
+												},
+												"text": {
+													"reference": {
+														"_value": "#vit2"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"_value": "20120813"
+												},
+												"value": {
+													"_xsi:type": "PQ",
+													"_value": "69",
+													"_unit": "in"
+												},
+												"interpretationCode": {
+													"_code": "N",
+													"_codeSystem": "2.16.840.1.113883.5.83"
+												},
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											}
+										},
+										{
+											"observation": {
+												"templateId": {
+													"_root": "2.16.840.1.113883.10.20.22.4.27"
+												},
+												"id": {
+													"_root": "c6f88321-67ad-11db-bd13-0800200c9a66",
+													"_extension": "1102"
+												},
+												"code": {
+													"_code": "3141-9",
+													"_codeSystem": "2.16.840.1.113883.6.1",
+													"_codeSystemName": "LOINC",
+													"_displayName": "Patient Body Weight - Measured"
+												},
+												"text": {
+													"reference": {
+														"_value": "#vit4"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"_value": "20120813"
+												},
+												"value": {
+													"_xsi:type": "PQ",
+													"_value": "194",
+													"_unit": "lbs"
+												},
+												"interpretationCode": {
+													"_code": "N",
+													"_codeSystem": "2.16.840.1.113883.5.83"
+												},
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											}
+										},
+										{
+											"observation": {
+												"id": {
+													"_root": "c6f88321-67ad-11db-bd13-0800200c9a66",
+													"_extension": "1103"
+												},
+												"code": {
+													"_code": "8480-6",
+													"_codeSystem": "2.16.840.1.113883.6.1",
+													"_codeSystemName": "LOINC",
+													"_displayName": "Intravascular Systolic"
+												},
+												"text": {
+													"reference": {
+														"_value": "#vit6"
+													}
+												},
+												"statusCode": {
+													"_code": "completed"
+												},
+												"effectiveTime": {
+													"_value": "20120813"
+												},
+												"interpretationCode": {
+													"_code": "N",
+													"_codeSystem": "2.16.840.1.113883.5.83"
+												},
+												"entryRelationship": [
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.27"
+															},
+															"id": {
+																"_root": "c6f88321-67ad-11db-bd13-0800200c9a66",
+																"_extension": "111103"
+															},
+															"code": {
+																"_code": "271649006",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT",
+																"_displayName": "Systolic BP"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"_value": "20120813"
+															},
+															"value": {
+																"_xsi:type": "PQ",
+																"_value": "145",
+																"_unit": "mm[Hg]"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "COMP"
+													},
+													{
+														"observation": {
+															"templateId": {
+																"_root": "2.16.840.1.113883.10.20.22.4.27"
+															},
+															"id": {
+																"_root": "c6f88321-67ad-11db-bd13-0800200c9a66",
+																"_extension": "221103"
+															},
+															"code": {
+																"_code": "271650006",
+																"_codeSystem": "2.16.840.1.113883.6.96",
+																"_codeSystemName": "SNOMED CT",
+																"_displayName": "Diastolic BP"
+															},
+															"statusCode": {
+																"_code": "completed"
+															},
+															"effectiveTime": {
+																"_value": "20120813"
+															},
+															"value": {
+																"_xsi:type": "PQ",
+																"_value": "88",
+																"_unit": "mm[Hg]"
+															},
+															"_classCode": "OBS",
+															"_moodCode": "EVN"
+														},
+														"_typeCode": "COMP"
+													}
+												],
+												"_classCode": "OBS",
+												"_moodCode": "EVN"
+											}
+										}
+									],
+									"_classCode": "CLUSTER",
+									"_moodCode": "EVN"
+								},
+								"_typeCode": "DRIV"
+							}
+						}
+					},
+					{
+						"section": {
+							"templateId": {
+								"_root": "2.16.840.1.113883.10.20.22.2.41"
+							},
+							"code": {
+								"_code": "8653-8",
+								"_codeSystem": "2.16.840.1.113883.6.1",
+								"_codeSystemName": "LOINC",
+								"_displayName": "HOSPITAL DISCHARGE INSTRUCTIONS"
+							},
+							"title": "HOSPITAL DISCHARGE INSTRUCTIONS",
+							"text": {
+								"content": "Ms. Jones, you have been seen by Dr. Henry Seven at Local\n\t\t\t\t\t\t\tCommunity Hospital from August 6th until August 13th 2012. You are\n\t\t\t\t\t\t\tcurrently being discharged from Local Community Hospital. Dr. Seven has\n\t\t\t\t\t\t\tprovided the following instructions to you at this time; should you have\n\t\t\t\t\t\t\tany questions please contact a member of your healthcare team prior to\n\t\t\t\t\t\t\tdischarge. If you have left the hospital and have questions, please\n\t\t\t\t\t\t\tcontact Dr. Seven at 555-555-1002. Instructions:",
+								"list": {
+									"item": [
+										"Take all medications as prescribed.",
+										"Resume normal activity and previous diet as tolerated",
+										"Please monitor your peak flows. If your peak flows drop to 50% of\n\t\t\t\t\t\t\t\tnormal, notify your primary care provider or return to the Emergency\n\t\t\t\t\t\t\t\tRoom.",
+										{
+											"list": {
+												"item": [
+													"Shortness of Breath",
+													"Dizziness or Light-headedness",
+													"Fever, chills, or diffuse body aches",
+													"Pain or redness at the site of any previous intravenous\n\t\t\t\t\t\t\t\t\t\tcatheter",
+													"Any other unusual problem"
+												],
+												"_listType": "ordered"
+											},
+											"__text": "If you experience any of the following symptoms, notify your\n\t\t\t\t\t\t\t\tprimary care provider or return to the Emergency Room:"
+										}
+									],
+									"_listType": "ordered"
+								}
+							}
+						}
+					}
+				]
+			}
+		},
+		"_xmlns:cda": "urn:hl7-org:v3",
+		"_xmlns:gsd": "http://aurora.regenstrief.org/GenericXMLSchema",
+		"_xmlns:sch": "http://www.ascc.net/xml/schematron",
+		"_xmlns:xlink": "http://www.w3.org/TR/WD-xlink",
+		"_xmlns:sdtc": "urn:hl7-org:sdtc",
+		"_xmlns:mif": "urn:hl7-org:v3/mif",
+		"_xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+		"_xmlns": "urn:hl7-org:v3",
+		"_xsi:schemaLocation": "urn:hl7-org:v3\r\n CDA.xsd"
+	}
+}

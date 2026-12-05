@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Permissions Exposure UI Button</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .test-button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border: 2px solid #dc3545;
+            background: white;
+            color: #dc3545;
+            border-radius: 5px;
+        }
+        .test-button:hover {
+            background: #dc3545;
+            color: white;
+        }
+        #results {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .loading {
+            color: #007bff;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        .badge-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .badge-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .badge-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .badge-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔐 Permissions Exposure UI Test</h1>
+    <p>Test the Intent IR Permissions Exposure recipe via UI button</p>
+
+    <div>
+        <button class="test-button" onclick="testPermissionsExposure('Account.Actively_Negotiating__c')">
+            🔍 Who can access Account.Actively_Negotiating__c?
+        </button>
+        <button class="test-button" onclick="testPermissionsExposure('Contact.Client_Insights__c')">
+            🔍 Who can access Contact.Client_Insights__c?
+        </button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001';
+        const ORG_ID = '00Dcf000002TDjzEAG';
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        async function testPermissionsExposure(fieldName) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p class="loading">⏳ Loading permissions data...</p>';
+
+            const intentIR = {
+                intent_id: generateUUID(),
+                intent_type: 'permissions_exposure',
+                domain: 'metadata',
+                view_name: 'permissions_view',
+                focus_entities: [{
+                    type: 'Field',
+                    id: `${ORG_ID}_${fieldName}_field`,
+                    name: fieldName
+                }],
+                scope: {
+                    depth: 3,
+                    direction: 'bidirectional',
+                    filters: {
+                        excludeInactive: true,
+                        minConfidence: 0.5
+                    },
+                    maxResults: 50
+                },
+                output: {
+                    format: 'json',
+                    groupBy: 'type',
+                    includeConfidence: true
+                }
+            };
+
+            try {
+                const startTime = Date.now();
+
+                const response = await fetch(`${API_BASE}/api/intent`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify(intentIR)
+                });
+
+                const duration = Date.now() - startTime;
+                const result = await response.json();
+
+                if (result.success || result.intent_id) {
+                    const data = result.data || result;
+                    renderResults(data, fieldName, duration);
+                } else {
+                    resultsDiv.innerHTML = `<p style="color: red;">❌ Error: ${result.error}</p>`;
+                }
+
+            } catch (error) {
+                resultsDiv.innerHTML = `<p style="color: red;">❌ Request failed: ${error.message}</p>`;
+            }
+        }
+
+        function renderResults(data, fieldName, duration) {
+            const resultsDiv = document.getElementById('results');
+
+            // Group by type
+            const profiles = data.results.filter(r => r.entity?.type === 'Profile');
+            const permissionSets = data.results.filter(r => r.entity?.type === 'PermissionSet');
+
+            // Count permissions
+            const readAccess = data.results.filter(r => r.permissions?.read).length;
+            const editAccess = data.results.filter(r => r.permissions?.edit).length;
+            const customCount = data.results.filter(r => r.isCustom).length;
+
+            let html = `
+                <h2>🔐 Permissions Exposure Results</h2>
+                <p><strong>Field:</strong> ${fieldName}</p>
+                <p><strong>Response Time:</strong> ${duration}ms (Execution: ${data.metadata?.execution_time_ms}ms)</p>
+
+                <h3>📊 Security Summary</h3>
+                <ul>
+                    <li><strong>Total Entities:</strong> ${data.results.length}</li>
+                    <li><strong>Profiles:</strong> ${profiles.length}</li>
+                    <li><strong>Permission Sets:</strong> ${permissionSets.length}</li>
+                    <li><strong>With Read Access:</strong> ${readAccess} (${Math.round(readAccess/data.results.length*100)}%)</li>
+                    <li><strong>With Edit Access:</strong> ${editAccess} (${Math.round(editAccess/data.results.length*100)}%)</li>
+                    <li><strong>Custom:</strong> ${customCount}/${data.results.length}</li>
+                </ul>
+
+                <h3>📋 Permission Details</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Name</th>
+                            <th>Permissions</th>
+                            <th>Custom</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            data.results.forEach(item => {
+                const read = item.permissions?.read ? '<span class="badge badge-success">Read</span>' : '';
+                const edit = item.permissions?.edit ? '<span class="badge badge-danger">Edit</span>' : '';
+                const custom = item.isCustom ? '<span class="badge badge-warning">Custom</span>' : '<span class="badge badge-secondary">Standard</span>';
+
+                html += `
+                    <tr>
+                        <td>${item.entity.type}</td>
+                        <td>${item.entity.name}</td>
+                        <td>${read}${edit}</td>
+                        <td>${custom}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+
+                <p style="margin-top: 20px; color: green;"><strong>✅ Permissions Exposure Recipe Working!</strong></p>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

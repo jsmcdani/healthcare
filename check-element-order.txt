@@ -1,0 +1,21 @@
+Current order in generated XML:
+- locationX
+- locationY  
+- connector
+- doesRequireRecordChangedToMeetCriteria
+- filterLogic
+- filters
+- object
+- recordTriggerType
+- triggerType
+
+Correct alphabetical order should be:
+- connector
+- doesRequireRecordChangedToMeetCriteria
+- filterLogic
+- filters
+- locationX
+- locationY
+- object
+- recordTriggerType
+- triggerType

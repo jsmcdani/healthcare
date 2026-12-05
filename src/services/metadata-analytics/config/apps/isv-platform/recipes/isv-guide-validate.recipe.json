@@ -1,0 +1,176 @@
+{
+  "id": "isv-guide-validate",
+  "name": "ISV Guide - Step 5: Validate & Deploy",
+  "description": "Validate all generated artifacts and prepare for deployment",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getSession",
+      "step": "isv/getSession",
+      "params": {
+        "sessionId": "$sessionId"
+      }
+    },
+    {
+      "id": "validateMotif",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$getSession.artifacts.motif",
+        "question": "Validate this motif.json: 1) Check all required fields are present (appId, name, description, capabilities), 2) Verify appId is valid kebab-case, 3) Check theme has valid hex colors, 4) Verify capabilities are meaningful. Return JSON with 'valid' (boolean), 'errors' (array), 'warnings' (array).",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["getSession"]
+    },
+    {
+      "id": "validateIntents",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$getSession.artifacts.intents",
+        "question": "Validate these intents: 1) Check each intent has required fields (id, triggers, patterns), 2) Verify trigger patterns are valid regex, 3) Check for overlapping triggers that could cause conflicts, 4) Verify entity references match defined data scope. Return JSON with 'valid' (boolean), 'errors' (array), 'warnings' (array), 'conflicts' (array of potential intent conflicts).",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["getSession"]
+    },
+    {
+      "id": "validateRecipes",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$getSession.artifacts.recipes",
+        "question": "Validate these recipes: 1) Check each recipe has required fields (id, steps, output), 2) Verify step types are valid platform steps, 3) Check step dependencies are correct, 4) Verify output data bindings reference valid step results, 5) Check uiConfig sections have valid types. Return JSON with 'valid' (boolean), 'errors' (array), 'warnings' (array), 'recipeStatus' (object mapping recipe id to validation status).",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["getSession"]
+    },
+    {
+      "id": "checkCompleteness",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "motif": "$getSession.artifacts.motif",
+          "intents": "$getSession.artifacts.intents",
+          "recipes": "$getSession.artifacts.recipes",
+          "dataScope": "$getSession.artifacts.dataScope"
+        },
+        "question": "Check app completeness: 1) Every intent should have a corresponding recipe, 2) Every data entity should be used in at least one recipe, 3) The app should have a help intent, 4) Critical user journeys should be covered. Return JSON with 'complete' (boolean), 'missingRecipes' (array), 'unusedEntities' (array), 'missingFeatures' (array), 'coverage' (percentage).",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["getSession"]
+    },
+    {
+      "id": "generateTestCases",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "intents": "$getSession.artifacts.intents",
+          "recipes": "$getSession.artifacts.recipes"
+        },
+        "question": "Generate test cases for this app: 1) One test query for each intent, 2) Edge case queries (misspellings, partial matches), 3) Negative tests (queries that should NOT match), 4) Complex queries with multiple entities. Return JSON array of test cases with 'query', 'expectedIntent', 'expectedResult' (type of result expected), 'testType' ('positive', 'edge', 'negative', 'complex').",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["getSession"]
+    },
+    {
+      "id": "aggregateValidation",
+      "step": "compute/merge",
+      "params": {
+        "sources": [
+          "$validateMotif",
+          "$validateIntents",
+          "$validateRecipes",
+          "$checkCompleteness"
+        ],
+        "strategy": "object"
+      },
+      "dependsOn": ["validateMotif", "validateIntents", "validateRecipes", "checkCompleteness"]
+    },
+    {
+      "id": "saveProgress",
+      "step": "isv/saveGuideState",
+      "params": {
+        "sessionId": "$sessionId",
+        "step": 5,
+        "data": {
+          "validation": "$aggregateValidation",
+          "testCases": "$generateTestCases",
+          "readyToDeploy": true
+        }
+      },
+      "dependsOn": ["aggregateValidation", "generateTestCases"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "step": 5,
+      "stepName": "Validate & Deploy",
+      "validation": {
+        "motif": "$validateMotif",
+        "intents": "$validateIntents",
+        "recipes": "$validateRecipes",
+        "completeness": "$checkCompleteness"
+      },
+      "testCases": "$generateTestCases",
+      "readyToDeploy": "$aggregateValidation.valid && $checkCompleteness.complete",
+      "summary": {
+        "totalErrors": "$aggregateValidation.errors.length",
+        "totalWarnings": "$aggregateValidation.warnings.length",
+        "coverage": "$checkCompleteness.coverage"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "guide-validation",
+      "title": "Step 5: Validation Results",
+      "sections": [
+        {
+          "type": "status",
+          "title": "Validation Status",
+          "data": {
+            "motif": "$validateMotif.valid",
+            "intents": "$validateIntents.valid",
+            "recipes": "$validateRecipes.valid",
+            "completeness": "$checkCompleteness.complete"
+          }
+        },
+        {
+          "type": "errors",
+          "title": "Errors",
+          "data": "$aggregateValidation.errors",
+          "severity": "error"
+        },
+        {
+          "type": "warnings",
+          "title": "Warnings",
+          "data": "$aggregateValidation.warnings",
+          "severity": "warning"
+        },
+        {
+          "type": "progress",
+          "title": "Coverage",
+          "data": "$checkCompleteness.coverage"
+        },
+        {
+          "type": "table",
+          "title": "Test Cases",
+          "data": "$generateTestCases",
+          "columns": ["query", "expectedIntent", "testType"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:deploy", "label": "Deploy App", "enabled": "$readyToDeploy" },
+      { "intent": "isv:run-tests", "label": "Run Test Suite" },
+      { "intent": "isv:fix-errors", "label": "Fix Errors", "enabled": "$aggregateValidation.errors.length > 0" },
+      { "intent": "isv:back", "label": "Back to Step 4" }
+    ]
+  },
+
+  "cacheable": false
+}

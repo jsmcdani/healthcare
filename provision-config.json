@@ -1,0 +1,20 @@
+{
+  "organizations": [
+    {
+      "orgId": "00Dcf000002TDjzEAG",
+      "name": "Production Customer 1",
+      "type": "enterprise",
+      "features": ["workflows", "analytics", "api", "integrations"],
+      "adminEmail": "admin@customer1.com",
+      "adminPassword": "SecurePass123!"
+    },
+    {
+      "orgId": "YOUR_SALESFORCE_ORG_ID",
+      "name": "Production Customer 2",
+      "type": "business",
+      "features": ["workflows", "analytics"],
+      "adminEmail": "admin@customer2.com",
+      "adminPassword": "SecurePass456!"
+    }
+  ]
+}

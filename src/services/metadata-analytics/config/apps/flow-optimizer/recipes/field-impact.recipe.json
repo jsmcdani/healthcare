@@ -1,0 +1,84 @@
+{
+  "id": "field-impact",
+  "name": "Field Impact Analysis",
+  "description": "Find all flows that read or write a specific field - useful for impact analysis before field changes",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "fieldName"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "analyzeFieldImpact",
+      "step": "flowAnalyzer/fieldImpact",
+      "params": {
+        "orgId": "$orgId",
+        "fieldName": "$fieldName"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "fieldName": "$analyzeFieldImpact.fieldName",
+      "totalFlows": "$analyzeFieldImpact.totalFlows",
+      "summary": "$analyzeFieldImpact.summary",
+      "flows": "$analyzeFieldImpact.flows",
+      "byObject": "$analyzeFieldImpact.byObject",
+      "recommendations": "$analyzeFieldImpact.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "field-impact",
+      "title": "Field Impact Analysis",
+      "sections": [
+        {
+          "type": "header",
+          "title": "Impact Analysis: ${fieldName}"
+        },
+        {
+          "type": "stats-grid",
+          "data": "$analyzeFieldImpact.summary",
+          "title": "Field Usage Summary",
+          "items": [
+            { "label": "Total Flows", "value": "$analyzeFieldImpact.totalFlows" },
+            { "label": "Read Only", "value": "$analyzeFieldImpact.summary.readOnly" },
+            { "label": "Write Only", "value": "$analyzeFieldImpact.summary.writeOnly" },
+            { "label": "Read & Write", "value": "$analyzeFieldImpact.summary.readWrite" }
+          ]
+        },
+        {
+          "type": "table",
+          "data": "$analyzeFieldImpact.flows",
+          "title": "Flows Using This Field",
+          "columns": ["flowName", "triggerObject", "triggerType", "accessType", "activeVersion"]
+        },
+        {
+          "type": "accordion",
+          "data": "$analyzeFieldImpact.byObject",
+          "title": "Flows by Object",
+          "groupBy": "object",
+          "itemTemplate": {
+            "title": "${object} (${flows.length} flows)",
+            "badge": "${flows.length}"
+          }
+        },
+        {
+          "type": "list",
+          "data": "$analyzeFieldImpact.recommendations",
+          "title": "Recommendations",
+          "itemTemplate": "${text}"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:by-object", "label": "View flows by object" },
+      { "intent": "flow:summary", "label": "Flow summary" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

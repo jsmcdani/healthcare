@@ -1,0 +1,131 @@
+{
+  "id": "action-plan",
+  "name": "Technical Debt Action Plan",
+  "description": "Generate a prioritized remediation roadmap with effort estimates",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["timeframe", "teamSize"],
+    "defaults": {
+      "timeframe": "quarter",
+      "teamSize": 2
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getDebtSummary",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "debt-summary",
+        "input": { "orgId": "$orgId" }
+      },
+      "cache": {
+        "key": "td:debt-summary:$orgId",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "getQuickWins",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "quick-wins",
+        "input": { "orgId": "$orgId", "maxResults": 20 }
+      },
+      "cache": {
+        "key": "td:quick-wins:$orgId",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "getBrittleComponents",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields LET refCount = LENGTH(FOR e IN org_@orgId_edges FILTER e._to == f._id RETURN e) LET complexity = f.formulaComplexity || 0 FILTER refCount >= 10 AND complexity >= 3 SORT refCount * complexity DESC LIMIT 20 RETURN { component: CONCAT(f.objectName, '.', f.name), coupling: refCount, complexity: complexity, riskScore: refCount * complexity }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:brittle:$orgId",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "generateActionPlan",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "ActionPlanSchema",
+        "data": {
+          "debtSummary": "$getDebtSummary",
+          "quickWins": "$getQuickWins",
+          "brittleComponents": "$getBrittleComponents",
+          "timeframe": "$timeframe",
+          "teamSize": "$teamSize"
+        },
+        "systemPrompt": "You are a Salesforce technical program manager. Create a prioritized action plan for addressing technical debt. Structure the plan into sprints/phases. Consider dependencies between tasks. Include effort estimates and success metrics. Balance quick wins with strategic improvements.",
+        "temperature": 0.3,
+        "maxTokens": 4000
+      },
+      "dependsOn": ["getDebtSummary", "getQuickWins", "getBrittleComponents"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalTasks": "$generateActionPlan.totalTasks",
+        "estimatedEffort": "$generateActionPlan.totalEffort",
+        "expectedImpact": "$generateActionPlan.expectedImpact"
+      },
+      "phases": "$generateActionPlan.phases",
+      "milestones": "$generateActionPlan.milestones",
+      "dependencies": "$generateActionPlan.dependencies",
+      "successMetrics": "$generateActionPlan.successMetrics",
+      "risks": "$generateActionPlan.risks"
+    },
+    "uiConfig": {
+      "primaryView": "action-plan",
+      "title": "Technical Debt Action Plan",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Plan Overview",
+          "items": [
+            { "label": "Total Tasks", "value": "$generateActionPlan.totalTasks", "icon": "list-check" },
+            { "label": "Est. Effort", "value": "$generateActionPlan.totalEffort", "icon": "clock" },
+            { "label": "Expected Impact", "value": "$generateActionPlan.expectedImpact", "icon": "graph-up" }
+          ]
+        },
+        {
+          "type": "timeline",
+          "title": "Phased Roadmap",
+          "data": "$generateActionPlan.phases"
+        },
+        {
+          "type": "milestone-tracker",
+          "title": "Milestones",
+          "data": "$generateActionPlan.milestones"
+        },
+        {
+          "type": "dependency-graph",
+          "title": "Task Dependencies",
+          "data": "$generateActionPlan.dependencies"
+        },
+        {
+          "type": "metrics-table",
+          "title": "Success Metrics",
+          "data": "$generateActionPlan.successMetrics"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:quick-wins", "label": "Start with quick wins", "params": {} },
+      { "intent": "td:summary", "label": "View current debt", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

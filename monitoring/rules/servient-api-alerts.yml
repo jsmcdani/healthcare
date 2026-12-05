@@ -1,0 +1,152 @@
+groups:
+- name: servient-api-critical-alerts
+  rules:
+  # Critical API Endpoint Down
+  - alert: ServientAPIEndpointDown
+    expr: probe_success{job="blackbox-http"} == 0
+    for: 30s
+    labels:
+      severity: critical
+      service: servient-api
+      team: platform
+    annotations:
+      summary: "🚨 Servient API endpoint {{ $labels.instance }} is DOWN"
+      description: "Critical API endpoint {{ $labels.instance }} has been unreachable for more than 30 seconds. This affects core platform functionality."
+      impact: "High - Core platform features unavailable"
+      runbook: "https://docs.servient.io/runbooks/api-down"
+
+  # High API Response Time
+  - alert: ServientAPIHighResponseTime
+    expr: probe_duration_seconds{job="blackbox-http"} > 2
+    for: 2m
+    labels:
+      severity: warning
+      service: servient-api
+      team: platform
+    annotations:
+      summary: "⚠️ Servient API {{ $labels.instance }} response time is high"
+      description: "API endpoint {{ $labels.instance }} response time is {{ $value }}s (threshold: 2s) for more than 2 minutes."
+      impact: "Medium - User experience degraded"
+      action: "Check API performance metrics and system resources"
+
+  # API Error Rate Too High
+  - alert: ServientAPIHighErrorRate
+    expr: |
+      (
+        rate(servient_http_requests_total{status=~"5.."}[5m]) /
+        rate(servient_http_requests_total[5m])
+      ) * 100 > 5
+    for: 1m
+    labels:
+      severity: critical
+      service: servient-api
+      team: platform
+    annotations:
+      summary: "🚨 Servient API error rate is {{ $value }}% (threshold: 5%)"
+      description: "API is returning {{ $value }}% server errors (5xx) over the last 5 minutes."
+      impact: "High - Platform reliability compromised"
+      action: "Check application logs and database connectivity"
+
+  # Salesforce API Integration Down
+  - alert: ServientSalesforceAPIDown
+    expr: probe_success{instance=~".*salesforce.*"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      service: salesforce-integration
+      team: platform
+    annotations:
+      summary: "🚨 Salesforce integration API is DOWN"
+      description: "The Salesforce API integration endpoint has been unreachable for more than 1 minute."
+      impact: "Critical - Salesforce workflows cannot be processed"
+      action: "Check Salesforce credentials and network connectivity"
+
+  # AI Service API Down
+  - alert: ServientAIServiceDown
+    expr: probe_success{instance=~".*ai.*"} == 0
+    for: 2m
+    labels:
+      severity: warning
+      service: ai-service
+      team: platform
+    annotations:
+      summary: "⚠️ AI service API is DOWN"
+      description: "The AI service API has been unreachable for more than 2 minutes."
+      impact: "Medium - AI-powered features unavailable"
+      action: "Check AI service health and dependencies"
+
+  # Workflow API Processing Stalled
+  - alert: ServientWorkflowAPIStalled
+    expr: rate(servient_workflows_processed_total[5m]) == 0 AND on() probe_success{instance=~".*workflows.*"} == 1
+    for: 5m
+    labels:
+      severity: warning
+      service: workflow-engine
+      team: platform
+    annotations:
+      summary: "⚠️ Workflow API is responsive but not processing workflows"
+      description: "Workflow API endpoint is UP but no workflows have been processed in the last 5 minutes."
+      impact: "Medium - Workflow automation stopped"
+      action: "Check workflow queue and database connectivity"
+
+  # API Throughput Anomaly
+  - alert: ServientAPIThroughputLow
+    expr: rate(servient_http_requests_total[5m]) < 0.1
+    for: 10m
+    labels:
+      severity: warning
+      service: servient-api
+      team: platform
+    annotations:
+      summary: "⚠️ Servient API throughput is unusually low"
+      description: "API is receiving less than 0.1 requests/second for more than 10 minutes ({{ $value }} req/s)."
+      impact: "Low - Possible user engagement issue"
+      action: "Check if this is expected maintenance or investigate user access issues"
+
+- name: servient-api-performance-alerts
+  rules:
+  # Database Connection Pool Exhaustion
+  - alert: ServientDatabasePoolExhausted
+    expr: servient_db_connection_pool_active / servient_db_connection_pool_max > 0.9
+    for: 2m
+    labels:
+      severity: critical
+      service: database
+      team: platform
+    annotations:
+      summary: "🚨 Database connection pool nearly exhausted"
+      description: "{{ $value }}% of database connections are in use (threshold: 90%)."
+      impact: "High - New API requests may fail"
+      action: "Scale database connections or investigate connection leaks"
+
+  # Memory Usage High for API
+  - alert: ServientAPIMemoryHigh
+    expr: |
+      (
+        container_memory_usage_bytes{name=~".*servient.*"} /
+        container_spec_memory_limit_bytes{name=~".*servient.*"}
+      ) * 100 > 85
+    for: 5m
+    labels:
+      severity: warning
+      service: servient-api
+      team: platform
+    annotations:
+      summary: "⚠️ Servient API container memory usage is {{ $value }}%"
+      description: "API container memory usage is above 85% for more than 5 minutes."
+      impact: "Medium - Performance degradation likely"
+      action: "Check for memory leaks or consider scaling resources"
+
+  # API Rate Limit Approaching
+  - alert: ServientAPIRateLimitWarning
+    expr: servient_api_rate_limit_remaining < 100
+    for: 1m
+    labels:
+      severity: warning
+      service: servient-api
+      team: platform
+    annotations:
+      summary: "⚠️ API rate limit approaching ({{ $value }} requests remaining)"
+      description: "Less than 100 API calls remaining before rate limit is hit."
+      impact: "Medium - API throttling may occur"
+      action: "Monitor client behavior and consider rate limit adjustments"

@@ -1,0 +1,119 @@
+{
+  "id": "signal-fragility",
+  "name": "Fragility Signal Collector",
+  "description": "Collects fragility signals: blast radius, high-centrality nodes, orphaned components. Used by intelligence-brief-architectural recipe.",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["temporalWindows"],
+    "defaults": {
+      "temporalWindows": [30, 60, 90]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getHighCentralityFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR target IN (FOR e IN org_@orgId_edges COLLECT fieldId = e._to WITH COUNT INTO cnt FILTER cnt >= 50 RETURN { fieldId: fieldId, cnt: cnt }) FOR v IN org_@orgId_fields FILTER v._id == target.fieldId SORT target.cnt DESC LIMIT 50 RETURN { component: v.fullName || v.name, objectName: v.objectName, inboundRefs: target.cnt, isCustom: v.isCustom == true, blastRadiusLevel: target.cnt > 500 ? 'critical' : target.cnt > 200 ? 'high' : target.cnt > 100 ? 'medium' : 'elevated' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:fragility:centrality:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getOrphanedComponents",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET orphanedFields = (FOR f IN org_@orgId_fields FILTER f.isCustom == true FILTER f.inboundRefCount == 0 OR f.inboundRefCount == null FILTER f.objectName NOT LIKE '%ChangeEvent' FILTER f.objectName NOT LIKE '%History' LIMIT 100 RETURN { type: 'field', name: f.fullName, objectName: f.objectName }) LET orphanedFlows = (FOR f IN org_@orgId_flows FILTER f.status != 'Active' FILTER f.status != 'Obsolete' LIMIT 50 RETURN { type: 'flow', name: f.name || f.fullName, status: f.status }) RETURN { orphanedFields: orphanedFields, orphanedFlows: orphanedFlows }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:fragility:orphaned:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getComplexFormulas",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.isFormula == true FILTER f.formulaExpression != null LET exprLen = LENGTH(f.formulaExpression || '') LET nestingDepth = LENGTH(REGEX_SPLIT(f.formulaExpression || '', 'IF\\\\(|CASE\\\\(')) - 1 FILTER exprLen > 1000 OR nestingDepth > 5 SORT exprLen DESC LIMIT 30 RETURN { component: f.fullName, objectName: f.objectName, expressionLength: exprLen, nestingDepth: nestingDepth, fragilityScore: exprLen > 3000 ? 10 : exprLen > 2000 ? 8 : exprLen > 1000 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:fragility:formulas:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getComplexValidationRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules FILTER v.active == true LET exprLen = LENGTH(v.errorConditionFormula || '') FILTER exprLen > 500 SORT exprLen DESC LIMIT 30 RETURN { component: v.fullName || v.name, objectName: v.entityDefinitionId, expressionLength: exprLen, fragilityScore: exprLen > 1500 ? 10 : exprLen > 1000 ? 8 : exprLen > 500 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:fragility:validations:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getLargeApexClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes LET lineCount = c.lineCount || 0 LET methodCount = c.methodCount || 0 FILTER lineCount > 500 OR methodCount > 15 SORT lineCount DESC LIMIT 30 RETURN { component: c.name, lineCount: lineCount, methodCount: methodCount, apiVersion: c.apiVersion, fragilityScore: lineCount > 1500 ? 10 : lineCount > 1000 ? 8 : lineCount > 500 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:fragility:apex:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getObjectsWithHighFieldCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR obj IN org_@orgId_objects FILTER obj.name NOT LIKE '%ChangeEvent' FILTER obj.name NOT LIKE '%History' LET customFields = (FOR f IN org_@orgId_fields FILTER f.objectName == obj.name FILTER f.isCustom == true RETURN f) LET fieldCount = LENGTH(customFields) FILTER fieldCount >= 100 SORT fieldCount DESC LIMIT 20 RETURN { objectName: obj.name, customFieldCount: fieldCount, fragilityScore: fieldCount > 300 ? 10 : fieldCount > 200 ? 8 : fieldCount > 100 ? 6 : 5 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:fragility:sprawl:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getAutomationConflictRisk",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR obj IN org_@orgId_objects FILTER obj.name NOT LIKE '%ChangeEvent' LET flows = (FOR f IN org_@orgId_flows FILTER f.triggerObject == obj.name FILTER f.status == 'Active' FILTER f.triggerType IN ['RecordAfterSave', 'RecordBeforeSave'] RETURN f) LET triggers = (FOR t IN org_@orgId_apex_triggers FILTER t.entityDefinitionId == obj.name OR t.objectName == obj.name RETURN t) LET automationCount = LENGTH(flows) + LENGTH(triggers) FILTER automationCount >= 3 SORT automationCount DESC LIMIT 20 RETURN { objectName: obj.name, flowCount: LENGTH(flows), triggerCount: LENGTH(triggers), totalAutomation: automationCount, conflictRisk: automationCount >= 5 ? 'high' : automationCount >= 3 ? 'medium' : 'low' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:fragility:conflict:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "aggregateSignals",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "signalType": "fragility",
+          "highCentralityFields": "$getHighCentralityFields",
+          "orphanedComponents": "$getOrphanedComponents",
+          "complexFormulas": "$getComplexFormulas",
+          "complexValidationRules": "$getComplexValidationRules",
+          "largeApexClasses": "$getLargeApexClasses",
+          "objectsWithHighFieldCount": "$getObjectsWithHighFieldCount",
+          "automationConflictRisk": "$getAutomationConflictRisk",
+          "metrics": {
+            "criticalBlastRadiusCount": { "$expr": "LENGTH(FOR f IN $getHighCentralityFields FILTER f.blastRadiusLevel == 'critical' RETURN 1)" },
+            "highBlastRadiusCount": { "$expr": "LENGTH(FOR f IN $getHighCentralityFields FILTER f.blastRadiusLevel == 'high' RETURN 1)" },
+            "orphanedFieldCount": { "$expr": "LENGTH($getOrphanedComponents[0].orphanedFields)" },
+            "complexFormulaCount": { "$expr": "LENGTH($getComplexFormulas)" },
+            "largeApexCount": { "$expr": "LENGTH($getLargeApexClasses)" },
+            "highConflictRiskObjects": { "$expr": "LENGTH(FOR o IN $getAutomationConflictRisk FILTER o.conflictRisk == 'high' RETURN 1)" }
+          }
+        }
+      },
+      "dependsOn": ["getHighCentralityFields", "getOrphanedComponents", "getComplexFormulas", "getComplexValidationRules", "getLargeApexClasses", "getObjectsWithHighFieldCount", "getAutomationConflictRisk"]
+    }
+  ],
+
+  "output": {
+    "data": "$aggregateSignals"
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

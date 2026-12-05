@@ -1,0 +1,32 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    orgId: 1
+    url: http://prometheus:9090
+    basicAuth: false
+    isDefault: true
+    version: 1
+    editable: true
+    jsonData:
+      httpMethod: POST
+      queryTimeout: 60s
+      timeInterval: 15s
+
+  - name: Loki
+    type: loki
+    access: proxy
+    orgId: 1
+    url: http://loki:3100
+    basicAuth: false
+    version: 1
+    editable: true
+    jsonData:
+      maxLines: 1000
+      derivedFields:
+        - datasourceUid: prometheus-uid
+          matcherRegex: "correlation_id=(\\w+)"
+          name: "Correlation ID"
+          url: "/explore?left=%7B%22datasource%22:%22prometheus-uid%22,%22queries%22:%5B%7B%22expr%22:%22%7Bcorrelation_id%3D%5C%22%24%7B__value.raw%7D%5C%22%7D%22%7D%5D%7D"

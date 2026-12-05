@@ -1,0 +1,184 @@
+{
+  "id": "field-risk-analysis",
+  "name": "Field Risk Analysis",
+  "description": "Analyzes field-level risks including sprawl, unused fields, and security exposure",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object", "riskThreshold"],
+    "defaults": {
+      "riskThreshold": "medium"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "field-risk:$orgId:$object",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getFieldSprawl",
+      "step": "haven/fieldSprawl",
+      "params": {
+        "orgId": "$orgId",
+        "objectName": "$object"
+      }
+    },
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/orphanedFields",
+      "params": {
+        "orgId": "$orgId",
+        "objectName": "$object"
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFieldPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.Field, '.') LET objectName = parts[0] LET fieldName = parts[1] FILTER @object == null OR objectName == @object COLLECT field = fieldName, obj = objectName WITH COUNT INTO permCount RETURN { field: field, object: obj, permissionCount: permCount }",
+        "bindVars": {
+          "object": "$object"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "identifyRiskyFields",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getFieldSprawl.fields",
+        "conditions": {
+          "or": [
+            { "field": "referenceCount", "op": "==", "value": 0 },
+            { "field": "complexityScore", "op": ">", "value": 70 },
+            { "field": "lastModified", "op": "<", "value": "-365d" }
+          ]
+        }
+      },
+      "dependsOn": ["getFieldSprawl"]
+    },
+    {
+      "id": "mergeRiskData",
+      "step": "compute/merge",
+      "params": {
+        "sources": [
+          { "data": "$identifyRiskyFields", "key": "sprawlRisk" },
+          { "data": "$getOrphanedFields.fields", "key": "orphaned" },
+          { "data": "$getFieldPermissions", "key": "permissions" }
+        ],
+        "strategy": "object"
+      },
+      "dependsOn": ["identifyRiskyFields", "getOrphanedFields", "getFieldPermissions"]
+    },
+    {
+      "id": "calculateFieldRisks",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeRiskData",
+        "groupBy": "object",
+        "metrics": {
+          "totalFields": "count",
+          "riskyFields": "countWhere:isRisky",
+          "avgComplexity": "avg:complexityScore"
+        }
+      },
+      "dependsOn": ["mergeRiskData"]
+    },
+    {
+      "id": "generateRecommendations",
+      "step": "llm/recommend",
+      "params": {
+        "data": "$mergeRiskData",
+        "context": "Field risk analysis for Salesforce org. Focus on fields that are unused, overly complex, or have security concerns.",
+        "maxRecommendations": 5
+      },
+      "dependsOn": ["mergeRiskData"]
+    },
+    {
+      "id": "formatOutput",
+      "step": "format/table",
+      "params": {
+        "data": "$identifyRiskyFields",
+        "columns": [
+          { "field": "objectName", "header": "Object", "width": 120 },
+          { "field": "apiName", "header": "Field", "width": 150 },
+          { "field": "type", "header": "Type", "width": 80 },
+          { "field": "referenceCount", "header": "References", "width": 80 },
+          { "field": "complexityScore", "header": "Complexity", "width": 80 },
+          { "field": "riskLevel", "header": "Risk", "width": 60 }
+        ]
+      },
+      "dependsOn": ["identifyRiskyFields"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "field-risk:$orgId:$object",
+        "value": {
+          "summary": "$calculateFieldRisks",
+          "fields": "$formatOutput",
+          "recommendations": "$generateRecommendations"
+        },
+        "ttl": 1800
+      },
+      "dependsOn": ["calculateFieldRisks", "formatOutput", "generateRecommendations"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$calculateFieldRisks",
+      "fields": "$formatOutput",
+      "recommendations": "$generateRecommendations"
+    },
+    "uiConfig": {
+      "primaryView": "detailed",
+      "title": "Field Risk Analysis",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateFieldRisks",
+          "title": "Risk Summary by Object"
+        },
+        {
+          "type": "table",
+          "data": "$formatOutput",
+          "title": "Risky Fields"
+        },
+        {
+          "type": "cards",
+          "data": "$generateRecommendations.recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "impact:change",
+        "label": "Analyze impact of removing a field"
+      },
+      {
+        "intent": "analyze:security",
+        "label": "Check field security exposure"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

@@ -1,0 +1,226 @@
+{
+  "appId": "isv-platform",
+  "version": "1.0.0",
+  "description": "Intents for ISV Developer Platform - app creation guide",
+
+  "intents": [
+    {
+      "id": "isv:start",
+      "description": "Start creating a new ISV app",
+      "tier": "1",
+      "triggers": ["/start", "/new", "/create", "/begin"],
+      "patterns": [
+        { "regex": "(?:start|create|build|new).*(?:app|application)", "weight": 0.95 },
+        { "regex": "(?:let'?s?|i want to).*(?:create|build|start)", "weight": 0.9 },
+        { "regex": "(?:begin|start).*guide", "weight": 0.85 }
+      ],
+      "recipe": "isv-guide-start",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:continue",
+      "description": "Continue an in-progress app",
+      "tier": "1",
+      "triggers": ["/continue", "/resume"],
+      "patterns": [
+        { "regex": "(?:continue|resume|pick up).*(?:app|where|left)", "weight": 0.95 },
+        { "regex": "(?:back to|return to).*(?:app|guide)", "weight": 0.9 }
+      ],
+      "recipe": "isv-guide-continue",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:list-apps",
+      "description": "List your ISV apps",
+      "tier": "1",
+      "triggers": ["/apps", "/my-apps", "/list"],
+      "patterns": [
+        { "regex": "(?:show|list|what are).*(?:my|all).*apps?", "weight": 0.95 },
+        { "regex": "(?:apps?|applications?).*(?:i|have|created)", "weight": 0.9 }
+      ],
+      "recipe": "isv-list-apps",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:test",
+      "description": "Test your app with a query",
+      "tier": "1",
+      "triggers": ["/test", "/try"],
+      "patterns": [
+        { "regex": "(?:test|try).*(?:app|query)", "weight": 0.95 },
+        { "regex": "(?:run|execute).*(?:test|query)", "weight": 0.9 }
+      ],
+      "entities": {
+        "query": { "type": "string", "required": false }
+      },
+      "recipe": "isv-sandbox-test",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:deploy",
+      "description": "Deploy your app",
+      "tier": "1",
+      "triggers": ["/deploy", "/publish"],
+      "patterns": [
+        { "regex": "(?:deploy|publish|release).*(?:app|application)", "weight": 0.95 },
+        { "regex": "(?:make|set).*(?:live|active)", "weight": 0.85 }
+      ],
+      "recipe": "isv-guide-deploy",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:validate",
+      "description": "Validate your app artifacts",
+      "tier": "1",
+      "triggers": ["/validate", "/check"],
+      "patterns": [
+        { "regex": "(?:validate|check|verify).*(?:app|artifacts?)", "weight": 0.95 },
+        { "regex": "(?:is|are).*(?:app|config).*(?:valid|correct|ready)", "weight": 0.85 }
+      ],
+      "recipe": "isv-guide-validate",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:help",
+      "description": "Get help with the ISV platform",
+      "tier": "1",
+      "triggers": ["/help", "/?", "/commands"],
+      "patterns": [
+        { "regex": "(?:help|how|what).*(?:do|can|commands?)", "weight": 0.9 },
+        { "regex": "(?:show|list).*(?:commands?|options?)", "weight": 0.85 }
+      ],
+      "recipe": "isv-show-help",
+      "confidenceThreshold": 0.7
+    },
+    {
+      "id": "isv:status",
+      "description": "Check current guide status",
+      "tier": "2",
+      "triggers": ["/status", "/progress"],
+      "patterns": [
+        { "regex": "(?:where|what).*(?:am i|step|progress)", "weight": 0.95 },
+        { "regex": "(?:current|my).*(?:status|progress|step)", "weight": 0.9 }
+      ],
+      "recipe": "isv-guide-status",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:delete-app",
+      "description": "Delete an ISV app",
+      "tier": "2",
+      "triggers": ["/delete-app", "/remove-app"],
+      "patterns": [
+        { "regex": "(?:delete|remove).*app\\s+(\\w[\\w-]*)", "groups": { "appId": 1 }, "weight": 0.95 }
+      ],
+      "entities": {
+        "appId": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "isv-delete-app",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:versions",
+      "description": "View app version history",
+      "tier": "2",
+      "triggers": ["/versions", "/history"],
+      "patterns": [
+        { "regex": "(?:version|history).*(?:of|for)?\\s*(\\w[\\w-]*)?", "groups": { "appId": 1 }, "weight": 0.9 },
+        { "regex": "(?:show|list).*versions?", "weight": 0.85 }
+      ],
+      "entities": {
+        "appId": { "type": "string", "required": false, "extractFrom": "pattern" }
+      },
+      "recipe": "isv-app-versions",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:guide-domain",
+      "description": "Step 1: Define your app domain",
+      "tier": "2",
+      "triggers": ["/domain", "/step1"],
+      "patterns": [
+        { "regex": "(?:step\\s*1|domain|define).*(?:app|domain)", "weight": 0.9 },
+        { "regex": "(?:describe|define).*(?:what|my).*app.*(?:does|is)", "weight": 0.85 }
+      ],
+      "entities": {
+        "domainDescription": { "type": "string", "required": false }
+      },
+      "recipe": "isv-guide-domain",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:guide-data",
+      "description": "Step 2: Define your data scope",
+      "tier": "2",
+      "triggers": ["/data", "/step2"],
+      "patterns": [
+        { "regex": "(?:step\\s*2|data).*(?:scope|entities)", "weight": 0.9 },
+        { "regex": "(?:what|define).*(?:data|entities|objects)", "weight": 0.85 }
+      ],
+      "entities": {
+        "dataDescription": { "type": "string", "required": false }
+      },
+      "recipe": "isv-guide-data",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:guide-questions",
+      "description": "Step 3: Define user questions",
+      "tier": "2",
+      "triggers": ["/questions", "/step3"],
+      "patterns": [
+        { "regex": "(?:step\\s*3|questions?).*(?:users?|ask)", "weight": 0.9 },
+        { "regex": "(?:what|define).*(?:questions?|queries)", "weight": 0.85 }
+      ],
+      "entities": {
+        "questionsDescription": { "type": "string", "required": false }
+      },
+      "recipe": "isv-guide-questions",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:guide-outputs",
+      "description": "Step 4: Define outputs and views",
+      "tier": "2",
+      "triggers": ["/outputs", "/views", "/step4"],
+      "patterns": [
+        { "regex": "(?:step\\s*4|outputs?|views?).*(?:display|show)", "weight": 0.9 },
+        { "regex": "(?:how|define).*(?:results?|outputs?|views?)", "weight": 0.85 }
+      ],
+      "entities": {
+        "outputsDescription": { "type": "string", "required": false }
+      },
+      "recipe": "isv-guide-outputs",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "isv:next-step",
+      "description": "Proceed to the next guide step",
+      "tier": "2",
+      "triggers": ["/next", "/continue-step"],
+      "patterns": [
+        { "regex": "(?:next|continue|proceed).*(?:step)?", "weight": 0.9 },
+        { "regex": "(?:go|move).*(?:to|forward).*(?:next|step)", "weight": 0.85 }
+      ],
+      "recipe": "isv-guide-next",
+      "confidenceThreshold": 0.7
+    },
+    {
+      "id": "isv:back",
+      "description": "Go back to the previous step",
+      "tier": "2",
+      "triggers": ["/back", "/previous"],
+      "patterns": [
+        { "regex": "(?:go|move).*(?:back|previous)", "weight": 0.9 },
+        { "regex": "(?:previous|back).*step", "weight": 0.85 }
+      ],
+      "recipe": "isv-guide-back",
+      "confidenceThreshold": 0.7
+    }
+  ],
+
+  "fallback": {
+    "message": "I can help you create and manage custom apps. Try:\n- /start - Begin creating a new app\n- /apps - List your apps\n- /continue - Resume an in-progress app\n- /test - Test your app",
+    "suggestions": ["/start", "/apps", "/continue", "/help"]
+  }
+}

@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccessRefactor Engine - Profile Consolidation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #2d3748;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            color: #718096;
+            font-size: 14px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        .stat-card h3 {
+            color: #718096;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .stat-card .value {
+            color: #2d3748;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .stat-card.critical { border-left-color: #f56565; }
+        .stat-card.warning { border-left-color: #ed8936; }
+        .stat-card.success { border-left-color: #48bb78; }
+        .stat-card.info { border-left-color: #667eea; }
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .tab {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            color: #718096;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .section-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .profile-card {
+            background: #f7fafc;
+            border-left: 4px solid #cbd5e0;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .profile-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .profile-card.outlier { border-left-color: #f56565; }
+        .profile-card.standard { border-left-color: #48bb78; }
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .profile-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .profile-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .profile-stat {
+            font-size: 13px;
+            color: #718096;
+        }
+        .profile-stat strong {
+            color: #2d3748;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-outlier {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        .badge-standard {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .badge-high-drift {
+            background: #feebc8;
+            color: #c05621;
+        }
+        .recommendation-card {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+        .recommendation-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        .recommendation-desc {
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+        .recommendation-benefits {
+            margin-top: 10px;
+        }
+        .benefit-item {
+            font-size: 13px;
+            color: #718096;
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 5px;
+        }
+        .benefit-item:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-weight: bold;
+        }
+        .migration-plan {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        .migration-step {
+            display: flex;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        .step-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .step-content {
+            flex: 1;
+        }
+        .step-action {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+        .step-description {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 4px;
+        }
+        .ps-brick {
+            background: #edf2f7;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 3px solid #667eea;
+        }
+        .ps-brick-name {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+        .ps-brick-domain {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 4px;
+        }
+        .ps-brick-stats {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 8px;
+            display: flex;
+            gap: 15px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>AccessRefactor Engine</h1>
+        <p>Profile Consolidation & Permission Set Recommendations</p>
+    </div>
+
+    <div id="stats" class="stats-grid" style="display: none;"></div>
+
+    <div class="controls">
+        <button id="runAnalysis" class="btn btn-primary">Run Full Analysis</button>
+        <div style="margin-left: auto; color: #718096; font-size: 13px;" id="lastAnalyzed"></div>
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Analyzing profiles and generating consolidation recommendations...</p>
+    </div>
+
+    <div id="mainContent" style="display: none;">
+        <div class="tabs">
+            <button class="tab active" data-tab="overview">Overview</button>
+            <button class="tab" data-tab="profiles">Profile Membership</button>
+            <button class="tab" data-tab="outliers">Outlier Profiles</button>
+            <button class="tab" data-tab="consolidation">Consolidation</button>
+            <button class="tab" data-tab="psbricks">Permission-Sets</button>
+            <button class="tab" data-tab="psgs">PSG Recommendations</button>
+            <button class="tab" data-tab="migration">Migration Plans</button>
+            <button class="tab" data-tab="security">Permissions Security Audit</button>
+            <button class="tab" data-tab="compliance">Compliance Fields</button>
+        </div>
+
+        <div id="tab-overview" class="tab-content active">
+            <div class="section-container">
+                <div class="section-title">Analysis Summary</div>
+                <div id="overviewContent"></div>
+            </div>
+        </div>
+
+        <div id="tab-profiles" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">Profile Membership Analysis</div>
+                <div id="profilesContent"></div>
+            </div>
+        </div>
+
+        <div id="tab-outliers" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">Outlier Profiles (Low User Count)</div>
+                <div id="outliersContent"></div>
+            </div>
+        </div>
+
+        <div id="tab-consolidation" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">Consolidation Recommendations</div>
+                <div id="consolidationContent"></div>
+            </div>
+        </div>
+
+        <div id="tab-psbricks" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">Permission Set Bricks</div>
+                <div id="psbricksContent"></div>
+            </div>
+        </div>
+
+        <div id="tab-psgs" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">Permission Set Group Compositions</div>
+                <div id="psgsContent"></div>
+            </div>
+        </div>
+
+        <div id="tab-migration" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">Migration Plans</div>
+                <div id="migrationContent"></div>
+            </div>
+        </div>
+
+        <div id="tab-security" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">AI-Powered Permissions Security Audit</div>
+                <p style="color: #666; margin-bottom: 20px;">Comprehensive security analysis of profiles using HAVEN LAYER graph</p>
+
+                <button id="runSecurityAudit" class="btn-analyze" style="margin-bottom: 20px;">
+                    <i class="bi bi-shield-check"></i> Run Permissions Security Audit
+                </button>
+
+                <div id="securityContent">
+                    <p style="color: #999;">Click "Run Permissions Security Audit" to analyze profiles for toxic permissions, over-permissive access, PII exposure, and permission sprawl.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-compliance" class="tab-content">
+            <div class="section-container">
+                <div class="section-title">Compliance Field Analysis</div>
+                <p style="color: #666; margin-bottom: 20px;">Heuristic-based analysis of fields for HIPAA, PCI DSS, GDPR, CCPA, FERPA, and COPPA compliance</p>
+
+                <!-- Policy Profile Selection -->
+                <div style="background: #f7fafc; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #2d3748;">Industry Profile</label>
+                        <select id="complianceIndustry" style="width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px;">
+                            <option value="SaaS">SaaS / Consumer App</option>
+                            <option value="Healthcare">Healthcare (HIPAA/PHI)</option>
+                            <option value="FinancialServices">Financial Services (PCI DSS)</option>
+                            <option value="Education">Education (FERPA)</option>
+                            <option value="Retail">Retail / E-commerce</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 15px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="compliancePCI" style="width: 16px; height: 16px;">
+                            <span>Payment Cards in Scope (PCI DSS)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="compliancePHI" style="width: 16px; height: 16px;">
+                            <span>Protected Health Info (HIPAA)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="complianceStudent" style="width: 16px; height: 16px;">
+                            <span>Student Records (FERPA)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="complianceChild" style="width: 16px; height: 16px;">
+                            <span>Child Data (COPPA)</span>
+                        </label>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #2d3748;">Regions</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="regionUS" checked style="width: 16px; height: 16px;">
+                                <span>United States</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="regionEU" style="width: 16px; height: 16px;">
+                                <span>EU (GDPR)</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="regionUK" style="width: 16px; height: 16px;">
+                                <span>UK</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="regionCA" style="width: 16px; height: 16px;">
+                                <span>Canada</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="regionBR" style="width: 16px; height: 16px;">
+                                <span>Brazil</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button id="runComplianceAnalysis" class="btn-analyze">
+                        <i class="bi bi-shield-check"></i> Run Compliance Analysis
+                    </button>
+                </div>
+
+                <div id="complianceContent">
+                    <p style="color: #999;">Configure your policy profile above and click "Run Compliance Analysis" to scan fields for sensitive data and compliance risks.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ORG_ID = null;
+        let currentAnalysis = null;
+
+        // Load org ID - respects URL params and sessionStorage
+        async function getOrgId() {
+            if (ORG_ID) return ORG_ID;
+            try {
+                const response = await fetch('/api/org/context');
+                const data = await response.json();
+                if (data.success && data.data && data.data.orgId) {
+                    const allOrgs = (data.data.allOrgs || []).filter(o =>
+                        typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                    );
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const urlOrgId = urlParams.get('orgId');
+                    const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                    ORG_ID = data.data.orgId;
+
+                    if (urlOrgId && allOrgs.find(o => o.orgId === urlOrgId)) {
+                        ORG_ID = urlOrgId;
+                        sessionStorage.setItem('selectedOrgId', urlOrgId);
+                    } else if (savedOrgId && allOrgs.find(o => o.orgId === savedOrgId)) {
+                        ORG_ID = savedOrgId;
+                    }
+
+                    return ORG_ID;
+                }
+            } catch (error) {
+                console.error('Failed to load org ID:', error);
+            }
+            throw new Error('Could not load org ID from OrgRegistry');
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(`tab-${tabName}`).classList.add('active');
+            });
+        });
+
+        async function runAnalysis() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('runAnalysis').disabled = true;
+
+            try {
+                // Load org ID first
+                await getOrgId();
+
+                // Load comprehensive analysis (PS architecture cache)
+                const compResponse = await fetch('/api/permission-analysis/comprehensive', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify({})
+                });
+                const compResult = await compResponse.json();
+
+                // Load security audit (separate cache)
+                const secResponse = await fetch('/api/permission-analysis/security-audit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify({})
+                });
+                const secResult = await secResponse.json();
+
+                console.log('Comprehensive:', compResult);
+                console.log('Security:', secResult);
+
+                if (compResult.success && secResult.success) {
+                    // Merge both datasets
+                    currentAnalysis = {
+                        ...compResult.data,
+                        security: secResult.data
+                    };
+                    console.log('Merged analysis data:', currentAnalysis);
+                    displayAnalysis(currentAnalysis);
+                } else {
+                    console.error('Analysis failed:', compResult.error || secResult.error);
+                    alert('Error: ' + (compResult.error || secResult.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('runAnalysis').disabled = false;
+            }
+        }
+
+        function displayAnalysis(data) {
+            console.log('displayAnalysis called with data:', data);
+
+            // Comprehensive endpoint structure:
+            // data.executiveSummary
+            // data.profileMembership.{summary, profiles}
+            // data.consolidation.{summary, recommendations}
+            // data.security.{summary, findings}
+            // data.permissionSetArchitecture.{summary, psBricks, psgCompositions, migrationPlans}
+            // data.migrationRoadmap.{phase1_quickWins, ...}
+
+            // Cache structure (ps_architecture): top-level keys
+            const summary = data.summary || {};
+            const profileMembership = data.profileMembership || [];
+            const outlierProfiles = data.outlierProfiles || [];
+            const consolidationRecommendations = data.consolidationRecommendations || [];
+            const psBricks = data.psBricks || [];
+            const psgCompositions = data.psgCompositions || [];
+            const migrationPlans = data.migrationPlans || [];
+
+            console.log('Extracted data:', { summary, profileMembership, outlierProfiles, consolidationRecommendations, psBricks, psgCompositions, migrationPlans });
+
+            try {
+                // Display stats using executive summary
+                console.log('About to set stats innerHTML...');
+                const statsElement = document.getElementById('stats');
+                console.log('Stats element:', statsElement);
+
+                statsElement.innerHTML = `
+                <div class="stat-card info">
+                    <h3>Total Profiles</h3>
+                    <div class="value">${summary.totalProfiles || 0}</div>
+                </div>
+                <div class="stat-card warning">
+                    <h3>Outlier Profiles</h3>
+                    <div class="value">${summary.outlierProfiles || 0}</div>
+                </div>
+                <div class="stat-card critical">
+                    <h3>High Drift Profiles</h3>
+                    <div class="value">${summary.highDriftProfiles || 0}</div>
+                </div>
+                <div class="stat-card success">
+                    <h3>Consolidation Opportunities</h3>
+                    <div class="value">${summary.consolidationOpportunities || 0}</div>
+                </div>
+                <div class="stat-card info">
+                    <h3>Recommended Permission-Sets</h3>
+                    <div class="value">${summary.psBricksCount || psBricks.length}</div>
+                </div>
+                <div class="stat-card success">
+                    <h3>Recommended PSGs</h3>
+                    <div class="value">${summary.psgCompositionsCount || psgCompositions.length}</div>
+                </div>
+            `;
+                console.log('Stats innerHTML set successfully');
+                statsElement.style.display = 'grid';
+                document.getElementById('lastAnalyzed').textContent = `Last analyzed: ${new Date(data.analyzedAt || Date.now()).toLocaleString()}`;
+                console.log('Stats and timestamp displayed');
+
+                // Display all sections with CORRECT data paths
+                console.log('Calling displayOverview...');
+                displayOverview(data);
+                console.log('Calling displayProfiles...');
+                displayProfiles(profileMembership);
+                console.log('Calling displayOutliers...');
+                displayOutliers(outlierProfiles);
+                console.log('Calling displayConsolidation...');
+                displayConsolidation(consolidationRecommendations);
+                console.log('Displaying Permission-Sets...');
+                displayPSBricks(psBricks);
+                console.log('Displaying PSGs...');
+                displayPSGs(psgCompositions);
+                console.log('Displaying Migration Plans...');
+                displayMigrationPlans(migrationPlans, data);
+                console.log('Displaying Security Findings...');
+                displaySecurityFindings(data);
+
+                console.log('Showing mainContent...');
+                document.getElementById('mainContent').style.display = 'block';
+                console.log('mainContent displayed, displayAnalysis done');
+            } catch (error) {
+                console.error('ERROR in displayAnalysis:', error);
+                console.error('Error stack:', error.stack);
+                alert('Display error: ' + error.message);
+            }
+        }
+
+        function displayOverview(data) {
+            const summary = data.summary || {};
+            const security = data.security || {};
+            const psBricks = data.psBricks || [];
+            const psgCompositions = data.psgCompositions || [];
+            const aiInsights = data.aiInsights || {};
+
+            let html = `
+                <div style="line-height: 1.8;">
+                    <p><strong>Total Profiles:</strong> ${summary.totalProfiles || 0}</p>
+                    <p><strong>Total Users:</strong> ${summary.totalUsers || 0}</p>
+                    <p><strong>Outlier Profiles (< 5 users):</strong> ${summary.outlierProfiles || 0}</p>
+                    <p><strong>High Drift Profiles:</strong> ${summary.highDriftProfiles || 0}</p>
+                    <p><strong>Profile Consolidation Opportunities:</strong> ${summary.consolidationOpportunities || 0}</p>
+                    <p><strong>Security Findings:</strong> ${(security.findings || []).length}</p>
+                    <p><strong>Recommended Permission-Sets:</strong> ${summary.psBricksCount || psBricks.length}</p>
+                    <p><strong>Recommended Permission Set Groups:</strong> ${summary.psgCompositionsCount || psgCompositions.length}</p>
+                </div>
+            `;
+
+            // AI-Generated Insights
+            if (aiInsights && (aiInsights.businessImpact || aiInsights.risks || aiInsights.phasingRecommendation)) {
+                html += `
+                    <div style="margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; color: white;">
+                        <h3 style="margin: 0 0 15px 0; color: white;">🤖 AI-Generated Strategic Insights</h3>
+
+                        ${aiInsights.businessImpact ? `
+                            <div style="margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 6px;">
+                                <h4 style="margin: 0 0 10px 0; color: #ffd700;">Business Impact</h4>
+                                <p style="margin: 0; line-height: 1.6;">${aiInsights.businessImpact}</p>
+                            </div>
+                        ` : ''}
+
+                        ${aiInsights.risks && aiInsights.risks.length > 0 ? `
+                            <div style="margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 6px;">
+                                <h4 style="margin: 0 0 10px 0; color: #ffd700;">Key Risks & Mitigations</h4>
+                                ${aiInsights.risks.map(r => `
+                                    <div style="margin-bottom: 15px; padding-left: 15px; border-left: 3px solid #ffd700;">
+                                        <p style="margin: 0 0 5px 0; font-weight: 600;">⚠️ ${r.risk}</p>
+                                        <p style="margin: 0; font-size: 14px; opacity: 0.9;">✓ ${r.mitigation}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${aiInsights.phasingRecommendation ? `
+                            <div style="padding: 15px; background: rgba(255,255,255,0.1); border-radius: 6px;">
+                                <h4 style="margin: 0 0 10px 0; color: #ffd700;">Implementation Phasing</h4>
+                                <p style="margin: 0; line-height: 1.6;">${aiInsights.phasingRecommendation}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            document.getElementById('overviewContent').innerHTML = html;
+        }
+
+        function displayProfiles(profiles) {
+            if (!profiles || profiles.length === 0) {
+                document.getElementById('profilesContent').innerHTML = '<div class="empty-state">No profile data available</div>';
+                return;
+            }
+
+            // Sort: profiles with users first (descending by user count), then empty profiles
+            const sorted = [...profiles].sort((a, b) => {
+                const aUsers = a.userCount || 0;
+                const bUsers = b.userCount || 0;
+                if (aUsers === 0 && bUsers === 0) return 0;
+                if (aUsers === 0) return 1;
+                if (bUsers === 0) return -1;
+                return bUsers - aUsers;
+            });
+
+            document.getElementById('profilesContent').innerHTML = sorted.map(profile => `
+                <div class="profile-card ${profile.isOutlier ? 'outlier' : ''} ${profile.isStandard ? 'standard' : ''}">
+                    <div class="profile-header">
+                        <div class="profile-name">${profile.profileName}</div>
+                        <div>
+                            ${profile.isOutlier ? '<span class="badge badge-outlier">Outlier</span>' : ''}
+                            ${profile.isStandard ? '<span class="badge badge-standard">Standard</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat"><strong>${profile.userCount || 0}</strong> users</div>
+                        <div class="profile-stat"><strong>${profile.baselineCapabilityCount || 0}</strong> capabilities</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayOutliers(outliers) {
+            if (!outliers || outliers.length === 0) {
+                document.getElementById('outliersContent').innerHTML = '<div class="empty-state">No outlier profiles found</div>';
+                return;
+            }
+
+            console.log('Displaying outliers:', outliers.length);
+            document.getElementById('outliersContent').innerHTML = outliers.map(outlier => `
+                <div class="profile-card outlier">
+                    <div class="profile-header">
+                        <div class="profile-name">${outlier.profileName}</div>
+                        <span class="badge badge-outlier">${outlier.priority} priority</span>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat"><strong>${outlier.userCount}</strong> users</div>
+                        <div class="profile-stat">Drift: <strong>${(outlier.driftRate * 100).toFixed(0)}%</strong></div>
+                        ${outlier.hasToxicPerms ? '<div class="profile-stat" style="color: #c53030;"><strong>Has Toxic Permissions</strong></div>' : ''}
+                    </div>
+                    <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; color: #4a5568; font-size: 14px;">
+                        <strong>Recommendation:</strong> ${outlier.recommendation}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayConsolidation(recommendations) {
+            console.log('displayConsolidation called with:', recommendations);
+            if (!recommendations || recommendations.length === 0) {
+                document.getElementById('consolidationContent').innerHTML = '<div class="empty-state">No consolidation recommendations available</div>';
+                return;
+            }
+
+            // Show ALL consolidation recommendations (profile consolidation + PS migration plans)
+            document.getElementById('consolidationContent').innerHTML = recommendations.map(rec => `
+                <div class="recommendation-card">
+                    <div class="recommendation-header">
+                        <span class="badge badge-${rec.priority || 'medium'}">${(rec.priority || 'medium').toUpperCase()}</span>
+                        <span class="badge badge-${rec.type || 'info'}">${rec.type || 'consolidation'}</span>
+                    </div>
+                    <div class="recommendation-title">${rec.description || 'Profile Consolidation'}</div>
+                    <div class="recommendation-desc"><strong>Recommendation:</strong> ${rec.recommendation || 'No details available'}</div>
+                    <div class="recommendation-desc"><strong>Affects:</strong> ${rec.userCount || 0} users across ${(rec.profileNames || []).length} profiles</div>
+                    ${rec.benefits && rec.benefits.length > 0 ? `
+                        <div style="margin-top: 10px;">
+                            <strong>Benefits:</strong>
+                            <ul style="margin: 5px 0 0 20px;">
+                                ${rec.benefits.map(b => `<li>${b}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    ${rec.details?.similarProfiles && Array.isArray(rec.details.similarProfiles) && rec.details.similarProfiles.length > 0 ? `
+                        <div style="margin-top: 10px; padding: 10px; background: #e6f7ff; border-left: 4px solid #1890ff; border-radius: 4px;">
+                            <strong>Best Migration Target:</strong> ${rec.details.similarProfiles[0].profileName}
+                            <span style="color: #1890ff; font-weight: 600;">(${(rec.details.similarProfiles[0].jaccardScore * 100).toFixed(1)}% match)</span>
+                            <div style="margin-top: 8px; font-size: 13px; color: #666;">
+                                <strong>Other Similar Profiles:</strong>
+                                <ul style="margin: 5px 0 0 20px; padding: 0;">
+                                    ${rec.details.similarProfiles.slice(1).map(p =>
+                                        `<li>${p.profileName} (${(p.jaccardScore * 100).toFixed(1)}% match, ${p.userCount} users)</li>`
+                                    ).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${rec.profileNames && Array.isArray(rec.profileNames) && rec.profileNames.length > 0 ? `
+                        <div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
+                            <strong>Profiles:</strong> ${rec.profileNames.join(', ')}
+                        </div>
+                    ` : ''}
+                    <div style="font-size: 13px; color: #718096; margin-top: 8px;">
+                        ${rec.userCount ? `Affects ${rec.userCount} users` : ''}
+                        ${rec.affectedUsers ? `Affects ${rec.affectedUsers} users` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayPSBricks(bricks) {
+            if (!bricks || bricks.length === 0) {
+                document.getElementById('psbricksContent').innerHTML = '<div class="empty-state">No PS brick recommendations available</div>';
+                return;
+            }
+
+            document.getElementById('psbricksContent').innerHTML = bricks.map((brick, index) => `
+                <div class="recommendation-card" style="margin-bottom: 15px;">
+                    <div class="recommendation-header">
+                        <span class="badge badge-info">${brick.domain || 'Mixed'}</span>
+                        ${brick.reusable ? '<span class="badge badge-success">Reusable</span>' : '<span class="badge badge-warning">Profile-specific</span>'}
+                        ${brick.source === 'cross-profile-cluster' ? '<span class="badge badge-primary">Cross-Profile</span>' : ''}
+                    </div>
+                    <div class="recommendation-title" style="font-size: 16px; font-weight: 600; margin: 10px 0;">
+                        ${brick.name}
+                    </div>
+                    <div class="recommendation-desc" style="color: #666; margin-bottom: 10px;">
+                        ${brick.label}
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: #667eea;">${brick.capabilityCount || 0}</div>
+                            <div style="font-size: 12px; color: #666;">Capabilities</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: #764ba2;">${brick.userCount || 0}</div>
+                            <div style="font-size: 12px; color: #666;">Users</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: #f093fb;">${(brick.applicableProfiles || []).length}</div>
+                            <div style="font-size: 12px; color: #666;">Profiles</div>
+                        </div>
+                    </div>
+
+                    ${brick.capabilities && brick.capabilities.length > 0 ? `
+                        <details style="margin-top: 15px;">
+                            <summary style="cursor: pointer; font-weight: 600; color: #667eea; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                                View ${brick.capabilities.length} Capabilities
+                            </summary>
+                            <div style="margin-top: 10px; padding: 15px; background: #f8f9fa; border-radius: 8px; max-height: 300px; overflow-y: auto;">
+                                ${brick.capabilities.map(cap => `
+                                    <div style="padding: 4px 8px; margin: 2px 0; background: white; border-radius: 4px; font-size: 12px; font-family: monospace;">
+                                        ${cap}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </details>
+                    ` : ''}
+
+                    ${brick.applicableProfiles ? `
+                        <div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px;">
+                            <strong>Applicable to profiles:</strong> ${
+                                brick.applicableProfiles === 'ALL' ? 'All Profiles' :
+                                Array.isArray(brick.applicableProfiles) ? brick.applicableProfiles.join(', ') :
+                                brick.applicableProfiles
+                            }
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function displayPSGs(psgs) {
+            if (!psgs || psgs.length === 0) {
+                document.getElementById('psgsContent').innerHTML = '<div class="empty-state">No PSG recommendations available</div>';
+                return;
+            }
+
+            document.getElementById('psgsContent').innerHTML = psgs.map(psg => `
+                <div class="recommendation-card">
+                    <div class="recommendation-title">${psg.name}</div>
+                    <div class="recommendation-desc">${psg.description}</div>
+
+                    <div style="margin-top: 15px; padding: 15px; background: #f7fafc; border-radius: 6px;">
+                        <strong style="display: block; margin-bottom: 10px;">Components (${psg.components.length} Permission Sets):</strong>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            ${(psg.componentDetails || psg.components || []).map(comp => {
+                                if (typeof comp === 'string') {
+                                    return `<li style="margin: 5px 0; font-family: monospace; font-size: 13px;">${comp}</li>`;
+                                } else {
+                                    return `<li style="margin: 8px 0;">
+                                        <strong>${comp.name || comp.id}</strong>
+                                        ${comp.label ? `<div style="font-size: 12px; color: #666; margin-top: 2px;">${comp.label}</div>` : ''}
+                                        ${comp.capabilityCount ? `<div style="font-size: 12px; color: #667eea; margin-top: 2px;">${comp.capabilityCount} capabilities</div>` : ''}
+                                    </li>`;
+                                }
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <div style="font-size: 13px; color: #718096; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                        <strong>Applicable to:</strong> ${psg.userCount} users in ${psg.profileName}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayMigrationPlans(plans, data) {
+            const aiInsights = data?.aiInsights || {};
+            const consolidationRecs = data?.consolidationRecommendations || [];
+
+            if (!aiInsights.phasingRecommendation && consolidationRecs.length === 0) {
+                document.getElementById('migrationContent').innerHTML = '<div class="empty-state">No migration plans available</div>';
+                return;
+            }
+
+            let html = '';
+
+            // Show AI-Generated Phasing Recommendation
+            if (aiInsights.phasingRecommendation) {
+                html += `
+                    <div style="padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; color: white; margin-bottom: 20px;">
+                        <h3 style="margin: 0 0 15px 0; color: white;">🤖 AI-Generated Implementation Phasing</h3>
+                        <p style="margin: 0; line-height: 1.8; font-size: 15px;">${aiInsights.phasingRecommendation}</p>
+                    </div>
+                `;
+            }
+
+            // Show Detailed Consolidation Recommendations
+            if (consolidationRecs.length > 0) {
+                html += `
+                    <h3 style="margin: 20px 0 15px 0;">Consolidation Opportunities (${consolidationRecs.length})</h3>
+                `;
+
+                consolidationRecs.forEach((rec, idx) => {
+                    html += `
+                        <div class="recommendation-card" style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <span class="badge badge-${rec.priority || 'medium'}" style="margin-right: 10px;">${(rec.priority || 'medium').toUpperCase()}</span>
+                                    <span class="badge badge-info">${rec.type || 'consolidation'}</span>
+                                </div>
+                                <div style="font-size: 24px; font-weight: bold; color: #667eea;">${rec.userCount} users</div>
+                            </div>
+
+                            <div class="recommendation-title" style="font-size: 18px; margin-bottom: 10px;">${rec.description}</div>
+                            <div style="color: #4a5568; margin-bottom: 15px; font-size: 15px;">
+                                <strong>Recommendation:</strong> ${rec.recommendation}
+                            </div>
+
+                            ${rec.benefits && rec.benefits.length > 0 ? `
+                                <div style="background: #f0fdf4; padding: 15px; border-left: 4px solid #10b981; border-radius: 4px; margin: 15px 0;">
+                                    <strong style="color: #065f46; display: block; margin-bottom: 8px;">Benefits:</strong>
+                                    <ul style="margin: 0; padding-left: 20px; color: #065f46;">
+                                        ${rec.benefits.map(b => `<li style="margin: 5px 0;">${b}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+
+                            <details style="margin-top: 15px;">
+                                <summary style="cursor: pointer; font-weight: 600; color: #667eea; padding: 10px; background: #f7fafc; border-radius: 4px;">
+                                    View ${rec.profileNames.length} Affected Profiles
+                                </summary>
+                                <div style="margin-top: 10px; padding: 15px; background: #f7fafc; border-radius: 4px; max-height: 200px; overflow-y: auto;">
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px;">
+                                        ${rec.profileNames.map(name => `
+                                            <div style="padding: 6px 10px; background: white; border-radius: 4px; font-size: 13px; border: 1px solid #e2e8f0;">
+                                                ${name}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('migrationContent').innerHTML = html;
+        }
+
+        function displaySecurityFindings(data) {
+            const security = data.security || {};
+            const summary = security.summary || {};
+            const findings = security.findings || [];
+
+            if (findings.length === 0) {
+                document.getElementById('securityContent').innerHTML = '<div class="empty-state">No security findings</div>';
+                return;
+            }
+
+            const criticalFindings = findings.filter(f => (f.severity?.toLowerCase() || f.severity) === 'critical');
+            const highFindings = findings.filter(f => (f.severity?.toLowerCase() || f.severity) === 'high');
+            const mediumFindings = findings.filter(f => (f.severity?.toLowerCase() || f.severity) === 'medium');
+            const lowFindings = findings.filter(f => (f.severity?.toLowerCase() || f.severity) === 'low');
+
+            // Populate OUTLIERS tab (not security tab)
+            const outliersTabContent = `
+                <div style="margin-bottom: 20px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                        <div class="stat-card critical" style="text-align: center;">
+                            <h4 style="margin: 0;">Critical</h4>
+                            <div class="value">${criticalFindings.length}</div>
+                        </div>
+                        <div class="stat-card warning" style="text-align: center;">
+                            <h4 style="margin: 0;">High</h4>
+                            <div class="value">${highFindings.length}</div>
+                        </div>
+                        <div class="stat-card info" style="text-align: center;">
+                            <h4 style="margin: 0;">Medium</h4>
+                            <div class="value">${mediumFindings.length}</div>
+                        </div>
+                    </div>
+                </div>
+
+                ${findings.map((finding, index) => {
+                    const severity = finding.severity?.toUpperCase() || 'UNKNOWN';
+                    const badgeColor = severity === 'CRITICAL' ? '#dc3545' :
+                                      severity === 'HIGH' ? '#fd7e14' :
+                                      severity === 'MEDIUM' ? '#ffc107' : '#0dcaf0';
+
+                    return `
+                        <div class="profile-card" style="border-left: 4px solid ${badgeColor}; margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="flex: 1;">
+                                    <h4 style="margin: 0 0 8px 0;">${finding.profileName || finding.component || 'Unknown'}</h4>
+                                    <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                                        <span style="background: ${badgeColor}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">${severity}</span>
+                                        <span style="background: #6c757d; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px;">${finding.findingType || finding.category || 'SECURITY'}</span>
+                                    </div>
+                                    <div style="color: #666; font-size: 14px; margin-bottom: 8px;">
+                                        ${finding.description || 'No description available'}
+                                    </div>
+                                    ${finding.details?.userCount ? `<div style="color: #888; font-size: 13px;"><strong>Affects ${finding.details.userCount} users</strong></div>` : ''}
+                                    <div style="margin-top: 8px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-size: 13px;">
+                                        <strong>→ ${finding.recommendation || 'Review this finding'}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+
+            document.getElementById('securityContent').innerHTML = outliersTabContent;
+        }
+
+        async function showSecurityAIRemediation(index) {
+            const finding = window.securityFindings[index];
+
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10000;';
+
+            modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 12px; max-width: 800px; max-height: 90vh; overflow-y: auto; width: 90%;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="margin: 0;">AI-Powered Security Remediation</h3>
+                        <button onclick="this.closest('[style*=fixed]').remove()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+                    </div>
+                    <div id="modalContent" style="text-align: center; padding: 40px;">
+                        <div class="spinner"></div>
+                        <p>Generating AI security remediation plan...</p>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            try {
+                const response = await fetch('/api/permission-analysis/ai-recommendations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify(finding)
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to get recommendations');
+                }
+
+                const rec = result.data;
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="text-align: left;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <h5 style="margin: 0 0 10px 0;">${finding.component}</h5>
+                            <p style="margin: 0; color: #666;"><strong>Type:</strong> ${finding.findingType} | <strong>Severity:</strong> ${finding.severity.toUpperCase()}</p>
+                        </div>
+
+                        ${rec.rootCause ? `
+                            <div style="margin-bottom: 20px;">
+                                <h6 style="color: #667eea; margin-bottom: 8px;">🔍 Root Cause Analysis</h6>
+                                <p style="margin: 0; color: #555;">${rec.rootCause}</p>
+                            </div>
+                        ` : ''}
+
+                        ${rec.riskAssessment ? `
+                            <div style="background: #fff5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #dc3545; margin-bottom: 20px;">
+                                <h6 style="margin: 0 0 10px 0;">⚠️ Risk Assessment</h6>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
+                                    <div><strong>Security Risk:</strong> ${rec.riskAssessment.securityRisk.toUpperCase()}</div>
+                                    <div><strong>Change Risk:</strong> ${rec.riskAssessment.changeRisk.toUpperCase()}</div>
+                                    <div><strong>Impact Radius:</strong> ${rec.riskAssessment.impactRadius} users</div>
+                                    <div><strong>Estimated Effort:</strong> ${rec.riskAssessment.estimatedEffort}</div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${rec.steps && rec.steps.length > 0 ? `
+                            <div style="margin-bottom: 20px;">
+                                <h6 style="color: #667eea; margin-bottom: 10px;">🛠️ Remediation Steps</h6>
+                                ${rec.steps.map((step, idx) => `
+                                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 8px; border-left: 3px solid #667eea;">
+                                        <div style="font-weight: bold; margin-bottom: 5px;">Step ${step.order}: ${step.action}</div>
+                                        <div style="font-size: 13px; color: #666; margin-bottom: 5px;">${step.validation}</div>
+                                        <div style="font-size: 12px; color: #999;">Rollback: ${step.rollback}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${rec.quickWins && rec.quickWins.length > 0 ? `
+                            <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                                <h6 style="margin: 0 0 10px 0;">⚡ Quick Wins</h6>
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    ${rec.quickWins.map(qw => `<li style="margin-bottom: 5px;">${qw}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+
+                        ${rec.longTermStrategy ? `
+                            <div style="margin-bottom: 20px;">
+                                <h6 style="color: #667eea; margin-bottom: 8px;">🎯 Long-Term Strategy</h6>
+                                <p style="margin: 0; color: #555;">${rec.longTermStrategy}</p>
+                            </div>
+                        ` : ''}
+
+                        ${rec.preventionStrategy ? `
+                            <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                                <h6 style="margin: 0 0 8px 0;">🛡️ Prevention Strategy</h6>
+                                <p style="margin: 0; color: #555;">${rec.preventionStrategy}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+            } catch (error) {
+                console.error('AI remediation failed:', error);
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="text-align: center; color: #dc3545;">
+                        <h4>❌ Error</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function showCategoryFindings(category) {
+            const drillDown = document.getElementById('categoryDrillDown');
+
+            // Filter findings by category
+            let filtered = [];
+            const findings = window.securityFindings || [];
+
+            switch(category) {
+                case 'toxic-permissions':
+                    filtered = findings.filter(f => f.category === 'toxic-permissions');
+                    break;
+                case 'excessive-profiles':
+                    filtered = findings.filter(f => f.findingType === 'excessive-custom-profiles');
+                    break;
+                case 'unused-dangerous':
+                    filtered = findings.filter(f => f.findingType && f.findingType.includes('unused'));
+                    break;
+                case 'metadata-access':
+                    filtered = findings.filter(f => f.description && f.description.toLowerCase().includes('metadata'));
+                    break;
+                case 'sysadmin-overuse':
+                    filtered = findings.filter(f => f.component === 'System Administrator Profile');
+                    break;
+                case 'over-permissive':
+                    filtered = findings.filter(f => f.category === 'over-permissive-access');
+                    break;
+                default:
+                    filtered = [];
+            }
+
+            if (filtered.length === 0) {
+                drillDown.innerHTML = `
+                    <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; text-align: center;">
+                        <p style="margin: 0;">No findings in this category</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryNames = {
+                'toxic-permissions': 'Toxic Permissions',
+                'excessive-profiles': 'Excessive Profiles',
+                'unused-dangerous': 'Unused Dangerous Profiles',
+                'metadata-access': 'Metadata Access Violations',
+                'sysadmin-overuse': 'SysAdmin Overuse',
+                'over-permissive': 'Over-Permissive Access'
+            };
+
+            drillDown.innerHTML = `
+                <div style="background: #f7fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h4 style="margin: 0;">${categoryNames[category]} (${filtered.length} findings)</h4>
+                        <button onclick="document.getElementById('categoryDrillDown').innerHTML=''" style="background: #e2e8f0; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;">Close</button>
+                    </div>
+                    ${filtered.map((f, idx) => {
+                        const globalIdx = findings.indexOf(f);
+                        return `
+                            <div class="profile-card" style="border-left: 4px solid ${f.severity === 'critical' ? '#dc3545' : f.severity === 'high' ? '#fd7e14' : '#ffc107'}; margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div style="flex: 1;">
+                                        <h6 style="margin: 0 0 8px 0;">${f.component}</h6>
+                                        <p style="margin: 5px 0;"><strong>${f.severity.toUpperCase()}</strong> - ${f.description}</p>
+                                        <p style="font-size: 12px; color: #666;">Affects ${f.details?.userCount || 0} users</p>
+                                        <p style="font-size: 12px; color: #0d6efd; margin: 5px 0 0 0;">→ ${f.recommendation}</p>
+                                    </div>
+                                    <button onclick="showSecurityAIRemediation(${globalIdx})" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; white-space: nowrap;">
+                                        <span>🤖</span> AI Remediation
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            // Scroll to drill down
+            drillDown.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function showAIRemediation(index) {
+            const finding = currentAnalysis.consolidation.outlierProfiles[index];
+
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10000;';
+
+            modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 12px; max-width: 800px; max-height: 90vh; overflow-y: auto; width: 90%;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="margin: 0;">AI-Powered Remediation Plan</h3>
+                        <button onclick="this.closest('[style*=fixed]').remove()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+                    </div>
+                    <div id="modalContent" style="text-align: center; padding: 40px;">
+                        <div class="spinner"></div>
+                        <p>Generating AI remediation recommendations...</p>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            try {
+                const response = await fetch('/api/permission-analysis/ai-recommendations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify({
+                        findingType: finding.hasToxicPerms ? 'toxic-system-permission' : 'profile-drift',
+                        component: finding.profileName,
+                        category: finding.hasToxicPerms ? 'toxic-permissions' : 'profile-drift',
+                        componentType: 'profile',
+                        severity: finding.hasToxicPerms ? 'critical' : finding.driftRate > 0.15 ? 'high' : 'medium',
+                        priority: finding.priority || 'medium',
+                        description: `Profile "${finding.profileName}" has ${finding.userCount} users, ${(finding.driftRate * 100).toFixed(0)}% drift`,
+                        metrics: {
+                            profileId: finding.profileId || 'unknown',
+                            userCount: finding.userCount,
+                            driftRate: finding.driftRate,
+                            toxicPermissions: finding.toxicPermissions || [],
+                            hasToxicPerms: finding.hasToxicPerms
+                        },
+                        impact: `Affects ${finding.userCount} users with ${(finding.driftRate * 100).toFixed(0)}% permission variance`,
+                        recommendation: 'Consolidate into Permission Set Groups or isolate toxic permissions'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to get recommendations');
+                }
+
+                const rec = result.data;
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="text-align: left;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <h5 style="margin: 0 0 10px 0;">Profile: ${finding.profileName}</h5>
+                            <p style="margin: 0; color: #666;"><strong>Users:</strong> ${finding.userCount} | <strong>Drift:</strong> ${(finding.driftRate * 100).toFixed(0)}%</p>
+                        </div>
+
+                        ${rec.rootCause ? `
+                            <div style="margin-bottom: 20px;">
+                                <h6 style="color: #667eea; margin-bottom: 8px;">🔍 Root Cause Analysis</h6>
+                                <p style="margin: 0; color: #555;">${rec.rootCause}</p>
+                            </div>
+                        ` : ''}
+
+                        ${rec.riskAssessment ? `
+                            <div style="background: #fff5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #dc3545; margin-bottom: 20px;">
+                                <h6 style="margin: 0 0 10px 0;">⚠️ Risk Assessment</h6>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
+                                    <div><strong>Security Risk:</strong> ${rec.riskAssessment.securityRisk.toUpperCase()}</div>
+                                    <div><strong>Change Risk:</strong> ${rec.riskAssessment.changeRisk.toUpperCase()}</div>
+                                    <div><strong>Impact Radius:</strong> ${rec.riskAssessment.impactRadius} users</div>
+                                    <div><strong>Estimated Effort:</strong> ${rec.riskAssessment.estimatedEffort}</div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${rec.quickWins && rec.quickWins.length > 0 ? `
+                            <div style="background: #f0fff4; padding: 15px; border-radius: 8px; border-left: 4px solid #48bb78; margin-bottom: 20px;">
+                                <h6 style="margin: 0 0 10px 0;">⚡ Quick Wins</h6>
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    ${rec.quickWins.map(win => `<li style="margin-bottom: 5px;">${win}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+
+                        ${rec.steps && rec.steps.length > 0 ? `
+                            <div style="margin-bottom: 20px;">
+                                <h6 style="color: #667eea; margin-bottom: 10px;">📋 Remediation Steps</h6>
+                                ${rec.steps.map((step, idx) => `
+                                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                                        <div style="font-weight: bold; margin-bottom: 5px;">Step ${step.order || (idx + 1)}: ${step.action}</div>
+                                        ${step.validation ? `<div style="font-size: 13px; color: #666;"><strong>Validation:</strong> ${step.validation}</div>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${rec.longTermStrategy ? `
+                            <div style="background: #f0f9ff; padding: 15px; border-radius: 8px; border-left: 4px solid #0dcaf0; margin-bottom: 20px;">
+                                <h6 style="margin: 0 0 8px 0;">🎯 Long-Term Strategy</h6>
+                                <p style="margin: 0; font-size: 14px; color: #555;">${rec.longTermStrategy}</p>
+                            </div>
+                        ` : ''}
+
+                        ${rec.preventionStrategy ? `
+                            <div style="background: #fff9f0; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                                <h6 style="margin: 0 0 8px 0;">🛡️ Prevention Strategy</h6>
+                                <p style="margin: 0; font-size: 14px; color: #555;">${rec.preventionStrategy}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+            } catch (error) {
+                console.error('Failed to get AI recommendations:', error);
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="color: #dc3545; text-align: left;">
+                        <h5>❌ Error</h5>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Permissions Security Audit button handler
+        document.getElementById('runSecurityAudit').addEventListener('click', async () => {
+            const btn = document.getElementById('runSecurityAudit');
+            const content = document.getElementById('securityContent');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Running Permissions Security Audit...';
+            content.innerHTML = '<div class="loading"><div class="spinner"></div><p>Analyzing profiles using HAVEN LAYER graph...</p></div>';
+
+            try {
+                const response = await fetch('/api/permission-analysis/security-audit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const result = await response.json();
+                if (!result.success) throw new Error(result.error || 'Security audit failed');
+
+                // Display real security audit findings
+                const { summary, findings } = result.data;
+
+                // Store findings globally for AI Remediation
+                window.securityFindings = findings;
+
+                // Display top-level security categories with drill-down
+                content.innerHTML = `
+                    <div style="margin-bottom: 30px;">
+                        <h4 style="margin-bottom: 15px;">Security Analysis Categories (Click to Drill Down)</h4>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+                            <div class="stat-card critical" onclick="showCategoryFindings('toxic-permissions')" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <h4>Toxic Permissions</h4>
+                                <div class="value">${summary.toxicPermissionViolations || 0}</div>
+                                <p style="font-size: 12px; margin: 5px 0 0 0;">ModifyAllData, ViewAllData, etc.</p>
+                            </div>
+                            <div class="stat-card critical" onclick="showCategoryFindings('excessive-profiles')" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <h4>Excessive Profiles</h4>
+                                <div class="value">${summary.excessiveProfileAntiPatterns || 0}</div>
+                                <p style="font-size: 12px; margin: 5px 0 0 0;">Over-permissive profile patterns</p>
+                            </div>
+                            <div class="stat-card warning" onclick="showCategoryFindings('unused-dangerous')" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <h4>Unused Dangerous</h4>
+                                <div class="value">${summary.unusedDangerousProfiles || 0}</div>
+                                <p style="font-size: 12px; margin: 5px 0 0 0;">Dangerous profiles with 0 users</p>
+                            </div>
+                            <div class="stat-card warning" onclick="showCategoryFindings('metadata-access')" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <h4>Metadata Access</h4>
+                                <div class="value">${summary.metadataAccessViolations || 0}</div>
+                                <p style="font-size: 12px; margin: 5px 0 0 0;">Unauthorized metadata modifications</p>
+                            </div>
+                            <div class="stat-card info" onclick="showCategoryFindings('sysadmin-overuse')" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <h4>SysAdmin Overuse</h4>
+                                <div class="value">${summary.sysAdminOveruseFindings || 0}</div>
+                                <p style="font-size: 12px; margin: 5px 0 0 0;">Too many system administrators</p>
+                            </div>
+                            <div class="stat-card info" onclick="showCategoryFindings('over-permissive')" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <h4>Over-Permissive</h4>
+                                <div class="value">${summary.overPermissiveAccessViolations || 0}</div>
+                                <p style="font-size: 12px; margin: 5px 0 0 0;">Broad CRUD access patterns</p>
+                            </div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: #f7fafc; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #2d3748;">Total Findings: ${summary.totalFindings || findings.length}</h3>
+                        </div>
+                    </div>
+
+                    <div id="categoryDrillDown" style="margin-bottom: 20px;"></div>
+
+                    <h5>All Security Findings (${findings.length} total)</h5>
+                    ${findings.map((f, idx) => `
+                        <div class="profile-card" style="border-left: 4px solid ${f.severity === 'critical' ? '#dc3545' : f.severity === 'high' ? '#fd7e14' : '#ffc107'};">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="flex: 1;">
+                                    <h6 style="margin: 0 0 8px 0;">${f.component}</h6>
+                                    <p style="margin: 5px 0;"><strong>${f.severity.toUpperCase()}</strong> - ${f.description}</p>
+                                    <p style="font-size: 12px; color: #666;">Affects ${f.details.userCount} users</p>
+                                    <p style="font-size: 12px; color: #0d6efd; margin: 5px 0 0 0;">→ ${f.recommendation}</p>
+                                </div>
+                                <button onclick="showSecurityAIRemediation(${idx})" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; white-space: nowrap;">
+                                    <span>🤖</span> AI Remediation
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+
+                btn.innerHTML = '<i class="bi bi-shield-check"></i> Run Permissions Security Audit';
+                btn.disabled = false;
+
+            } catch (error) {
+                console.error('Permissions security audit failed:', error);
+                content.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+                btn.innerHTML = '<i class="bi bi-shield-check"></i> Run Permissions Security Audit';
+                btn.disabled = false;
+            }
+        });
+
+        // Compliance Field Analysis Handler
+        document.getElementById('runComplianceAnalysis').addEventListener('click', async () => {
+            const btn = document.getElementById('runComplianceAnalysis');
+            const content = document.getElementById('complianceContent');
+
+            // Gather policy profile
+            const industry = document.getElementById('complianceIndustry').value;
+            const regions = [];
+            if (document.getElementById('regionUS').checked) regions.push('US');
+            if (document.getElementById('regionEU').checked) regions.push('EU');
+            if (document.getElementById('regionUK').checked) regions.push('UK');
+            if (document.getElementById('regionCA').checked) regions.push('CA');
+            if (document.getElementById('regionBR').checked) regions.push('BR');
+
+            const policyProfile = {
+                industry,
+                regions,
+                pci_scope: document.getElementById('compliancePCI').checked,
+                phi_scope: document.getElementById('compliancePHI').checked,
+                student_scope: document.getElementById('complianceStudent').checked,
+                child_data: document.getElementById('complianceChild').checked,
+                min_confidence: 0.4
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Analyzing Fields...';
+            content.innerHTML = '<div class="loading"><div class="spinner"></div><p>Analyzing fields for compliance risks using heuristics...</p></div>';
+
+            try {
+                const response = await fetch('/api/compliance/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify(policyProfile)
+                });
+
+                const result = await response.json();
+                if (!result.success) throw new Error(result.error || 'Compliance analysis failed');
+
+                const { summary, findings, profile, durationMs } = result.data;
+
+                // Display summary stats
+                let html = `
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px;">
+                        <div class="stat-card info">
+                            <h4>Fields Analyzed</h4>
+                            <div class="value">${summary.total_fields_analyzed || 0}</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <h4>High Confidence</h4>
+                            <div class="value">${summary.high_confidence_count || 0}</div>
+                        </div>
+                        <div class="stat-card critical">
+                            <h4>High Exposure</h4>
+                            <div class="value">${summary.high_exposure_count || 0}</div>
+                        </div>
+                        <div class="stat-card critical">
+                            <h4>Critical Findings</h4>
+                            <div class="value">${summary.critical_findings || 0}</div>
+                        </div>
+                    </div>
+
+                    <p style="color: #666; margin-bottom: 15px;">
+                        Analysis completed in ${durationMs}ms for <strong>${profile.industry}</strong> industry profile covering <strong>${profile.regions.join(', ')}</strong>
+                    </p>
+                `;
+
+                // Top 10 risks
+                if (summary.top_risks && summary.top_risks.length > 0) {
+                    html += `
+                        <h5 style="margin-top: 20px;">Top ${summary.top_risks.length} Compliance Risks</h5>
+                        ${summary.top_risks.map((risk, idx) => `
+                            <div class="profile-card" style="border-left: 4px solid ${risk.confidence >= 0.7 && risk.exposure_score >= 70 ? '#dc3545' : risk.confidence >= 0.6 ? '#fd7e14' : '#ffc107'};">
+                                <div>
+                                    <h6 style="margin: 0 0 8px 0;">${risk.object}.${risk.field}</h6>
+                                    <p style="margin: 5px 0; color: #666;">${risk.label}</p>
+                                    <div style="display: flex; gap: 15px; margin: 10px 0;">
+                                        <span style="font-size: 12px;"><strong>Confidence:</strong> ${(risk.confidence * 100).toFixed(0)}%</span>
+                                        <span style="font-size: 12px;"><strong>Exposure:</strong> ${risk.exposure_score}/100</span>
+                                        <span style="font-size: 12px;"><strong>Risk Score:</strong> ${risk.risk_score.toFixed(1)}</span>
+                                    </div>
+                                    <div style="margin-top: 8px;">
+                                        ${risk.classifications.map(c => `<span style="display: inline-block; background: #667eea; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px; margin-bottom: 5px;">${c}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    `;
+                }
+
+                // Classifications breakdown
+                if (summary.by_classification && Object.keys(summary.by_classification).length > 0) {
+                    html += `
+                        <h5 style="margin-top: 30px;">Classification Summary</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 15px;">
+                            ${Object.entries(summary.by_classification).map(([classification, count]) => `
+                                <div style="background: #f7fafc; padding: 12px; border-radius: 6px; border-left: 3px solid #667eea;">
+                                    <div style="font-size: 12px; color: #666;">${classification}</div>
+                                    <div style="font-size: 20px; font-weight: bold; color: #2d3748;">${count}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                // Objects breakdown
+                if (summary.by_object && Object.keys(summary.by_object).length > 0) {
+                    html += `
+                        <h5 style="margin-top: 30px;">Fields by Object</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 15px;">
+                            ${Object.entries(summary.by_object).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([object, count]) => `
+                                <div style="background: white; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                    <div style="font-size: 14px; font-weight: 600; color: #2d3748;">${object}</div>
+                                    <div style="font-size: 12px; color: #666;">${count} field${count !== 1 ? 's' : ''}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                content.innerHTML = html;
+                btn.innerHTML = '<i class="bi bi-shield-check"></i> Run Compliance Analysis';
+                btn.disabled = false;
+
+            } catch (error) {
+                console.error('Compliance analysis failed:', error);
+                content.innerHTML = `<div class="alert alert-danger">❌ ${error.message}</div>`;
+                btn.innerHTML = '<i class="bi bi-shield-check"></i> Run Compliance Analysis';
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('runAnalysis').addEventListener('click', runAnalysis);
+
+        // Auto-load cached comprehensive analysis on page load
+        window.addEventListener('load', async () => {
+            console.log('🔄 Auto-loading cached comprehensive analysis...');
+
+            try {
+                // Load org ID first
+                await getOrgId();
+
+                // Show loading state
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'none';
+                document.getElementById('stats').style.display = 'none';
+
+                // Load cached comprehensive analysis from server
+                const response = await fetch('/api/permission-analysis/comprehensive', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': ORG_ID
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const result = await response.json();
+                console.log('📊 Cached analysis loaded:', result);
+
+                if (result.success && result.data) {
+                    // Display cached analysis
+                    currentAnalysis = result.data;
+                    displayAnalysis(result.data);
+
+                    // Update button text to indicate refresh instead of initial analysis
+                    const analysisBtn = document.getElementById('runAnalysis');
+                    analysisBtn.textContent = 'Refresh Analysis';
+                    analysisBtn.title = 'Re-run comprehensive analysis (may take 2-3 minutes)';
+
+                    console.log('✅ Auto-load complete - displaying cached analysis');
+                } else {
+                    // No cached data - show message to run analysis
+                    document.getElementById('loading').innerHTML = `
+                        <div style="text-align: center; padding: 40px;">
+                            <p style="color: #718096; margin-bottom: 20px;">No cached analysis found. Click "Run Full Analysis" to generate.</p>
+                        </div>
+                    `;
+                    console.warn('⚠️ No cached analysis available');
+                }
+            } catch (error) {
+                console.error('❌ Auto-load failed:', error);
+                document.getElementById('loading').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <p style="color: #e53e3e; margin-bottom: 20px;">Failed to load cached analysis: ${error.message}</p>
+                        <p style="color: #718096;">Click "Run Full Analysis" to generate fresh analysis.</p>
+                    </div>
+                `;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

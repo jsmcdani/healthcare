@@ -1,0 +1,61 @@
+{
+  "id": "isv:generate-intents",
+  "name": "Generate Intents",
+  "description": "Generate intents.json from user questions with function chaining",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["userQuestions", "motif"],
+    "optional": ["dataMapping", "orgId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "generateIntents",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVIntentsSchema",
+        "data": {
+          "userQuestions": "$userQuestions",
+          "appId": "$motif.appId",
+          "appName": "$motif.name",
+          "capabilities": "$motif.capabilities",
+          "dataMapping": "$dataMapping"
+        },
+        "systemPrompt": "You are an expert at designing intent systems for enterprise applications. Given user questions and app context, generate an intents.json file. Each intent should have: (1) a unique ID in format appId:action, (2) tier-1 slash command triggers, (3) tier-2 regex patterns with weights, (4) the recipe ID to execute. Match patterns should cover variations of how users might phrase each question.",
+        "temperature": 0.3,
+        "maxTokens": 2500
+      }
+    },
+    {
+      "id": "generateIntentSuggestions",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVIntentSuggestionsSchema",
+        "data": {
+          "existingIntents": "$generateIntents.intents",
+          "appCapabilities": "$motif.capabilities",
+          "userQuestions": "$userQuestions"
+        },
+        "systemPrompt": "Suggest additional questions users might ask that are not covered by the existing intents. Focus on common business needs, edge cases, and questions that would enhance the app's usefulness.",
+        "temperature": 0.5,
+        "maxTokens": 500
+      },
+      "dependsOn": ["generateIntents"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "intents": "$generateIntents",
+      "suggestions": "$generateIntentSuggestions"
+    },
+    "uiConfig": {
+      "primaryView": "json-preview",
+      "title": "Generated Intents"
+    }
+  },
+
+  "cacheable": false
+}

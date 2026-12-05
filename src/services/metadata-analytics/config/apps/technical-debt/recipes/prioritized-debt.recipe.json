@@ -1,0 +1,118 @@
+{
+  "id": "prioritized-debt",
+  "name": "Prioritized Technical Debt",
+  "description": "Rank technical debt items by severity and business impact",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["category", "maxResults"],
+    "defaults": {
+      "category": "all",
+      "maxResults": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getCriticalDebt",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields LET refCount = LENGTH(FOR e IN org_@orgId_edges FILTER e._to == f._id RETURN e) LET complexity = f.formulaComplexity || 0 LET riskScore = (refCount * 2) + (complexity * 3) + (f.dependencyDepth || 0) FILTER riskScore >= 20 SORT riskScore DESC LIMIT @maxResults RETURN { component: CONCAT(f.objectName, '.', f.name), type: f.type, coupling: refCount, complexity: complexity, depth: f.dependencyDepth, riskScore: riskScore, category: 'field' }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:critical-debt:$orgId",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "getApexDebt",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR issue IN org_@orgId_code_quality_issues FILTER issue.severity IN ['critical', 'high'] SORT issue.severity == 'critical' ? 0 : (issue.severity == 'high' ? 1 : 2) LIMIT @maxResults RETURN { component: issue.component, type: issue.componentType, issueType: issue.issueType, severity: issue.severity, description: issue.description, category: 'code' }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:apex-debt:$orgId",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "prioritizeDebt",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "PrioritizedDebtSchema",
+        "data": {
+          "criticalDebt": "$getCriticalDebt",
+          "apexDebt": "$getApexDebt",
+          "category": "$category"
+        },
+        "systemPrompt": "You are a Salesforce technical debt prioritization expert. Rank debt items by: 1) Business impact if it fails, 2) Likelihood of causing issues, 3) Effort to fix. Create tiers: Critical (fix now), High (fix this sprint), Medium (backlog), Low (nice to have).",
+        "temperature": 0.1,
+        "maxTokens": 3000
+      },
+      "dependsOn": ["getCriticalDebt", "getApexDebt"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "criticalCount": "$prioritizeDebt.criticalCount",
+        "highCount": "$prioritizeDebt.highCount",
+        "mediumCount": "$prioritizeDebt.mediumCount",
+        "lowCount": "$prioritizeDebt.lowCount"
+      },
+      "critical": "$prioritizeDebt.critical",
+      "high": "$prioritizeDebt.high",
+      "medium": "$prioritizeDebt.medium",
+      "low": "$prioritizeDebt.low",
+      "rationale": "$prioritizeDebt.rationale"
+    },
+    "uiConfig": {
+      "primaryView": "prioritized-debt",
+      "title": "Prioritized Technical Debt",
+      "sections": [
+        {
+          "type": "priority-summary",
+          "title": "Debt by Priority",
+          "items": [
+            { "label": "Critical", "value": "$prioritizeDebt.criticalCount", "severity": "danger" },
+            { "label": "High", "value": "$prioritizeDebt.highCount", "severity": "warning" },
+            { "label": "Medium", "value": "$prioritizeDebt.mediumCount", "severity": "info" },
+            { "label": "Low", "value": "$prioritizeDebt.lowCount", "severity": "secondary" }
+          ]
+        },
+        {
+          "type": "priority-list",
+          "title": "Critical - Fix Now",
+          "data": "$prioritizeDebt.critical",
+          "severity": "danger"
+        },
+        {
+          "type": "priority-list",
+          "title": "High - This Sprint",
+          "data": "$prioritizeDebt.high",
+          "severity": "warning"
+        },
+        {
+          "type": "priority-list",
+          "title": "Medium - Backlog",
+          "data": "$prioritizeDebt.medium",
+          "severity": "info",
+          "collapsed": true
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:action-plan", "label": "Create action plan", "params": {} },
+      { "intent": "td:quick-wins", "label": "Show quick wins", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,71 @@
+{
+  "id": "care-gap-analysis",
+  "name": "Care Gap Analysis",
+  "description": "Identify care gaps and overdue screenings for a patient",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["patientId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "analyzeCareGaps",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "patientId": "$patientId",
+          "context": "care_gap_analysis"
+        },
+        "question": "Based on HEDIS quality measures, identify care gaps for this patient. Consider age, gender, and diagnoses to determine which screenings and preventive services are due. Include: diabetic eye exam, HbA1c, mammogram, colonoscopy, flu vaccine. Provide gap name, status, priority, due date, and HEDIS measure reference.",
+        "schema": "ClaudeInsightSchema",
+        "maxTokens": 4000
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "patientId": "$patientId",
+      "careGaps": "$analyzeCareGaps.insights",
+      "summary": "$analyzeCareGaps.summary",
+      "lastAssessed": "{{NOW}}",
+      "confidence": "$analyzeCareGaps.confidence"
+    },
+    "uiConfig": {
+      "primaryView": "care-gaps",
+      "title": "Care Gap Analysis",
+      "sections": [
+        {
+          "type": "score-gauge",
+          "title": "Compliance Score",
+          "value": "$analyzeCareGaps.complianceScore",
+          "max": 100
+        },
+        {
+          "type": "cards",
+          "data": "$analyzeCareGaps.careGaps",
+          "title": "Care Gaps"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "hc:patient-summary",
+        "label": "View patient summary"
+      }
+    ]
+  },
+
+  "correctness": {
+    "assertions": [
+      { "type": "output_has_field", "field": "patientId" },
+      { "type": "output_has_field", "field": "careGaps" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,82 @@
+{
+  "id": "dependency-map",
+  "name": "Flow Dependency Map",
+  "description": "Show what a flow affects - objects touched, fields updated, actions called",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "flowName"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "buildDependencyMap",
+      "step": "flowAnalyzer/dependencyMap",
+      "params": {
+        "orgId": "$orgId",
+        "flowName": "$flowName"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "flowName": "$buildDependencyMap.flowName",
+      "label": "$buildDependencyMap.label",
+      "triggerObject": "$buildDependencyMap.triggerObject",
+      "triggerType": "$buildDependencyMap.triggerType",
+      "dependencies": "$buildDependencyMap.dependencies",
+      "graph": "$buildDependencyMap.graph",
+      "impactSummary": "$buildDependencyMap.impactSummary"
+    },
+    "uiConfig": {
+      "primaryView": "dependency-map",
+      "title": "Flow Dependency Map",
+      "sections": [
+        {
+          "type": "header",
+          "data": "$buildDependencyMap.flowName",
+          "subtitle": "$buildDependencyMap.label"
+        },
+        {
+          "type": "stats-grid",
+          "data": "$buildDependencyMap.dependencies",
+          "title": "Dependency Counts",
+          "items": [
+            { "label": "Objects Read", "value": "$buildDependencyMap.dependencies.objectsRead.length" },
+            { "label": "Objects Written", "value": "$buildDependencyMap.dependencies.objectsWritten.length" },
+            { "label": "Fields Read", "value": "$buildDependencyMap.dependencies.fieldsRead.length" },
+            { "label": "Fields Written", "value": "$buildDependencyMap.dependencies.fieldsWritten.length" },
+            { "label": "Subflows", "value": "$buildDependencyMap.dependencies.subflows.length" },
+            { "label": "Apex Actions", "value": "$buildDependencyMap.dependencies.apexActions.length" }
+          ]
+        },
+        {
+          "type": "graph",
+          "data": "$buildDependencyMap.graph",
+          "title": "Dependency Visualization",
+          "description": "Center node is the flow. Connected nodes are dependencies."
+        },
+        {
+          "type": "summary",
+          "data": "$buildDependencyMap.dependencies",
+          "title": "Detailed Dependencies"
+        },
+        {
+          "type": "list",
+          "data": "$buildDependencyMap.impactSummary",
+          "title": "Impact Summary"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:paths", "label": "Analyze paths" },
+      { "intent": "flow:simulate", "label": "Simulate execution" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

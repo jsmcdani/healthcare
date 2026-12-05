@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Execution Explorer - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .stat-card { transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+
+        /* Accordion Timeline Styles */
+        .accordion-timeline { padding: 10px 0; }
+
+        .phase-accordion {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .phase-accordion:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+        .phase-accordion.empty { opacity: 0.6; }
+
+        .phase-accordion-header {
+            padding: 16px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid var(--phase-color, #667eea);
+            transition: background 0.2s;
+        }
+        .phase-accordion-header:hover { background: #f8f9fa; }
+
+        .phase-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .phase-info { flex: 1; }
+        .phase-name { font-weight: 600; font-size: 1.1rem; margin: 0; color: #333; }
+        .phase-desc { font-size: 0.85rem; color: #666; margin: 2px 0 0 0; }
+
+        .phase-count-badge {
+            background: #e9ecef;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #495057;
+        }
+        .phase-count-badge.has-items { background: var(--phase-color, #667eea); color: white; }
+
+        .phase-chevron {
+            font-size: 1.2rem;
+            color: #adb5bd;
+            transition: transform 0.3s ease;
+        }
+        .phase-accordion.expanded .phase-chevron { transform: rotate(180deg); }
+
+        .phase-accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: #fafbfc;
+            border-top: 1px solid #eee;
+        }
+        .phase-accordion.expanded .phase-accordion-body { max-height: 2000px; overflow-y: visible; }
+
+        .phase-body-content { padding: 16px 20px; }
+
+        .sf-steps-info {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: #e9ecef;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .sf-steps-info i { margin-right: 4px; }
+
+        .sub-step {
+            margin-bottom: 16px;
+            padding-left: 12px;
+            border-left: 2px solid #dee2e6;
+        }
+        .sub-step:last-child { margin-bottom: 0; }
+
+        .sub-step-header {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #495057;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sub-step-number {
+            background: #dee2e6;
+            color: #495057;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .sub-step-badges .badge { font-size: 0.65rem; font-weight: normal; }
+        .step-badge {
+            cursor: help;
+            transition: all 0.2s;
+        }
+        .step-badge:hover {
+            background: #495057 !important;
+            transform: scale(1.05);
+        }
+
+        .automation-item {
+            padding: 10px 14px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #eee;
+        }
+        .automation-item:last-child { margin-bottom: 0; }
+        .automation-item.inactive { opacity: 0.6; background: #f8f9fa; }
+
+        .automation-name { font-weight: 500; }
+        .item-type {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: #dee2e6;
+            font-weight: 500;
+        }
+        .item-type.ApexTrigger { background: #e3f2fd; color: #1565c0; }
+        .item-type.Flow { background: #f3e5f5; color: #7b1fa2; }
+        .item-type.ValidationRule { background: #fff3e0; color: #e65100; }
+        .item-type.ApexClass { background: #e8f5e9; color: #2e7d32; }
+
+        .complexity-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .complexity-Low { background: #d4edda; color: #155724; }
+        .complexity-Medium { background: #fff3cd; color: #856404; }
+        .complexity-High { background: #f8d7da; color: #721c24; }
+
+        .warning-item {
+            padding: 10px 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .warning-item.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        /* Field Conflict Styles */
+        .conflict-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .conflict-card.high-severity {
+            border-left: 4px solid #dc3545;
+        }
+        .conflict-card.medium-severity {
+            border-left: 4px solid #ffc107;
+        }
+        .conflict-field {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        .conflict-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+        .conflict-badge.high { background: #f8d7da; color: #721c24; }
+        .conflict-badge.medium { background: #fff3cd; color: #856404; }
+        .conflict-automation {
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+        .conflict-automation .type-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+        .conflict-automation .phase-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: auto;
+            background: #e9ecef;
+        }
+
+        /* Recursion Risk Styles */
+        .risk-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .risk-card.critical { border-left: 4px solid #dc3545; background: #fff5f5; }
+        .risk-card.high { border-left: 4px solid #fd7e14; }
+        .risk-card.medium { border-left: 4px solid #ffc107; }
+        .risk-card.warning { border-left: 4px solid #6c757d; }
+        .risk-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .risk-icon {
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+        .risk-icon.critical { color: #dc3545; }
+        .risk-icon.high { color: #fd7e14; }
+        .risk-icon.medium { color: #ffc107; }
+        .risk-icon.warning { color: #6c757d; }
+        .risk-title {
+            font-weight: 600;
+            flex-grow: 1;
+        }
+        .risk-severity {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+        }
+        .risk-severity.critical { background: #dc3545; color: white; }
+        .risk-severity.high { background: #fd7e14; color: white; }
+        .risk-severity.medium { background: #ffc107; color: #333; }
+        .risk-severity.warning { background: #6c757d; color: white; }
+        .risk-reason {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+        .risk-impact {
+            font-size: 0.85rem;
+            color: #856404;
+            background: #fff3cd;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        .risk-automation {
+            font-size: 0.85rem;
+            color: #0d6efd;
+            margin-top: 6px;
+        }
+
+        /* Recursion Category Styles */
+        .recursion-category {
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .recursion-category.self {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+        }
+        .recursion-category.mutual {
+            background: linear-gradient(135deg, #feca57, #ff9f43);
+            color: #333;
+        }
+        .recursion-category.cascade {
+            background: linear-gradient(135deg, #54a0ff, #2e86de);
+            color: white;
+        }
+        .cycle-chain {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        .cycle-node {
+            background: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            border: 1px solid #dee2e6;
+            font-weight: 500;
+        }
+        .cycle-arrow {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .mitigation-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-top: 10px;
+        }
+        .mitigation-box i { color: #28a745; }
+        .record-scope-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #e9ecef;
+            color: #495057;
+        }
+        .record-scope-badge.same_record { background: #f8d7da; color: #721c24; }
+        .record-scope-badge.same_object { background: #fff3cd; color: #856404; }
+        .record-scope-badge.cross_object { background: #cce5ff; color: #004085; }
+
+        /* Info bubble styles */
+        .info-bubble {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            font-size: 10px;
+            cursor: help;
+            margin-left: 4px;
+            transition: all 0.2s;
+        }
+        .info-bubble:hover {
+            background: #667eea;
+            color: white;
+        }
+        .info-bubble.light {
+            background: rgba(255,255,255,0.3);
+            color: rgba(255,255,255,0.9);
+        }
+        .info-bubble.light:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        /* Expandable Card Styles */
+        .expandable-card {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .expandable-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .expandable-card .expand-icon {
+            transition: transform 0.2s;
+        }
+        .expandable-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+        .card-details {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e9ecef;
+        }
+        .expandable-card.expanded .card-details {
+            display: block;
+        }
+        .detail-section {
+            margin-bottom: 10px;
+        }
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 0.9rem;
+        }
+        .detail-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .detail-list li {
+            padding: 6px 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+        }
+        .detail-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        #loading { display: none; }
+        #loading.show { display: block; }
+        #results { display: none; }
+        #results.show { display: block; }
+        #compareResults { display: none; }
+        #compareResults.show { display: block; }
+
+        /* Compare Operations Styles */
+        .compare-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .compare-column {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .compare-column.insert { border-top: 4px solid #28a745; }
+        .compare-column.update { border-top: 4px solid #007bff; }
+        .compare-column.delete { border-top: 4px solid #dc3545; }
+        .compare-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .compare-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .compare-title.insert { color: #28a745; }
+        .compare-title.update { color: #007bff; }
+        .compare-title.delete { color: #dc3545; }
+        .compare-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .compare-stat {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .compare-stat-value {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .compare-stat-label {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        .compare-phase {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .compare-phase-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        .compare-phase-count {
+            background: #667eea;
+            color: white;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+        .compare-phase-count.empty {
+            background: #6c757d;
+        }
+        .compare-diff {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 15px;
+        }
+        .compare-diff-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #856404;
+        }
+        .diff-item {
+            font-size: 0.85rem;
+            padding: 4px 0;
+        }
+        .diff-item .badge {
+            font-size: 0.7rem;
+        }
+
+        /* Cascade Styles */
+        .cascade-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 4px solid #17a2b8;
+        }
+        .cascade-card.high { border-left-color: #dc3545; }
+        .cascade-card.medium { border-left-color: #ffc107; }
+        .cascade-card.low { border-left-color: #28a745; }
+        .cascade-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .cascade-object {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-right: 10px;
+        }
+        .cascade-ops {
+            display: flex;
+            gap: 8px;
+        }
+        .cascade-op {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .cascade-op.create { background: #d4edda; color: #155724; }
+        .cascade-op.update { background: #cce5ff; color: #004085; }
+        .cascade-op.delete { background: #f8d7da; color: #721c24; }
+        .cascade-flows {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e9ecef;
+        }
+        .cascade-flow {
+            display: inline-block;
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 0.85rem;
+        }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-diagram-3"></i> Execution Explorer
+            </span>
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3" id="orgInfo"></span>
+                <button class="btn btn-outline-light btn-sm" onclick="window.location.href='/'">
+                    <i class="bi bi-house"></i> Home
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <!-- Object Selector -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-search"></i> Explore Execution Order</h5>
+                        <p class="text-muted mb-3">See what automations run when a record is saved</p>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Object</label>
+                                <select class="form-select" id="objectSelect">
+                                    <option value="">Select an object...</option>
+                                    <option value="Lead">Lead</option>
+                                    <option value="Account">Account</option>
+                                    <option value="Contact">Contact</option>
+                                    <option value="Opportunity">Opportunity</option>
+                                    <option value="Case">Case</option>
+                                    <option value="Task">Task</option>
+                                    <option value="Event">Event</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Operation</label>
+                                <select class="form-select" id="operationSelect">
+                                    <option value="UPDATE">Update</option>
+                                    <option value="INSERT">Insert</option>
+                                    <option value="DELETE">Delete</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end gap-1">
+                                <button class="btn btn-primary" onclick="loadExecutionModel()" title="Analyze single operation">
+                                    <i class="bi bi-play-fill"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="compareOperations()" title="Compare INSERT vs UPDATE vs DELETE">
+                                    <i class="bi bi-layout-three-columns"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        <h5 class="card-title"><i class="bi bi-info-circle"></i> Salesforce Order of Execution</h5>
+                        <div class="small">
+                            <div class="mb-2"><strong class="text-primary">Before Save (can modify record)</strong></div>
+                            <ol class="mb-2" style="padding-left: 1.5rem;">
+                                <li>Load original record or initialize new</li>
+                                <li>System validation (required fields, formats)</li>
+                                <li><span class="badge bg-primary">Before-Save Flows</span></li>
+                                <li><span class="badge bg-secondary">Before Triggers</span></li>
+                            </ol>
+                            <div class="mb-2"><strong class="text-warning">Validation (can block save)</strong></div>
+                            <ol class="mb-2" start="5" style="padding-left: 1.5rem;">
+                                <li><span class="badge bg-warning text-dark">Validation Rules</span></li>
+                                <li>Duplicate Rules</li>
+                                <li>Save to database (no commit)</li>
+                            </ol>
+                            <div class="mb-2"><strong class="text-success">After Save (record saved)</strong></div>
+                            <ol class="mb-2" start="8" style="padding-left: 1.5rem;">
+                                <li><span class="badge bg-secondary">After Triggers</span></li>
+                                <li>Assignment Rules</li>
+                                <li>Auto-Response Rules</li>
+                                <li><span class="badge bg-danger">Workflow Rules</span> (legacy)</li>
+                                <li>Escalation Rules</li>
+                                <li><span class="badge bg-danger">Process Builder</span> (legacy)</li>
+                                <li><span class="badge bg-primary">After-Save Flows</span></li>
+                            </ol>
+                            <div class="mb-2"><strong class="text-info">Async / Cascade</strong></div>
+                            <ol class="mb-0" start="15" style="padding-left: 1.5rem;">
+                                <li>Entitlement Rules</li>
+                                <li>Roll-up Summaries (parent)</li>
+                                <li>Roll-up Summaries (grandparent)</li>
+                                <li>Sharing Rules</li>
+                                <li>Database Commit</li>
+                                <li>Post-commit (async, emails, events)</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Analyzing execution order...</p>
+        </div>
+
+        <!-- Results -->
+        <div id="results">
+            <!-- Summary Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col">
+                    <div class="card stat-card h-100">
+                        <div class="card-body text-center py-3">
+                            <h3 class="mb-0" id="statTotal">--</h3>
+                            <small class="text-muted">Total<span class="info-bubble" data-bs-toggle="tooltip" title="Total automations that execute when this object is saved"><i class="bi bi-info"></i></span></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card h-100">
+                        <div class="card-body text-center py-3">
+                            <h3 class="mb-0 text-primary" id="statTriggers">--</h3>
+                            <small class="text-muted">Triggers<span class="info-bubble" data-bs-toggle="tooltip" title="Apex triggers - code that runs before or after DML operations"><i class="bi bi-info"></i></span></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card h-100">
+                        <div class="card-body text-center py-3">
+                            <h3 class="mb-0 text-secondary" id="statClasses">--</h3>
+                            <small class="text-muted">Classes<span class="info-bubble" data-bs-toggle="tooltip" title="Apex classes related to this object (handlers, services, utilities)"><i class="bi bi-info"></i></span></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card h-100">
+                        <div class="card-body text-center py-3">
+                            <h3 class="mb-0 text-warning" id="statValidations">--</h3>
+                            <small class="text-muted">Validations<span class="info-bubble" data-bs-toggle="tooltip" title="Validation rules that can block the save with an error message"><i class="bi bi-info"></i></span></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card h-100">
+                        <div class="card-body text-center py-3">
+                            <h3 class="mb-0 text-info" id="statFlows">--</h3>
+                            <small class="text-muted">Flows<span class="info-bubble" data-bs-toggle="tooltip" title="Record-triggered flows (before-save and after-save) that automate business logic"><i class="bi bi-info"></i></span></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card h-100">
+                        <div class="card-body text-center py-3">
+                            <h3 class="mb-0 text-danger" id="statConflicts">--</h3>
+                            <small class="text-muted">Conflicts<span class="info-bubble" data-bs-toggle="tooltip" title="Fields modified by multiple automations - 'last write wins' causes unpredictable results"><i class="bi bi-info"></i></span></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card h-100">
+                        <div class="card-body text-center py-3">
+                            <span class="complexity-badge" id="statComplexity">--</span>
+                            <br><small class="text-muted">Complexity<span class="info-bubble" data-bs-toggle="tooltip" title="Low: <5 automations, Medium: 5-10, High: 10-20, Critical: >20 automations"><i class="bi bi-info"></i></span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <ul class="nav nav-tabs mb-3" id="resultTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="timeline-tab" data-bs-toggle="tab" data-bs-target="#timelinePane" type="button" role="tab">
+                        <i class="bi bi-clock-history"></i> Timeline
+                        <span class="info-bubble" data-bs-toggle="tooltip" title="Salesforce 20-step execution order - shows what runs and when during a save operation"><i class="bi bi-info"></i></span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="conflicts-tab" data-bs-toggle="tab" data-bs-target="#conflictsPane" type="button" role="tab">
+                        <i class="bi bi-exclamation-octagon"></i> Conflicts <span class="badge bg-danger ms-1" id="conflictsBadge" style="display:none;">0</span>
+                        <span class="info-bubble" data-bs-toggle="tooltip" title="Fields modified by multiple automations - the last one to write wins, causing unpredictable results"><i class="bi bi-info"></i></span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="recursion-tab" data-bs-toggle="tab" data-bs-target="#recursionPane" type="button" role="tab">
+                        <i class="bi bi-arrow-repeat"></i> Recursion <span class="badge bg-warning text-dark ms-1" id="recursionBadge" style="display:none;">0</span>
+                        <span class="info-bubble" data-bs-toggle="tooltip" title="Automations that can trigger themselves or each other, potentially causing infinite loops"><i class="bi bi-info"></i></span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="warningsTabItem" style="display:none;">
+                    <button class="nav-link" id="warnings-tab" data-bs-toggle="tab" data-bs-target="#warningsPane" type="button" role="tab">
+                        <i class="bi bi-exclamation-triangle"></i> Warnings <span class="badge bg-warning text-dark ms-1" id="warningsBadge">0</span>
+                        <span class="info-bubble" data-bs-toggle="tooltip" title="General issues like performance concerns or deprecated automation patterns"><i class="bi bi-info"></i></span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="cascadeTabItem" style="display:none;">
+                    <button class="nav-link" id="cascade-tab" data-bs-toggle="tab" data-bs-target="#cascadePane" type="button" role="tab">
+                        <i class="bi bi-diagram-2"></i> Cascade <span class="badge bg-info ms-1" id="cascadeBadge">0</span>
+                        <span class="info-bubble" data-bs-toggle="tooltip" title="Cross-object updates - when saving this object triggers automations on other objects"><i class="bi bi-info"></i></span>
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="resultTabContent">
+                <!-- Timeline Tab -->
+                <div class="tab-pane fade show active" id="timelinePane" role="tabpanel">
+                    <div class="timeline" id="timeline"></div>
+                </div>
+
+                <!-- Conflicts Tab -->
+                <div class="tab-pane fade" id="conflictsPane" role="tabpanel">
+                    <p class="text-muted small mb-3">Fields modified by multiple automations - "last write wins" risk</p>
+                    <div id="conflictsList"></div>
+                    <div id="noConflicts" class="text-center py-4 text-muted">
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                        <p class="mt-2">No field conflicts detected</p>
+                    </div>
+                </div>
+
+                <!-- Recursion Tab -->
+                <div class="tab-pane fade" id="recursionPane" role="tabpanel">
+                    <p class="text-muted small mb-3">Patterns that could cause infinite loops or repeated execution</p>
+                    <div id="recursionList"></div>
+                    <div id="noRecursion" class="text-center py-4 text-muted">
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                        <p class="mt-2">No recursion risks detected</p>
+                    </div>
+                </div>
+
+                <!-- Warnings Tab -->
+                <div class="tab-pane fade" id="warningsPane" role="tabpanel">
+                    <div id="warningsList"></div>
+                </div>
+
+                <!-- Cascade Tab -->
+                <div class="tab-pane fade" id="cascadePane" role="tabpanel">
+                    <p class="text-muted small mb-3">Automations on this object that create/update/delete other objects will trigger automations on those objects</p>
+                    <div id="cascadeList"></div>
+                    <div id="noCascade" class="text-center py-4 text-muted">
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                        <p class="mt-2">No cross-object operations detected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compare Operations Results -->
+        <div id="compareResults">
+            <h5 class="mb-3"><i class="bi bi-layout-three-columns"></i> Operation Comparison: <span id="compareObjectName"></span></h5>
+            <div class="compare-container" id="compareContainer"></div>
+            <div id="compareDifferences" class="mt-4"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ============================================
+        // DATA TRANSFORM LAYER
+        // Converts LLM structured output to UI format
+        // ============================================
+
+        const DataTransform = {
+            // 4 phases for accordion UI (rollup merged into async)
+            PHASES: {
+                before_save: { order: 1, name: 'Before Save', description: 'Mutate record before commit', icon: 'bi-pencil-square', color: '#667eea', tooltip: 'Before-save automations can modify field values without needing DML. Changes are made in-memory before validation.' },
+                validation: { order: 2, name: 'Validation', description: 'Decide whether commit survives', icon: 'bi-shield-check', color: '#ffc107', tooltip: 'Validation rules check business logic and can block the entire transaction with an error message.' },
+                after_save: { order: 3, name: 'After Save', description: 'React to committed changes', icon: 'bi-check2-circle', color: '#28a745', tooltip: 'After-save automations run after the record is saved but before commit. Updates here trigger re-evaluation from Step 3!' },
+                async: { order: 4, name: 'Async / Cascade', description: 'Everything after the save', icon: 'bi-lightning', color: '#17a2b8', tooltip: 'Async operations (Batch, Queueable, @future) and roll-up calculations run after commit in separate transactions.' }
+            },
+
+            // Map SF steps to phases, names, and descriptions
+            STEP_MAP: {
+                1: { phase: 'before_save', localOrder: 0, name: 'Load Record', desc: 'Original record loaded from database (or initialized for new records)' },
+                2: { phase: 'before_save', localOrder: 0, name: 'System Validation', desc: 'Required fields, field formats, max length checks' },
+                3: { phase: 'before_save', localOrder: 1, name: 'Before-Save Flows', desc: 'Record-triggered flows (Before Save) - can modify the record without DML' },
+                4: { phase: 'before_save', localOrder: 2, name: 'Before Triggers', desc: 'Apex before insert/update/delete triggers - can modify the record' },
+                5: { phase: 'validation', localOrder: 1, name: 'Validation Rules', desc: 'Custom validation rules - can block the transaction with an error' },
+                6: { phase: 'validation', localOrder: 2, name: 'Duplicate Rules', desc: 'Duplicate detection rules - can block or alert on duplicates' },
+                7: { phase: 'validation', localOrder: 3, name: 'Save (No Commit)', desc: 'Record saved to database but not yet committed' },
+                8: { phase: 'after_save', localOrder: 1, name: 'After Triggers', desc: 'Apex after insert/update/delete triggers - cannot modify triggering record directly' },
+                9: { phase: 'after_save', localOrder: 2, name: 'Assignment Rules', desc: 'Lead/Case assignment rules - assigns owner based on criteria' },
+                10: { phase: 'after_save', localOrder: 3, name: 'Auto-Response Rules', desc: 'Email auto-responses for leads and cases' },
+                11: { phase: 'after_save', localOrder: 4, name: 'Workflow Rules', desc: 'Legacy workflow rules (deprecated) - field updates, tasks, emails' },
+                12: { phase: 'after_save', localOrder: 5, name: 'Escalation Rules', desc: 'Case escalation rules based on time criteria' },
+                13: { phase: 'after_save', localOrder: 6, name: 'Process Builder', desc: 'Legacy Process Builder (deprecated) - use Flows instead' },
+                14: { phase: 'after_save', localOrder: 7, name: 'After-Save Flows', desc: 'Record-triggered flows (After Save) - updating same record causes re-evaluation!' },
+                15: { phase: 'async', localOrder: 1, name: 'Entitlement Rules', desc: 'Entitlement milestone calculations' },
+                16: { phase: 'async', localOrder: 2, name: 'Roll-up (Parent)', desc: 'Roll-up summary fields on parent object' },
+                17: { phase: 'async', localOrder: 3, name: 'Roll-up (Grandparent)', desc: 'Roll-up summary fields on grandparent object' },
+                18: { phase: 'async', localOrder: 4, name: 'Sharing Rules', desc: 'Criteria-based sharing rules evaluated' },
+                19: { phase: 'async', localOrder: 5, name: 'Database Commit', desc: 'Transaction committed - changes are now permanent' },
+                20: { phase: 'async', localOrder: 6, name: 'Post-Commit', desc: 'Async Apex (@future, Queueable, Batch), emails sent, platform events' }
+            },
+
+            /**
+             * Transform LLM response to UI-friendly format
+             * Handles both old format (phases with items) and new format (steps)
+             */
+            transformResponse(data) {
+                if (!data) return null;
+
+                // Handle both formats: LLM returns phases[], we need to convert to accordion format
+                let phases;
+                if (data.steps && Array.isArray(data.steps)) {
+                    // New format: steps array - group into phases
+                    phases = this.groupStepsByPhase(data.steps);
+                } else if (data.phases && Array.isArray(data.phases)) {
+                    // Old format: phases with items - convert to accordion format
+                    phases = this.convertPhasesToAccordion(data.phases);
+                } else {
+                    phases = this.getEmptyPhases();
+                }
+
+                return {
+                    summary: this.transformSummary(data.summary, data.inputCounts),
+                    phases: phases,
+                    warnings: this.transformWarnings(data.warnings),
+                    fieldConflicts: this.transformFieldConflicts(data.fieldConflicts),
+                    recursionRisks: this.transformRecursionRisks(data.recursionRisks),
+                    crossObjectCascade: []
+                };
+            },
+
+            /**
+             * Convert old phases format to accordion format with subSteps
+             */
+            convertPhasesToAccordion(phases) {
+                const result = [];
+
+                phases.forEach(phase => {
+                    // Map old phase IDs to new IDs (merge rollup into async)
+                    let phaseId = phase.id || phase.name?.toLowerCase().replace(/\s+/g, '_');
+                    if (phaseId === 'rollup') phaseId = 'async';
+
+                    const phaseConfig = this.PHASES[phaseId];
+                    if (!phaseConfig) return; // Skip unknown phases
+
+                    // Group items by sfStep to create subSteps
+                    const stepGroups = {};
+                    (phase.items || []).forEach(item => {
+                        const sfStep = item.sfStep || this.inferSfStep(item, phaseId);
+                        if (!stepGroups[sfStep]) {
+                            const stepInfo = this.STEP_MAP[sfStep] || { localOrder: 99, name: `Step ${sfStep}`, desc: '' };
+                            stepGroups[sfStep] = {
+                                sfStep: sfStep,
+                                localOrder: stepInfo.localOrder,
+                                name: stepInfo.name,
+                                desc: stepInfo.desc,
+                                canModify: phase.canModify,
+                                canBlock: phase.canBlock,
+                                items: []
+                            };
+                        }
+                        stepGroups[sfStep].items.push({
+                            type: this.normalizeType(item.type),
+                            name: item.name || item.apiName,
+                            apiName: item.apiName,
+                            isActive: item.isActive !== false
+                        });
+                    });
+
+                    // Sort subSteps by localOrder
+                    const subSteps = Object.values(stepGroups).sort((a, b) => a.localOrder - b.localOrder);
+
+                    result.push({
+                        id: phaseId,
+                        name: phaseConfig.name,
+                        order: phaseConfig.order,
+                        description: phaseConfig.description,
+                        icon: phaseConfig.icon,
+                        color: phaseConfig.color,
+                        tooltip: phaseConfig.tooltip,
+                        subSteps: subSteps,
+                        totalItems: (phase.items || []).length,
+                        sfSteps: phase.sfSteps || [...new Set(Object.keys(stepGroups).map(Number))].sort((a,b) => a-b)
+                    });
+                });
+
+                // Ensure all 4 phases exist (even if empty)
+                Object.keys(this.PHASES).forEach(phaseId => {
+                    if (!result.find(p => p.id === phaseId)) {
+                        const cfg = this.PHASES[phaseId];
+                        result.push({
+                            id: phaseId,
+                            name: cfg.name,
+                            order: cfg.order,
+                            description: cfg.description,
+                            icon: cfg.icon,
+                            color: cfg.color,
+                            tooltip: cfg.tooltip,
+                            subSteps: [],
+                            totalItems: 0,
+                            sfSteps: []
+                        });
+                    }
+                });
+
+                return result.sort((a, b) => a.order - b.order);
+            },
+
+            /**
+             * Infer SF step number from item type and phase
+             */
+            inferSfStep(item, phaseId) {
+                const type = (item.type || '').toLowerCase();
+                if (phaseId === 'before_save') {
+                    return type.includes('trigger') ? 4 : 3;
+                } else if (phaseId === 'validation') {
+                    return type.includes('duplicate') ? 6 : 5;
+                } else if (phaseId === 'after_save') {
+                    if (type.includes('trigger')) return 8;
+                    if (type.includes('workflow')) return 11;
+                    return 14; // flows
+                } else if (phaseId === 'async' || phaseId === 'rollup') {
+                    return type.includes('rollup') ? 16 : 20;
+                }
+                return 99;
+            },
+
+            /**
+             * Get empty phases structure
+             */
+            getEmptyPhases() {
+                return Object.keys(this.PHASES).map(phaseId => {
+                    const cfg = this.PHASES[phaseId];
+                    return {
+                        id: phaseId,
+                        name: cfg.name,
+                        order: cfg.order,
+                        description: cfg.description,
+                        icon: cfg.icon,
+                        color: cfg.color,
+                        tooltip: cfg.tooltip,
+                        subSteps: [],
+                        totalItems: 0,
+                        sfSteps: []
+                    };
+                }).sort((a, b) => a.order - b.order);
+            },
+
+            /**
+             * Transform summary - handles both old and new formats
+             */
+            transformSummary(summary, inputCounts) {
+                if (!summary) return { total: 0, triggers: 0, classes: 0, validations: 0, flows: 0, complexity: 'Low' };
+
+                // Handle both old format (beforeSave, validations, afterSave) and new format (totalAutomations, activeCount)
+                const total = summary.totalAutomations || summary.total ||
+                    ((summary.beforeSave || 0) + (summary.validations || 0) + (summary.afterSave || 0));
+
+                return {
+                    total: total,
+                    triggers: inputCounts?.triggers || summary.triggers || 0,
+                    classes: inputCounts?.apexClasses || summary.classes || 0,
+                    validations: inputCounts?.validationRules || summary.validations || 0,
+                    flows: inputCounts?.flows || summary.flows || 0,
+                    activeCount: summary.activeCount || 0,
+                    inactiveCount: summary.inactiveCount || 0,
+                    stepsWithAutomations: summary.stepsWithAutomations || 0,
+                    complexity: this.capitalizeFirst(summary.complexity || 'low')
+                };
+            },
+
+            /**
+             * Transform steps - normalize type names
+             */
+            transformSteps(steps) {
+                if (!steps) return [];
+
+                const typeMap = {
+                    'trigger': 'ApexTrigger',
+                    'flow': 'Flow',
+                    'validationRule': 'ValidationRule',
+                    'apexClass': 'ApexClass',
+                    'ApexTrigger': 'ApexTrigger',
+                    'Flow': 'Flow',
+                    'ValidationRule': 'ValidationRule'
+                };
+
+                return steps.map(step => ({
+                    ...step,
+                    items: (step.items || []).map(item => ({
+                        ...item,
+                        type: typeMap[item.type] || item.type,
+                        name: item.name || item.apiName
+                    }))
+                }));
+            },
+
+            /**
+             * Group steps by phase for the 4-phase accordion UI
+             * Merges rollup into async phase
+             */
+            groupStepsByPhase(steps) {
+                if (!steps) return [];
+
+                const phaseGroups = {};
+
+                // Initialize 4 phases with metadata
+                Object.keys(this.PHASES).forEach(phaseId => {
+                    phaseGroups[phaseId] = {
+                        id: phaseId,
+                        name: this.PHASES[phaseId].name,
+                        order: this.PHASES[phaseId].order,
+                        description: this.PHASES[phaseId].description,
+                        icon: this.PHASES[phaseId].icon,
+                        color: this.PHASES[phaseId].color,
+                        tooltip: this.PHASES[phaseId].tooltip,
+                        subSteps: [],
+                        totalItems: 0,
+                        sfSteps: [] // Track which SF steps are in this phase
+                    };
+                });
+
+                // Group steps into their phases (merge rollup into async)
+                (steps || []).forEach(step => {
+                    let phaseId = step.phase || 'after_save';
+                    // Merge rollup into async
+                    if (phaseId === 'rollup') phaseId = 'async';
+
+                    if (phaseGroups[phaseId]) {
+                        const stepInfo = this.STEP_MAP[step.stepNumber] || { localOrder: 99, name: step.name, desc: '' };
+
+                        phaseGroups[phaseId].subSteps.push({
+                            sfStep: step.stepNumber,
+                            localOrder: stepInfo.localOrder,
+                            name: stepInfo.name || step.name,
+                            desc: stepInfo.desc || '',
+                            canModify: step.canModify,
+                            canBlock: step.canBlock,
+                            items: (step.items || []).map(item => ({
+                                ...item,
+                                type: this.normalizeType(item.type),
+                                name: item.name || item.apiName
+                            }))
+                        });
+                        phaseGroups[phaseId].totalItems += (step.items || []).length;
+                        if (step.stepNumber) {
+                            phaseGroups[phaseId].sfSteps.push(step.stepNumber);
+                        }
+                    }
+                });
+
+                // Sort subSteps by localOrder within each phase
+                Object.values(phaseGroups).forEach(phase => {
+                    phase.subSteps.sort((a, b) => a.localOrder - b.localOrder);
+                    phase.sfSteps.sort((a, b) => a - b);
+                });
+
+                return Object.values(phaseGroups).sort((a, b) => a.order - b.order);
+            },
+
+            normalizeType(type) {
+                const typeMap = { 'trigger': 'ApexTrigger', 'flow': 'Flow', 'validationRule': 'ValidationRule', 'apexClass': 'ApexClass' };
+                return typeMap[type] || type;
+            },
+
+            /**
+             * Transform warnings from strings to objects
+             */
+            transformWarnings(warnings) {
+                if (!warnings || !Array.isArray(warnings)) return [];
+
+                return warnings.map(w => {
+                    // If already an object, return as-is
+                    if (typeof w === 'object') return w;
+
+                    // Parse string warning into object
+                    const isError = w.includes('CRITICAL') || w.includes('ERROR');
+                    const type = w.includes('recursion') ? 'recursion' :
+                                 w.includes('performance') ? 'performance' :
+                                 w.includes('conflict') ? 'field-conflict' : 'general';
+
+                    return {
+                        type,
+                        severity: isError ? 'error' : 'warning',
+                        message: w
+                    };
+                });
+            },
+
+            /**
+             * Transform field conflicts - pass through LLM analysis
+             */
+            transformFieldConflicts(conflicts) {
+                if (!conflicts) return [];
+
+                // Pass through LLM data as-is
+                return conflicts.map(c => ({
+                    field: c.field,
+                    modifiedBy: c.modifiedBy || [],
+                    risk: c.risk || 'Multiple automations modify this field',
+                    count: (c.modifiedBy || []).length
+                }));
+            },
+
+            /**
+             * Transform recursion risks - pass through categorized LLM analysis
+             */
+            transformRecursionRisks(risks) {
+                if (!risks) return [];
+
+                // Pass through all fields from LLM, with defaults
+                return risks.map(r => ({
+                    category: r.category || 'self',
+                    automation: r.automation || r.type || 'Unknown',
+                    cycle: r.cycle || [],
+                    step: r.step || 0,
+                    description: r.description || '',
+                    severity: (r.severity || 'medium').toLowerCase(),
+                    recordScope: r.recordScope || 'unknown',
+                    mitigation: r.mitigation || ''
+                }));
+            },
+
+            /**
+             * Transform cross-object cascade
+             */
+            transformCascade(cascades) {
+                if (!cascades) return [];
+
+                // Group by target object
+                const grouped = {};
+                cascades.forEach(c => {
+                    const obj = c.targetObject;
+                    if (!grouped[obj]) {
+                        grouped[obj] = {
+                            object: obj,
+                            operations: { creates: 0, updates: 0, deletes: 0 },
+                            triggeredBy: [],
+                            severity: 'low'
+                        };
+                    }
+
+                    const op = (c.operation || '').toLowerCase();
+                    if (op.includes('create')) grouped[obj].operations.creates++;
+                    else if (op.includes('update')) grouped[obj].operations.updates++;
+                    else if (op.includes('delete')) grouped[obj].operations.deletes++;
+
+                    if (c.sourceAutomation && !grouped[obj].triggeredBy.includes(c.sourceAutomation)) {
+                        grouped[obj].triggeredBy.push(c.sourceAutomation);
+                    }
+                });
+
+                // Calculate severity
+                return Object.values(grouped).map(g => {
+                    const total = g.operations.creates + g.operations.updates + g.operations.deletes;
+                    g.severity = total >= 5 ? 'high' : total >= 2 ? 'medium' : 'low';
+                    return g;
+                });
+            },
+
+            capitalizeFirst(str) {
+                if (!str) return '';
+                return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+            }
+        };
+
+        // ============================================
+        // MAIN APPLICATION CODE
+        // ============================================
+
+        let orgId = null;
+        let orgName = null;
+
+        // Load org from registry - respects URL params and sessionStorage
+        async function loadOrgFromRegistry() {
+            const response = await fetch('/api/org/context');
+            const data = await response.json();
+            if (data.success && data.data?.orgId) {
+                const allOrgs = (data.data.allOrgs || []).filter(o =>
+                    typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                );
+
+                // PRIORITY: URL param > sessionStorage > API default
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlOrgId = urlParams.get('orgId');
+                const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                orgId = data.data.orgId;
+                const details = data.data.orgDetails || {};
+                orgName = details.name || details.customerName || orgId;
+
+                if (urlOrgId) {
+                    const urlOrg = allOrgs.find(o => o.orgId === urlOrgId);
+                    if (urlOrg) {
+                        orgId = urlOrgId;
+                        orgName = urlOrg.name || urlOrgId;
+                        sessionStorage.setItem('selectedOrgId', urlOrgId);
+                    }
+                } else if (savedOrgId) {
+                    const savedOrg = allOrgs.find(o => o.orgId === savedOrgId);
+                    if (savedOrg) {
+                        orgId = savedOrgId;
+                        orgName = savedOrg.name || savedOrgId;
+                    }
+                }
+
+                return { orgId, orgName };
+            }
+            throw new Error('No org found in registry');
+        }
+
+        // Initialize org
+        (async () => {
+            try {
+                await loadOrgFromRegistry();
+                document.getElementById('orgInfo').textContent = `Org: ${orgName || orgId}`;
+            } catch (error) {
+                console.error('Failed to load org:', error);
+                document.getElementById('orgInfo').textContent = 'No org configured';
+            }
+        })();
+
+        async function loadExecutionModel() {
+            const objectName = document.getElementById('objectSelect').value;
+            const operation = document.getElementById('operationSelect').value;
+
+            if (!objectName) {
+                alert('Please select an object');
+                return;
+            }
+
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('compareResults').classList.remove('show');
+
+            try {
+                const response = await fetch('/api/analytics/recipe/execution-model', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orgId, objectName, operation })
+                });
+
+                const result = await response.json();
+                console.log('Raw API response:', result);
+
+                if (result.success && result.result?.data) {
+                    // Apply data transform layer
+                    const transformedData = DataTransform.transformResponse(result.result.data);
+                    console.log('Transformed data:', transformedData);
+                    renderResults(transformedData);
+                } else {
+                    alert('Error loading execution model: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+            }
+        }
+
+        async function compareOperations() {
+            const objectName = document.getElementById('objectSelect').value;
+
+            if (!objectName) {
+                alert('Please select an object');
+                return;
+            }
+
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('compareResults').classList.remove('show');
+
+            try {
+                // Fetch all three operations in parallel
+                const [insertResult, updateResult, deleteResult] = await Promise.all([
+                    fetch('/api/analytics/recipe/execution-model', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ orgId, objectName, operation: 'INSERT' })
+                    }).then(r => r.json()),
+                    fetch('/api/analytics/recipe/execution-model', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ orgId, objectName, operation: 'UPDATE' })
+                    }).then(r => r.json()),
+                    fetch('/api/analytics/recipe/execution-model', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ orgId, objectName, operation: 'DELETE' })
+                    }).then(r => r.json())
+                ]);
+
+                // Apply data transform layer to each result
+                renderCompareResults(objectName, {
+                    INSERT: DataTransform.transformResponse(insertResult.result?.data),
+                    UPDATE: DataTransform.transformResponse(updateResult.result?.data),
+                    DELETE: DataTransform.transformResponse(deleteResult.result?.data)
+                });
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+            }
+        }
+
+        function renderCompareResults(objectName, results) {
+            document.getElementById('compareObjectName').textContent = objectName;
+
+            const container = document.getElementById('compareContainer');
+            const operations = ['INSERT', 'UPDATE', 'DELETE'];
+            const opColors = { INSERT: 'insert', UPDATE: 'update', DELETE: 'delete' };
+            const opIcons = { INSERT: 'bi-plus-circle', UPDATE: 'bi-pencil', DELETE: 'bi-trash' };
+
+            // Filter out WorkflowRule from all results
+            const filterWR = (data) => {
+                if (!data) return null;
+                return {
+                    ...data,
+                    summary: {
+                        ...data.summary,
+                        total: data.summary.total - (data.summary.workflows || 0)
+                    },
+                    phases: data.phases.map(p => ({
+                        ...p,
+                        items: p.items.filter(i => i.type !== 'WorkflowRule')
+                    })).filter(p => p.id !== 'workflow-rules')
+                };
+            };
+
+            const filteredResults = {
+                INSERT: filterWR(results.INSERT),
+                UPDATE: filterWR(results.UPDATE),
+                DELETE: filterWR(results.DELETE)
+            };
+
+            container.innerHTML = operations.map(op => {
+                const data = filteredResults[op];
+                if (!data) {
+                    return `<div class="compare-column ${opColors[op]}">
+                        <div class="compare-header">
+                            <span class="compare-title ${opColors[op]}"><i class="bi ${opIcons[op]}"></i> ${op}</span>
+                        </div>
+                        <p class="text-muted">No data available</p>
+                    </div>`;
+                }
+
+                const s = data.summary;
+                return `
+                    <div class="compare-column ${opColors[op]}">
+                        <div class="compare-header">
+                            <span class="compare-title ${opColors[op]}"><i class="bi ${opIcons[op]}"></i> ${op}</span>
+                            <span class="complexity-badge complexity-${s.complexity}">${s.complexity}</span>
+                        </div>
+                        <div class="compare-stats">
+                            <div class="compare-stat">
+                                <div class="compare-stat-value">${s.total - (s.workflows || 0)}</div>
+                                <div class="compare-stat-label">Total</div>
+                            </div>
+                            <div class="compare-stat">
+                                <div class="compare-stat-value">${s.flows || 0}</div>
+                                <div class="compare-stat-label">Flows</div>
+                            </div>
+                            <div class="compare-stat">
+                                <div class="compare-stat-value">${s.triggers || 0}</div>
+                                <div class="compare-stat-label">Triggers</div>
+                            </div>
+                            <div class="compare-stat">
+                                <div class="compare-stat-value">${s.validations || 0}</div>
+                                <div class="compare-stat-label">Validations</div>
+                            </div>
+                        </div>
+                        <div class="compare-phases">
+                            ${data.phases.map(phase => `
+                                <div class="compare-phase">
+                                    <div class="compare-phase-header">
+                                        <span>${phase.name}</span>
+                                        <span class="compare-phase-count ${phase.items.length === 0 ? 'empty' : ''}">${phase.items.length}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Find and display differences
+            renderDifferences(objectName, filteredResults);
+
+            document.getElementById('compareResults').classList.add('show');
+        }
+
+        function renderDifferences(objectName, results) {
+            const diffContainer = document.getElementById('compareDifferences');
+            const differences = [];
+
+            // Compare flows across operations
+            const insertFlows = new Set((results.INSERT?.phases || []).flatMap(p => p.items.filter(i => i.type === 'Flow').map(i => i.name)));
+            const updateFlows = new Set((results.UPDATE?.phases || []).flatMap(p => p.items.filter(i => i.type === 'Flow').map(i => i.name)));
+            const deleteFlows = new Set((results.DELETE?.phases || []).flatMap(p => p.items.filter(i => i.type === 'Flow').map(i => i.name)));
+
+            // Flows only on INSERT
+            const insertOnly = [...insertFlows].filter(f => !updateFlows.has(f) && !deleteFlows.has(f));
+            if (insertOnly.length > 0) {
+                differences.push({
+                    type: 'insert-only',
+                    title: 'Flows that run ONLY on INSERT',
+                    items: insertOnly,
+                    badge: 'bg-success'
+                });
+            }
+
+            // Flows only on UPDATE
+            const updateOnly = [...updateFlows].filter(f => !insertFlows.has(f) && !deleteFlows.has(f));
+            if (updateOnly.length > 0) {
+                differences.push({
+                    type: 'update-only',
+                    title: 'Flows that run ONLY on UPDATE',
+                    items: updateOnly,
+                    badge: 'bg-primary'
+                });
+            }
+
+            // Flows only on DELETE
+            const deleteOnly = [...deleteFlows].filter(f => !insertFlows.has(f) && !updateFlows.has(f));
+            if (deleteOnly.length > 0) {
+                differences.push({
+                    type: 'delete-only',
+                    title: 'Flows that run ONLY on DELETE',
+                    items: deleteOnly,
+                    badge: 'bg-danger'
+                });
+            }
+
+            // Flows on all operations
+            const allOps = [...insertFlows].filter(f => updateFlows.has(f) && deleteFlows.has(f));
+            if (allOps.length > 0) {
+                differences.push({
+                    type: 'all-ops',
+                    title: 'Flows that run on ALL operations',
+                    items: allOps,
+                    badge: 'bg-secondary'
+                });
+            }
+
+            if (differences.length === 0) {
+                diffContainer.innerHTML = '';
+                return;
+            }
+
+            diffContainer.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-arrow-left-right"></i> Key Differences
+                    </div>
+                    <div class="card-body">
+                        ${differences.map(diff => `
+                            <div class="mb-3">
+                                <h6><span class="badge ${diff.badge} me-2">${diff.items.length}</span>${diff.title}</h6>
+                                <div class="d-flex flex-wrap gap-1">
+                                    ${diff.items.map(item => `<span class="badge bg-light text-dark">${item}</span>`).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResults(data) {
+            const { summary, phases, warnings, fieldConflicts, recursionRisks, crossObjectCascade } = data;
+
+            // Use field conflicts directly from LLM
+            const filteredConflictsForStats = (fieldConflicts || []).filter(c => (c.modifiedBy?.length || c.count || 0) >= 2);
+
+            // Update stats with new format
+            document.getElementById('statTotal').textContent = summary.total || 0;
+            document.getElementById('statTriggers').textContent = summary.triggers || 0;
+            document.getElementById('statClasses').textContent = summary.classes || 0;
+            document.getElementById('statValidations').textContent = summary.validations || 0;
+            document.getElementById('statFlows').textContent = summary.flows || 0;
+            document.getElementById('statConflicts').textContent = filteredConflictsForStats.length;
+
+            const complexityEl = document.getElementById('statComplexity');
+            complexityEl.textContent = summary.complexity;
+            complexityEl.className = 'complexity-badge complexity-' + summary.complexity;
+
+            // Render field conflicts in tab - use LLM data directly
+            const conflictsList = document.getElementById('conflictsList');
+            const conflictsBadge = document.getElementById('conflictsBadge');
+            const noConflicts = document.getElementById('noConflicts');
+            // Use conflicts directly - workflow rules not in new architecture
+            const filteredConflicts = (fieldConflicts || []).filter(c => (c.modifiedBy?.length || c.count || 0) >= 1);
+            const conflictCount = filteredConflicts.length;
+
+            if (conflictCount > 0) {
+                conflictsBadge.textContent = conflictCount;
+                conflictsBadge.style.display = 'inline';
+                noConflicts.style.display = 'none';
+
+                // Use actual LLM analysis - modifiedBy is array of automation names
+                conflictsList.innerHTML = filteredConflicts.map((conflict) => {
+                    const count = conflict.modifiedBy?.length || conflict.count || 0;
+                    const severityClass = count > 3 ? 'high-severity' : 'medium-severity';
+                    const badgeClass = count > 3 ? 'high' : 'medium';
+
+                    // Get automation names - handle both string[] and object[] formats
+                    const automationNames = (conflict.modifiedBy || []).map(m =>
+                        typeof m === 'string' ? m : (m.name || m.apiName || 'Unknown')
+                    );
+
+                    return `
+                        <div class="conflict-card expandable-card ${severityClass}" onclick="toggleCard(this)">
+                            <div class="d-flex align-items-center">
+                                <span class="conflict-field">Lead.${conflict.field}</span>
+                                <span class="conflict-badge ${badgeClass}">${count} automations</span>
+                                <i class="bi bi-chevron-down expand-icon ms-auto"></i>
+                            </div>
+                            <div class="card-details" onclick="event.stopPropagation()">
+                                <div class="detail-section">
+                                    <div class="detail-label"><i class="bi bi-exclamation-triangle text-warning me-1"></i>AI Risk Analysis</div>
+                                    <div class="detail-value" style="background:#fff3cd;padding:10px;border-radius:4px;">${conflict.risk || 'Multiple automations modify this field - last write wins'}</div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">Automations That Modify This Field (${count})</div>
+                                    <ul class="detail-list">
+                                        ${automationNames.map(name => `
+                                            <li><i class="bi bi-lightning me-2 text-info"></i>${name.replace(/_/g, ' ')}</li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                conflictsBadge.style.display = 'none';
+                noConflicts.style.display = 'block';
+                conflictsList.innerHTML = '';
+            }
+
+            // Render warnings in tab (excluding field-conflict type)
+            const warningsList = document.getElementById('warningsList');
+            const warningsTabItem = document.getElementById('warningsTabItem');
+            const warningsBadge = document.getElementById('warningsBadge');
+            const nonConflictWarnings = (warnings || []).filter(w => w.type !== 'field-conflict');
+
+            if (nonConflictWarnings.length > 0) {
+                warningsTabItem.style.display = 'block';
+                warningsBadge.textContent = nonConflictWarnings.length;
+                const warningDetails = {
+                    'performance': {
+                        title: 'Performance Risk',
+                        why: 'Too many before-save automations execute synchronously, increasing save time and potentially hitting CPU limits.',
+                        fix: 'Consolidate before-save logic into fewer Flows. Consider moving non-critical logic to after-save or async.'
+                    },
+                    'recursion': {
+                        title: 'Recursion Risk',
+                        why: 'High number of after-save automations increases the chance of cascading updates and recursion.',
+                        fix: 'Audit automations for overlapping functionality. Use Flow entry conditions to prevent unnecessary re-runs.'
+                    }
+                };
+                warningsList.innerHTML = nonConflictWarnings.map(w => {
+                    const detail = warningDetails[w.type] || { title: 'Warning', why: w.message, fix: 'Review this automation pattern.' };
+                    return `
+                        <div class="warning-item expandable-card ${w.severity === 'error' ? 'error' : ''}" onclick="toggleCard(this)">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-exclamation-triangle-fill ${w.severity === 'error' ? 'text-danger' : 'text-warning'} me-2"></i>
+                                <span class="flex-grow-1">${w.message}</span>
+                                <i class="bi bi-chevron-down expand-icon ms-2"></i>
+                            </div>
+                            <div class="card-details" onclick="event.stopPropagation()">
+                                <div class="detail-section">
+                                    <div class="detail-label">Why This Matters</div>
+                                    <div class="detail-value">${detail.why}</div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">Recommendation</div>
+                                    <div class="detail-value text-primary"><i class="bi bi-lightbulb me-1"></i>${detail.fix}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                warningsTabItem.style.display = 'none';
+            }
+
+            // Render recursion risks in tab (filter out deprecated workflow-reevaluate risks)
+            const recursionList = document.getElementById('recursionList');
+            const recursionBadge = document.getElementById('recursionBadge');
+            const noRecursion = document.getElementById('noRecursion');
+            const filteredRisks = (recursionRisks || []).filter(risk => risk.type !== 'workflow-reevaluate');
+            const riskCount = filteredRisks.length;
+
+            if (riskCount > 0) {
+                recursionBadge.textContent = riskCount;
+                recursionBadge.style.display = 'inline';
+                noRecursion.style.display = 'none';
+
+                // Render categorized recursion risks
+                recursionList.innerHTML = filteredRisks.map(risk => {
+                    const sev = (risk.severity || 'medium').toLowerCase();
+                    const sevClass = sev === 'critical' ? 'critical' : sev === 'high' ? 'high' : sev === 'medium' ? 'medium' : 'warning';
+                    const category = risk.category || 'self';
+                    const description = risk.description || 'Potential recursion risk detected';
+                    const automation = risk.automation || 'Unknown';
+                    const cycle = risk.cycle || [];
+                    const recordScope = risk.recordScope || 'unknown';
+                    const mitigation = risk.mitigation || '';
+
+                    // Category icons and labels
+                    const categoryConfig = {
+                        self: { icon: 'bi-arrow-repeat', label: 'Self Recursion', desc: 'A → A' },
+                        mutual: { icon: 'bi-arrow-left-right', label: 'Mutual Recursion', desc: 'A → B → A' },
+                        cascade: { icon: 'bi-diagram-2', label: 'Cascade', desc: 'Async boundary' }
+                    };
+                    const catCfg = categoryConfig[category] || categoryConfig.self;
+
+                    // Build cycle visualization for mutual recursion
+                    const cycleHtml = cycle.length > 0 ? `
+                        <div class="cycle-chain">
+                            ${cycle.map((node, i) => `
+                                <span class="cycle-node">${node}</span>
+                                ${i < cycle.length - 1 ? '<span class="cycle-arrow">→</span>' : ''}
+                            `).join('')}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="risk-card expandable-card ${sevClass}" onclick="toggleCard(this)">
+                            <div class="risk-header">
+                                <i class="bi ${catCfg.icon} risk-icon ${sevClass}"></i>
+                                <div style="flex:1">
+                                    <span class="risk-title">${automation}</span>
+                                    <div style="margin-top:4px">
+                                        <span class="recursion-category ${category}" data-bs-toggle="tooltip" title="${category === 'self' ? 'A→A: Same automation re-enters itself by updating the record it was triggered on' : category === 'mutual' ? 'A→B→A: Multiple automations form a cycle by triggering each other' : 'Crosses async boundary (e.g., @future, Batch) - not true recursion but affects transaction timing'}">${catCfg.label}</span>
+                                        <span class="record-scope-badge ${recordScope} ms-2" data-bs-toggle="tooltip" title="${recordScope === 'same_record' ? 'CRITICAL: Same record ID re-entered - highest risk of infinite loop' : recordScope === 'same_object' ? 'Same object type touched repeatedly - high governor limit risk' : recordScope === 'cross_object' ? 'Affects different object - lower recursion risk but extends transaction' : 'Scope unknown - review automation logic'}">${recordScope.replace('_', ' ')}</span>
+                                    </div>
+                                </div>
+                                <span class="risk-severity ${sevClass}">${sev.toUpperCase()}</span>
+                                <i class="bi bi-chevron-down expand-icon ms-2"></i>
+                            </div>
+                            <div class="card-details" onclick="event.stopPropagation()">
+                                <div class="detail-section">
+                                    <div class="detail-label"><i class="bi bi-info-circle text-primary me-1"></i>What's Happening (${catCfg.desc})</div>
+                                    <div class="detail-value" style="background:#f8f9fa;padding:12px;border-radius:4px;border-left:4px solid ${sevClass === 'critical' ? '#dc3545' : sevClass === 'high' ? '#fd7e14' : '#ffc107'};">
+                                        ${description}
+                                    </div>
+                                </div>
+                                ${cycleHtml ? `
+                                <div class="detail-section">
+                                    <div class="detail-label"><i class="bi bi-arrow-repeat text-warning me-1"></i>Cycle Path</div>
+                                    ${cycleHtml}
+                                </div>
+                                ` : ''}
+                                ${mitigation ? `
+                                <div class="detail-section">
+                                    <div class="mitigation-box">
+                                        <i class="bi bi-lightbulb me-2"></i><strong>Mitigation:</strong> ${mitigation}
+                                    </div>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                recursionBadge.style.display = 'none';
+                noRecursion.style.display = 'block';
+                recursionList.innerHTML = '';
+            }
+
+            // Render cross-object cascade in tab
+            const cascadeList = document.getElementById('cascadeList');
+            const cascadeBadge = document.getElementById('cascadeBadge');
+            const cascadeTabItem = document.getElementById('cascadeTabItem');
+            const noCascade = document.getElementById('noCascade');
+            const cascadeCount = (crossObjectCascade || []).length;
+
+            if (cascadeCount > 0) {
+                cascadeTabItem.style.display = 'block';
+                cascadeBadge.textContent = cascadeCount;
+                noCascade.style.display = 'none';
+
+                cascadeList.innerHTML = (crossObjectCascade || []).map(cascade => `
+                    <div class="cascade-card expandable-card ${cascade.severity}" onclick="toggleCard(this)">
+                        <div class="cascade-header">
+                            <span class="cascade-object">
+                                <i class="bi bi-arrow-right me-1"></i>${cascade.object}
+                            </span>
+                            <div class="cascade-ops">
+                                ${cascade.operations.creates > 0 ? `<span class="cascade-op create">${cascade.operations.creates} creates</span>` : ''}
+                                ${cascade.operations.updates > 0 ? `<span class="cascade-op update">${cascade.operations.updates} updates</span>` : ''}
+                                ${cascade.operations.deletes > 0 ? `<span class="cascade-op delete">${cascade.operations.deletes} deletes</span>` : ''}
+                            </div>
+                            <i class="bi bi-chevron-down expand-icon ms-auto"></i>
+                        </div>
+                        <div class="card-details" onclick="event.stopPropagation()">
+                            <div class="detail-section">
+                                <div class="detail-label">Why This Matters</div>
+                                <div class="detail-value">When automations on this object modify ${cascade.object}, any triggers and flows on ${cascade.object} will also execute. This extends the transaction and can hit governor limits.</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Triggered By These Flows</div>
+                                <div class="cascade-flows">
+                                    ${cascade.triggeredBy.map(flow => `<span class="cascade-flow"><i class="bi bi-lightning me-1"></i>${flow}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Recommendation</div>
+                                <div class="detail-value text-primary">
+                                    <i class="bi bi-lightbulb me-1"></i>
+                                    ${cascade.severity === 'high'
+                                        ? 'REVIEW: High volume of cross-object operations. Consider consolidating or using async processing.'
+                                        : 'Be aware of cascading automation chains when debugging issues.'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                cascadeTabItem.style.display = 'none';
+                noCascade.style.display = 'block';
+                cascadeList.innerHTML = '';
+            }
+
+            // Render accordion timeline with 4 collapsible phases
+            const timeline = document.getElementById('timeline');
+            timeline.className = 'accordion-timeline';
+
+            timeline.innerHTML = phases.map((phase, phaseIndex) => {
+                const isEmpty = phase.totalItems === 0;
+                const hasItems = phase.totalItems > 0;
+
+                // Build SF steps info string (e.g., "Steps 3-4" or "Steps 8, 9, 11, 14")
+                const sfStepsInfo = phase.sfSteps && phase.sfSteps.length > 0
+                    ? `SF Steps: ${phase.sfSteps.join(', ')}`
+                    : '';
+
+                // Auto-expand first phase with items
+                const autoExpand = hasItems && phaseIndex === phases.findIndex(p => p.totalItems > 0);
+
+                return `
+                    <div class="phase-accordion ${isEmpty ? 'empty' : ''} ${autoExpand ? 'expanded' : ''}" data-phase="${phase.id}" style="--phase-color: ${phase.color}">
+                        <div class="phase-accordion-header" onclick="togglePhaseAccordion(this.parentElement)">
+                            <div class="phase-icon" style="background: ${phase.color}">
+                                <i class="bi ${phase.icon}"></i>
+                            </div>
+                            <div class="phase-info">
+                                <p class="phase-name">${phase.name}<span class="info-bubble light ms-2" data-bs-toggle="tooltip" title="${phase.tooltip || phase.description}"><i class="bi bi-info"></i></span></p>
+                                <p class="phase-desc">${phase.description}</p>
+                            </div>
+                            <span class="phase-count-badge ${hasItems ? 'has-items' : ''}" style="${hasItems ? `background: ${phase.color}` : ''}">${phase.totalItems}</span>
+                            <i class="bi bi-chevron-down phase-chevron"></i>
+                        </div>
+                        <div class="phase-accordion-body">
+                            <div class="phase-body-content">
+                                ${sfStepsInfo ? `<div class="sf-steps-info"><i class="bi bi-info-circle"></i>${sfStepsInfo}</div>` : ''}
+                                ${phase.subSteps && phase.subSteps.length > 0 ? phase.subSteps.map((subStep, localIndex) => {
+                                    if (!subStep.items || subStep.items.length === 0) return '';
+                                    return `
+                                        <div class="sub-step">
+                                            <div class="sub-step-header">
+                                                <span class="sub-step-number">${localIndex + 1}</span>
+                                                <span>${subStep.name}</span>
+                                                <span class="sub-step-badges">
+                                                    ${subStep.canModify ? '<span class="badge bg-info" data-bs-toggle="tooltip" title="Automations at this step can modify field values on the record being saved">Mutates</span>' : ''}
+                                                    ${subStep.canBlock ? '<span class="badge bg-warning text-dark" data-bs-toggle="tooltip" title="Automations at this step can block the save with an error, rolling back all changes">Can Block</span>' : ''}
+                                                </span>
+                                                <span class="badge bg-secondary ms-auto step-badge" title="Step ${subStep.sfStep}: ${subStep.desc || subStep.name}" data-bs-toggle="tooltip" data-bs-placement="left">Step ${subStep.sfStep}</span>
+                                            </div>
+                                            ${subStep.items.map(item => `
+                                                <div class="automation-item ${item.isActive === false ? 'inactive' : ''}">
+                                                    <span class="automation-name">${item.name}</span>
+                                                    <span class="item-type ${item.type}">${item.type}</span>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    `;
+                                }).join('') : '<p class="text-muted small mb-0"><i class="bi bi-check-circle text-success me-1"></i>No automations in this phase</p>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('results').classList.add('show');
+
+            // Initialize Bootstrap tooltips for step badges
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
+        }
+
+        // Toggle expandable card
+        function toggleCard(card) {
+            card.classList.toggle('expanded');
+        }
+
+        // Toggle phase accordion (keeps others open - not mutual exclusion)
+        function togglePhaseAccordion(accordion) {
+            accordion.classList.toggle('expanded');
+        }
+
+        // Auto-load if object is in URL
+        const initialObject = urlParams.get('object');
+        if (initialObject) {
+            document.getElementById('objectSelect').value = initialObject;
+            loadExecutionModel();
+        }
+    </script>
+</body>
+</html>

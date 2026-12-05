@@ -1,0 +1,129 @@
+{
+  "id": "signal-drift",
+  "name": "Drift Signal Collector",
+  "description": "Collects drift signals: change velocity, metadata changes, evolution patterns. Used by intelligence-brief-architectural recipe.",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["temporalWindows"],
+    "defaults": {
+      "temporalWindows": [30, 60, 90]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getRecentChanges30d",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET cutoff = DATE_SUBTRACT(DATE_NOW(), 30, 'days') FOR c IN org_@orgId_metadata_changes FILTER c.detectedAt >= cutoff COLLECT metadataType = c.metadataType WITH COUNT INTO changeCount SORT changeCount DESC RETURN { metadataType: metadataType, changeCount: changeCount, window: '30d' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:drift:30d:$orgId", "ttl": 600 },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "getRecentChanges60d",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET cutoff = DATE_SUBTRACT(DATE_NOW(), 60, 'days') FOR c IN org_@orgId_metadata_changes FILTER c.detectedAt >= cutoff COLLECT metadataType = c.metadataType WITH COUNT INTO changeCount SORT changeCount DESC RETURN { metadataType: metadataType, changeCount: changeCount, window: '60d' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:drift:60d:$orgId", "ttl": 600 },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "getRecentChanges90d",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET cutoff = DATE_SUBTRACT(DATE_NOW(), 90, 'days') FOR c IN org_@orgId_metadata_changes FILTER c.detectedAt >= cutoff COLLECT metadataType = c.metadataType WITH COUNT INTO changeCount SORT changeCount DESC RETURN { metadataType: metadataType, changeCount: changeCount, window: '90d' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:drift:90d:$orgId", "ttl": 600 },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "getHighImpactChanges",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET cutoff = DATE_SUBTRACT(DATE_NOW(), 30, 'days') FOR c IN org_@orgId_metadata_changes FILTER c.detectedAt >= cutoff FILTER c.impactScore >= 7 SORT c.impactScore DESC, c.detectedAt DESC LIMIT 20 RETURN { component: c.componentName, metadataType: c.metadataType, changeType: c.changeType, impactScore: c.impactScore, detectedAt: c.detectedAt }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:drift:highimpact:$orgId", "ttl": 600 },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "getVolatileComponents",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET cutoff = DATE_SUBTRACT(DATE_NOW(), 90, 'days') FOR c IN org_@orgId_metadata_changes FILTER c.detectedAt >= cutoff COLLECT componentName = c.componentName, metadataType = c.metadataType WITH COUNT INTO changeCount FILTER changeCount >= 3 SORT changeCount DESC LIMIT 30 RETURN { component: componentName, metadataType: metadataType, changeCount: changeCount, classification: changeCount >= 10 ? 'highly-volatile' : changeCount >= 5 ? 'volatile' : 'active' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:drift:volatile:$orgId", "ttl": 600 },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "getFlowVersionHistory",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.versionNumber != null FILTER f.versionNumber > 1 SORT f.versionNumber DESC LIMIT 30 RETURN { name: f.name || f.fullName, versionNumber: f.versionNumber, status: f.status, processType: f.processType }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:drift:flowversions:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getApexApiVersions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes LET apiVersion = TO_NUMBER(c.apiVersion) || 0 COLLECT version = apiVersion WITH COUNT INTO count SORT version ASC RETURN { apiVersion: version, count: count }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:drift:apiversions:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "aggregateSignals",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "signalType": "drift",
+          "changes30d": "$getRecentChanges30d",
+          "changes60d": "$getRecentChanges60d",
+          "changes90d": "$getRecentChanges90d",
+          "highImpactChanges": "$getHighImpactChanges",
+          "volatileComponents": "$getVolatileComponents",
+          "flowVersionHistory": "$getFlowVersionHistory",
+          "apexApiVersions": "$getApexApiVersions",
+          "metrics": {
+            "totalChanges30d": { "$expr": "SUM(FOR c IN $getRecentChanges30d RETURN c.changeCount)" },
+            "totalChanges60d": { "$expr": "SUM(FOR c IN $getRecentChanges60d RETURN c.changeCount)" },
+            "totalChanges90d": { "$expr": "SUM(FOR c IN $getRecentChanges90d RETURN c.changeCount)" },
+            "highImpactChangeCount": { "$expr": "LENGTH($getHighImpactChanges)" },
+            "volatileComponentCount": { "$expr": "LENGTH($getVolatileComponents)" },
+            "highVersionFlows": { "$expr": "LENGTH(FOR f IN $getFlowVersionHistory FILTER f.versionNumber > 5 RETURN 1)" }
+          }
+        }
+      },
+      "dependsOn": ["getRecentChanges30d", "getRecentChanges60d", "getRecentChanges90d", "getHighImpactChanges", "getVolatileComponents", "getFlowVersionHistory", "getApexApiVersions"]
+    }
+  ],
+
+  "output": {
+    "data": "$aggregateSignals"
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

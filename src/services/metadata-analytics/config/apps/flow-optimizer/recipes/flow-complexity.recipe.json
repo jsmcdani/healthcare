@@ -1,0 +1,121 @@
+{
+  "id": "flow-complexity",
+  "name": "Flow Complexity Analysis",
+  "description": "Analyze flow complexity and technical debt indicators",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object", "minComplexity"],
+    "defaults": {
+      "minComplexity": 10
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getFlowComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER (f.processType == 'AutoLaunchedFlow' OR f.processType == 'Workflow') AND f.triggerType != null LET obj = f.triggerObject || f.objectType FILTER obj != null LET elements = f.elements || [] LET decisions = LENGTH(FOR e IN elements FILTER e.type == 'Decision' RETURN 1) LET loops = LENGTH(FOR e IN elements FILTER e.type == 'Loop' RETURN 1) LET subflows = LENGTH(FOR e IN elements FILTER e.type == 'Subflow' RETURN 1) LET complexity = LENGTH(elements) + (decisions * 2) + (loops * 3) + (subflows * 2) RETURN { id: f._key, name: f.fullName || f.name, object: obj, triggerType: f.triggerType, status: f.status, elementCount: LENGTH(elements), decisionCount: decisions, loopCount: loops, subflowCount: subflows, complexityScore: complexity, lastModified: f.lastModifiedDate }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getHighComplexity",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getFlowComplexity",
+        "condition": "complexityScore >= 20"
+      },
+      "dependsOn": ["getFlowComplexity"]
+    },
+    {
+      "id": "getMediumComplexity",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getFlowComplexity",
+        "condition": "complexityScore >= 10 && complexityScore < 20"
+      },
+      "dependsOn": ["getFlowComplexity"]
+    },
+    {
+      "id": "aggregateByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getFlowComplexity",
+        "groupBy": "object",
+        "metrics": {
+          "flowCount": "count",
+          "totalComplexity": "sum:complexityScore",
+          "avgComplexity": "avg:complexityScore"
+        }
+      },
+      "dependsOn": ["getFlowComplexity"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "allFlows": "$getFlowComplexity",
+      "highComplexity": "$getHighComplexity",
+      "highComplexityCount": "$getHighComplexity.length",
+      "mediumComplexity": "$getMediumComplexity",
+      "mediumComplexityCount": "$getMediumComplexity.length",
+      "byObject": "$aggregateByObject",
+      "complexityGuidelines": {
+        "low": "0-9: Simple flow, easy to maintain",
+        "medium": "10-19: Moderate complexity, review periodically",
+        "high": "20+: High complexity, consider refactoring"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "flow-complexity",
+      "title": "Flow Complexity Analysis",
+      "sections": [
+        {
+          "type": "alert",
+          "data": "$getHighComplexity.length",
+          "title": "High Complexity Flows",
+          "alertType": "danger",
+          "condition": "$getHighComplexity.length > 0",
+          "message": "These flows may be difficult to maintain and should be reviewed"
+        },
+        {
+          "type": "counter",
+          "data": "$getHighComplexity.length",
+          "title": "High Complexity (20+)"
+        },
+        {
+          "type": "counter",
+          "data": "$getMediumComplexity.length",
+          "title": "Medium Complexity (10-19)"
+        },
+        {
+          "type": "table",
+          "data": "$getHighComplexity",
+          "title": "High Complexity Flows",
+          "columns": ["name", "object", "complexityScore", "elementCount", "decisionCount", "loopCount"],
+          "sortBy": "complexityScore",
+          "sortOrder": "desc",
+          "actions": ["describe", "view"]
+        },
+        {
+          "type": "chart",
+          "chartType": "bar",
+          "data": "$aggregateByObject",
+          "title": "Complexity by Object",
+          "xAxis": "object",
+          "yAxis": "avgComplexity"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:optimize", "label": "Optimization tips" },
+      { "intent": "flow:describe", "label": "Document complex flows" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

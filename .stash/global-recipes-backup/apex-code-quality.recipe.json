@@ -1,0 +1,139 @@
+{
+  "id": "apex-code-quality",
+  "name": "Apex Code Quality Analysis",
+  "description": "Analyze Apex code quality and best practices using CodeQualityTechnicalDebtAnalyzer",
+  "version": "1.1.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getApexClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes RETURN { name: c.Name, length: c.LengthWithoutComments, apiVersion: c.ApiVersion, isTest: c.IsTest, status: c.Status }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getApexTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers RETURN { name: t.Name, tableName: t.TableEnumOrId, apiVersion: t.ApiVersion, status: t.Status }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "computeCodeQuality",
+      "step": "analysis/apexCodeQuality",
+      "params": {
+        "orgId": "$orgId"
+      },
+      "dependsOn": ["getApexClasses"]
+    },
+    {
+      "id": "countTestClasses",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getApexClasses",
+        "conditions": {
+          "field": "isTest",
+          "op": "==",
+          "value": true
+        }
+      },
+      "dependsOn": ["getApexClasses"]
+    },
+    {
+      "id": "filterHighSeverity",
+      "step": "compute/filter",
+      "params": {
+        "data": "$computeCodeQuality.issues",
+        "conditions": {
+          "or": [
+            { "field": "severity", "op": "==", "value": "critical" },
+            { "field": "severity", "op": "==", "value": "high" }
+          ]
+        }
+      },
+      "dependsOn": ["computeCodeQuality"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "classCount": "$getApexClasses.length",
+      "triggerCount": "$getApexTriggers.length",
+      "testClassCount": "$countTestClasses.length",
+      "classes": "$getApexClasses",
+      "triggers": "$getApexTriggers",
+      "qualityIssues": "$computeCodeQuality.issues",
+      "totalIssues": "$computeCodeQuality.totalIssues",
+      "issuesBySeverity": "$computeCodeQuality.bySeverity",
+      "highSeverityIssues": "$filterHighSeverity",
+      "classesAnalyzed": "$computeCodeQuality.classesAnalyzed",
+      "recommendations": [
+        "Review high and critical severity issues first",
+        "Address cyclomatic complexity issues to improve maintainability",
+        "Check for SOQL in loops to avoid governor limits",
+        "Ensure test classes cover at least 75% of code"
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "code-quality",
+      "title": "Apex Code Quality",
+      "sections": [
+        {
+          "type": "grid",
+          "data": [
+            { "label": "Apex Classes", "value": "$getApexClasses.length" },
+            { "label": "Apex Triggers", "value": "$getApexTriggers.length" },
+            { "label": "Test Classes", "value": "$countTestClasses.length" },
+            { "label": "Quality Issues", "value": "$computeCodeQuality.totalIssues" }
+          ],
+          "title": "Summary"
+        },
+        {
+          "type": "summary",
+          "data": "$computeCodeQuality.bySeverity",
+          "title": "Issues by Severity"
+        },
+        {
+          "type": "alert",
+          "data": "$filterHighSeverity",
+          "title": "High/Critical Issues",
+          "alertType": "error",
+          "condition": "$filterHighSeverity.length > 0"
+        },
+        {
+          "type": "table",
+          "data": "$filterHighSeverity",
+          "title": "Priority Issues to Address",
+          "columns": ["severity", "component", "debtType", "description"]
+        },
+        {
+          "type": "list",
+          "data": "recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:cleanup",
+        "label": "Overall cleanup recommendations"
+      },
+      {
+        "intent": "analyze:debt",
+        "label": "Full technical debt analysis"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

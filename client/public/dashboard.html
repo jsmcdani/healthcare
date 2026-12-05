@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-server"></i> Agent Dashboard</h1>
+                <div class="connection-status">
+                    <span id="connection-indicator" class="status-indicator disconnected">
+                        <i class="fas fa-circle"></i>
+                    </span>
+                    <span id="connection-text">Connecting...</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="org-selector">
+                    <label for="org-select">Organization:</label>
+                    <select id="org-select">
+                        <option value="">All Organizations</option>
+                    </select>
+                </div>
+                <div class="time-range-selector">
+                    <label for="time-range">Time Range:</label>
+                    <select id="time-range">
+                        <option value="1h">Last Hour</option>
+                        <option value="24h" selected>Last 24 Hours</option>
+                        <option value="7d">Last 7 Days</option>
+                        <option value="30d">Last 30 Days</option>
+                    </select>
+                </div>
+                <button id="refresh-btn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Alert Banner -->
+        <div id="alert-banner" class="alert-banner hidden">
+            <div class="alert-content">
+                <i class="alert-icon"></i>
+                <span class="alert-message"></span>
+                <button class="alert-close">&times;</button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-main">
+            <!-- System Overview Cards -->
+            <section class="overview-cards">
+                <div class="card metric-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tachometer-alt"></i> System Health</h3>
+                        <span id="health-status" class="status-badge unknown">Unknown</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-grid">
+                            <div class="metric">
+                                <span class="metric-label">Uptime</span>
+                                <span id="system-uptime" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Memory Usage</span>
+                                <span id="memory-usage" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Active Connections</span>
+                                <span id="active-connections" class="metric-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card metric-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exchange-alt"></i> Request Metrics</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-grid">
+                            <div class="metric">
+                                <span class="metric-label">Total Requests</span>
+                                <span id="total-requests" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Success Rate</span>
+                                <span id="success-rate" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Avg Response Time</span>
+                                <span id="avg-response-time" class="metric-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card metric-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cloud"></i> Salesforce</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-grid">
+                            <div class="metric">
+                                <span class="metric-label">API Calls Used</span>
+                                <span id="sf-api-calls" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Cache Hit Rate</span>
+                                <span id="sf-cache-rate" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Active Orgs</span>
+                                <span id="sf-active-orgs" class="metric-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card metric-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-database"></i> Cache Performance</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-grid">
+                            <div class="metric">
+                                <span class="metric-label">Hit Rate</span>
+                                <span id="cache-hit-rate" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Total Operations</span>
+                                <span id="cache-operations" class="metric-value">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Memory Used</span>
+                                <span id="cache-memory" class="metric-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Request Volume</h3>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-chart="requests">Requests</button>
+                            <button class="chart-btn" data-chart="response-times">Response Times</button>
+                            <button class="chart-btn" data-chart="errors">Errors</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="main-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-pie-chart"></i> Request Distribution</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="distribution-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Real-time Activity -->
+            <section class="activity-section">
+                <div class="card activity-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-stream"></i> Live Activity</h3>
+                        <div class="activity-controls">
+                            <button id="pause-activity" class="btn btn-small">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button id="clear-activity" class="btn btn-small">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="activity-feed" class="activity-feed"></div>
+                    </div>
+                </div>
+
+                <div class="card connection-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-network-wired"></i> Connections</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="connection-stats">
+                            <div class="connection-type">
+                                <h4>WebSocket Connections</h4>
+                                <div id="websocket-connections" class="connection-list"></div>
+                            </div>
+                            <div class="connection-type">
+                                <h4>MCP Pool</h4>
+                                <div id="mcp-connections" class="connection-list"></div>
+                            </div>
+                            <div class="connection-type">
+                                <h4>Salesforce</h4>
+                                <div id="salesforce-connections" class="connection-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Service Health Details -->
+            <section class="health-section">
+                <div class="card health-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-heartbeat"></i> Service Health</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="service-health" class="service-health-grid"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading dashboard...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="charts.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

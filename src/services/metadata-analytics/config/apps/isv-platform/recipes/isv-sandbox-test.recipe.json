@@ -1,0 +1,83 @@
+{
+  "id": "isv-sandbox-test",
+  "name": "ISV Sandbox - Test Query",
+  "description": "Test a query against your app in sandbox mode",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["query"],
+    "optional": ["sessionId", "appId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "runTest",
+      "step": "isv/testQuery",
+      "params": {
+        "sessionId": "$sessionId",
+        "appId": "$appId",
+        "query": "$query"
+      }
+    },
+    {
+      "id": "formatResult",
+      "step": "format/markdown",
+      "params": {
+        "template": "# Test Result\\n\\n**Query**: $query\\n\\n**Matched Intent**: $runTest.matchedIntent\\n**Confidence**: $runTest.confidence\\n\\n## Execution Trace\\n\\n{{#each runTest.executionTrace}}\\n1. **$this.step**: $this.description\\n   - Duration: $this.duration\\n   - Result: $this.success\\n{{/each}}\\n\\n## Result\\n\\n```json\\n$runTest.result\\n```"
+      },
+      "dependsOn": ["runTest"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": "$runTest.success",
+      "query": "$query",
+      "matchedIntent": "$runTest.matchedIntent",
+      "confidence": "$runTest.confidence",
+      "executionTrace": "$runTest.executionTrace",
+      "result": "$runTest.result",
+      "errors": "$runTest.errors",
+      "message": "$formatResult"
+    },
+    "uiConfig": {
+      "primaryView": "sandbox-test-result",
+      "title": "Test Result",
+      "sections": [
+        {
+          "type": "card",
+          "title": "Query",
+          "data": {
+            "query": "$query",
+            "intent": "$runTest.matchedIntent",
+            "confidence": "$runTest.confidence"
+          }
+        },
+        {
+          "type": "trace",
+          "title": "Execution Trace",
+          "data": "$runTest.executionTrace"
+        },
+        {
+          "type": "json-preview",
+          "title": "Result",
+          "data": "$runTest.result"
+        },
+        {
+          "type": "errors",
+          "title": "Errors",
+          "data": "$runTest.errors",
+          "visible": "$runTest.errors.length > 0"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:test", "label": "Test another query" },
+      { "intent": "isv:validate", "label": "Run validation" },
+      { "intent": "isv:deploy", "label": "Deploy app" }
+    ]
+  },
+
+  "cacheable": false
+}

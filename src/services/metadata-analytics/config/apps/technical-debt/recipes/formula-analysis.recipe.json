@@ -1,0 +1,111 @@
+{
+  "id": "formula-analysis",
+  "name": "Complex Formula Analysis",
+  "description": "Identify deeply nested and complex formula fields that are hard to maintain",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["minComplexity", "maxResults"],
+    "defaults": {
+      "minComplexity": 3,
+      "maxResults": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getComplexFormulas",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.isFormula == true AND f.formulaExpression != null LET formulaLen = LENGTH(f.formulaExpression) LET complexity = FLOOR(formulaLen / 50) FILTER complexity >= @minComplexity SORT complexity DESC LIMIT @maxResults RETURN { field: CONCAT(f.objectName, '.', f.name), object: f.objectName, name: f.name, complexity: complexity, formulaLength: formulaLen, inboundRefs: f.inboundRefCount || 0, formula: SUBSTRING(f.formulaExpression, 0, 200) }",
+        "bindVars": { "minComplexity": "$minComplexity", "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:complex-formulas:$orgId:$minComplexity",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getFormulaDependencyChains",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.isFormula == true AND f.inboundRefCount >= 50 LET chain = (FOR v, e IN 1..5 OUTBOUND f._id org_@orgId_edges FILTER e.edgeType == 'REFERENCES_FIELD' RETURN v.name) RETURN { field: CONCAT(f.objectName, '.', f.name), inboundRefs: f.inboundRefCount, chain: chain }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:formula-chains:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "analyzeFormulas",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "FormulaAnalysisSchema",
+        "data": {
+          "complexFormulas": "$getComplexFormulas",
+          "dependencyChains": "$getFormulaDependencyChains"
+        },
+        "systemPrompt": "You are a Salesforce formula optimization expert. Analyze complex formulas and identify: 1) Formulas that should be broken into intermediate fields, 2) Formulas that should be migrated to Flow or Apex, 3) Circular or deeply nested dependencies. Provide specific refactoring recommendations.",
+        "temperature": 0.2,
+        "maxTokens": 3000
+      },
+      "dependsOn": ["getComplexFormulas", "getFormulaDependencyChains"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalComplex": "$getComplexFormulas.length",
+        "deepChains": "$getFormulaDependencyChains.length",
+        "maxDepth": "$analyzeFormulas.maxDepth"
+      },
+      "formulas": "$getComplexFormulas",
+      "dependencyChains": "$getFormulaDependencyChains",
+      "analysis": "$analyzeFormulas.analysis",
+      "refactoringPlan": "$analyzeFormulas.refactoringPlan"
+    },
+    "uiConfig": {
+      "primaryView": "formula-analysis",
+      "title": "Complex Formula Analysis",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "Complex Formulas", "value": "$getComplexFormulas.length", "icon": "calculator" },
+            { "label": "Deep Chains", "value": "$getFormulaDependencyChains.length", "icon": "diagram-3" },
+            { "label": "Max Depth", "value": "$analyzeFormulas.maxDepth", "icon": "layers" }
+          ]
+        },
+        {
+          "type": "data-table",
+          "title": "Complex Formulas",
+          "data": "$getComplexFormulas",
+          "columns": [
+            { "field": "field", "label": "Field" },
+            { "field": "complexity", "label": "Complexity", "format": "badge" },
+            { "field": "dependencyDepth", "label": "Depth", "format": "badge" },
+            { "field": "formulaLength", "label": "Length" }
+          ]
+        },
+        {
+          "type": "recommendation-cards",
+          "title": "Refactoring Recommendations",
+          "data": "$analyzeFormulas.refactoringPlan"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:coupling", "label": "View coupling analysis", "params": {} },
+      { "intent": "td:blast-radius", "label": "Check blast radius", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

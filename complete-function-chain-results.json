@@ -1,0 +1,315 @@
+{
+  "step1_analysis": {
+    "success": true,
+    "data": {
+      "success": true,
+      "data": {
+        "analysis": {
+          "analysisMetadata": {
+            "totalWorkflows": 10,
+            "objectsAnalyzed": [
+              "Lead"
+            ],
+            "analysisTimestamp": "2023-04-18T15:30:00Z",
+            "analysisDuration": "1.8 seconds"
+          },
+          "patternAnalysis": {
+            "actionTypeAnalysis": {
+              "fieldUpdateWorkflows": {
+                "count": 6,
+                "objects": [
+                  "Lead"
+                ],
+                "commonPatterns": [
+                  "Status updates",
+                  "Field synchronization"
+                ]
+              },
+              "emailAlertWorkflows": {
+                "count": 0,
+                "objects": [],
+                "commonPatterns": []
+              },
+              "taskCreationWorkflows": {
+                "count": 4,
+                "objects": [
+                  "Lead"
+                ],
+                "commonPatterns": [
+                  "Follow-ups",
+                  "Reminders"
+                ]
+              },
+              "mixedActionWorkflows": {
+                "count": 0,
+                "objects": [],
+                "separationRecommendations": []
+              }
+            },
+            "businessLogicPatterns": [
+              {
+                "pattern": "Lead Interest to Lead Interest (hidden)",
+                "frequency": 3,
+                "objects": [
+                  "Lead"
+                ],
+                "description": "Updates the Lead Interest field to a hidden value based on specific interest values"
+              },
+              {
+                "pattern": "Lead Unread Notification",
+                "frequency": 3,
+                "objects": [
+                  "Lead"
+                ],
+                "description": "Creates a task when a lead has been unread for a certain number of hours"
+              }
+            ]
+          },
+          "consolidationRecommendations": {
+            "highPriorityGroups": [
+              {
+                "groupName": "Lead Field Update Consolidation",
+                "currentWorkflows": 6,
+                "recommendedFlows": 1,
+                "objects": [
+                  "Lead"
+                ],
+                "actionTypes": [
+                  "FieldUpdate"
+                ],
+                "estimatedEffort": "Medium",
+                "businessImpact": "High",
+                "technicalRisk": "Low",
+                "consolidationStrategy": "Merge all Lead field update workflows into a single decision-based Flow for optimal DML performance",
+                "performanceBenefit": "Separate from email alerts and tasks for better governor limit management",
+                "workflowsToCoalesce": [
+                  {
+                    "workflowId": "01Q60000000CGUQEA4",
+                    "name": "\"Lead Interest\" to \"Lead Interest (hidden)\""
+                  },
+                  {
+                    "workflowId": "01Q60000000RYKmEAO",
+                    "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" Air"
+                  },
+                  {
+                    "workflowId": "01Q4X0000016eoQUAQ",
+                    "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" In Home"
+                  },
+                  {
+                    "workflowId": "01Q60000000CJuqEAG",
+                    "name": "24 Hour Lead Task Notification"
+                  },
+                  {
+                    "workflowId": "01Q60000000CJuvEAG",
+                    "name": "48 Hour Lead Notification - East"
+                  },
+                  {
+                    "workflowId": "01Q60000000CJuuEAG",
+                    "name": "48 Hour Lead Notification - Sales Rep"
+                  }
+                ]
+              }
+            ],
+            "mediumPriorityGroups": [
+              {
+                "groupName": "Lead Task Consolidation",
+                "currentWorkflows": 4,
+                "recommendedFlows": 2,
+                "objects": [
+                  "Lead"
+                ],
+                "actionTypes": [
+                  "Task"
+                ],
+                "estimatedEffort": "Medium",
+                "businessImpact": "Medium",
+                "technicalRisk": "Low",
+                "consolidationStrategy": "Consolidate similar task creation workflows into two Flows: one for East/South/West notifications and one for general 24-hour unread notifications",
+                "performanceBenefit": "Optimize task assignment and notification logic",
+                "workflowsToCoalesce": [
+                  {
+                    "workflowId": "01Q60000000CJuvEAG",
+                    "name": "48 Hour Lead Notification - East"
+                  },
+                  {
+                    "workflowId": "01Q60000000CJuwEAG",
+                    "name": "48 Hour Lead Notification - South"
+                  },
+                  {
+                    "workflowId": "01Q60000000CJutEAG",
+                    "name": "48 Hour Lead Notification - West"
+                  },
+                  {
+                    "workflowId": "01Q60000000CJuqEAG",
+                    "name": "24 Hour Lead Task Notification"
+                  }
+                ]
+              }
+            ],
+            "lowPriorityGroups": [
+              {
+                "groupName": "Lead Time Delay Workflows",
+                "currentWorkflows": 2,
+                "recommendedFlows": 1,
+                "objects": [
+                  "Lead"
+                ],
+                "actionTypes": [
+                  "FieldUpdate"
+                ],
+                "estimatedEffort": "Low",
+                "businessImpact": "Low",
+                "technicalRisk": "Low",
+                "consolidationStrategy": "Merge the two similar time delay workflows into a single Flow",
+                "performanceBenefit": "Reduce maintenance overhead",
+                "workflowsToCoalesce": [
+                  {
+                    "workflowId": "01Q60000000CJuxEAG",
+                    "name": "Contact Time Delay (Lease)"
+                  },
+                  {
+                    "workflowId": "01Q60000000CJuyEAG",
+                    "name": "Contact Time Delay (Lease) Qualified"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "metadata": {
+          "totalWorkflows": 10,
+          "objectsAnalyzed": [
+            "Lead"
+          ],
+          "timestamp": "2025-09-21T17:31:11.569Z",
+          "source": "AI_POWERED_ANALYSIS"
+        },
+        "recommendations": [
+          {
+            "groupName": "Lead Field Update Consolidation",
+            "currentWorkflows": 6,
+            "recommendedFlows": 1,
+            "objects": [
+              "Lead"
+            ],
+            "actionTypes": [
+              "FieldUpdate"
+            ],
+            "estimatedEffort": "Medium",
+            "businessImpact": "High",
+            "technicalRisk": "Low",
+            "consolidationStrategy": "Merge all Lead field update workflows into a single decision-based Flow for optimal DML performance",
+            "performanceBenefit": "Separate from email alerts and tasks for better governor limit management",
+            "workflowsToCoalesce": [
+              {
+                "workflowId": "01Q60000000CGUQEA4",
+                "name": "\"Lead Interest\" to \"Lead Interest (hidden)\""
+              },
+              {
+                "workflowId": "01Q60000000RYKmEAO",
+                "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" Air"
+              },
+              {
+                "workflowId": "01Q4X0000016eoQUAQ",
+                "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" In Home"
+              },
+              {
+                "workflowId": "01Q60000000CJuqEAG",
+                "name": "24 Hour Lead Task Notification"
+              },
+              {
+                "workflowId": "01Q60000000CJuvEAG",
+                "name": "48 Hour Lead Notification - East"
+              },
+              {
+                "workflowId": "01Q60000000CJuuEAG",
+                "name": "48 Hour Lead Notification - Sales Rep"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "requestId": "req_1758475853015_f58e2de6",
+    "duration": 18552,
+    "cached": false,
+    "timestamp": "2025-09-21T17:31:11.570Z"
+  },
+  "step2_recommendations": [
+    {
+      "groupName": "Lead Field Update Consolidation",
+      "currentWorkflows": 6,
+      "recommendedFlows": 1,
+      "objects": [
+        "Lead"
+      ],
+      "actionTypes": [
+        "FieldUpdate"
+      ],
+      "estimatedEffort": "Medium",
+      "businessImpact": "High",
+      "technicalRisk": "Low",
+      "consolidationStrategy": "Merge all Lead field update workflows into a single decision-based Flow for optimal DML performance",
+      "performanceBenefit": "Separate from email alerts and tasks for better governor limit management",
+      "workflowsToCoalesce": [
+        {
+          "workflowId": "01Q60000000CGUQEA4",
+          "name": "\"Lead Interest\" to \"Lead Interest (hidden)\""
+        },
+        {
+          "workflowId": "01Q60000000RYKmEAO",
+          "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" Air"
+        },
+        {
+          "workflowId": "01Q4X0000016eoQUAQ",
+          "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" In Home"
+        },
+        {
+          "workflowId": "01Q60000000CJuqEAG",
+          "name": "24 Hour Lead Task Notification"
+        },
+        {
+          "workflowId": "01Q60000000CJuvEAG",
+          "name": "48 Hour Lead Notification - East"
+        },
+        {
+          "workflowId": "01Q60000000CJuuEAG",
+          "name": "48 Hour Lead Notification - Sales Rep"
+        }
+      ]
+    }
+  ],
+  "step3_coalescing": {
+    "success": true,
+    "data": {
+      "success": true,
+      "data": {
+        "xmlContent": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Flow xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n    <apiVersion>59.0</apiVersion>\n    <description>Consolidated flow from 6 workflow rules: Lead Interest field updates and notification tasks</description>\n    <label>Lead Field Updates and Notifications</label>\n    <environments>Default</environments>\n    <interviewLabel>Lead Field Updates and Notifications {!$Flow.CurrentDateTime}</interviewLabel>\n\n    <processMetadataValues>\n        <name>BuilderType</name>\n        <value>\n            <stringValue>LightningFlowBuilder</stringValue>\n        </value>\n    </processMetadataValues>\n    <processMetadataValues>\n        <name>CanvasMode</name>\n        <value>\n            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>\n        </value>\n    </processMetadataValues>\n    <processMetadataValues>\n        <name>ObjectType</name>\n        <value>\n            <stringValue>Lead</stringValue>\n        </value>\n    </processMetadataValues>\n\n    <processType>AutoLaunchedFlow</processType>\n\n    <decisions>\n        <name>LeadInterestDecision</name>\n        <label>Check Lead Interest Value</label>\n        <locationX>176</locationX>\n        <locationY>176</locationY>\n        <rules>\n            <name>InterestIsPurchase</name>\n            <conditionLogic>and</conditionLogic>\n            <conditions>\n                <leftValueReference>$Record.Interest__c</leftValueReference>\n                <operator>EqualTo</operator>\n                <rightValue>\n                    <stringValue>Purchase</stringValue>\n                </rightValue>\n            </conditions>\n            <connector>\n                <targetReference>UpdateLeadInterestHidden</targetReference>\n            </connector>\n            <label>Interest is Purchase</label>\n        </rules>\n        <rules>\n            <name>InterestIsAir</name>\n            <conditionLogic>and</conditionLogic>\n            <conditions>\n                <leftValueReference>$Record.Interest__c</leftValueReference>\n                <operator>EqualTo</operator>\n                <rightValue>\n                    <stringValue>Air</stringValue>\n                </rightValue>\n            </conditions>\n            <connector>\n                <targetReference>UpdateLeadInterestHiddenAir</targetReference>\n            </connector>\n            <label>Interest is Air</label>\n        </rules>\n        <rules>\n            <name>InterestIsInHome</name>\n            <conditionLogic>and</conditionLogic>\n            <conditions>\n                <leftValueReference>$Record.Interest__c</leftValueReference>\n                <operator>EqualTo</operator>\n                <rightValue>\n                    <stringValue>In-Home</stringValue>\n                </rightValue>\n            </conditions>\n            <connector>\n                <targetReference>UpdateLeadInterestHiddenInHome</targetReference>\n            </connector>\n            <label>Interest is In-Home</label>\n        </rules>\n    </decisions>\n\n    <decisions>\n        <name>NotificationDecision</name>\n        <label>Check Notification Requirements</label>\n        <locationX>176</locationX>\n        <locationY>276</locationY>\n        <rules>\n            <name>Is24HourNotification</name>\n            <conditionLogic>and</conditionLogic>\n            <conditions>\n                <leftValueReference>$Record.X24_Hour_Notification__c</leftValueReference>\n                <operator>EqualTo</operator>\n                <rightValue>\n                    <booleanValue>true</booleanValue>\n                </rightValue>\n            </conditions>\n            <connector>\n                <targetReference>Create24HourNotificationTask</targetReference>\n            </connector>\n            <label>24 Hour Notification Required</label>\n        </rules>\n        <rules>\n            <name>Is48HourNotificationEast</name>\n            <conditionLogic>and</conditionLogic>\n            <conditions>\n                <leftValueReference>$Record.X48_Hour_Notification__c</leftValueReference>\n                <operator>EqualTo</operator>\n                <rightValue>\n                    <booleanValue>true</booleanValue>\n                </rightValue>\n            </conditions>\n            <conditions>\n                <leftValueReference>$Record.General_Manager__r.UserRole.Name</leftValueReference>\n                <operator>EqualTo</operator>\n                <rightValue>\n                    <stringValue>East General Manager</stringValue>\n                </rightValue>\n            </conditions>\n            <connector>\n                <targetReference>Create48HourEastNotificationTask</targetReference>\n            </connector>\n            <label>48 Hour East Notification Required</label>\n        </rules>\n        <rules>\n            <name>Is48HourNotificationSalesRep</name>\n            <conditionLogic>and</conditionLogic>\n            <conditions>\n                <leftValueReference>$Record.X48_Hour_Notification__c</leftValueReference>\n                <operator>EqualTo</operator>\n                <rightValue>\n                    <booleanValue>true</booleanValue>\n                </rightValue>\n            </conditions>\n            <connector>\n                <targetReference>Create48HourSalesRepNotificationTask</targetReference>\n            </connector>\n            <label>48 Hour Sales Rep Notification Required</label>\n        </rules>\n    </decisions>\n\n    <recordUpdates>\n        <name>UpdateLeadInterestHidden</name>\n        <label>Update Lead Interest Hidden - Purchase</label>\n        <locationX>276</locationX>\n        <locationY>176</locationY>\n        <inputAssignments>\n            <field>Lead_Interest_hidden__c</field>\n            <value>\n                <stringValue>Purchase</stringValue>\n            </value>\n        </inputAssignments>\n        <inputReference>$Record</inputReference>\n    </recordUpdates>\n\n    <recordUpdates>\n        <name>UpdateLeadInterestHiddenAir</name>\n        <label>Update Lead Interest Hidden - Air</label>\n        <locationX>376</locationX>\n        <locationY>176</locationY>\n        <inputAssignments>\n            <field>Lead_Interest_hidden__c</field>\n            <value>\n                <stringValue>Air</stringValue>\n            </value>\n        </inputAssignments>\n        <inputReference>$Record</inputReference>\n    </recordUpdates>\n\n    <recordUpdates>\n        <name>UpdateLeadInterestHiddenInHome</name>\n        <label>Update Lead Interest Hidden - In-Home</label>\n        <locationX>476</locationX>\n        <locationY>176</locationY>\n        <inputAssignments>\n            <field>Lead_Interest_hidden__c</field>\n            <value>\n                <stringValue>In-Home</stringValue>\n            </value>\n        </inputAssignments>\n        <inputReference>$Record</inputReference>\n    </recordUpdates>\n\n    <recordCreates>\n        <name>Create24HourNotificationTask</name>\n        <label>Create 24 Hour Notification Task</label>\n        <locationX>276</locationX>\n        <locationY>276</locationY>\n        <inputAssignments>\n            <field>Subject</field>\n            <value>\n                <stringValue>Lead has been unread for 24 Hours</stringValue>\n            </value>\n        </inputAssignments>\n        <inputAssignments>\n            <field>WhatId</field>\n            <value>\n                <elementReference>$Record.Id</elementReference>\n            </value>\n        </inputAssignments>\n        <inputAssignments>\n            <field>OwnerId</field>\n            <value>\n                <elementReference>$Record.OwnerId</elementReference>\n            </value>\n        </inputAssignments>\n        <object>Task</object>\n    </recordCreates>\n\n    <recordCreates>\n        <name>Create48HourEastNotificationTask</name>\n        <label>Create 48 Hour East Notification Task</label>\n        <locationX>376</locationX>\n        <locationY>276</locationY>\n        <inputAssignments>\n            <field>Subject</field>\n            <value>\n                <stringValue>Immediate Action Required - Unread Lead (East)</stringValue>\n            </value>\n        </inputAssignments>\n        <inputAssignments>\n            <field>WhatId</field>\n            <value>\n                <elementReference>$Record.Id</elementReference>\n            </value>\n        </inputAssignments>\n        <inputAssignments>\n            <field>OwnerId</field>\n            <value>\n                <elementReference>$Record.General_Manager__c</elementReference>\n            </value>\n        </inputAssignments>\n        <object>Task</object>\n    </recordCreates>\n\n    <recordCreates>\n        <name>Create48HourSalesRepNotificationTask</name>\n        <label>Create 48 Hour Sales Rep Notification Task</label>\n        <locationX>476</locationX>\n        <locationY>276</locationY>\n        <inputAssignments>\n            <field>Subject</field>\n            <value>\n                <stringValue>Immediate Action Required - Unread Lead</stringValue>\n            </value>\n        </inputAssignments>\n        <inputAssignments>\n            <field>WhatId</field>\n            <value>\n                <elementReference>$Record.Id</elementReference>\n            </value>\n        </inputAssignments>\n        <inputAssignments>\n            <field>OwnerId</field>\n            <value>\n                <elementReference>$Record.OwnerId</elementReference>\n            </value>\n        </inputAssignments>\n        <object>Task</object>\n    </recordCreates>\n\n    <start>\n        <locationX>50</locationX>\n        <locationY>0</locationY>\n        <connector>\n            <targetReference>LeadInterestDecision</targetReference>\n        </connector>\n        <object>Lead</object>\n        <recordTriggerType>CreateAndUpdate</recordTriggerType>\n        <triggerType>RecordAfterSave</triggerType>\n    </start>\n\n    <status>Active</status>\n</Flow>",
+        "coalescedCount": 6,
+        "targetFlowName": "Lead_Field_Update_Consolidation",
+        "flowId": "115175",
+        "benefits": [
+          "Reduced trigger load",
+          "Simplified maintenance",
+          "Better performance"
+        ],
+        "implementation": [
+          "Deploy consolidated Flow",
+          "Test thoroughly",
+          "Deactivate original workflows"
+        ]
+      }
+    },
+    "requestId": "req_1758475871581_ab76c902",
+    "duration": 34751,
+    "cached": false,
+    "timestamp": "2025-09-21T17:31:46.348Z"
+  },
+  "functionChaining": {
+    "analysisWorkflows": 10,
+    "recommendedGroups": 1,
+    "coalescedWorkflows": 6,
+    "generatedXML": false,
+    "success": true
+  }
+}

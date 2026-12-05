@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000">
+  <!-- Title -->
+  <text x="700" y="30" font-family="Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#2c3e50">
+    Automated Service Generation Pipeline
+  </text>
+  <text x="700" y="55" font-family="Arial, sans-serif" font-size="14" text-anchor="middle" fill="#7f8c8d">
+    From Idea to Production in Minutes - Full Orchestrator Integration Automated
+  </text>
+
+  <!-- START: User Input -->
+  <ellipse cx="700" cy="110" rx="80" ry="40" fill="#27ae60" stroke="#229954" stroke-width="3"/>
+  <text x="700" y="110" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">
+    START
+  </text>
+  <text x="700" y="127" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    npm run
+  </text>
+
+  <!-- Arrow down -->
+  <path d="M 700 150 L 700 190" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Step 1: Interactive CLI -->
+  <rect x="550" y="190" width="300" height="90" fill="#3498db" stroke="#2980b9" stroke-width="3" rx="10"/>
+  <text x="700" y="215" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="white">
+    1. Interactive CLI Prompts
+  </text>
+  <text x="700" y="238" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    Service name: "TechnicalDebtAnalysis"
+  </text>
+  <text x="700" y="255" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    Service type: haven/business/integration/ai
+  </text>
+  <text x="700" y="272" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    Generate routes: Yes | API prefix: /api/haven/debt
+  </text>
+
+  <!-- Time badge -->
+  <rect x="870" y="200" width="70" height="30" fill="#27ae60" stroke="#229954" stroke-width="2" rx="5"/>
+  <text x="905" y="220" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    ~30 sec
+  </text>
+
+  <!-- Arrow down -->
+  <path d="M 700 280 L 700 320" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Step 2: Generate Service File -->
+  <rect x="100" y="320" width="280" height="130" fill="#9b59b6" stroke="#8e44ad" stroke-width="3" rx="10"/>
+  <text x="240" y="345" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="white">
+    2A. Generate Service File
+  </text>
+  <text x="240" y="368" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    src/services/TechnicalDebtAnalysisService.js
+  </text>
+  <text x="120" y="390" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Class structure with constructor
+  </text>
+  <text x="120" y="407" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ initialize() method
+  </text>
+  <text x="120" y="424" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ process() method (main logic)
+  </text>
+  <text x="120" y="441" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ getStats() method
+  </text>
+
+  <!-- Step 2B: Integrate Orchestrator -->
+  <rect x="420" y="320" width="280" height="130" fill="#e67e22" stroke="#d35400" stroke-width="3" rx="10"/>
+  <text x="560" y="345" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="white">
+    2B. Integrate Orchestrator
+  </text>
+  <text x="560" y="368" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    src/core/ServientOrchestrator.js (3 edits)
+  </text>
+  <text x="440" y="390" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Add property: this.techDebtService
+  </text>
+  <text x="440" y="407" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Add to havenLayerServices array
+  </text>
+  <text x="440" y="424" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Add initialization case block
+  </text>
+  <text x="440" y="441" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Create automatic backup
+  </text>
+
+  <!-- Step 2C: Generate API Routes -->
+  <rect x="740" y="320" width="280" height="130" fill="#16a085" stroke="#138d75" stroke-width="3" rx="10"/>
+  <text x="880" y="345" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="white">
+    2C. Generate API Routes
+  </text>
+  <text x="880" y="368" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    src/api/routes.js (auto-added)
+  </text>
+  <text x="760" y="390" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ POST /api/haven/debt/process
+  </text>
+  <text x="760" y="407" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ GET /api/haven/debt/health
+  </text>
+  <text x="760" y="424" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Rate limiting configured
+  </text>
+  <text x="760" y="441" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Error handling included
+  </text>
+
+  <!-- Step 2D: Create Test File -->
+  <rect x="1060" y="320" width="280" height="130" fill="#c0392b" stroke="#a93226" stroke-width="3" rx="10"/>
+  <text x="1200" y="345" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="white">
+    2D. Create Test File
+  </text>
+  <text x="1200" y="368" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    tests/TechnicalDebtAnalysisService.test.js
+  </text>
+  <text x="1080" y="390" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Initialize test
+  </text>
+  <text x="1080" y="407" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Process method test
+  </text>
+  <text x="1080" y="424" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ getStats test
+  </text>
+  <text x="1080" y="441" font-family="Arial, sans-serif" font-size="11" fill="white">
+    ✓ Mock orchestrator setup
+  </text>
+
+  <!-- Arrows converging from all 4 boxes -->
+  <path d="M 240 450 L 240 500 L 700 500" stroke="#34495e" stroke-width="2" fill="none"/>
+  <path d="M 560 450 L 560 500 L 700 500" stroke="#34495e" stroke-width="2" fill="none"/>
+  <path d="M 880 450 L 880 500 L 700 500" stroke="#34495e" stroke-width="2" fill="none"/>
+  <path d="M 1200 450 L 1200 500 L 700 500" stroke="#34495e" stroke-width="2" fill="none"/>
+  <path d="M 700 500 L 700 540" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Time badge for Step 2 -->
+  <rect x="50" y="380" width="70" height="30" fill="#27ae60" stroke="#229954" stroke-width="2" rx="5"/>
+  <text x="85" y="400" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    ~2 min
+  </text>
+
+  <!-- Step 3: Build Pipeline Integration -->
+  <rect x="450" y="540" width="500" height="90" fill="#34495e" stroke="#2c3e50" stroke-width="3" rx="10"/>
+  <text x="700" y="565" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="white">
+    3. Build Pipeline Integration
+  </text>
+  <text x="700" y="588" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    npm run build → npm run integrate:services → node scripts/build.js
+  </text>
+  <text x="700" y="608" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    ✓ All services automatically integrated before deployment
+  </text>
+  <text x="700" y="625" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    ✓ Zero manual work required
+  </text>
+
+  <!-- Time badge -->
+  <rect x="970" y="555" width="70" height="30" fill="#27ae60" stroke="#229954" stroke-width="2" rx="5"/>
+  <text x="1005" y="575" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    ~10 sec
+  </text>
+
+  <!-- Arrow down -->
+  <path d="M 700 630 L 700 670" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Decision Diamond: Manual Customization -->
+  <polygon points="700,670 820,720 700,770 580,720" fill="#f39c12" stroke="#e67e22" stroke-width="3"/>
+  <text x="700" y="715" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+    Customize
+  </text>
+  <text x="700" y="732" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+    Business Logic?
+  </text>
+
+  <!-- YES path (right) -->
+  <path d="M 820 720 L 950 720" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="860" y="710" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#27ae60">
+    YES
+  </text>
+
+  <rect x="950" y="680" width="260" height="80" fill="#95a5a6" stroke="#7f8c8d" stroke-width="2" rx="8"/>
+  <text x="1080" y="705" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">
+    4. Implement Logic
+  </text>
+  <text x="1080" y="725" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    Edit process() method
+  </text>
+  <text x="1080" y="742" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    Add business rules
+  </text>
+  <text x="1080" y="757" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    Use implementation guide
+  </text>
+
+  <!-- Time badge for customization -->
+  <rect x="1230" y="695" width="80" height="30" fill="#e67e22" stroke="#d35400" stroke-width="2" rx="5"/>
+  <text x="1270" y="715" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    30-60 min
+  </text>
+
+  <!-- Arrow from customization to deploy -->
+  <path d="M 1080 760 L 1080 840 L 850 840" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- NO path (left) - skip customization -->
+  <path d="M 580 720 L 450 720 L 450 840 L 550 840" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="520" y="710" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#c0392b">
+    NO (Use defaults)
+  </text>
+
+  <!-- Step 5: Deploy & Test -->
+  <rect x="550" y="810" width="300" height="90" fill="#27ae60" stroke="#229954" stroke-width="3" rx="10"/>
+  <text x="700" y="835" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="white">
+    5. Deploy &amp; Test
+  </text>
+  <text x="700" y="858" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    npm run dev → Service auto-loads
+  </text>
+  <text x="700" y="878" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    curl http://localhost:3001/api/haven/debt/health
+  </text>
+  <text x="700" y="895" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white">
+    ✓ Service available immediately
+  </text>
+
+  <!-- Time badge -->
+  <rect x="870" y="825" width="70" height="30" fill="#27ae60" stroke="#229954" stroke-width="2" rx="5"/>
+  <text x="905" y="845" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    ~5 sec
+  </text>
+
+  <!-- Arrow down to END -->
+  <path d="M 700 900 L 700 940" stroke="#34495e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- END -->
+  <ellipse cx="700" cy="965" rx="80" ry="40" fill="#27ae60" stroke="#229954" stroke-width="3"/>
+  <text x="700" y="965" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">
+    DONE!
+  </text>
+  <text x="700" y="982" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    Production Ready
+  </text>
+
+  <!-- Summary boxes on the sides -->
+  <!-- Left side: Before Automation -->
+  <rect x="30" y="100" width="200" height="180" fill="#ecf0f1" stroke="#95a5a6" stroke-width="2" rx="8"/>
+  <rect x="30" y="100" width="200" height="35" fill="#e74c3c" stroke="#c0392b" stroke-width="2" rx="8"/>
+  <text x="130" y="123" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+    BEFORE Automation
+  </text>
+  <text x="50" y="155" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✗ Manual service creation
+  </text>
+  <text x="50" y="175" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✗ Manual orchestrator edits
+  </text>
+  <text x="50" y="195" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✗ Manual API routes
+  </text>
+  <text x="50" y="215" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✗ Manual test setup
+  </text>
+  <text x="50" y="235" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✗ High error risk
+  </text>
+  <text x="130" y="265" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#e74c3c">
+    30-60 minutes
+  </text>
+
+  <!-- Right side: After Automation -->
+  <rect x="1170" y="100" width="200" height="180" fill="#ecf0f1" stroke="#95a5a6" stroke-width="2" rx="8"/>
+  <rect x="1170" y="100" width="200" height="35" fill="#27ae60" stroke="#229954" stroke-width="2" rx="8"/>
+  <text x="1270" y="123" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+    AFTER Automation
+  </text>
+  <text x="1190" y="155" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✓ Auto service generation
+  </text>
+  <text x="1190" y="175" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✓ Auto orchestrator integration
+  </text>
+  <text x="1190" y="195" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✓ Auto API routes
+  </text>
+  <text x="1190" y="215" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✓ Auto test creation
+  </text>
+  <text x="1190" y="235" font-family="Arial, sans-serif" font-size="11" fill="#555">
+    ✓ Consistent patterns
+  </text>
+  <text x="1270" y="265" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#27ae60">
+    &lt;5 minutes
+  </text>
+
+  <!-- Key metrics box at bottom -->
+  <rect x="50" y="920" width="450" height="60" fill="#3498db" stroke="#2980b9" stroke-width="2" rx="5"/>
+  <text x="70" y="942" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="white">
+    📊 Automation Benefits:
+  </text>
+  <text x="70" y="962" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • 90% time reduction
+  </text>
+  <text x="220" y="962" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • Zero manual integration
+  </text>
+  <text x="70" y="977" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • Consistent code quality
+  </text>
+  <text x="220" y="977" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • Build pipeline integration
+  </text>
+
+  <rect x="900" y="920" width="450" height="60" fill="#9b59b6" stroke="#8e44ad" stroke-width="2" rx="5"/>
+  <text x="920" y="942" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="white">
+    🚀 Supported Service Types:
+  </text>
+  <text x="920" y="962" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • Haven Layer (50-100ms analytics)
+  </text>
+  <text x="920" y="977" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • AI Services (LLM integration)
+  </text>
+  <text x="1170" y="962" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • Business Logic (with caching)
+  </text>
+  <text x="1170" y="977" font-family="Arial, sans-serif" font-size="11" fill="white">
+    • Integration (lazy-loaded)
+  </text>
+
+  <!-- Arrow marker definition -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#34495e"/>
+    </marker>
+  </defs>
+</svg>

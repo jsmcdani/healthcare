@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Test</title>
+</head>
+<body>
+    <h1>Simple Test</h1>
+    <button onclick="testFetch()">Test API</button>
+    <div id="result">Click button to test</div>
+
+    <script>
+        console.log('Script loaded');
+        
+        function testFetch() {
+            console.log('Button clicked');
+            document.getElementById('result').innerHTML = 'Testing...';
+            
+            // Simple fetch test
+            fetch('/api/workflows/summary', {
+                method: 'GET',
+                headers: {
+                    'X-Org-Id': 'test-org-001',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('Response:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Data:', data);
+                document.getElementById('result').innerHTML = 
+                    'SUCCESS: ' + data.data.totalRules + ' workflow rules found';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = 'ERROR: ' + error.message;
+            });
+        }
+        
+        // Test on page load too
+        window.addEventListener('load', function() {
+            console.log('Page loaded');
+            setTimeout(testFetch, 1000);
+        });
+    </script>
+</body>
+</html>

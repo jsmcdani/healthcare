@@ -1,0 +1,58 @@
+{
+  "id": "execution-timeline",
+  "name": "Execution Timeline",
+  "description": "Visual timeline of Salesforce's 20-step execution order for an object",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "objectName"],
+    "optional": ["operation"],
+    "defaults": { "operation": "UPDATE" }
+  },
+
+  "steps": [
+    {
+      "id": "getModel",
+      "recipe": "execution-model",
+      "params": {
+        "orgId": "$orgId",
+        "objectName": "$objectName",
+        "operation": "$operation"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectName": "$objectName",
+      "operation": "$operation",
+      "timeline": "$getModel.phases"
+    },
+    "uiConfig": {
+      "primaryView": "execution-timeline",
+      "title": "Execution Timeline: ${objectName}",
+      "sections": [
+        {
+          "type": "timeline-vertical",
+          "data": "$getModel.phases",
+          "title": "${objectName} ${operation} - 6 Canonical Phases",
+          "phaseTemplate": {
+            "id": "${id}",
+            "name": "${name}",
+            "order": "${order}",
+            "itemCount": "${items.length}",
+            "canModify": "${canModify}",
+            "canBlock": "${canBlock}"
+          }
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "exec:model", "label": "Full execution model" },
+      { "intent": "exec:risks", "label": "Analyze risks" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

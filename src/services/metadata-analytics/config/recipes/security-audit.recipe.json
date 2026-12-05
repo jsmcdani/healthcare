@@ -1,0 +1,183 @@
+{
+  "id": "security-audit",
+  "name": "Security & Permission Audit",
+  "description": "Comprehensive security analysis including permission exposure, profile analysis, and access patterns",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object", "profile", "sensitiveFields"],
+    "defaults": {
+      "sensitiveFields": ["SSN__c", "CreditCard__c", "Salary__c", "Password__c"]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "security:audit:$orgId:$object:$profile",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getPermissionSets",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR ps IN org_@orgId_permission_sets RETURN { id: ps._key, name: ps.name, label: ps.label, isCustom: ps.isCustom, licenseType: ps.licenseType }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getProfiles",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles RETURN { id: p._key, name: p.name, isCustom: p.custom, userLicense: p.userLicense }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFieldPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.Field, '.') LET objectName = parts[0] LET fieldName = parts[1] LIMIT 1000 RETURN { field: fieldName, object: objectName, readable: fp.PermissionsRead, editable: fp.PermissionsEdit }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "findSensitiveExposure",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getFieldPermissions",
+        "conditions": {
+          "and": [
+            { "field": "field", "op": "in", "value": "$sensitiveFields" },
+            { "field": "readable", "op": "==", "value": true }
+          ]
+        }
+      },
+      "dependsOn": ["getFieldPermissions"]
+    },
+    {
+      "id": "aggregateByProfile",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getFieldPermissions",
+        "groupBy": "profile",
+        "metrics": {
+          "readableFields": "countWhere:readable",
+          "editableFields": "countWhere:editable",
+          "totalAccess": "count"
+        }
+      },
+      "dependsOn": ["getFieldPermissions"]
+    },
+    {
+      "id": "findOverPermissioned",
+      "step": "compute/filter",
+      "params": {
+        "data": "$aggregateByProfile",
+        "conditions": {
+          "field": "editableFields",
+          "op": ">",
+          "value": 100
+        }
+      },
+      "dependsOn": ["aggregateByProfile"]
+    },
+    {
+      "id": "analyzeRisk",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "sensitiveExposure": "$findSensitiveExposure",
+          "overPermissioned": "$findOverPermissioned",
+          "profileSummary": "$aggregateByProfile"
+        },
+        "question": "Analyze the security posture and identify potential permission risks. Focus on sensitive data exposure and over-permissioned profiles.",
+        "schema": "ClaudeRiskAnalysisSchema"
+      },
+      "dependsOn": ["findSensitiveExposure", "findOverPermissioned", "aggregateByProfile"]
+    },
+    {
+      "id": "generateRemediation",
+      "step": "llm/recommend",
+      "params": {
+        "data": "$analyzeRisk",
+        "context": "Security remediation recommendations for Salesforce permission structure",
+        "maxRecommendations": 5
+      },
+      "dependsOn": ["analyzeRisk"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "security:audit:$orgId:$object:$profile",
+        "value": {
+          "riskAnalysis": "$analyzeRisk",
+          "sensitiveExposure": "$findSensitiveExposure",
+          "profileSummary": "$aggregateByProfile",
+          "recommendations": "$generateRemediation"
+        },
+        "ttl": 3600
+      },
+      "dependsOn": ["analyzeRisk", "generateRemediation"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "riskAnalysis": "$analyzeRisk",
+      "sensitiveExposure": "$findSensitiveExposure",
+      "profileSummary": "$aggregateByProfile",
+      "recommendations": "$generateRemediation"
+    },
+    "uiConfig": {
+      "primaryView": "detailed",
+      "title": "Security & Permission Audit",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$analyzeRisk",
+          "title": "Security Risk Score"
+        },
+        {
+          "type": "table",
+          "data": "$findSensitiveExposure",
+          "title": "Sensitive Field Exposure"
+        },
+        {
+          "type": "table",
+          "data": "$findOverPermissioned",
+          "title": "Over-Permissioned Profiles"
+        },
+        {
+          "type": "cards",
+          "data": "$generateRemediation.recommendations",
+          "title": "Remediation Steps"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "condition": "$findSensitiveExposure.length > 0",
+        "intent": "impact:change",
+        "label": "Analyze impact of restricting access"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

@@ -1,0 +1,44 @@
+{
+  "id": "show-help",
+  "name": "General Help",
+  "description": "Show available commands and capabilities (generic fallback)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": []
+  },
+
+  "steps": [],
+
+  "output": {
+    "data": {
+      "message": "Welcome! Use /help in any specific app for detailed commands.",
+      "availableApps": [
+        { "name": "Technical Debt", "command": "/td", "description": "Analyze technical debt" },
+        { "name": "Flow Optimizer", "command": "/flow", "description": "Analyze and optimize flows" },
+        { "name": "Apex Analyzer", "command": "/apex", "description": "Analyze Apex code" },
+        { "name": "Execution Explorer", "command": "/exec", "description": "Understand execution order" },
+        { "name": "Permissions", "command": "/perms", "description": "Analyze permissions" }
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "help",
+      "title": "Servient Platform Help",
+      "sections": [
+        {
+          "type": "markdown",
+          "content": "## Available Apps\n\nUse /help within each app for specific commands."
+        },
+        {
+          "type": "table",
+          "data": "$availableApps",
+          "title": "Apps",
+          "columns": ["name", "command", "description"]
+        }
+      ]
+    }
+  },
+
+  "cacheable": false
+}

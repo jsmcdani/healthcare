@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Change Analysis Analysis - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/session-objective.css">
+    <link rel="stylesheet" href="/css/change-impact.css">
+    <script src="/lib/cytoscape.min.js"></script>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body class="change-impact-body">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" href="/">
+                <i class="bi bi-robot me-2"></i>Metalligence
+            </a>
+            <span class="navbar-text text-warning">
+                Change Analysis Capability
+            </span>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <section class="session-objective-banner mb-3" id="sessionBanner">
+            <div class="so-meta">
+                <div class="so-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1">Change Analysis</h5>
+                    <p class="mb-0 text-muted small">
+                        If I change or remove this metadata, what else is affected?
+                    </p>
+                </div>
+            </div>
+            <div class="session-breadcrumbs" id="sessionBreadcrumbs">
+                <span class="crumb-pill"><i class="bi bi-building"></i> Org</span>
+                <i class="bi bi-chevron-right small text-muted"></i>
+                <span class="crumb-pill"><i class="bi bi-diagram-3"></i> Change Analysis</span>
+                <i class="bi bi-chevron-right small text-muted"></i>
+                <span class="crumb-pill" id="crumbTarget"><i class="bi bi-pin-angle"></i> Target</span>
+            </div>
+        </section>
+
+        <section class="session-objective-workflow mb-4" id="sessionWorkflow">
+            <div class="session-objective-step active" data-step="select-capability">
+                <span class="step-index">1</span>
+                <div>
+                    <strong>Select Capability</strong>
+                    <div class="text-muted small">Change Analysis</div>
+                </div>
+            </div>
+            <div class="session-objective-step" data-step="select-target">
+                <span class="step-index">2</span>
+                <div>
+                    <strong>Select Target</strong>
+                    <div class="text-muted small">Metadata entity</div>
+                </div>
+            </div>
+            <div class="session-objective-step" data-step="review-results">
+                <span class="step-index">3</span>
+                <div>
+                    <strong>Review Results</strong>
+                    <div class="text-muted small">Impact + recommendations</div>
+                </div>
+            </div>
+            <div class="session-objective-step" data-step="take-action">
+                <span class="step-index">4</span>
+                <div>
+                    <strong>Take Action</strong>
+                    <div class="text-muted small">Share / export / graph</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="target-panel capability-switcher">
+                    <h6 class="mb-3 text-uppercase text-muted small">Capability Switch</h6>
+                    <button class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2 active" disabled>
+                        <i class="bi bi-diagram-3"></i>
+                        Change Analysis
+                    </button>
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" href="/technical-debt-dashboard.html">
+                        <i class="bi bi-shield-exclamation"></i>
+                        Risk & Fragility
+                    </a>
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" href="/execution-explorer.html">
+                        <i class="bi bi-cpu"></i>
+                        Automation Topology
+                    </a>
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" href="/permission-analysis-ui.html">
+                        <i class="bi bi-shield-lock"></i>
+                        Data Semantics
+                    </a>
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" href="/app.html">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                        All Capabilities
+                    </a>
+                </div>
+
+                <div class="target-panel export-actions">
+                    <h6 class="mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-down-circle"></i> Quick Actions
+                    </h6>
+                    <button class="btn btn-outline-secondary mb-2" id="exportReportBtn">
+                        <i class="bi bi-download"></i> Export Report
+                    </button>
+                    <button class="btn btn-outline-secondary mb-2" id="shareContextBtn">
+                        <i class="bi bi-link-45deg"></i> Share Context
+                    </button>
+                    <button class="btn btn-outline-secondary" id="openGraphBtn">
+                        <i class="bi bi-graph-up"></i> Graph Exploration
+                    </button>
+                </div>
+
+                <div class="target-panel">
+                    <label class="form-label text-muted small text-uppercase">Organization</label>
+                    <select class="form-select" id="orgSelector">
+                        <option>Loading organizations...</option>
+                    </select>
+                    <div class="metadata-only-note mt-3">
+                        <i class="bi bi-shield-lock"></i>
+                        Metadata only - no business record values are accessed.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <section class="target-panel" id="targetPrompt">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h4 class="mb-1">Select a target to analyze</h4>
+                            <p class="text-muted mb-0">Search metadata objects, fields, flows, or classes.</p>
+                        </div>
+                    </div>
+                    <div class="target-search-container">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="targetSearchInput" placeholder="Search metadata (ex: Account, Lead.Status, OpportunityTrigger)">
+                        </div>
+                        <div class="target-typeahead d-none" id="targetTypeahead"></div>
+                    </div>
+                    <div class="depth-selector mt-3">
+                        <label class="form-label text-muted small text-uppercase">Traversal Depth</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <div class="btn-group flex-grow-1" role="group" aria-label="Depth selector">
+                                <input type="radio" class="btn-check" name="depthOption" id="depth1" value="1">
+                                <label class="btn btn-outline-primary" for="depth1">1</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth2" value="2" checked>
+                                <label class="btn btn-outline-primary" for="depth2">2</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth3" value="3">
+                                <label class="btn btn-outline-primary" for="depth3">3</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth4" value="4">
+                                <label class="btn btn-outline-primary" for="depth4">4</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth5" value="5">
+                                <label class="btn btn-outline-primary" for="depth5">5</label>
+                            </div>
+                            <button class="btn btn-primary" id="runAnalysisBtn" disabled>
+                                <i class="bi bi-play-fill me-1"></i>Analyze
+                            </button>
+                        </div>
+                        <small class="text-muted mt-1 d-block">Select depth and click Analyze. Higher = more complete but slower.</small>
+                    </div>
+                </section>
+
+                <section class="results-panel d-none" id="resultsState">
+                    <!-- Change Intent Overlay -->
+                    <div class="change-intent-overlay mb-3" id="changeIntentOverlay">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <label class="form-label mb-0 fw-semibold text-nowrap">
+                                <i class="bi bi-pencil-square me-1"></i>Change Intent:
+                            </label>
+                            <div class="btn-group intent-selector" role="group" aria-label="Change intent selector">
+                                <input type="radio" class="btn-check" name="changeIntent" id="intentAll" value="all" checked>
+                                <label class="btn btn-outline-secondary btn-sm" for="intentAll" title="Show all dependencies with full risk analysis">
+                                    <i class="bi bi-grid-3x3-gap me-1"></i>All
+                                </label>
+                                <input type="radio" class="btn-check" name="changeIntent" id="intentDelete" value="delete">
+                                <label class="btn btn-outline-danger btn-sm" for="intentDelete" title="What breaks if I delete this?">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </label>
+                                <input type="radio" class="btn-check" name="changeIntent" id="intentModify" value="modify">
+                                <label class="btn btn-outline-warning btn-sm" for="intentModify" title="What breaks if I modify this?">
+                                    <i class="bi bi-pencil me-1"></i>Modify
+                                </label>
+                                <input type="radio" class="btn-check" name="changeIntent" id="intentRename" value="rename">
+                                <label class="btn btn-outline-info btn-sm" for="intentRename" title="What breaks if I rename this?">
+                                    <i class="bi bi-input-cursor-text me-1"></i>Rename
+                                </label>
+                                <input type="radio" class="btn-check" name="changeIntent" id="intentRequired" value="required">
+                                <label class="btn btn-outline-primary btn-sm" for="intentRequired" title="What breaks if I make this required?">
+                                    <i class="bi bi-asterisk me-1"></i>Make Required
+                                </label>
+                                <input type="radio" class="btn-check" name="changeIntent" id="intentTypeChange" value="type-change">
+                                <label class="btn btn-outline-dark btn-sm" for="intentTypeChange" title="What breaks if I change the data type?">
+                                    <i class="bi bi-arrow-left-right me-1"></i>Change Type
+                                </label>
+                            </div>
+                        </div>
+                        <div class="intent-explanation mt-2 small" id="intentExplanation">
+                            <i class="bi bi-info-circle me-1"></i>
+                            <span id="intentExplanationText">Viewing all dependencies without change context.</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="depth-selector-inline d-flex align-items-center gap-2">
+                            <label class="form-label mb-0 text-muted small">Depth:</label>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR1" value="1">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR1">1</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR2" value="2" checked>
+                                <label class="btn btn-outline-primary btn-sm" for="depthR2">2</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR3" value="3">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR3">3</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR4" value="4">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR4">4</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR5" value="5">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR5">5</label>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="runFullAnalysisBtn">
+                                <i class="bi bi-play-fill me-1"></i>Run Full Analysis
+                            </button>
+                        </div>
+                    </div>
+                    <div class="context-strip mb-3" id="contextStrip">
+                        <div class="context-item">
+                            <div class="text-muted small">Capability</div>
+                            <strong>Change Analysis</strong>
+                        </div>
+                        <div class="context-item">
+                            <div class="text-muted small">Target</div>
+                            <strong id="contextTargetLabel">-</strong>
+                        </div>
+                        <div class="context-item">
+                            <div class="text-muted small">Scope</div>
+                            <strong id="contextScopeLabel">Active Snapshot</strong>
+                        </div>
+                    </div>
+
+                    <div class="primary-actions mb-4">
+                        <button class="btn-icon" id="explainImpactBtn">
+                            <i class="bi bi-chat-dots"></i> Explain Impact
+                        </button>
+                        <button class="btn-icon" id="generateSummaryBtn">
+                            <i class="bi bi-journal-text"></i> Generate Change Summary
+                        </button>
+                        <button class="btn-icon" id="warmGraphBtn">
+                            <i class="bi bi-diagram-3"></i> Graph Exploration
+                        </button>
+                        <button class="btn-icon" id="toggleDiffBtn" disabled>
+                            <i class="bi bi-file-diff"></i> <span id="diffBtnText">Show Diff</span>
+                        </button>
+                    </div>
+
+                    <!-- Impact Diff Panel (Before/After) -->
+                    <div class="impact-diff-panel d-none mb-4" id="impactDiffPanel">
+                        <div class="diff-header">
+                            <h6 class="mb-0"><i class="bi bi-file-diff me-2"></i>Impact Diff: What Changes</h6>
+                            <div class="diff-toggle-group btn-group btn-group-sm">
+                                <input type="radio" class="btn-check" name="diffView" id="diffViewBefore" value="before">
+                                <label class="btn btn-outline-secondary" for="diffViewBefore">Before</label>
+                                <input type="radio" class="btn-check" name="diffView" id="diffViewAfter" value="after" checked>
+                                <label class="btn btn-outline-secondary" for="diffViewAfter">After</label>
+                                <input type="radio" class="btn-check" name="diffView" id="diffViewCompare" value="compare">
+                                <label class="btn btn-outline-primary" for="diffViewCompare">Compare</label>
+                            </div>
+                        </div>
+                        <div class="diff-content" id="diffContent">
+                            <!-- Diff content will be rendered here -->
+                        </div>
+                    </div>
+
+                    <div class="session-objective-overview mb-4" id="summaryCards">
+                        <div class="overview-card">
+                            <div class="label">Blast Radius</div>
+                            <div class="value" id="blastRadiusScore">-</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="label">Total Impacted</div>
+                            <div class="value" id="totalImpactedCount">-</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="label">High Risk</div>
+                            <div class="value text-danger" id="highRiskCount">-</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="label">Recommendations</div>
+                            <div class="value text-success" id="recommendationsCount">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Bi-Directional Graph View -->
+                    <div class="graph-view-section mb-4 d-none" id="graphViewSection">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">
+                                <i class="bi bi-diagram-3 me-2"></i>Dependency Graph
+                                <span class="badge bg-secondary ms-2" id="graphNodeCount">0 nodes</span>
+                            </h5>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" id="graphFitBtn" title="Fit to view">
+                                    <i class="bi bi-arrows-fullscreen"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" id="graphFullscreenBtn" title="Full screen">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="graph-container" id="impactGraphContainer" style="position: relative; height: 400px; background: #1a1a2e; border-radius: 8px; overflow: hidden;"></div>
+                        <div class="graph-legend mt-2 d-flex flex-wrap gap-2">
+                            <span class="badge" style="background: #4299e1;">Object</span>
+                            <span class="badge" style="background: #4a90d9;">Field</span>
+                            <span class="badge" style="background: #27ae60;">Flow</span>
+                            <span class="badge" style="background: #8e44ad;">ApexClass</span>
+                            <span class="badge" style="background: #e74c3c;">ApexTrigger</span>
+                            <span class="badge" style="background: #f39c12;">Report</span>
+                            <span class="badge" style="background: #e91e63;">ValidationRule</span>
+                            <span class="badge" style="background: #1abc9c;">Layout</span>
+                        </div>
+                        <div class="graph-stats mt-2 d-flex gap-4 text-muted small">
+                            <span><i class="bi bi-arrow-left-circle me-1"></i>Impacted By: <strong id="graphInboundCount">0</strong></span>
+                            <span><i class="bi bi-arrow-right-circle me-1"></i>Dependencies: <strong id="graphOutboundCount">0</strong></span>
+                            <span><i class="bi bi-layers me-1"></i>Depth: <strong id="graphDepth">3</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <h5 class="mb-3 d-flex justify-content-between align-items-center">
+                                Impacted Metadata
+                                <span class="text-muted small" id="impactItemsSummary"></span>
+                            </h5>
+                            <!-- refType Filter Controls -->
+                            <div class="reftype-filters mb-3" id="refTypeFilters">
+                                <label class="form-label text-muted small text-uppercase mb-2">Filter by Relationship</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-sm btn-outline-secondary reftype-filter active" data-reftype="ALL" title="Show all relationship types">
+                                        All
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger reftype-filter" data-reftype="WRITE" title="Metadata that directly changes data on this target">
+                                        <i class="bi bi-pencil-fill me-1"></i>WRITE
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger reftype-filter" data-reftype="TRIGGERED_BY" title="This component executes because something else happens">
+                                        <i class="bi bi-lightning-fill me-1"></i>TRIGGERED_BY
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning reftype-filter" data-reftype="FILTER" title="Used to narrow scope or selection">
+                                        <i class="bi bi-funnel-fill me-1"></i>FILTER
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning reftype-filter" data-reftype="CONSTRAINED_BY" title="Rules that limit or block behavior">
+                                        <i class="bi bi-shield-check me-1"></i>CONSTRAINED_BY
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info reftype-filter" data-reftype="READ" title="Metadata that depends on this data for logic or decisions">
+                                        <i class="bi bi-eye-fill me-1"></i>READ
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary reftype-filter" data-reftype="INVOKE" title="One component explicitly calls another">
+                                        <i class="bi bi-play-fill me-1"></i>INVOKE
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary reftype-filter" data-reftype="USES" title="This component relies on another to function">
+                                        <i class="bi bi-link me-1"></i>USES
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover impact-table" id="impactTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Name</th>
+                                            <th>Relationship</th>
+                                            <th>Action</th>
+                                            <th>Risk</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="impactTableBody">
+                                        <tr>
+                                            <td colspan="5">
+                                                <div class="impact-empty-state">
+                                                    <i class="bi bi-diagram-3 display-6 d-block mb-2"></i>
+                                                    Select a metadata target to run analysis.
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="detail-panel">
+                                <h5 class="mb-3 d-flex align-items-center gap-2">
+                                    <i class="bi bi-lightning-charge text-warning"></i>
+                                    Key Findings
+                                </h5>
+                                <div id="topFindings" class="findings-list mb-4">
+                                    <div class="text-muted small">Run analysis to see findings...</div>
+                                </div>
+
+                                <h6 class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-lightbulb text-info"></i>
+                                    Key Insights
+                                </h6>
+                                <div id="summaryKeyPoints" class="mb-4 text-muted small">
+                                    No insights yet.
+                                </div>
+
+                                <h6 class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-list-check text-success"></i>
+                                    Recommended Actions
+                                </h6>
+                                <ol id="recommendationsList" class="mb-4"></ol>
+
+                                <h6 class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-rocket-takeoff"></i>
+                                    Take Action
+                                </h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary btn-sm" id="btnGenerateReport">
+                                        <i class="bi bi-file-earmark-pdf"></i> Generate Impact Report
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnExportSummary">
+                                        <i class="bi bi-box-arrow-down"></i> Export JSON
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnShareImpact">
+                                        <i class="bi bi-share"></i> Share with Team
+                                    </button>
+                                    <button class="btn btn-outline-warning btn-sm" id="btnSimulateChange">
+                                        <i class="bi bi-play-circle"></i> Simulate Change
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="results-panel d-none" id="loadingState">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="text-muted mt-3">Analyzing impact...</p>
+                    </div>
+                </section>
+
+                <section class="results-panel d-none" id="errorState">
+                    <div class="alert alert-danger d-flex align-items-center gap-3 mb-0">
+                        <i class="bi bi-exclamation-triangle-fill fs-3"></i>
+                        <div>
+                            <strong>Analysis failed</strong>
+                            <div class="small" id="errorMessage">Unable to analyze target.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Full Screen Graph Modal -->
+    <div class="modal fade" id="fullScreenGraphModal" tabindex="-1">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content" style="background: #1a1a2e;">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title text-white"><i class="bi bi-diagram-3 me-2"></i>Dependency Graph - Full Screen</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="fullScreenGraphContainer" style="height: calc(100vh - 120px);"></div>
+                </div>
+                <div class="modal-footer border-0 justify-content-between">
+                    <div class="graph-legend d-flex flex-wrap gap-2">
+                        <span class="badge" style="background: #4299e1;">Object</span>
+                        <span class="badge" style="background: #4a90d9;">Field</span>
+                        <span class="badge" style="background: #27ae60;">Flow</span>
+                        <span class="badge" style="background: #8e44ad;">ApexClass</span>
+                        <span class="badge" style="background: #e74c3c;">ApexTrigger</span>
+                        <span class="badge" style="background: #f39c12;">Report</span>
+                        <span class="badge" style="background: #e91e63;">ValidationRule</span>
+                        <span class="badge" style="background: #1abc9c;">Layout</span>
+                    </div>
+                    <button type="button" class="btn btn-outline-light" id="fullScreenFitBtn">
+                        <i class="bi bi-arrows-fullscreen me-1"></i>Fit to View
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simulate Change Modal -->
+    <div class="modal fade" id="simulateChangeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-play-circle me-2"></i>Simulate Change</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Simulation Mode</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="simMode" id="simModeStructural" value="structural" checked>
+                            <label class="btn btn-outline-primary" for="simModeStructural">
+                                <i class="bi bi-diagram-3 me-1"></i>Structural
+                                <small class="d-block text-muted">Object-level blast radius</small>
+                            </label>
+                            <input type="radio" class="btn-check" name="simMode" id="simModePrecise" value="precise">
+                            <label class="btn btn-outline-primary" for="simModePrecise">
+                                <i class="bi bi-bullseye me-1"></i>Precise
+                                <small class="d-block text-muted">Field-level cause/effect</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Change Type</label>
+                        <select class="form-select" id="simChangeType">
+                            <option value="remove">Remove / Delete</option>
+                            <option value="modify">Modify / Update</option>
+                            <option value="add">Add / Create</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description (optional)</label>
+                        <textarea class="form-control" id="simDescription" rows="2" placeholder="Describe the change..."></textarea>
+                    </div>
+                    <div id="simulationResults" class="d-none">
+                        <hr>
+                        <h6><i class="bi bi-graph-up me-2"></i>Simulation Results</h6>
+                        <div id="simulationResultsContent"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning" id="runSimulationBtn">
+                        <i class="bi bi-play-fill me-1"></i>Run Simulation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/session-objective.js"></script>
+    <script src="/js/change-impact.js"></script>
+</body>
+</html>

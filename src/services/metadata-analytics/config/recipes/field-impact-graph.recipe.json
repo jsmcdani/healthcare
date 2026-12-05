@@ -1,0 +1,118 @@
+{
+  "id": "field-impact-graph",
+  "name": "Field Impact Graph",
+  "description": "Visualize the impact neighborhood of a specific field - what depends on it and what it depends on",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId", "field"],
+    "optional": ["maxNodes"],
+    "defaults": {
+      "maxNodes": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getImpactGraph",
+      "step": "analysis.fieldImpactGraph",
+      "description": "Get complete field impact graph with dependencies",
+      "params": {
+        "orgId": "$orgId",
+        "field": "$field",
+        "maxNodes": "$maxNodes"
+      }
+    },
+    {
+      "id": "calculateRisk",
+      "step": "compute/riskScore",
+      "description": "Calculate change risk score based on dependencies",
+      "params": {
+        "factors": [
+          { "name": "directDependents", "value": "$getImpactGraph.directCount", "weight": 0.6, "max": 50 },
+          { "name": "nodeCount", "value": "$getImpactGraph.nodes.length", "weight": 0.4, "max": 100 }
+        ]
+      },
+      "dependsOn": ["getImpactGraph"]
+    },
+    {
+      "id": "formatGraph",
+      "step": "format/graph",
+      "description": "Format as Cytoscape-compatible graph",
+      "params": {
+        "nodes": "$getImpactGraph.nodes",
+        "edges": "$getImpactGraph.edges",
+        "centerNode": "$getImpactGraph.fieldNodeId",
+        "layout": "concentric",
+        "maxNodes": "$maxNodes",
+        "nodeStyles": {
+          "Field": { "color": "#4a90d9", "shape": "ellipse" },
+          "FormulaField": { "color": "#3498db", "shape": "ellipse" },
+          "Flow": { "color": "#27ae60", "shape": "round-rectangle" },
+          "ApexClass": { "color": "#8e44ad", "shape": "diamond" },
+          "ApexTrigger": { "color": "#e74c3c", "shape": "triangle" },
+          "ValidationRule": { "color": "#e91e63", "shape": "pentagon" },
+          "Report": { "color": "#f39c12", "shape": "rectangle" },
+          "Layout": { "color": "#1abc9c", "shape": "rectangle" },
+          "FlexiPage": { "color": "#16a085", "shape": "round-rectangle" },
+          "Dashboard": { "color": "#9b59b6", "shape": "rectangle" },
+          "WorkflowRule": { "color": "#c0392b", "shape": "hexagon" },
+          "ProcessBuilder": { "color": "#2980b9", "shape": "round-rectangle" },
+          "EmailAlert": { "color": "#d35400", "shape": "rectangle" },
+          "flag:center": { "border": "#e74c3c", "borderWidth": 4, "size": 60 },
+          "flag:dependent": { "opacity": 1.0 },
+          "flag:dependency": { "opacity": 0.8 }
+        }
+      },
+      "dependsOn": ["getImpactGraph"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "field": "$field",
+      "graph": "$formatGraph",
+      "riskScore": "$calculateRisk",
+      "riskLevel": "$getImpactGraph.riskLevel",
+      "byType": "$getImpactGraph.byType",
+      "directCount": "$getImpactGraph.directCount",
+      "totalCount": "$getImpactGraph.nodes.length"
+    },
+    "uiConfig": {
+      "primaryView": "graph",
+      "title": "Impact Analysis: $field",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$calculateRisk",
+          "title": "Change Risk Score"
+        },
+        {
+          "type": "graph",
+          "data": "$formatGraph",
+          "title": "Impact Graph",
+          "description": "Center node is the field. Connected nodes depend on it. Concentric layout shows distance."
+        },
+        {
+          "type": "summary",
+          "data": "$getImpactGraph.byType",
+          "title": "Dependencies by Type"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:hypothetical-delete",
+        "params": { "field": "$field" },
+        "label": "What if I delete this field?"
+      },
+      {
+        "intent": "view:risk-clusters",
+        "label": "View org-wide risk clusters"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

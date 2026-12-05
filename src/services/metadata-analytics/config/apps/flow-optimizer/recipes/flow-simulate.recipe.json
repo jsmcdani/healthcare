@@ -1,0 +1,87 @@
+{
+  "id": "flow-simulate",
+  "name": "Flow Simulation",
+  "description": "Simulate flow execution with synthetic test data - walk through all paths and generate test cases",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "flowName"],
+    "optional": ["inputRecord", "pathId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "simulation",
+      "step": "flowAnalyzer/simulate",
+      "params": {
+        "orgId": "$orgId",
+        "flowName": "$flowName",
+        "inputRecord": "$inputRecord",
+        "pathId": "$pathId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "flow": {
+        "fullName": "$simulation.flowName",
+        "label": "$simulation.label",
+        "triggerObject": "$simulation.triggerObject",
+        "triggerType": "$simulation.triggerType"
+      },
+      "inputRecord": "$simulation.inputRecord",
+      "simulation": "$simulation.simulation",
+      "targetPath": "$simulation.targetPath",
+      "testCase": "$simulation.testCase",
+      "coverage": "$simulation.coverage",
+      "allTestCases": "$simulation.allTestCases"
+    },
+    "uiConfig": {
+      "primaryView": "flow-simulate",
+      "title": "Flow Simulation",
+      "sections": [
+        {
+          "type": "header",
+          "data": "$simulation.label",
+          "subtitle": "$simulation.triggerObject"
+        },
+        {
+          "type": "stats-grid",
+          "title": "Simulation Results",
+          "stats": [
+            { "label": "Path Length", "value": "$simulation.simulation.pathLength", "icon": "signpost-split" },
+            { "label": "Decisions Made", "value": "$simulation.simulation.decisions.length", "icon": "signpost-2" },
+            { "label": "Records Queried", "value": "$simulation.simulation.recordsQueried", "icon": "search" },
+            { "label": "Records Updated", "value": "$simulation.simulation.recordsUpdated", "icon": "pencil" }
+          ]
+        },
+        {
+          "type": "input-record",
+          "title": "Test Input Record",
+          "data": "$simulation.inputRecord"
+        },
+        {
+          "type": "execution-path",
+          "title": "Execution Path",
+          "data": "$simulation.simulation.path",
+          "decisions": "$simulation.simulation.decisions"
+        },
+        {
+          "type": "test-cases",
+          "title": "Generated Test Cases",
+          "data": "$simulation.allTestCases",
+          "maxDisplay": 5
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:paths", "label": "View all paths", "params": { "flowName": "$flowName" } },
+      { "intent": "flow:analyze-single", "label": "Deep analysis", "params": { "flowName": "$flowName" } },
+      { "intent": "flow:tech-debt", "label": "Tech debt scan" }
+    ]
+  },
+
+  "cacheable": false
+}

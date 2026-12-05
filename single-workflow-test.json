@@ -1,0 +1,50 @@
+{
+  "orgId": "00DU7000006cZZBMA2",
+  "workflowData": {
+    "_key": "rule_01Q60000000CGUQEA4",
+    "workflowId": "01Q60000000CGUQEA4",
+    "name": "\"Lead Interest\" to \"Lead Interest (hidden)\"",
+    "objectApiName": "Lead",
+    "active": true,
+    "source": "direct_extraction",
+    "metadata": {
+      "id": "01Q60000000CGUQEA4",
+      "name": "\"Lead Interest\" to \"Lead Interest (hidden)\"",
+      "objectApiName": "Lead",
+      "active": true,
+      "description": "",
+      "triggerType": "onCreateOrTriggeringUpdate",
+      "metadata": {
+        "actions": [
+          {
+            "name": "Lead_Interest_to_Lead_Interest_hidden",
+            "type": "FieldUpdate"
+          }
+        ],
+        "booleanFilter": null,
+        "criteriaItems": [
+          {
+            "field": "Lead.Interest__c",
+            "operation": "equals",
+            "value": "Purchase",
+            "valueField": null
+          }
+        ],
+        "formula": null,
+        "urls": null,
+        "workflowTimeTriggers": [],
+        "active": true,
+        "description": null,
+        "failedMigrationToolVersion": null,
+        "triggerType": "onCreateOrTriggeringUpdate"
+      },
+      "actions": [
+        {
+          "name": "Lead_Interest_to_Lead_Interest_hidden",
+          "type": "FieldUpdate"
+        }
+      ]
+    },
+    "extractedAt": "2025-09-15T23:07:40.788Z"
+  }
+}

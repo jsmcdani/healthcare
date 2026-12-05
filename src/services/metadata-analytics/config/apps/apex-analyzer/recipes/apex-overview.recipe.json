@@ -1,0 +1,122 @@
+{
+  "id": "apex-overview",
+  "name": "Apex Code Overview",
+  "description": "Complete inventory and analysis of Apex classes and triggers",
+  "version": "2.1.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getApexClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes RETURN { name: c.name, apiVersion: c.apiVersion, status: c.status, lengthWithoutComments: c.lengthWithoutComments, methods: c.methods }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:classes:$orgId",
+        "ttl": 600
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "getApexTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers RETURN { name: t.name, objectName: t.objectName, status: t.status, apiVersion: t.apiVersion }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:triggers:$orgId",
+        "ttl": 600
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "computeSummary",
+      "step": "compute/apex-summary",
+      "params": {
+        "classes": "$getApexClasses",
+        "triggers": "$getApexTriggers"
+      },
+      "dependsOn": ["getApexClasses", "getApexTriggers"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$computeSummary.summary",
+      "classes": "$computeSummary.classes",
+      "triggers": "$computeSummary.triggers",
+      "triggersByObject": "$computeSummary.triggersByObject",
+      "insights": "$computeSummary.insights",
+      "recommendations": "$computeSummary.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "apex-overview",
+      "title": "Apex Code Overview",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "data": "$computeSummary.summary",
+          "items": [
+            { "label": "Total Classes", "value": "$computeSummary.summary.totalClasses", "icon": "file-code" },
+            { "label": "Test Classes", "value": "$computeSummary.summary.testClasses", "icon": "check-circle" },
+            { "label": "Triggers", "value": "$computeSummary.summary.totalTriggers", "icon": "lightning" },
+            { "label": "Objects with Triggers", "value": "$computeSummary.summary.objectsWithTriggers", "icon": "table" },
+            { "label": "Health", "value": "$computeSummary.summary.healthScore", "icon": "heart-pulse" }
+          ]
+        },
+        {
+          "type": "data-table",
+          "id": "classes-table",
+          "data": "$computeSummary.classes",
+          "title": "Apex Classes",
+          "columns": [
+            { "field": "name", "header": "Class Name" },
+            { "field": "category", "header": "Category" },
+            { "field": "apiVersion", "header": "API" },
+            { "field": "complexity", "header": "Complexity" }
+          ]
+        },
+        {
+          "type": "data-table",
+          "id": "triggers-table",
+          "data": "$computeSummary.triggersByObject",
+          "title": "Triggers by Object",
+          "columns": [
+            { "field": "object", "header": "Object" },
+            { "field": "triggerCount", "header": "Triggers" },
+            { "field": "risk", "header": "Risk" }
+          ]
+        },
+        {
+          "type": "insight-list",
+          "data": "$computeSummary.insights",
+          "title": "Key Insights"
+        },
+        {
+          "type": "recommendation-list",
+          "data": "$computeSummary.recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "cmd:apex-dependencies", "label": "View dependency graph", "params": {} },
+      { "intent": "analyze:apex-risks", "label": "Find code quality issues", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

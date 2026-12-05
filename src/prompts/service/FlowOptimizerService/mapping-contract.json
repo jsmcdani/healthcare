@@ -1,0 +1,243 @@
+{
+  "name": "Flow Optimization Mapping Contract",
+  "version": "1.0.0",
+  "description": "Deterministic rules for Record-Triggered Flow optimization and coalescing",
+
+  "TRIGGER_TYPES": {
+    "RecordBeforeSave": {
+      "description": "Before-save flows execute before the record is committed to database",
+      "capabilities": ["field_updates", "validation", "formula_calculation"],
+      "restrictions": ["no_dml", "no_callouts", "no_email", "no_task_creation"],
+      "optimization": "FAST_FIELD_UPDATES",
+      "dmlLimit": 0
+    },
+    "RecordAfterSave": {
+      "description": "After-save flows execute after the record is committed to database",
+      "capabilities": ["field_updates", "dml_operations", "email_alerts", "task_creation", "callouts"],
+      "restrictions": [],
+      "optimization": "ACTIONS_AND_RELATED_RECORDS",
+      "dmlLimit": 150
+    }
+  },
+
+  "COALESCING_STRATEGIES": {
+    "variables_fan_in": {
+      "description": "Multiple conditions evaluate and set variables, single DML at end",
+      "when_to_use": [
+        "Multiple flows updating same record",
+        "No order dependencies between updates",
+        "All flows have similar complexity"
+      ],
+      "pattern": {
+        "entry": "Start",
+        "decisions": "One per original flow (check criteria)",
+        "assignments": "Set field variables when criteria match",
+        "variables": "One Boolean flag + one field variable per original flow",
+        "update": "Single RecordUpdate using all variables"
+      },
+      "precedence": "first_match_wins",
+      "max_dml": 1
+    },
+
+    "sequential_decisions": {
+      "description": "Decisions execute in sequence, single DML at end",
+      "when_to_use": [
+        "Flows have mutually exclusive conditions",
+        "Simple linear logic",
+        "Few flows to combine"
+      ],
+      "pattern": {
+        "entry": "Start",
+        "decisions": "Chained decision tree",
+        "assignments": "Inline in decision branches",
+        "update": "Single RecordUpdate at end"
+      },
+      "max_dml": 1
+    },
+
+    "micro_split": {
+      "description": "Two-stage update when order matters",
+      "when_to_use": [
+        "RecordTypeId must be set before other fields",
+        "OwnerId must be set before other fields",
+        "Formula fields depend on other field values"
+      ],
+      "pattern": {
+        "update_1": "RecordTypeId and/or OwnerId only",
+        "update_2": "All other field updates"
+      },
+      "max_dml": 2
+    },
+
+    "formula_lift": {
+      "description": "Complex formulas extracted to formula resources",
+      "when_to_use": [
+        "Flows contain complex formulas",
+        "Same formula used in multiple places",
+        "Formula result used in conditions AND assignments"
+      ],
+      "pattern": {
+        "formulas": "Common Subexpression Elimination (CSE) resources",
+        "decisions": "Reference formula resources",
+        "assignments": "Reference formula resources",
+        "update": "Single RecordUpdate"
+      },
+      "max_dml": 1
+    }
+  },
+
+  "COMPLEXITY_SCORING": {
+    "elements": {
+      "decision": 5,
+      "assignment": 2,
+      "recordLookup": 10,
+      "recordCreate": 15,
+      "recordUpdate": 10,
+      "recordDelete": 15,
+      "loop": 20,
+      "actionCall": 8,
+      "screen": 25,
+      "subflow": 15
+    },
+    "modifiers": {
+      "nested_decision": 1.5,
+      "loop_with_dml": 2.0,
+      "complex_formula": 1.3,
+      "cross_object_reference": 1.2
+    },
+    "thresholds": {
+      "low": 25,
+      "medium": 50,
+      "high": 75,
+      "critical": 100
+    }
+  },
+
+  "TECHNICAL_DEBT_INDICATORS": {
+    "no_documentation": {
+      "check": "flow.description IS NULL OR LENGTH(flow.description) < 10",
+      "severity": "Medium",
+      "fix": "Add meaningful description explaining business purpose"
+    },
+    "hardcoded_values": {
+      "check": "Contains literal strings/numbers that should be custom metadata",
+      "severity": "Medium",
+      "fix": "Replace with Custom Metadata Types or Custom Labels"
+    },
+    "duplicate_logic": {
+      "check": "Same condition or assignment repeated in multiple paths",
+      "severity": "Medium",
+      "fix": "Extract to formula resource or consolidate branches"
+    },
+    "inefficient_queries": {
+      "check": "RecordLookup inside Loop OR RecordLookup without filters",
+      "severity": "High",
+      "fix": "Move lookup outside loop, add proper filters"
+    },
+    "missing_error_handling": {
+      "check": "DML operation without fault path",
+      "severity": "Medium",
+      "fix": "Add fault connector with appropriate error handling"
+    },
+    "poor_naming": {
+      "check": "Element names like 'Decision1', 'Assignment3'",
+      "severity": "Low",
+      "fix": "Use descriptive names that explain purpose"
+    },
+    "excessive_complexity": {
+      "check": "Single decision with >5 outcomes OR assignment with >10 items",
+      "severity": "High",
+      "fix": "Break into smaller, focused elements"
+    },
+    "orphan_elements": {
+      "check": "Elements not connected to any path",
+      "severity": "High",
+      "fix": "Remove unused elements or connect them properly"
+    }
+  },
+
+  "COALESCE_ELIGIBILITY_RULES": {
+    "eligible": {
+      "same_object": true,
+      "same_trigger_type": true,
+      "no_conflicting_updates": true,
+      "similar_complexity": "within 50 points"
+    },
+    "blockers": {
+      "different_objects": "Flows must trigger on same object",
+      "mixed_trigger_types": "Cannot combine before-save with after-save",
+      "conflicting_field_updates": "Same field updated with different logic",
+      "order_dependencies": "Requires micro-split strategy",
+      "callout_requirements": "Callouts have special governor limits",
+      "platform_event_triggers": "Cannot combine with record triggers"
+    }
+  },
+
+  "NAMING_CONVENTIONS": {
+    "flow_name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$",
+      "coalesced_prefix": "Consolidated_",
+      "example": "Consolidated_Lead_Status_Updates"
+    },
+    "element_name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$",
+      "decision_prefix": "Check_",
+      "assignment_prefix": "Set_",
+      "update_prefix": "Update_",
+      "create_prefix": "Create_"
+    },
+    "variable_name": {
+      "pattern": "^var[A-Z][A-Za-z0-9_]*$",
+      "flag_prefix": "varIs",
+      "field_prefix": "var",
+      "example": "varIsLeadQualified, varLeadStatus"
+    }
+  },
+
+  "VALIDATION_CHECKLIST": {
+    "structure": [
+      "Every decision has default connector",
+      "No orphan elements",
+      "No dead-end paths (except explicit End)",
+      "Start element exists and is connected"
+    ],
+    "logic": [
+      "All original business logic preserved",
+      "No conflicting field updates",
+      "Order dependencies resolved",
+      "Formula references valid"
+    ],
+    "performance": [
+      "DML count within limits",
+      "No SOQL in loops",
+      "Bulk-safe for 200+ records"
+    ],
+    "compliance": [
+      "Names follow conventions",
+      "All elements have descriptions",
+      "Fault paths on DML operations"
+    ]
+  },
+
+  "TRANSFORMATION_LOG_SCHEMA": {
+    "before": {
+      "flowCount": "number",
+      "totalElements": "number",
+      "totalDml": "number",
+      "complexityScore": "number"
+    },
+    "after": {
+      "flowCount": 1,
+      "totalElements": "number",
+      "totalDml": "number",
+      "complexityScore": "number"
+    },
+    "mapping": {
+      "originalFlow": "string",
+      "coalescedDecision": "string",
+      "coalescedAssignment": "string"
+    },
+    "timestamp": "ISO8601",
+    "strategy": "string"
+  }
+}

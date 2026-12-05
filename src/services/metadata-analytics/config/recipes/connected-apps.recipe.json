@@ -1,0 +1,109 @@
+{
+  "id": "connected-apps",
+  "name": "Connected Apps & Integrations Analysis",
+  "description": "Discover and analyze connected apps, API integrations, and external system connections",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["appFilter"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getConnectedApps",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR doc IN org_@orgId_connected_apps RETURN { name: doc.Name || doc.DeveloperName, label: doc.Label, contactEmail: doc.ContactEmail, description: doc.Description, logoUrl: doc.LogoUrl, infoUrl: doc.InfoUrl, startUrl: doc.StartUrl, mobileStartUrl: doc.MobileStartUrl, isEnabled: doc.IsEnabled != false, createdDate: doc.CreatedDate, lastModifiedDate: doc.LastModifiedDate }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getNamedCredentials",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR doc IN org_@orgId_named_credentials RETURN { name: doc.Name || doc.DeveloperName, label: doc.Label || doc.MasterLabel, endpoint: doc.Endpoint, protocol: doc.Protocol, principalType: doc.PrincipalType }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getExternalDataSources",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR doc IN org_@orgId_external_data_sources RETURN { name: doc.Name || doc.DeveloperName, type: doc.Type, isEnabled: doc.IsEnabled, endpoint: doc.Endpoint, repository: doc.Repository }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "countTotals",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getConnectedApps",
+        "metrics": {
+          "totalApps": "count",
+          "enabledApps": "countWhere:isEnabled"
+        }
+      },
+      "dependsOn": ["getConnectedApps"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "connectedApps": "$getConnectedApps",
+      "namedCredentials": "$getNamedCredentials",
+      "externalDataSources": "$getExternalDataSources",
+      "stats": "$countTotals",
+      "totalConnectedApps": "$getConnectedApps.length",
+      "totalNamedCredentials": "$getNamedCredentials.length",
+      "totalExternalDataSources": "$getExternalDataSources.length"
+    },
+    "uiConfig": {
+      "primaryView": "cards",
+      "title": "Connected Apps & Integrations",
+      "sections": [
+        {
+          "type": "grid",
+          "data": [
+            { "label": "Connected Apps", "value": "$getConnectedApps.length" },
+            { "label": "Named Credentials", "value": "$getNamedCredentials.length" },
+            { "label": "External Data Sources", "value": "$getExternalDataSources.length" }
+          ],
+          "title": "Overview"
+        },
+        {
+          "type": "table",
+          "data": "$getConnectedApps",
+          "title": "Connected Apps",
+          "columns": ["name", "label", "contactEmail", "isEnabled"]
+        },
+        {
+          "type": "table",
+          "data": "$getNamedCredentials",
+          "title": "Named Credentials",
+          "columns": ["name", "endpoint", "protocol"]
+        },
+        {
+          "type": "table",
+          "data": "$getExternalDataSources",
+          "title": "External Data Sources",
+          "columns": ["name", "type", "endpoint"]
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Security audit"
+      },
+      {
+        "intent": "cmd:profiles",
+        "label": "View profiles and permissions"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

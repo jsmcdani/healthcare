@@ -1,0 +1,81 @@
+{
+  "intents": [
+    {
+      "id": "cmd:apex-overview",
+      "description": "Overview of all Apex classes and triggers",
+      "tier": "1",
+      "triggers": ["/apex", "/apex-overview", "/classes", "/triggers", "/code"],
+      "recipe": "apex-overview"
+    },
+    {
+      "id": "cmd:apex-dependencies",
+      "description": "Show Apex class dependency graph - what calls what",
+      "tier": "1",
+      "triggers": ["/apex-deps", "/dependencies", "/call-graph", "/apex-calls"],
+      "recipe": "apex-dependencies"
+    },
+    {
+      "id": "cmd:apex-trigger-order",
+      "description": "Show Apex trigger execution order for an object (with LLM analysis)",
+      "tier": "1",
+      "triggers": ["/apex-trigger-order", "/triggers-on", "/apex-triggers"],
+      "recipe": "apex-trigger-analysis"
+    },
+    {
+      "id": "analyze:apex-class",
+      "description": "Deep analysis of a specific Apex class",
+      "tier": "2",
+      "examples": [
+        "analyze AccountTriggerHandler",
+        "what does OpportunityService do",
+        "explain LeadProcessor class"
+      ],
+      "recipe": "apex-class-analysis"
+    },
+    {
+      "id": "analyze:apex-trigger",
+      "description": "Analyze triggers on a specific object",
+      "tier": "2",
+      "examples": [
+        "analyze triggers on Account",
+        "what triggers fire on Lead",
+        "show Opportunity triggers"
+      ],
+      "recipe": "apex-trigger-analysis"
+    },
+    {
+      "id": "analyze:apex-field-usage",
+      "description": "Show what fields Apex code reads and writes",
+      "tier": "2",
+      "examples": [
+        "what fields does AccountTrigger use",
+        "field usage in LeadService",
+        "which classes touch Lead.Status"
+      ],
+      "recipe": "apex-field-usage"
+    },
+    {
+      "id": "analyze:apex-risks",
+      "description": "Find governor limit risks and code quality issues",
+      "tier": "2",
+      "examples": [
+        "find SOQL in loops",
+        "governor limit risks",
+        "apex code quality issues",
+        "find DML in loops"
+      ],
+      "recipe": "apex-risks"
+    },
+    {
+      "id": "analyze:test-coverage",
+      "description": "Analyze test coverage for Apex classes",
+      "tier": "2",
+      "examples": [
+        "test coverage for AccountService",
+        "which classes have low coverage",
+        "untested apex code"
+      ],
+      "recipe": "apex-test-coverage"
+    }
+  ]
+}

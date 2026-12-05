@@ -1,0 +1,78 @@
+{
+  "id": "execution-risks",
+  "name": "Execution Risks",
+  "description": "Analyze risks and conflicts in the execution order for an object",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "objectName"],
+    "optional": ["operation"],
+    "defaults": { "operation": "UPDATE" }
+  },
+
+  "steps": [
+    {
+      "id": "getModel",
+      "recipe": "execution-model",
+      "params": {
+        "orgId": "$orgId",
+        "objectName": "$objectName",
+        "operation": "$operation"
+      }
+    },
+    {
+      "id": "analyzeRisks",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$getModel",
+        "question": "Analyze this Salesforce execution model for risks: recursion loops, field conflicts (multiple automations writing same field), order-of-execution issues, and performance concerns. Return structured JSON with risks[], fieldConflicts[], recommendations[], and summary{complexity, recursionRisk}."
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectName": "$objectName",
+      "risks": "$analyzeRisks.risks",
+      "fieldConflicts": "$analyzeRisks.fieldConflicts",
+      "recommendations": "$analyzeRisks.recommendations",
+      "summary": "$analyzeRisks.summary"
+    },
+    "uiConfig": {
+      "primaryView": "execution-risks",
+      "title": "Execution Risks: ${objectName}",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Risk Summary",
+          "items": [
+            { "label": "Total Risks", "value": "$analyzeRisks.risks.length" },
+            { "label": "Field Conflicts", "value": "$analyzeRisks.fieldConflicts.length" },
+            { "label": "Complexity", "value": "$analyzeRisks.summary.complexity" },
+            { "label": "Recursion Risk", "value": "$analyzeRisks.summary.recursionRisk" }
+          ]
+        },
+        {
+          "type": "alert-list",
+          "data": "$analyzeRisks.risks",
+          "title": "Identified Risks",
+          "template": { "severity": "${severity}", "title": "${title}", "description": "${description}" }
+        },
+        {
+          "type": "table",
+          "data": "$analyzeRisks.fieldConflicts",
+          "title": "Field Conflicts",
+          "columns": ["field", "modifiedBy", "risk"]
+        },
+        {
+          "type": "list",
+          "data": "$analyzeRisks.recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

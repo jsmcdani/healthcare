@@ -1,0 +1,128 @@
+{
+  "id": "permissions-exposure",
+  "name": "Permissions Exposure Analysis",
+  "description": "Identify who has access to a specific field or object",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "target"],
+    "optional": ["includeInactive"],
+    "defaults": {
+      "includeInactive": false
+    }
+  },
+
+  "steps": [
+    {
+      "id": "parseTarget",
+      "step": "compute/parse",
+      "params": {
+        "input": "$target",
+        "pattern": "([A-Za-z_]+)\\.?([A-Za-z_]*)",
+        "outputs": ["objectName", "fieldName"]
+      }
+    },
+    {
+      "id": "getFieldPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions FILTER fp.Field == @target OR CONTAINS(fp.Field, @target) RETURN { profile: fp.Parent.Name, field: fp.Field, readable: fp.PermissionsRead, editable: fp.PermissionsEdit }",
+        "bindVars": {
+          "target": "$target"
+        }
+      }
+    },
+    {
+      "id": "getObjectPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR op IN org_@orgId_object_permissions FILTER op.SobjectType == @objectName RETURN { profile: op.Parent.Name, object: op.SobjectType, read: op.PermissionsRead, create: op.PermissionsCreate, edit: op.PermissionsEdit, delete: op.PermissionsDelete, viewAll: op.PermissionsViewAllRecords, modifyAll: op.PermissionsModifyAllRecords }",
+        "bindVars": {
+          "objectName": "$parseTarget.objectName"
+        }
+      },
+      "dependsOn": ["parseTarget"]
+    },
+    {
+      "id": "categorizeAccess",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getFieldPermissions",
+        "groupBy": "profile",
+        "metrics": {
+          "accessCount": "count"
+        }
+      },
+      "dependsOn": ["getFieldPermissions"]
+    },
+    {
+      "id": "identifyHighAccess",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getFieldPermissions",
+        "conditions": {
+          "field": "editable",
+          "op": "eq",
+          "value": true
+        }
+      },
+      "dependsOn": ["getFieldPermissions"]
+    },
+    {
+      "id": "countProfiles",
+      "step": "compute/count",
+      "params": {
+        "data": "$categorizeAccess",
+        "distinct": "profile"
+      },
+      "dependsOn": ["categorizeAccess"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "target": "$target",
+      "profilesWithAccess": "$countProfiles",
+      "accessByProfile": "$categorizeAccess",
+      "fieldPermissions": "$getFieldPermissions",
+      "objectPermissions": "$getObjectPermissions",
+      "editAccess": "$identifyHighAccess"
+    },
+    "uiConfig": {
+      "primaryView": "permissions",
+      "title": "Access Analysis: $target",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$countProfiles",
+          "title": "Profiles with Access"
+        },
+        {
+          "type": "table",
+          "data": "$getFieldPermissions",
+          "title": "Field Permissions",
+          "columns": ["profile", "readable", "editable"]
+        },
+        {
+          "type": "alert",
+          "data": "$identifyHighAccess",
+          "title": "Profiles with Edit Access",
+          "alertType": "warning"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Full security audit"
+      },
+      {
+        "intent": "analyze:compliance-risk",
+        "label": "Check compliance risks"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

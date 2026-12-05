@@ -1,0 +1,123 @@
+{
+  "version": "1.0.0",
+  "motifs": [
+    {
+      "id": "apex-analyzer",
+      "description": "Deep analysis of Apex classes, triggers, dependencies, and execution order",
+      "intents": [],
+      "recipes": [
+        "apex-class-analysis",
+        "apex-dependencies",
+        "apex-overview",
+        "apex-risks",
+        "apex-trigger-analysis"
+      ],
+      "toolAllowlist": [],
+      "hasMotif": true
+    },
+    {
+      "id": "execution-explorer",
+      "description": "Visualize Salesforce's complete 20-step order of execution - see every trigger, flow, and validation in sequence",
+      "intents": [],
+      "recipes": [
+        "execution-model",
+        "execution-risks",
+        "execution-timeline",
+        "show-help"
+      ],
+      "toolAllowlist": [],
+      "hasMotif": true
+    },
+    {
+      "id": "flow-optimizer",
+      "description": "Analyze, optimize, and coalesce Record-Triggered Flows for better performance and maintainability",
+      "intents": [],
+      "recipes": [
+        "dependency-map",
+        "field-impact",
+        "flow-active",
+        "flow-analyze-single",
+        "flow-by-object",
+        "flow-coalesce-opportunities",
+        "flow-compare",
+        "flow-complexity",
+        "flow-describe",
+        "flow-duplicates",
+        "flow-full-tech-debt-scan",
+        "flow-loop-issues",
+        "flow-optimize",
+        "flow-paths",
+        "flow-remediate",
+        "flow-simulate",
+        "flow-soql-consolidation",
+        "flow-summary",
+        "flow-tech-debt",
+        "flow-unused-vars",
+        "health-scan",
+        "recordtype-portability",
+        "show-help",
+        "trigger-order"
+      ],
+      "toolAllowlist": [],
+      "hasMotif": true
+    },
+    {
+      "id": "labels",
+      "description": "Find and analyze fields where labels don't match API names, creating user confusion and maintenance challenges",
+      "intents": [],
+      "recipes": [],
+      "toolAllowlist": [],
+      "hasMotif": true
+    },
+    {
+      "id": "mulesoft",
+      "description": "Discover and analyze connected apps, named credentials, external services, and integration patterns",
+      "intents": [],
+      "recipes": [
+        "mule-credentials",
+        "mule-services"
+      ],
+      "toolAllowlist": [],
+      "hasMotif": true
+    },
+    {
+      "id": "permissions",
+      "description": "Deep analysis of profiles, permission sets, field-level security, sharing rules, and access controls",
+      "intents": [],
+      "recipes": [],
+      "toolAllowlist": [],
+      "hasMotif": true
+    },
+    {
+      "id": "technical-debt",
+      "description": "Deep analysis of technical debt across field sprawl, complex formulas, high coupling, orphaned components, and code quality",
+      "intents": [],
+      "recipes": [
+        "action-plan",
+        "apex-code-quality",
+        "blast-radius",
+        "coupling-analysis",
+        "debt-summary",
+        "field-risk-analysis",
+        "formula-analysis",
+        "hypothesis-analysis",
+        "migration-roadmap",
+        "orphaned-analysis",
+        "prioritized-debt",
+        "quick-wins",
+        "risk-cluster-view",
+        "show-help"
+      ],
+      "toolAllowlist": [],
+      "hasMotif": true
+    },
+    {
+      "id": "workflows",
+      "description": "Expert in Salesforce workflow rules analysis, migration planning, and consolidation",
+      "intents": [],
+      "recipes": [],
+      "toolAllowlist": [],
+      "hasMotif": true
+    }
+  ]
+}

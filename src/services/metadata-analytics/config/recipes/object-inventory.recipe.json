@@ -1,0 +1,126 @@
+{
+  "id": "object-inventory",
+  "name": "Object Inventory",
+  "description": "List and analyze objects from object_permissions data",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["type"],
+    "defaults": {
+      "type": "all"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "objects:inventory:$orgId:$type",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getObjectsFromPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR op IN org_@orgId_object_permissions COLLECT objectName = op.SobjectType WITH COUNT INTO permCount FILTER @type == 'all' OR (@type == 'custom' AND CONTAINS(objectName, '__c')) OR (@type == 'standard' AND NOT CONTAINS(objectName, '__c')) SORT permCount DESC RETURN { name: objectName, label: objectName, custom: CONTAINS(objectName, '__c'), permissionCount: permCount }",
+        "bindVars": {
+          "type": "$type"
+        }
+      }
+    },
+    {
+      "id": "getFieldCountsPerObject",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.Field, '.') LET objectName = parts[0] COLLECT obj = objectName WITH COUNT INTO fieldCount SORT fieldCount DESC RETURN { object: obj, fieldCount: fieldCount }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getObjectsFromPermissions",
+        "metrics": {
+          "totalObjects": "count",
+          "customObjects": "countWhere:custom",
+          "totalPermissions": "sum:permissionCount"
+        }
+      },
+      "dependsOn": ["getObjectsFromPermissions"]
+    },
+    {
+      "id": "formatTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getObjectsFromPermissions",
+        "columns": [
+          { "field": "name", "header": "Object Name", "width": 150 },
+          { "field": "custom", "header": "Custom", "width": 60 },
+          { "field": "permissionCount", "header": "Permissions", "width": 80 }
+        ]
+      },
+      "dependsOn": ["getObjectsFromPermissions"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "objects:inventory:$orgId:$type",
+        "value": {
+          "stats": "$calculateStats",
+          "objects": "$formatTable"
+        },
+        "ttl": 7200
+      },
+      "dependsOn": ["calculateStats", "formatTable"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "stats": "$calculateStats",
+      "objects": "$formatTable"
+    },
+    "uiConfig": {
+      "primaryView": "table",
+      "title": "Object Inventory",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Summary"
+        },
+        {
+          "type": "table",
+          "data": "$formatTable",
+          "title": "Objects"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "discover:fields",
+        "label": "View fields for an object"
+      },
+      {
+        "intent": "analyze:field-risk",
+        "label": "Analyze field risks"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 7200
+}

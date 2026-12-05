@@ -1,0 +1,41 @@
+{
+  "appId": "mulesoft",
+  "name": "Integration & Connected Apps Analyst",
+  "version": "1.0.0",
+  "description": "Discover and analyze connected apps, named credentials, external services, and integration patterns",
+
+  "capabilities": [
+    "List all connected apps",
+    "Analyze named credentials",
+    "Find external service callouts",
+    "Identify integration endpoints",
+    "Review API usage patterns",
+    "Analyze outbound messages",
+    "Find HTTP callouts in Apex",
+    "Discover platform events",
+    "Track integration health",
+    "Export integration inventory"
+  ],
+
+  "limitations": [
+    "Cannot access external systems",
+    "Cannot view credential values",
+    "Limited to metadata-level analysis",
+    "Real-time API metrics not available"
+  ],
+
+  "welcomeMessage": "I'm the Integration & Connected Apps Analyst. I help you discover and understand all integrations in your Salesforce org. Ask me about connected apps, named credentials, or external services.",
+
+  "suggestedQueries": [
+    "Show connected apps",
+    "List named credentials",
+    "External services",
+    "Outbound messages",
+    "Integration summary"
+  ],
+
+  "theme": {
+    "primaryColor": "#00a1e0",
+    "icon": "integration"
+  }
+}

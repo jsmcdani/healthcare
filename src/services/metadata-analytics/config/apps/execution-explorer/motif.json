@@ -1,0 +1,68 @@
+{
+  "appId": "execution-explorer",
+  "name": "Execution Explorer",
+  "version": "2.0.0",
+  "description": "Visualize Salesforce's complete 20-step order of execution - see every trigger, flow, and validation in sequence",
+
+  "capabilities": [
+    "Show all 20 Salesforce execution steps",
+    "Display automations mapped to their exact execution step",
+    "Identify trigger and flow ordering risks",
+    "Detect field conflicts between automations",
+    "Analyze recursion risks from after-save updates",
+    "Map cross-object cascade effects"
+  ],
+
+  "theme": {
+    "primaryColor": "#667eea",
+    "icon": "list-ol"
+  },
+
+  "salesforceExecutionSteps": {
+    "description": "Complete Salesforce Order of Execution (20 steps)",
+    "steps": [
+      { "step": 1, "name": "Load Record", "phase": "load", "description": "Load original record from database", "canModify": false, "canBlock": false },
+      { "step": 2, "name": "System Validation", "phase": "system", "description": "Layout rules, field length validation", "canModify": true, "canBlock": true },
+      { "step": 3, "name": "Before-Save Flows", "phase": "before_save", "description": "Record-triggered flows (Before Save)", "canModify": true, "canBlock": false, "automationType": "Flow" },
+      { "step": 4, "name": "Before Triggers", "phase": "before_save", "description": "All Apex before triggers", "canModify": true, "canBlock": false, "automationType": "ApexTrigger" },
+      { "step": 5, "name": "Validation Rules", "phase": "validation", "description": "Custom validation rules, required fields", "canModify": false, "canBlock": true, "automationType": "ValidationRule" },
+      { "step": 6, "name": "Duplicate Rules", "phase": "validation", "description": "Duplicate detection rules", "canModify": false, "canBlock": true },
+      { "step": 7, "name": "Save (no commit)", "phase": "save", "description": "Record saved but NOT committed", "canModify": false, "canBlock": false },
+      { "step": 8, "name": "After Triggers", "phase": "after_save", "description": "All Apex after triggers", "canModify": false, "canBlock": false, "automationType": "ApexTrigger" },
+      { "step": 9, "name": "Assignment Rules", "phase": "automation", "description": "Lead/Case assignment rules", "canModify": true, "canBlock": false },
+      { "step": 10, "name": "Auto-Response Rules", "phase": "automation", "description": "Lead/Case auto-response", "canModify": false, "canBlock": false },
+      { "step": 11, "name": "Workflow Rules (EOL)", "phase": "deprecated", "description": "DEPRECATED - End of Life Jan 2025", "canModify": true, "canBlock": false, "deprecated": true },
+      { "step": 12, "name": "Escalation Rules", "phase": "automation", "description": "Case escalation rules", "canModify": false, "canBlock": false },
+      { "step": 13, "name": "Process Builder (EOL)", "phase": "deprecated", "description": "DEPRECATED - Migrate to Flows", "canModify": true, "canBlock": false, "deprecated": true },
+      { "step": 14, "name": "After-Save Flows", "phase": "after_save", "description": "Record-triggered flows (After Save) - can re-trigger steps 3-8", "canModify": true, "canBlock": false, "automationType": "Flow" },
+      { "step": 15, "name": "Entitlement Rules", "phase": "rollup", "description": "Case/WorkOrder entitlements", "canModify": false, "canBlock": false },
+      { "step": 16, "name": "Roll-up (Parent)", "phase": "rollup", "description": "Roll-up summary on parent object", "canModify": false, "canBlock": false },
+      { "step": 17, "name": "Roll-up (Grandparent)", "phase": "rollup", "description": "Roll-up summary on grandparent", "canModify": false, "canBlock": false },
+      { "step": 18, "name": "Sharing Rules", "phase": "sharing", "description": "Criteria-based sharing evaluation", "canModify": false, "canBlock": false },
+      { "step": 19, "name": "Database Commit", "phase": "commit", "description": "All DML committed - point of no return", "canModify": false, "canBlock": false },
+      { "step": 20, "name": "Post-Commit", "phase": "async", "description": "Emails, async Apex, platform events", "canModify": false, "canBlock": false, "automationType": "AsyncApex" }
+    ]
+  },
+
+  "canonicalPhases": {
+    "description": "Grouped phases for UI display",
+    "phases": [
+      { "id": "before_save", "name": "Before Save", "steps": [3, 4], "canModify": true, "canBlock": false, "description": "Automations that run BEFORE the record is saved to memory" },
+      { "id": "validation", "name": "Validation", "steps": [5, 6], "canModify": false, "canBlock": true, "description": "Rules that can BLOCK the save with errors" },
+      { "id": "after_save", "name": "After Save", "steps": [8, 14], "canModify": false, "canBlock": false, "description": "Automations that run AFTER save but BEFORE commit" },
+      { "id": "automation", "name": "Automation Rules", "steps": [9, 10, 12], "canModify": true, "canBlock": false, "description": "Assignment, auto-response, escalation rules" },
+      { "id": "rollup", "name": "Roll-up", "steps": [15, 16, 17], "canModify": false, "canBlock": false, "description": "Parent and grandparent roll-up calculations" },
+      { "id": "async", "name": "Post-Commit", "steps": [20], "canModify": false, "canBlock": false, "description": "Emails, async Apex, platform events - after commit" }
+    ]
+  },
+
+  "riskPatterns": {
+    "description": "Known risk patterns to detect",
+    "patterns": [
+      { "id": "field-conflict", "name": "Field Conflict", "severity": "high", "description": "Multiple automations modify the same field - last write wins" },
+      { "id": "after-save-recursion", "name": "After-Save Recursion", "severity": "critical", "description": "After-save flow updates record, re-triggering steps 3-14" },
+      { "id": "trigger-order", "name": "Trigger Order Undefined", "severity": "medium", "description": "Multiple triggers on same object - order not guaranteed" },
+      { "id": "cross-object-cascade", "name": "Cross-Object Cascade", "severity": "medium", "description": "DML on related object triggers its automations" }
+    ]
+  }
+}

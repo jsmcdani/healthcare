@@ -1,0 +1,43 @@
+{
+  "appId": "technical-debt",
+  "name": "Technical Debt Analyst",
+  "version": "1.0.0",
+  "description": "Deep analysis of technical debt across field sprawl, complex formulas, high coupling, orphaned components, and code quality",
+
+  "capabilities": [
+    "Analyze field sprawl across objects",
+    "Identify complex formulas and formula chains",
+    "Find high coupling fields with many dependencies",
+    "Detect orphaned and unused components",
+    "Assess Apex code quality issues",
+    "Evaluate Flow quality and complexity",
+    "Review validation rule quality",
+    "Generate prioritized action plans",
+    "Identify quick wins for immediate impact",
+    "Track debt score over time"
+  ],
+
+  "limitations": [
+    "Cannot modify or delete metadata",
+    "Cannot access production data",
+    "Requires prior metadata ingestion",
+    "Code quality metrics depend on static analysis only"
+  ],
+
+  "welcomeMessage": "I'm the Technical Debt Analyst. I help you understand and prioritize technical debt in your Salesforce org. Ask me about field sprawl, complex formulas, coupling issues, or get a prioritized action plan.",
+
+  "suggestedQueries": [
+    "Show debt summary",
+    "What are the quick wins?",
+    "Show field sprawl issues",
+    "Find complex formulas",
+    "High coupling analysis",
+    "Apex code quality",
+    "Action plan"
+  ],
+
+  "theme": {
+    "primaryColor": "#e74c3c",
+    "icon": "debt"
+  }
+}

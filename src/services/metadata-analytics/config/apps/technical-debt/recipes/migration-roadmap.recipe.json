@@ -1,0 +1,122 @@
+{
+  "id": "migration-roadmap",
+  "name": "Workflow to Flow Migration Roadmap",
+  "description": "Plan migration of legacy workflows and process builders to flows",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["priorityObject"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getActiveWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER w.active == true COLLECT object = w.objectName WITH COUNT INTO count SORT count DESC RETURN { object: object, workflowCount: count }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:active-workflows:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getProcessBuilders",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.processType == 'Workflow' AND f.status == 'Active' COLLECT object = f.triggerObject WITH COUNT INTO count SORT count DESC RETURN { object: object, processBuilderCount: count }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:process-builders:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getExistingFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.processType IN ['AutoLaunchedFlow', 'RecordTriggerFlow'] AND f.status == 'Active' COLLECT object = f.triggerObject WITH COUNT INTO count SORT count DESC RETURN { object: object, flowCount: count }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:existing-flows:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "generateMigrationPlan",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "MigrationPlanSchema",
+        "data": {
+          "activeWorkflows": "$getActiveWorkflows",
+          "processBuilders": "$getProcessBuilders",
+          "existingFlows": "$getExistingFlows",
+          "priorityObject": "$priorityObject"
+        },
+        "systemPrompt": "You are a Salesforce automation migration expert. Create a migration roadmap from Workflow Rules and Process Builder to Flow. Consider: 1) Workflows retiring Jan 2025, 2) Object-by-object migration strategy, 3) Testing requirements, 4) Rollback plans. Prioritize by business impact and complexity.",
+        "temperature": 0.2,
+        "maxTokens": 4000
+      },
+      "dependsOn": ["getActiveWorkflows", "getProcessBuilders", "getExistingFlows"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalWorkflows": "$getActiveWorkflows.length",
+        "totalProcessBuilders": "$getProcessBuilders.length",
+        "objectsAffected": "$generateMigrationPlan.objectCount"
+      },
+      "byObject": "$generateMigrationPlan.byObject",
+      "phases": "$generateMigrationPlan.phases",
+      "migrationOrder": "$generateMigrationPlan.migrationOrder",
+      "testingPlan": "$generateMigrationPlan.testingPlan",
+      "rollbackStrategy": "$generateMigrationPlan.rollbackStrategy"
+    },
+    "uiConfig": {
+      "primaryView": "migration-roadmap",
+      "title": "Workflow Migration Roadmap",
+      "sections": [
+        {
+          "type": "alert",
+          "severity": "warning",
+          "message": "Salesforce is retiring Workflow Rules. Migration to Flow is recommended."
+        },
+        {
+          "type": "stats-grid",
+          "title": "Migration Scope",
+          "items": [
+            { "label": "Workflow Rules", "value": "$getActiveWorkflows.length", "icon": "gear", "severity": "warning" },
+            { "label": "Process Builders", "value": "$getProcessBuilders.length", "icon": "diagram-2", "severity": "warning" },
+            { "label": "Objects Affected", "value": "$generateMigrationPlan.objectCount", "icon": "table" }
+          ]
+        },
+        {
+          "type": "migration-timeline",
+          "title": "Migration Phases",
+          "data": "$generateMigrationPlan.phases"
+        },
+        {
+          "type": "object-migration-table",
+          "title": "By Object",
+          "data": "$generateMigrationPlan.byObject"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:summary", "label": "View Flow summary", "params": {} },
+      { "intent": "td:action-plan", "label": "Full action plan", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

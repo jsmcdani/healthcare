@@ -1,0 +1,58 @@
+{
+  "id": "show-help:execution-explorer",
+  "name": "Execution Explorer Help",
+  "description": "Show available commands for the Execution Explorer",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": []
+  },
+
+  "steps": [],
+
+  "output": {
+    "data": {
+      "commands": [
+        { "command": "/execution {Object}", "description": "Show complete execution model for an object" },
+        { "command": "/timeline {Object}", "description": "Visual timeline of execution phases" },
+        { "command": "/risks {Object}", "description": "Analyze execution risks and conflicts" },
+        { "command": "/before-save {Object}", "description": "Show before-save automations only" },
+        { "command": "/after-save {Object}", "description": "Show after-save automations only" },
+        { "command": "/validations {Object}", "description": "Show validation rules" },
+        { "command": "/recursion {Object}", "description": "Analyze recursion risks" },
+        { "command": "/field-conflicts {Object}", "description": "Find fields modified by multiple automations" },
+        { "command": "/downstream {Object}", "description": "Show downstream effects (DML, emails, async)" },
+        { "command": "/compare-exec {Obj1} vs {Obj2}", "description": "Compare execution between objects" }
+      ],
+      "phases": [
+        { "name": "Before Save", "step": "3-4", "description": "Before-save flows and triggers - can modify record" },
+        { "name": "Validation", "step": "5-6", "description": "Validation rules and duplicate rules - can block save" },
+        { "name": "After Save", "step": "8,14", "description": "After triggers and after-save flows" },
+        { "name": "Automation", "step": "9-13", "description": "Assignment, workflow, escalation rules" },
+        { "name": "Roll-up", "step": "15-17", "description": "Roll-up summary calculations" },
+        { "name": "Async", "step": "20", "description": "Post-commit: emails, queueable, future" }
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "help",
+      "title": "Execution Explorer Commands",
+      "sections": [
+        {
+          "type": "table",
+          "data": "$commands",
+          "title": "Available Commands",
+          "columns": ["command", "description"]
+        },
+        {
+          "type": "table",
+          "data": "$phases",
+          "title": "Salesforce Execution Phases",
+          "columns": ["name", "step", "description"]
+        }
+      ]
+    }
+  },
+
+  "cacheable": false
+}

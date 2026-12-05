@@ -1,0 +1,138 @@
+{
+  "id": "compliance-risk",
+  "name": "Compliance Risk Analysis",
+  "description": "Identify PII exposure and compliance risks (GDPR, CCPA, HIPAA)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["frameworks", "sensitivityLevel"],
+    "defaults": {
+      "frameworks": ["gdpr", "ccpa"],
+      "sensitivityLevel": "medium"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "identifySensitiveFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER REGEX_TEST(f.label || '', '(ssn|social|tax|email|phone|address|birth|salary|bank|credit|password|secret|token|key)', true) OR REGEX_TEST(f.apiName || '', '(ssn|social|tax|email|phone|address|birth|salary|bank|credit|password|secret|token|key)', true) RETURN { field: f.qualifiedApiName || CONCAT(f.objectName, '.', f.apiName), label: f.label, type: f.type, object: f.objectName, sensitivityReason: 'Pattern match on field name/label' }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getSensitiveFieldPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER REGEX_TEST(f.label || '', '(ssn|social|tax|email|phone|address|birth|salary|bank|credit|password|secret|token|key)', true) OR REGEX_TEST(f.apiName || '', '(ssn|social|tax|email|phone|address|birth|salary|bank|credit|password|secret|token|key)', true) LET fieldName = f.qualifiedApiName || CONCAT(f.objectName, '.', f.apiName) FOR fp IN org_@orgId_field_permissions FILTER fp.Field == fieldName AND fp.PermissionsRead == true RETURN { field: fieldName, profile: fp.Parent.Name || fp.ParentName, readable: fp.PermissionsRead, editable: fp.PermissionsEdit }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "countExposures",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getSensitiveFieldPermissions",
+        "groupBy": "field",
+        "metrics": {
+          "profileCount": "count",
+          "editableCount": { "filter": { "editable": true }, "count": true }
+        }
+      },
+      "dependsOn": ["getSensitiveFieldPermissions"]
+    },
+    {
+      "id": "calculateRiskScore",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$identifySensitiveFields.length", "weight": 0.3, "max": 50 },
+          { "value": "$getSensitiveFieldPermissions.length", "weight": 0.4, "max": 200 },
+          { "value": "$countExposures.editableCount", "weight": 0.3, "max": 100 }
+        ]
+      },
+      "dependsOn": ["identifySensitiveFields", "getSensitiveFieldPermissions", "countExposures"]
+    },
+    {
+      "id": "categorizeByFramework",
+      "step": "compute/classify",
+      "params": {
+        "data": "$identifySensitiveFields",
+        "rules": [
+          { "pattern": "(?i)(ssn|social|tax)", "category": "PII-National-ID", "frameworks": ["ccpa", "gdpr"] },
+          { "pattern": "(?i)(email|phone|address)", "category": "PII-Contact", "frameworks": ["ccpa", "gdpr"] },
+          { "pattern": "(?i)(birth|age|dob)", "category": "PII-Demographic", "frameworks": ["ccpa", "gdpr"] },
+          { "pattern": "(?i)(salary|bank|credit|income)", "category": "Financial", "frameworks": ["ccpa", "gdpr", "pci"] },
+          { "pattern": "(?i)(health|medical|diagnosis)", "category": "PHI", "frameworks": ["hipaa"] },
+          { "pattern": "(?i)(password|secret|token|key)", "category": "Credentials", "frameworks": ["security"] }
+        ]
+      },
+      "dependsOn": ["identifySensitiveFields"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "riskScore": "$calculateRiskScore",
+      "sensitiveFieldCount": "$identifySensitiveFields.length",
+      "sensitiveFields": "$identifySensitiveFields",
+      "exposureCount": "$getSensitiveFieldPermissions.length",
+      "exposureByField": "$countExposures",
+      "categoryBreakdown": "$categorizeByFramework",
+      "recommendations": [
+        "Review field-level security for all sensitive fields",
+        "Implement encryption for highly sensitive data",
+        "Enable field history tracking for audit compliance",
+        "Consider data masking for non-production environments"
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "compliance-dashboard",
+      "title": "Compliance Risk Analysis",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$calculateRiskScore",
+          "title": "Overall Risk Score"
+        },
+        {
+          "type": "counter",
+          "data": "$identifySensitiveFields.length",
+          "title": "Sensitive Fields Found"
+        },
+        {
+          "type": "chart",
+          "chartType": "pie",
+          "data": "$categorizeByFramework",
+          "title": "By Category"
+        },
+        {
+          "type": "table",
+          "data": "$countExposures",
+          "title": "Exposure by Field",
+          "columns": ["field", "profileCount", "editableCount"]
+        },
+        {
+          "type": "list",
+          "data": "recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:permissions-exposure",
+        "label": "Check specific field access"
+      },
+      {
+        "intent": "analyze:security",
+        "label": "Full security audit"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

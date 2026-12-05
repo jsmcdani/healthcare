@@ -1,0 +1,147 @@
+{
+  "id": "apex-risks",
+  "name": "Apex Code Quality & Risks",
+  "description": "Find governor limit risks, code quality issues, and anti-patterns",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["className", "severity"],
+    "defaults": {
+      "severity": "all"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getCodeQualityIssues",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR issue IN org_@orgId_code_quality_issues FILTER issue.componentType IN ['ApexClass', 'ApexTrigger'] LET severityOrder = (issue.severity == 'critical' ? 0 : issue.severity == 'high' ? 1 : issue.severity == 'medium' ? 2 : 3) SORT severityOrder ASC LIMIT 50 RETURN issue",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:quality-issues:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getHighCouplingClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET outCounts = (FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' AND CONTAINS(e._from, 'apex_classes') COLLECT fromKey = e._from WITH COUNT INTO cnt RETURN {key: fromKey, out: cnt}) LET inCounts = (FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' AND CONTAINS(e._to, 'apex_classes') COLLECT toKey = e._to WITH COUNT INTO cnt RETURN {key: toKey, inc: cnt}) FOR c IN org_@orgId_apex_classes FILTER c.name != null AND NOT LIKE(c.name, '%Test%', true) LET classKey = CONCAT('org_@orgId_apex_classes/', c._key) LET outgoing = FIRST(FOR o IN outCounts FILTER o.key == classKey RETURN o.out) || 0 LET incoming = FIRST(FOR i IN inCounts FILTER i.key == classKey RETURN i.inc) || 0 FILTER outgoing + incoming > 10 SORT outgoing + incoming DESC LIMIT 15 RETURN { name: c.name, outgoingDeps: outgoing, incomingDeps: incoming, totalCoupling: outgoing + incoming }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:high-coupling:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getOldApiVersions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes FILTER TO_NUMBER(c.apiVersion) < 50 SORT TO_NUMBER(c.apiVersion) ASC LIMIT 20 RETURN { name: c.name, apiVersion: c.apiVersion, status: c.status }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:old-api:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getLargeClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes FILTER c.lengthWithoutComments > 5000 SORT c.lengthWithoutComments DESC LIMIT 15 RETURN { name: c.name, linesOfCode: c.lengthWithoutComments, apiVersion: c.apiVersion }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:large-classes:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "analyzeRisks",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ApexRisksSchema",
+        "data": {
+          "codeQualityIssues": "$getCodeQualityIssues",
+          "highCouplingClasses": "$getHighCouplingClasses",
+          "oldApiVersions": "$getOldApiVersions",
+          "largeClasses": "$getLargeClasses"
+        },
+        "systemPrompt": "You are a Salesforce code quality expert. Be CONCISE. ONLY reference data from the input - never invent names or numbers. Provide: 1) Brief summary (2-3 sentences), 2) Top 3 priority items to fix, 3) Quick recommendations. Keep response under 500 words.",
+        "temperature": 0.1,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["getCodeQualityIssues", "getHighCouplingClasses", "getOldApiVersions", "getLargeClasses"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalIssues": "$getCodeQualityIssues.length",
+        "highCouplingCount": "$getHighCouplingClasses.length",
+        "outdatedApiCount": "$getOldApiVersions.length",
+        "largeClassCount": "$getLargeClasses.length"
+      },
+      "issues": "$getCodeQualityIssues",
+      "highCoupling": "$getHighCouplingClasses",
+      "outdatedApi": "$getOldApiVersions",
+      "largeClasses": "$getLargeClasses",
+      "analysis": "$analyzeRisks"
+    },
+    "uiConfig": {
+      "primaryView": "apex-risks",
+      "title": "Apex Code Quality & Risks",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Risk Summary",
+          "items": [
+            { "label": "Code Quality Issues", "value": "$getCodeQualityIssues.length", "icon": "exclamation-triangle", "severity": "warning" },
+            { "label": "High Coupling", "value": "$getHighCouplingClasses.length", "icon": "diagram-3", "severity": "warning" },
+            { "label": "Outdated API", "value": "$getOldApiVersions.length", "icon": "clock-history", "severity": "info" },
+            { "label": "Large Classes", "value": "$getLargeClasses.length", "icon": "file-text", "severity": "info" }
+          ]
+        },
+        {
+          "type": "issue-list",
+          "title": "Code Quality Issues",
+          "data": "$getCodeQualityIssues",
+          "groupBy": "severity"
+        },
+        {
+          "type": "data-table",
+          "title": "High Coupling Classes",
+          "data": "$getHighCouplingClasses",
+          "columns": [
+            { "field": "name", "label": "Class" },
+            { "field": "totalCoupling", "label": "Total Dependencies" },
+            { "field": "outgoingDeps", "label": "Outgoing" },
+            { "field": "incomingDeps", "label": "Incoming" }
+          ]
+        },
+        {
+          "type": "analysis-card",
+          "title": "Risk Analysis & Recommendations",
+          "data": "$analyzeRisks"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "analyze:apex-class", "label": "Analyze specific class", "params": {} },
+      { "intent": "cmd:apex-dependencies", "label": "View dependency graph", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

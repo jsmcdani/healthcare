@@ -1,0 +1,64 @@
+{
+  "id": "isv-list-apps",
+  "name": "List ISV Apps",
+  "description": "List all ISV apps for the current user",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": ["userId", "namespace", "status"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "listApps",
+      "step": "isv/listApps",
+      "params": {
+        "userId": "$userId",
+        "namespace": "$namespace",
+        "status": "$status"
+      }
+    },
+    {
+      "id": "formatList",
+      "step": "format/markdown",
+      "params": {
+        "template": "# Your ISV Apps\n\nYou have **$listApps.count** apps.\n\n| App | Status | Version | Updated |\n|-----|--------|---------|--------|\n{{#each listApps.apps}}| {{this.name}} | {{this.status}} | {{this.version}} | {{this.updatedAt}} |\n{{/each}}"
+      },
+      "dependsOn": ["listApps"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "apps": "$listApps.apps",
+      "count": "$listApps.count",
+      "message": "$formatList"
+    },
+    "uiConfig": {
+      "primaryView": "isv-apps-list",
+      "title": "Your ISV Apps",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$listApps.count",
+          "title": "Total Apps"
+        },
+        {
+          "type": "table",
+          "data": "$listApps.apps",
+          "title": "Apps",
+          "columns": ["name", "status", "version", "updatedAt"],
+          "actions": ["edit", "test", "delete"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:start", "label": "Create new app" },
+      { "intent": "isv:continue", "label": "Continue editing" }
+    ]
+  },
+
+  "cacheable": false
+}

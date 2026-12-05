@@ -1,0 +1,261 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "salesforce-health",
+    "title": "🎯 Salesforce Integration Health",
+    "tags": ["servient", "salesforce", "integration", "api", "health"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "🎯 Salesforce Integration Status",
+        "type": "text",
+        "gridPos": {"h": 3, "w": 24, "x": 0, "y": 0},
+        "options": {
+          "content": "# 🎯 **Salesforce Integration Health Center**\n\n**Real-time monitoring of Salesforce API connectivity, authentication, and workflow processing**\n\n🔗 **API Connectivity** • 🔐 **Authentication Status** • ⚡ **Workflow Processing** • 📊 **API Performance**",
+          "mode": "markdown"
+        }
+      },
+      {
+        "id": 2,
+        "title": "🔗 Salesforce API Connection Status",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 0, "y": 3},
+        "targets": [
+          {
+            "expr": "probe_success{job=\"blackbox-http\", instance=~\".*salesforce.*\"}",
+            "refId": "A",
+            "legendFormat": "SF Connection"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"options": {"0": {"text": "🔴 DISCONNECTED", "color": "red"}}, "type": "value"},
+              {"options": {"1": {"text": "🟢 CONNECTED", "color": "green"}}, "type": "value"}
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "orientation": "auto"
+        }
+      },
+      {
+        "id": 3,
+        "title": "⚡ Workflow Processing Rate",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 8, "y": 3},
+        "targets": [
+          {
+            "expr": "rate(servient_workflows_processed_total[5m])",
+            "refId": "A",
+            "legendFormat": "Workflows/sec"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 0.1},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "area"
+        }
+      },
+      {
+        "id": 4,
+        "title": "📊 API Call Performance",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 16, "y": 3},
+        "targets": [
+          {
+            "expr": "rate(servient_salesforce_api_calls_total[5m])",
+            "refId": "A",
+            "legendFormat": "API Calls/sec"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "thresholds": {
+              "steps": [
+                {"color": "blue", "value": 0},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "area"
+        }
+      },
+      {
+        "id": 5,
+        "title": "📈 Salesforce API Response Times",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 7},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(servient_salesforce_api_duration_seconds_bucket[5m]))",
+            "refId": "A",
+            "legendFormat": "95th Percentile"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(servient_salesforce_api_duration_seconds_bucket[5m]))",
+            "refId": "B",
+            "legendFormat": "50th Percentile (Median)"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": 0},
+                {"color": "yellow", "value": 2},
+                {"color": "red", "value": 5}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "❌ Salesforce Error Rates",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 7},
+        "targets": [
+          {
+            "expr": "(rate(servient_salesforce_api_calls_total{status=~\"error|failed\"}[5m]) / rate(servient_salesforce_api_calls_total[5m])) * 100",
+            "refId": "A",
+            "legendFormat": "Error Rate %"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": 0},
+                {"color": "yellow", "value": 5},
+                {"color": "red", "value": 10}
+              ]
+            }
+          }
+        },
+        "alert": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [5],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": ["A", "1m", "now"]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "executionErrorState": "alerting",
+          "noDataState": "no_data",
+          "for": "1m",
+          "frequency": "10s",
+          "handler": 1,
+          "name": "High Salesforce Error Rate",
+          "notifications": []
+        }
+      },
+      {
+        "id": 7,
+        "title": "🔄 Live Salesforce Alerts",
+        "type": "alertlist",
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 13},
+        "options": {
+          "showOptions": "current",
+          "maxItems": 10,
+          "sortOrder": "1",
+          "dashboardAlerts": false,
+          "alertName": ".*[Ss]alesforce.*",
+          "dashboardTitle": "",
+          "tags": [],
+          "stateFilter": {
+            "firing": true,
+            "pending": true,
+            "inactive": false,
+            "normal": false
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "📊 Integration Performance Summary",
+        "type": "table",
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 13},
+        "targets": [
+          {
+            "expr": "servient_salesforce_api_calls_total",
+            "refId": "A",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "displayMode": "color-background"
+            }
+          }
+        },
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true,
+                "__name__": true,
+                "job": true,
+                "instance": true
+              },
+              "renameByName": {
+                "status": "Status",
+                "endpoint": "Endpoint",
+                "Value": "Total Calls"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "refresh": "15s",
+    "schemaVersion": 27,
+    "version": 1,
+    "editable": true
+  },
+  "overwrite": true,
+  "message": "Salesforce Integration Health Dashboard"
+}

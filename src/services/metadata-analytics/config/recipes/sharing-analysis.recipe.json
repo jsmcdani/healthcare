@@ -1,0 +1,114 @@
+{
+  "id": "sharing-analysis",
+  "name": "Sharing Rules Analysis",
+  "description": "Analyze sharing rules, OWD settings, and record access",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getOWDSettings",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR s IN org_@orgId_owd_settings RETURN { object: s.objectName, internal: s.internalAccessLevel, external: s.externalAccessLevel }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getSharingRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR r IN org_@orgId_sharing_rules RETURN { name: r.fullName, object: r.objectName, type: r.ruleType, sharedTo: r.sharedTo, accessLevel: r.accessLevel }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "countByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getSharingRules",
+        "groupBy": "object",
+        "metrics": {
+          "ruleCount": "count"
+        }
+      },
+      "dependsOn": ["getSharingRules"]
+    },
+    {
+      "id": "identifyPublicObjects",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getOWDSettings",
+        "conditions": {
+          "or": [
+            { "field": "internal", "op": "eq", "value": "Public" },
+            { "field": "internal", "op": "eq", "value": "PublicReadWrite" }
+          ]
+        }
+      },
+      "dependsOn": ["getOWDSettings"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "owdSettings": "$getOWDSettings",
+      "sharingRules": "$getSharingRules",
+      "rulesByObject": "$countByObject",
+      "publicObjects": "$identifyPublicObjects",
+      "recommendations": [
+        "Consider restricting OWD for objects with sensitive data",
+        "Review sharing rules for least-privilege access",
+        "Public Read/Write access should be rare"
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "sharing",
+      "title": "Sharing Model Analysis",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getSharingRules.length",
+          "title": "Sharing Rules"
+        },
+        {
+          "type": "alert",
+          "data": "$identifyPublicObjects",
+          "title": "Objects with Public Access",
+          "alertType": "warning",
+          "condition": "$identifyPublicObjects.length > 0"
+        },
+        {
+          "type": "table",
+          "data": "$getOWDSettings",
+          "title": "Org-Wide Defaults",
+          "columns": ["object", "internal", "external"]
+        },
+        {
+          "type": "table",
+          "data": "$getSharingRules",
+          "title": "Sharing Rules",
+          "columns": ["name", "object", "type", "accessLevel"]
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Full security audit"
+      },
+      {
+        "intent": "analyze:role-hierarchy",
+        "label": "View role hierarchy"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

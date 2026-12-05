@@ -1,0 +1,155 @@
+<template>
+    <lightning-card title="Analysis Control & Timeline" icon-name="utility:activity_timeline">
+        <div slot="actions">
+            <template if:true={isWorkflowComplete}>
+                <lightning-button 
+                    label="View Summary" 
+                    icon-name="utility:summary"
+                    onclick={handleViewSummary}
+                    variant="neutral"
+                    size="small">
+                </lightning-button>
+            </template>
+        </div>
+        
+        <div class="slds-p-around_medium">
+            
+            <!-- Service Selection Panel -->
+            <div class="service-selection-panel slds-m-bottom_medium">
+                <lightning-card title="Start Analysis" icon-name="utility:rocket">
+                    <div class="slds-p-around_medium">
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_2-of-3">
+                                <lightning-combobox
+                                    name="serviceSelector"
+                                    label="Select Business Service"
+                                    value={selectedService}
+                                    options={availableServices}
+                                    placeholder="Choose analysis type..."
+                                    onchange={handleServiceChange}
+                                    disabled={hasActiveWorkflow}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="service-actions slds-text-align_center">
+                                    <lightning-button
+                                        label="Start Analysis"
+                                        variant="brand"
+                                        icon-name="utility:play"
+                                        onclick={handleStartAnalysis}
+                                        disabled={cannotStartAnalysis}>
+                                    </lightning-button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </lightning-card>
+            </div>
+            
+            <!-- Timeline Display -->
+            <template if:true={hasActiveWorkflow}>
+                
+                <div class="workflow-header slds-m-bottom_medium">
+                    <h4 class="slds-text-heading_small">{workflowTitle}</h4>
+                    <div class="slds-m-top_x-small">
+                        <lightning-progress-bar 
+                            value={overallProgress} 
+                            size="large">
+                        </lightning-progress-bar>
+                        <p class="slds-text-body_small slds-text-align_center slds-m-top_x-small">
+                            Progress: {overallProgress}% • Step {currentStepNumber}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-steps">
+                    <template for:each={timelineSteps} for:item="step">
+                        <div key={step.id} class="timeline-step">
+                            
+                            <div class="step-indicator">
+                                <template if:true={step.isComplete}>
+                                    <lightning-icon 
+                                        icon-name="utility:success" 
+                                        size="small" 
+                                        class="step-icon complete">
+                                    </lightning-icon>
+                                </template>
+                                <template if:true={step.isInProgress}>
+                                    <lightning-icon 
+                                        icon-name="utility:sync" 
+                                        size="small" 
+                                        class="step-icon in-progress spinning">
+                                    </lightning-icon>
+                                </template>
+                                <template if:true={step.isWaiting}>
+                                    <lightning-icon 
+                                        icon-name="utility:clock" 
+                                        size="small" 
+                                        class="step-icon waiting">
+                                    </lightning-icon>
+                                </template>
+                                <template if:true={step.isFailed}>
+                                    <lightning-icon 
+                                        icon-name="utility:error" 
+                                        size="small" 
+                                        class="step-icon failed">
+                                    </lightning-icon>
+                                </template>
+                            </div>
+
+                            <div class="step-content">
+                                <div class="step-header">
+                                    <h5 class="step-title">{step.title}</h5>
+                                    <span class="step-status-badge">
+                                        <lightning-badge 
+                                            label={step.statusLabel} 
+                                            variant={step.statusVariant}>
+                                        </lightning-badge>
+                                    </span>
+                                </div>
+                                
+                                <template if:true={step.description}>
+                                    <p class="step-description">{step.description}</p>
+                                </template>
+
+                                <template if:true={step.businessContext}>
+                                    <div class="business-context">
+                                        <strong>Business Context:</strong> {step.businessContext}
+                                    </div>
+                                </template>
+
+                                <template if:true={step.estimatedDuration}>
+                                    <div class="step-timing">
+                                        <lightning-icon icon-name="utility:time" size="xx-small"></lightning-icon>
+                                        <span>Estimated: {step.estimatedDuration}</span>
+                                    </div>
+                                </template>
+
+                                <template if:true={step.hasMetrics}>
+                                    <div class="step-metrics">
+                                        <template for:each={step.metrics} for:item="metric">
+                                            <div key={metric.key} class="metric-item">
+                                                <span class="metric-label">{metric.label}:</span>
+                                                <span class="metric-value">{metric.value}</span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+            </template>
+            
+            <template if:false={hasActiveWorkflow}>
+                <div class="no-workflow-state">
+                    <lightning-icon icon-name="utility:activity_timeline" size="large"></lightning-icon>
+                    <h4 class="slds-m-top_medium">Ready to Start Analysis</h4>
+                    <p class="slds-m-top_small">Select a business service above and click "Start Analysis" to begin</p>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

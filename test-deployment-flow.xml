@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <decisions>
+        <name>Check_General_Manager_Role</name>
+        <label>Check General Manager Role</label>
+        <locationX>176</locationX>
+        <locationY>335</locationY>
+        <defaultConnector>
+            <targetReference>End_Flow</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Match</defaultConnectorLabel>
+        <rules>
+            <name>Role_Matches</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.General_Manager__r.UserRole.Name</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>MG Asset Manager</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Interest_Hidden</targetReference>
+            </connector>
+            <label>Role Matches</label>
+        </rules>
+    </decisions>
+    <recordUpdates>
+        <name>Update_Interest_Hidden</name>
+        <label>Update Interest Hidden</label>
+        <locationX>176</locationX>
+        <locationY>455</locationY>
+        <inputAssignments>
+            <field>interest_hidden__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+        <connector>
+            <targetReference>End_Flow</targetReference>
+        </connector>
+    </recordUpdates>
+    <interviewLabel>Change_MG_Asset_interest_to_hidden {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Change MG Asset interest to hidden</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_General_Manager_Role</targetReference>
+        </connector>
+        <object>MG_Asset__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+    <terminators>
+        <name>End_Flow</name>
+        <label>End Flow</label>
+        <locationX>300</locationX>
+        <locationY>600</locationY>
+    </terminators>
+</Flow>

@@ -1,0 +1,209 @@
+{
+  "id": "quick-wins",
+  "name": "Quick Wins Finder",
+  "description": "Find high-impact, low-effort improvements that can be done in under 1 hour",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["maxWins"],
+    "defaults": {
+      "maxWins": 10
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOrphanedFieldsNoRefs",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET fieldKey = fp.field FILTER NOT EXISTS(FOR e IN org_@orgId_edges FILTER e._from == fieldKey OR e._to == fieldKey RETURN 1) LIMIT 20 RETURN { field: fp.field, type: 'orphaned_field', effort: '15 min', impact: 'cleanup' }",
+        "bindVars": {}
+      },
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getInactiveWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER w.Active == false OR w.active == false LIMIT 30 RETURN { name: w.fullName, object: w.TableEnumOrId, type: 'inactive_workflow', effort: '5 min each', impact: 'cleanup' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getDuplicateWorkflowCandidates",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT obj = w.TableEnumOrId WITH COUNT INTO cnt FILTER cnt > 15 SORT cnt DESC LIMIT 5 RETURN { object: obj, workflowCount: cnt, type: 'consolidation_candidate', effort: '2-4 hours', impact: 'high - reduce complexity' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getOldApiVersionApex",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes FILTER TO_NUMBER(a.ApiVersion) < 50 SORT a.ApiVersion ASC LIMIT 15 RETURN { name: a.Name, apiVersion: a.ApiVersion, type: 'outdated_apex', effort: '30 min each', impact: 'compatibility' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getUnusedProfiles",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles FILTER p.UserCount == 0 OR p.userCount == 0 LIMIT 10 RETURN { name: p.Name, type: 'unused_profile', effort: '10 min', impact: 'security cleanup' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "calculateQuickWinScore",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getInactiveWorkflows.length", "weight": 0.3, "max": 30 },
+          { "value": "$getDuplicateWorkflowCandidates.length", "weight": 0.3, "max": 5 },
+          { "value": "$getOldApiVersionApex.length", "weight": 0.2, "max": 15 },
+          { "value": "$getUnusedProfiles.length", "weight": 0.2, "max": 10 }
+        ]
+      },
+      "dependsOn": ["getInactiveWorkflows", "getDuplicateWorkflowCandidates", "getOldApiVersionApex", "getUnusedProfiles"]
+    },
+
+    {
+      "id": "generateQuickWinsList",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "inactiveWorkflows": "$getInactiveWorkflows",
+          "consolidationCandidates": "$getDuplicateWorkflowCandidates",
+          "outdatedApex": "$getOldApiVersionApex",
+          "unusedProfiles": "$getUnusedProfiles",
+          "opportunityScore": "$calculateQuickWinScore"
+        },
+        "context": "You are a Salesforce admin finding QUICK WINS - improvements that take UNDER 1 HOUR each and have immediate value.\n\n## CRITERIA FOR QUICK WINS:\n- Can be done in 1 hour or less\n- Low risk (won't break anything)\n- Immediate benefit (cleaner org, better performance, reduced maintenance)\n- No complex dependencies\n\n## FOR EACH QUICK WIN PROVIDE:\n1. **Action**: What to do (be specific)\n2. **Time**: Exact time estimate (5 min, 15 min, 30 min, 1 hour)\n3. **Benefit**: What you gain\n4. **Steps**: 2-3 bullet points on how to do it\n\n## OUTPUT FORMAT:\nCreate a numbered list of the TOP 10 quick wins, ordered by value/effort ratio (best first).\n\nFocus on:\n- Deleting inactive workflows (5 min each)\n- Removing unused profiles (10 min)\n- Updating API versions (30 min batch)\n- Cleaning up obvious clutter\n\nBe specific with names from the data.",
+        "maxRecommendations": 10
+      },
+      "dependsOn": ["calculateQuickWinScore"]
+    },
+
+    {
+      "id": "generateTimeSavings",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "inactiveWorkflows": "$getInactiveWorkflows.length",
+          "consolidationCandidates": "$getDuplicateWorkflowCandidates.length",
+          "outdatedApex": "$getOldApiVersionApex.length"
+        },
+        "question": "Calculate total estimated time to complete all quick wins and summarize in 2 sentences. Format: 'Completing all X quick wins will take approximately Y hours. The biggest time investment is Z.'"
+      },
+      "dependsOn": ["getInactiveWorkflows", "getDuplicateWorkflowCandidates", "getOldApiVersionApex"]
+    },
+
+    {
+      "id": "generateBatchExecutionPlan",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "quickWins": "$generateQuickWinsList",
+          "inactiveWorkflows": "$getInactiveWorkflows",
+          "unusedProfiles": "$getUnusedProfiles",
+          "outdatedApex": "$getOldApiVersionApex"
+        },
+        "question": "Create a BATCH EXECUTION PLAN to complete all quick wins in one focused session:\n\n## SESSION PLAN (Group by type for efficiency)\n\n### Batch 1: Workflow Cleanup (X min)\n- [ ] List exact workflows to delete\n- [ ] Setup navigation: Setup > Process Automation > Workflow Rules\n\n### Batch 2: Profile Cleanup (X min)\n- [ ] List exact profiles to review/delete\n- [ ] Setup navigation: Setup > Users > Profiles\n\n### Batch 3: Apex Updates (X min)\n- [ ] List classes to update API version\n- [ ] Note: Can batch update via Developer Console\n\n### Batch 4: Field Cleanup (X min)\n- [ ] List orphaned fields by object\n\n## TOTAL TIME: X hours\n\nMake this a printable checklist for a focused cleanup session."
+      },
+      "dependsOn": ["generateQuickWinsList"]
+    },
+
+    {
+      "id": "generateVerificationSteps",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "quickWins": "$generateQuickWinsList"
+        },
+        "question": "For each type of quick win, provide a SIMPLE VERIFICATION step to confirm it worked:\n\n## VERIFICATION CHECKLIST\n\n### After Workflow Deletion:\n- How to verify: [specific check]\n- What to look for: [expected result]\n\n### After Profile Removal:\n- How to verify: [specific check]\n- Expected result: [what you should see]\n\n### After Apex Update:\n- How to verify: [specific check]\n- Quick test: [how to test]\n\nKeep each verification under 2 minutes. Include any Salesforce pages to check."
+      },
+      "dependsOn": ["generateQuickWinsList"]
+    },
+
+    {
+      "id": "generateExecutiveSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "timeSavings": "$generateTimeSavings",
+          "opportunityScore": "$calculateQuickWinScore",
+          "totalWins": "$generateQuickWinsList"
+        },
+        "question": "Write a 2-3 sentence summary for a busy admin: How many quick wins are available, total time needed, and the single best win to do first. Be direct and motivating."
+      },
+      "dependsOn": ["generateTimeSavings", "generateQuickWinsList"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateExecutiveSummary",
+      "opportunityScore": "$calculateQuickWinScore",
+      "timeSavingsSummary": "$generateTimeSavings",
+      "counts": {
+        "inactiveWorkflows": "$getInactiveWorkflows.length",
+        "consolidationCandidates": "$getDuplicateWorkflowCandidates.length",
+        "outdatedApex": "$getOldApiVersionApex.length",
+        "unusedProfiles": "$getUnusedProfiles.length"
+      },
+      "quickWins": "$generateQuickWinsList",
+      "execution": {
+        "batchPlan": "$generateBatchExecutionPlan",
+        "verificationSteps": "$generateVerificationSteps"
+      },
+      "details": {
+        "inactiveWorkflows": "$getInactiveWorkflows",
+        "consolidationCandidates": "$getDuplicateWorkflowCandidates",
+        "outdatedApex": "$getOldApiVersionApex",
+        "unusedProfiles": "$getUnusedProfiles"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "quick-wins",
+      "title": "Quick Wins - Do Today",
+      "sections": [
+        { "id": "summary", "title": "Summary", "field": "summary" },
+        { "id": "wins", "title": "Quick Wins List", "field": "quickWins" },
+        { "id": "batch", "title": "Batch Execution Plan", "field": "execution.batchPlan" },
+        { "id": "verify", "title": "Verification Steps", "field": "execution.verificationSteps" }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "cmd:action-plan",
+        "label": "Full action plan"
+      },
+      {
+        "intent": "analyze:hypothesis",
+        "label": "Check impact before changing"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

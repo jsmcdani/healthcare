@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Debt Dashboard - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/session-objective.css" rel="stylesheet">
+    <script src="/js/session-objective.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .stat-card {
+            transition: transform 0.2s;
+            overflow: visible !important;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .stat-card .card-body {
+            overflow: visible !important;
+        }
+        .card {
+            overflow: visible !important;
+        }
+        /* Context-Sensitive Tooltips - hover on wrapper shows tooltip */
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .info-tooltip .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            background: #e9ecef;
+            color: #6c757d;
+            border-radius: 50%;
+            cursor: help;
+            transition: all 0.2s;
+        }
+        .info-tooltip:hover .tooltip-icon {
+            background: #0d6efd;
+            color: white;
+        }
+        .info-tooltip .tooltip-content {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            padding: 12px 14px;
+            background: #1a1a2e;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+        .info-tooltip .tooltip-content::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #1a1a2e;
+        }
+        .info-tooltip:hover .tooltip-content {
+            opacity: 1;
+            visibility: visible;
+        }
+        .info-tooltip .tooltip-content strong {
+            color: #64b5f6;
+        }
+        .info-tooltip .tooltip-content .tooltip-example {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-style: italic;
+            color: #adb5bd;
+            display: block;
+        }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-bug"></i> Technical Debt Dashboard
+            </span>
+            <div class="d-flex">
+                <span class="text-white me-3" id="orgInfo"></span>
+                <button class="btn btn-outline-info btn-sm me-2" onclick="launchChangeImpact()">
+                    <i class="bi bi-arrow-up-right-square"></i> Change Analysis
+                </button>
+                <button class="btn btn-outline-light btn-sm" onclick="window.location.href='/'">
+                    <i class="bi bi-house"></i> Home
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <!-- Top-level tabs for technical debt categories (matching v3.0.0 taxonomy) -->
+        <ul class="nav nav-tabs mb-4" id="debtTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+                    <i class="bi bi-speedometer2"></i> Overview
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="automation-tab" data-bs-toggle="tab" data-bs-target="#automation" type="button">
+                    <i class="bi bi-gear"></i> Automation Complexity
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="coupling-tab" data-bs-toggle="tab" data-bs-target="#coupling" type="button">
+                    <i class="bi bi-diagram-3"></i> Schema Coupling
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="declarative-tab" data-bs-toggle="tab" data-bs-target="#declarative" type="button">
+                    <i class="bi bi-calculator"></i> Declarative Logic
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="unused-metadata-tab" data-bs-toggle="tab" data-bs-target="#unused-metadata" type="button">
+                    <i class="bi bi-trash"></i> Unused Metadata
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab content -->
+        <div class="tab-content" id="debtTabsContent">
+
+            <!-- OVERVIEW TAB -->
+            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            <strong>Technical Debt Dashboard:</strong> Comprehensive analysis of org health and maintainability issues
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overall Summary Cards - v3.0.0 Taxonomy -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100 border-info">
+                            <div class="card-body text-center">
+                                <i class="bi bi-gear fs-1 text-info"></i>
+                                <h3 class="mt-2" id="automationCount">--</h3>
+                                <p class="text-muted mb-0">
+                                    Automation Complexity
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Flow & Apex structural complexity</strong> measured by element count, decision nodes, loops, and code paths.<br><br>
+                                            High scores indicate automation that's hard to understand and maintain.
+                                            <span class="tooltip-example">Example: A flow with 50+ elements and 10 decision branches scores high.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-muted">Flow/Apex intrinsic metrics</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100 border-warning">
+                            <div class="card-body text-center">
+                                <i class="bi bi-diagram-3 fs-1 text-warning"></i>
+                                <h3 class="mt-2" id="couplingCount">--</h3>
+                                <p class="text-muted mb-0">
+                                    Schema Coupling
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Field blast radius</strong> - how many components depend on each field. Calculated from the dependency graph.<br><br>
+                                            High coupling means changes to the field could break many flows, reports, and Apex classes.
+                                            <span class="tooltip-example">Example: Account.Name with 5000 references = high coupling.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-muted">Field blast radius</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100 border-primary">
+                            <div class="card-body text-center">
+                                <i class="bi bi-calculator fs-1 text-primary"></i>
+                                <h3 class="mt-2" id="declarativeCount">--</h3>
+                                <p class="text-muted mb-0">
+                                    Declarative Logic
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Formula & validation rule complexity</strong> measured by expression length, nesting depth, and function calls.<br><br>
+                                            Long, deeply nested formulas are hard to debug and maintain.
+                                            <span class="tooltip-example">Example: A formula with 15 nested IF statements scores high.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-muted">Formula/validation complexity</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100 border-secondary">
+                            <div class="card-body text-center">
+                                <i class="bi bi-trash fs-1 text-secondary"></i>
+                                <h3 class="mt-2" id="unusedCount">--</h3>
+                                <p class="text-muted mb-0">
+                                    Unused Metadata
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Orphaned fields & field sprawl</strong> - fields with zero references (never used) and objects with 100+ custom fields.<br><br>
+                                            Cleanup candidates that add clutter without providing value.
+                                            <span class="tooltip-example">Example: Custom_Field__c with 0 references = safe to delete.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-muted">Orphaned fields/sprawl</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Breakdown Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <h6 class="text-muted mb-3"><i class="bi bi-bar-chart me-2"></i>Category Breakdown</h6>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card h-100 border-info">
+                            <div class="card-body text-center py-3">
+                                <h4 class="mb-1" id="flowComplexityCount">--</h4>
+                                <p class="text-muted small mb-0">
+                                    Automation Complexity
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Flow structural complexity</strong> measured by element count, decision branches, and loop depth.<br><br>
+                                            High counts indicate flows that may be difficult to maintain or debug.
+                                            <span class="tooltip-example">Example: A flow with 50+ elements and 10 decisions.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-info">Flow intrinsic metrics</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card h-100 border-warning">
+                            <div class="card-body text-center py-3">
+                                <h4 class="mb-1" id="schemaCouplingCount">--</h4>
+                                <p class="text-muted small mb-0">
+                                    Schema Coupling
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Fields with high blast radius</strong> - many inbound references from flows, Apex, reports, and validations.<br><br>
+                                            Changes to highly-coupled fields ripple across many components.
+                                            <span class="tooltip-example">Example: Account.Status__c referenced by 200+ automations.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-warning">Field blast radius</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body text-center py-3">
+                                <h4 class="mb-1" id="formulaComplexityCount">--</h4>
+                                <p class="text-muted small mb-0">
+                                    Formula Complexity
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Complex formula fields</strong> with long expressions, deep nesting, or many function calls.<br><br>
+                                            Overly complex formulas are hard to debug and may hit governor limits.
+                                            <span class="tooltip-example">Example: A formula with 15 nested IF statements and 2000+ characters.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-primary">Expression metrics</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body text-center py-3">
+                                <h4 class="mb-1" id="validationComplexityCount">--</h4>
+                                <p class="text-muted small mb-0">
+                                    Validation Complexity
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Complex validation rules</strong> with lengthy error conditions and multiple field checks.<br><br>
+                                            Complex validations can be confusing for users and hard to maintain.
+                                            <span class="tooltip-example">Example: A validation checking 10+ fields with nested AND/OR logic.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-primary">Rule expression</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card h-100 border-secondary">
+                            <div class="card-body text-center py-3">
+                                <h4 class="mb-1" id="fieldSprawlCount">--</h4>
+                                <p class="text-muted small mb-0">
+                                    Field Sprawl
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Objects with 100+ custom fields</strong> indicating potential over-customization.<br><br>
+                                            Field sprawl makes objects harder to understand and slows page loads.
+                                            <span class="tooltip-example">Example: Account object with 150 custom fields.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-secondary">100+ fields</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card h-100 border-danger">
+                            <div class="card-body text-center py-3">
+                                <h4 class="mb-1" id="orphanedFieldsCount">--</h4>
+                                <p class="text-muted small mb-0">
+                                    Orphaned Fields
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Custom fields with zero automation references</strong> - not used in any flow, Apex, report, or validation.<br><br>
+                                            Candidates for cleanup after verifying no layout/manual usage.
+                                            <span class="tooltip-example">Example: Legacy__c field created 3 years ago, never referenced.</span>
+                                        </span>
+                                    </span>
+                                </p>
+                                <small class="text-danger">Zero references</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Recommendations Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="bi bi-robot"></i> AI-Powered Recommendations</h5>
+                            </div>
+                            <div class="card-body" id="aiRecommendationsContent">
+                                <p class="text-muted">Loading AI recommendations...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <button class="btn btn-primary me-2" onclick="ingestMetadata()">
+                            <i class="bi bi-download"></i> Ingest Technical Debt Metadata
+                        </button>
+                        <button class="btn btn-success" onclick="refreshOverview()">
+                            <i class="bi bi-arrow-repeat"></i> Refresh Overview
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- AUTOMATION COMPLEXITY TAB (INTRINSIC METRICS) -->
+            <div class="tab-pane fade" id="automation" role="tabpanel">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4><i class="bi bi-gear me-2"></i>AI) Automation Complexity</h4>
+                                <span class="badge bg-info">INTRINSIC METRICS</span>
+                            </div>
+                            <a href="/apex-analyzer.html" class="btn btn-outline-primary">
+                                <i class="bi bi-cpu"></i> Apex Analyzer
+                            </a>
+                        </div>
+                        <p class="text-muted mt-2">
+                            Flow/Apex structural complexity measured by element count, decisions, loops.
+                            <strong>Unit:</strong> The automation artifact itself.
+                        </p>
+                        <div class="alert alert-light border small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            <strong>Rule:</strong> If editing the automation artifact alone cannot reduce the score, it is NOT automation complexity.
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div id="automationContent">
+                            <p class="text-muted">Loading automation complexity analysis...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHEMA COUPLING TAB (GRAPH METRICS) -->
+            <div class="tab-pane fade" id="coupling" role="tabpanel">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <h4><i class="bi bi-diagram-3 me-2"></i>BI) Schema Coupling / Blast Radius</h4>
+                        <span class="badge bg-warning text-dark">GRAPH METRICS</span>
+                        <p class="text-muted mt-2">
+                            Field change risk measured by inbound references. High coupling = high blast radius.
+                            <strong>Unit:</strong> The field or object being depended upon.
+                        </p>
+                        <div class="alert alert-light border small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            <strong>Note:</strong> Standard fields with many refs are expected - focus on custom fields with unexpectedly high coupling.
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div id="couplingContent">
+                            <p class="text-muted">Loading schema coupling analysis...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DECLARATIVE LOGIC TAB (EXPRESSION METRICS) -->
+            <div class="tab-pane fade" id="declarative" role="tabpanel">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <h4><i class="bi bi-calculator me-2"></i>CI) Declarative Logic Complexity</h4>
+                        <span class="badge bg-primary">EXPRESSION METRICS</span>
+                        <p class="text-muted mt-2">
+                            Formula and validation rule complexity measured by expression length, nesting depth.
+                            <strong>Unit:</strong> The formula/validation expression text.
+                        </p>
+                        <div class="alert alert-light border small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            <strong>Rule:</strong> If editing the formula text alone cannot reduce the score, it is NOT formula complexity.
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div id="declarativeContent">
+                            <p class="text-muted">Loading declarative logic analysis...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UNUSED METADATA TAB -->
+            <div class="tab-pane fade" id="unused-metadata" role="tabpanel">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <h4><i class="bi bi-trash me-2"></i>Unused Metadata</h4>
+                        <p class="text-muted">Orphaned fields with zero references and objects with field sprawl (100+ custom fields)</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div id="unusedMetadataContent">
+                            <p class="text-muted">Loading unused metadata analysis...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '/api';
+        let currentOrgId = null;
+        let currentOrgName = null;
+
+        // Load org from registry - respects URL params and sessionStorage
+        async function loadOrgFromRegistry() {
+            const response = await fetch('/api/org/context');
+            const data = await response.json();
+            if (data.success && data.data?.orgId) {
+                const allOrgs = (data.data.allOrgs || []).filter(o =>
+                    typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                );
+
+                // PRIORITY: URL param > sessionStorage > API default
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlOrgId = urlParams.get('orgId');
+                const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                currentOrgId = data.data.orgId;
+                const details = data.data.orgDetails || {};
+                currentOrgName = details.name || details.customerName || currentOrgId;
+
+                if (urlOrgId) {
+                    const urlOrg = allOrgs.find(o => o.orgId === urlOrgId);
+                    if (urlOrg) {
+                        currentOrgId = urlOrgId;
+                        currentOrgName = urlOrg.name || urlOrgId;
+                        sessionStorage.setItem('selectedOrgId', urlOrgId);
+                        console.log('📍 Tech Debt: Using org from URL:', urlOrgId);
+                    }
+                } else if (savedOrgId) {
+                    const savedOrg = allOrgs.find(o => o.orgId === savedOrgId);
+                    if (savedOrg) {
+                        currentOrgId = savedOrgId;
+                        currentOrgName = savedOrg.name || savedOrgId;
+                        console.log('📍 Tech Debt: Using org from sessionStorage:', savedOrgId);
+                    }
+                }
+
+                return currentOrgId;
+            }
+            throw new Error('No org found in registry');
+        }
+
+        // Helper to get orgId
+        function getOrgId() {
+            return currentOrgId;
+        }
+
+        // Helper to get orgName
+        function getOrgName() {
+            return currentOrgName || currentOrgId;
+        }
+
+        // Helper for authenticated fetch
+        async function authenticatedFetch(url, options = {}) {
+            return fetch(url, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Org-Id': getOrgId(),
+                    ...options.headers
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await loadOrgFromRegistry();
+                ensureChangeImpactSession();
+                await loadOrgInfo();
+                showNotification('Loading technical debt data (this may take 30-60 seconds)...', 'info');
+                await refreshOverview();
+            } catch (error) {
+                console.error('Failed to load org:', error);
+                showNotification('Failed to load org from registry', 'error');
+            }
+        });
+
+        async function loadOrgInfo() {
+            try {
+                const orgName = getOrgName();
+                document.getElementById('orgInfo').textContent = `Org: ${orgName}`;
+            } catch (error) {
+                console.error('Error loading org info:', error);
+            }
+        }
+
+        async function ingestMetadata() {
+            try {
+                showNotification('Starting metadata ingestion...', 'info');
+
+                const response = await authenticatedFetch(`${API_BASE}/technical-debt/ingest-metadata`, {
+                    method: 'POST',
+                    body: JSON.stringify({ skipCache: false })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    await refreshOverview();
+                } else {
+                    showNotification(`Ingestion failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error ingesting metadata:', error);
+                showNotification(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function refreshOverview() {
+            try {
+                console.log('=== Starting refreshOverview ===');
+                const url = `${API_BASE}/technical-debt/summary`;
+                console.log('Fetching URL:', url);
+                console.log('Org ID:', getOrgId());
+
+                const response = await authenticatedFetch(url);
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                console.log('Full result:', JSON.stringify(result, null, 2));
+
+                if (result.success && result.data) {
+                    const data = result.data;
+                    console.log('Recipe data:', data);
+
+                    // v3.0.0 taxonomy categories from recipe
+                    const categories = data.categories || data.debtCategories || {};
+                    console.log('Categories:', categories);
+
+                    // Extract counts from v3.0.0 recipe output
+                    const automationCount = categories.automationComplexity?.count || 0;
+                    const apexCount = categories.apexComplexity?.count || 0;
+                    const couplingCount = categories.schemaCoupling?.count || 0;
+                    const formulaCount = categories.declarativeComplexity?.count || 0;
+                    const validationCount = categories.validationComplexity?.count || 0;
+                    const orphanedCount = categories.orphanedFields?.count || 0;
+                    const fieldSprawlCount = categories.fieldSprawl?.count || 0;
+
+                    console.log('Counts:', { automationCount, apexCount, couplingCount, formulaCount, validationCount, orphanedCount, fieldSprawlCount });
+
+                    // Update overview cards with v3.0.0 taxonomy
+                    const automationEl = document.getElementById('automationCount');
+                    const couplingEl = document.getElementById('couplingCount');
+                    const declarativeEl = document.getElementById('declarativeCount');
+                    const unusedEl = document.getElementById('unusedCount');
+
+                    if (automationEl) automationEl.textContent = automationCount + apexCount;
+                    if (couplingEl) couplingEl.textContent = couplingCount;
+                    if (declarativeEl) declarativeEl.textContent = formulaCount + validationCount;
+                    if (unusedEl) unusedEl.textContent = orphanedCount + fieldSprawlCount;
+
+                    // Update category breakdown cards
+                    const flowComplexityEl = document.getElementById('flowComplexityCount');
+                    const schemaCouplingEl = document.getElementById('schemaCouplingCount');
+                    const formulaComplexityEl = document.getElementById('formulaComplexityCount');
+                    const validationComplexityEl = document.getElementById('validationComplexityCount');
+                    const fieldSprawlEl = document.getElementById('fieldSprawlCount');
+                    const orphanedFieldsEl = document.getElementById('orphanedFieldsCount');
+
+                    if (flowComplexityEl) flowComplexityEl.textContent = automationCount + apexCount;
+                    if (schemaCouplingEl) schemaCouplingEl.textContent = couplingCount;
+                    if (formulaComplexityEl) formulaComplexityEl.textContent = formulaCount;
+                    if (validationComplexityEl) validationComplexityEl.textContent = validationCount;
+                    if (fieldSprawlEl) fieldSprawlEl.textContent = fieldSprawlCount;
+                    if (orphanedFieldsEl) orphanedFieldsEl.textContent = orphanedCount;
+
+                    console.log('✅ Overview updated successfully');
+                    const totalIssues = automationCount + apexCount + couplingCount + formulaCount + validationCount + orphanedCount + fieldSprawlCount;
+                    showNotification(`Loaded ${totalIssues} technical debt items!`, 'success');
+
+                    // Update all tab details with v3.0.0 taxonomy
+                    updateAutomationDetails(categories);
+                    updateCouplingDetails(categories);
+                    updateDeclarativeDetails(categories);
+                    updateUnusedMetadataDetails(categories);
+
+                    // Update AI recommendations from LLM response
+                    updateAIRecommendations(data.recommendations, data.topPriorities);
+                } else {
+                    console.error('❌ API returned error:', result.error || 'No data');
+                    showNotification('Failed to load data: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('❌ Error refreshing overview:', error);
+                console.error('Error stack:', error.stack);
+                showNotification(`Error: ${error.message}`, 'error');
+
+                const els = ['automationCount', 'couplingCount', 'declarativeCount', 'unusedCount'];
+                els.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = 'Error';
+                });
+            }
+        }
+
+        // v3.0.0: Automation Complexity (Flows + Apex - INTRINSIC METRICS)
+        function updateAutomationDetails(categories) {
+            const contentDiv = document.getElementById('automationContent');
+            if (!contentDiv) return;
+
+            const flowItems = categories.automationComplexity?.items || [];
+            const apexItems = categories.apexComplexity?.items || [];
+
+            if (flowItems.length === 0 && apexItems.length === 0) {
+                contentDiv.innerHTML = '<p class="text-success"><i class="bi bi-check-circle"></i> No automation complexity issues found</p>';
+                return;
+            }
+
+            let html = '<div class="accordion" id="automationAccordion">';
+
+            // Flow Complexity (intrinsic metrics)
+            if (flowItems.length > 0) {
+                html += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#flowComplexityCollapse">
+                                <i class="bi bi-diagram-3 me-2"></i> Flow Complexity (${flowItems.length})
+                            </button>
+                        </h2>
+                        <div id="flowComplexityCollapse" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Flow Name</th>
+                                                <th>Type</th>
+                                                <th>Elements</th>
+                                                <th>Decisions</th>
+                                                <th>Loops</th>
+                                                <th>Complexity</th>
+                                                <th>AI</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                `;
+
+                flowItems.slice(0, 50).forEach((item, idx) => {
+                    const riskClass = item.riskScore >= 8 ? 'danger' : item.riskScore >= 6 ? 'warning' : 'info';
+                    // Element count thresholds: <35 GREEN, 35-50 YELLOW, >50 RED
+                    const elementCount = item.elementCount || 0;
+                    const elementClass = elementCount > 50 ? 'danger' : elementCount >= 35 ? 'warning' : 'success';
+                    const adviceId = `flow-advice-${idx}`;
+                    html += `
+                        <tr>
+                            <td><small><code>${item.component}</code></small></td>
+                            <td><small>${item.processType || 'Flow'}</small></td>
+                            <td><span class="badge bg-${elementClass}">${elementCount}</span></td>
+                            <td><span class="badge bg-info">${item.decisionCount || 0}</span></td>
+                            <td><span class="badge bg-warning text-dark">${item.loopCount || 0}</span></td>
+                            <td><span class="badge bg-${riskClass}">${item.complexityScore || 0}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="requestAIAdvice('${item.component}', 'automation-complexity', {elementCount: ${item.elementCount || 0}, decisionCount: ${item.decisionCount || 0}, loopCount: ${item.loopCount || 0}}, '${adviceId}')">
+                                    <i class="bi bi-robot"></i>
+                                </button>
+                                <div id="${adviceId}" class="small mt-1"></div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div></div></div></div>';
+            }
+
+            // Apex Complexity (intrinsic metrics)
+            if (apexItems.length > 0) {
+                html += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#apexComplexityCollapse">
+                                <i class="bi bi-code-square me-2"></i> Apex Class Complexity (${apexItems.length})
+                            </button>
+                        </h2>
+                        <div id="apexComplexityCollapse" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Class Name</th>
+                                                <th>Lines</th>
+                                                <th>Methods</th>
+                                                <th>Risk</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                `;
+
+                apexItems.slice(0, 50).forEach(item => {
+                    const riskClass = item.riskScore >= 8 ? 'danger' : item.riskScore >= 6 ? 'warning' : 'info';
+                    html += `
+                        <tr>
+                            <td><small><code>${item.component}</code></small></td>
+                            <td><span class="badge bg-secondary">${item.lineCount || 0}</span></td>
+                            <td><span class="badge bg-info">${item.methodCount || 0}</span></td>
+                            <td><span class="badge bg-${riskClass}">${item.riskScore || 0}</span></td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div></div></div></div>';
+            }
+
+            html += '</div>';
+            contentDiv.innerHTML = html;
+        }
+
+        // v3.0.0: Schema Coupling / Blast Radius (GRAPH METRICS)
+        function updateCouplingDetails(categories) {
+            const contentDiv = document.getElementById('couplingContent');
+            if (!contentDiv) return;
+
+            const couplingItems = categories.schemaCoupling?.items || [];
+
+            if (couplingItems.length === 0) {
+                contentDiv.innerHTML = '<p class="text-success"><i class="bi bi-check-circle"></i> No high coupling fields found</p>';
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Custom?</th>
+                                <th>Dependencies</th>
+                                <th>Change Risk</th>
+                                <th>AI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            couplingItems.slice(0, 50).forEach((item, idx) => {
+                const riskClass = item.changeRisk === 'critical' ? 'danger' : item.changeRisk === 'high' ? 'warning' : item.changeRisk === 'medium' ? 'info' : 'secondary';
+                const customBadge = item.isCustom ? '<span class="badge bg-primary">Custom</span>' : '<span class="badge bg-secondary">Standard</span>';
+                const adviceId = `coupling-advice-${idx}`;
+                html += `
+                    <tr>
+                        <td><small><code>${item.component}</code></small></td>
+                        <td>${customBadge}</td>
+                        <td><span class="badge bg-warning text-dark">${item.inboundRefs || 0}</span></td>
+                        <td><span class="badge bg-${riskClass}">${item.changeRisk || 'unknown'}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="requestAIAdvice('${item.component}', 'high-coupling', {inboundRefs: ${item.inboundRefs || 0}, isCustom: ${item.isCustom}}, '${adviceId}')">
+                                <i class="bi bi-robot"></i>
+                            </button>
+                            <div id="${adviceId}" class="small mt-1"></div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (couplingItems.length > 50) {
+                html += `<tr><td colspan="5" class="text-center text-muted">... and ${couplingItems.length - 50} more fields</td></tr>`;
+            }
+
+            html += '</tbody></table></div>';
+            contentDiv.innerHTML = html;
+        }
+
+        // v3.0.0: Declarative Logic Complexity (EXPRESSION METRICS)
+        function updateDeclarativeDetails(categories) {
+            const contentDiv = document.getElementById('declarativeContent');
+            if (!contentDiv) return;
+
+            const formulaItems = categories.declarativeComplexity?.items || [];
+            const validationItems = categories.validationComplexity?.items || [];
+
+            if (formulaItems.length === 0 && validationItems.length === 0) {
+                contentDiv.innerHTML = '<p class="text-success"><i class="bi bi-check-circle"></i> No complex formulas or validation rules found</p>';
+                return;
+            }
+
+            let html = '<div class="accordion" id="declarativeAccordion">';
+
+            // Formula Complexity
+            if (formulaItems.length > 0) {
+                html += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#formulaCollapse">
+                                <i class="bi bi-calculator me-2"></i> Formula Fields (${formulaItems.length})
+                            </button>
+                        </h2>
+                        <div id="formulaCollapse" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Formula Field</th>
+                                                <th>Expression Length</th>
+                                                <th>Nesting Depth</th>
+                                                <th>Risk</th>
+                                                <th>AI</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                `;
+
+                formulaItems.slice(0, 50).forEach((item, idx) => {
+                    const riskClass = item.riskScore >= 8 ? 'danger' : item.riskScore >= 6 ? 'warning' : 'info';
+                    const adviceId = `formula-advice-${idx}`;
+                    html += `
+                        <tr>
+                            <td><small><code>${item.component}</code></small></td>
+                            <td><span class="badge bg-secondary">${item.expressionLength || 0} chars</span></td>
+                            <td><span class="badge bg-info">${item.nestingDepth || 0}</span></td>
+                            <td><span class="badge bg-${riskClass}">${item.riskScore || 0}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="requestAIAdvice('${item.component}', 'complex-formula', {expressionLength: ${item.expressionLength || 0}, nestingDepth: ${item.nestingDepth || 0}}, '${adviceId}')">
+                                    <i class="bi bi-robot"></i>
+                                </button>
+                                <div id="${adviceId}" class="small mt-1"></div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div></div></div></div>';
+            }
+
+            // Validation Rule Complexity
+            if (validationItems.length > 0) {
+                html += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#validationRuleCollapse">
+                                <i class="bi bi-check-circle me-2"></i> Validation Rules (${validationItems.length})
+                            </button>
+                        </h2>
+                        <div id="validationRuleCollapse" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Validation Rule</th>
+                                                <th>Object</th>
+                                                <th>Expression Length</th>
+                                                <th>Nesting</th>
+                                                <th>Risk</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                `;
+
+                validationItems.slice(0, 50).forEach(item => {
+                    const riskClass = item.riskScore >= 8 ? 'danger' : item.riskScore >= 6 ? 'warning' : 'info';
+                    html += `
+                        <tr>
+                            <td><small><code>${item.component}</code></small></td>
+                            <td><small>${item.objectName || 'Unknown'}</small></td>
+                            <td><span class="badge bg-secondary">${item.expressionLength || 0} chars</span></td>
+                            <td><span class="badge bg-info">${item.nestingDepth || 0}</span></td>
+                            <td><span class="badge bg-${riskClass}">${item.riskScore || 0}</span></td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div></div></div></div>';
+            }
+
+            html += '</div>';
+            contentDiv.innerHTML = html;
+        }
+
+        // v3.0.0: Unused Metadata (Orphaned Fields + Field Sprawl)
+        function updateUnusedMetadataDetails(categories) {
+            const contentDiv = document.getElementById('unusedMetadataContent');
+            if (!contentDiv) return;
+
+            const orphanedItems = categories.orphanedFields?.items || [];
+            const fieldSprawlItems = categories.fieldSprawl?.items || [];
+
+            if (orphanedItems.length === 0 && fieldSprawlItems.length === 0) {
+                contentDiv.innerHTML = '<p class="text-success"><i class="bi bi-check-circle"></i> No unused metadata found</p>';
+                return;
+            }
+
+            let html = '<div class="accordion" id="unusedAccordion">';
+
+            // Orphaned Fields
+            if (orphanedItems.length > 0) {
+                html += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#orphanedCollapse">
+                                <i class="bi bi-trash me-2"></i> Orphaned Fields (${orphanedItems.length})
+                            </button>
+                        </h2>
+                        <div id="orphanedCollapse" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <p class="text-muted small">Custom fields with zero automation references - verify usage in layouts/reports before removal.</p>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Field</th>
+                                                <th>Parent Object</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                `;
+
+                orphanedItems.slice(0, 100).forEach(item => {
+                    html += `
+                        <tr>
+                            <td><small><code>${item.component}</code></small></td>
+                            <td><small>${item.parentObject || 'Unknown'}</small></td>
+                        </tr>
+                    `;
+                });
+
+                if (orphanedItems.length > 100) {
+                    html += `<tr><td colspan="2" class="text-center text-muted">... and ${orphanedItems.length - 100} more fields</td></tr>`;
+                }
+
+                html += '</tbody></table></div></div></div></div>';
+            }
+
+            // Field Sprawl
+            if (fieldSprawlItems.length > 0) {
+                html += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#fieldSprawlCollapse">
+                                <i class="bi bi-grid-3x3-gap me-2"></i> Field Sprawl - Objects with 100+ Fields (${fieldSprawlItems.length})
+                            </button>
+                        </h2>
+                        <div id="fieldSprawlCollapse" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Object</th>
+                                                <th>Custom Field Count</th>
+                                                <th>Risk</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                `;
+
+                fieldSprawlItems.forEach(item => {
+                    const riskClass = item.riskScore >= 8 ? 'danger' : item.riskScore >= 6 ? 'warning' : 'info';
+                    html += `
+                        <tr>
+                            <td><small><code>${item.component || item.object}</code></small></td>
+                            <td><span class="badge bg-danger">${item.fieldCount || 0} fields</span></td>
+                            <td><span class="badge bg-${riskClass}">${item.riskScore || 0}</span></td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div></div></div></div>';
+            }
+
+            html += '</div>';
+            contentDiv.innerHTML = html;
+        }
+
+        // Request AI advice for a specific debt item
+        async function requestAIAdvice(component, category, details, targetElementId) {
+            const targetEl = document.getElementById(targetElementId);
+            if (!targetEl) return;
+
+            // Show loading state
+            targetEl.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Getting AI advice...';
+
+            try {
+                const advice = await getAIAdvice(component, category, details);
+                if (advice) {
+                    targetEl.innerHTML = `<i class="bi bi-robot text-primary me-1"></i><strong>AI:</strong> ${advice}`;
+                    targetEl.classList.add('bg-light', 'p-2', 'rounded');
+                } else {
+                    targetEl.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Could not get AI advice</span>';
+                }
+            } catch (error) {
+                console.error('Error getting AI advice:', error);
+                targetEl.innerHTML = `<span class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Error: ${error.message}</span>`;
+            }
+        }
+
+        function updateAIRecommendations(recommendations, topPriorities) {
+            const contentDiv = document.getElementById('aiRecommendationsContent');
+            if (!contentDiv) return;
+
+            // Check if we have any AI data
+            const hasRecommendations = recommendations && (Array.isArray(recommendations) ? recommendations.length > 0 : Object.keys(recommendations).length > 0);
+            const hasPriorities = topPriorities && Array.isArray(topPriorities) && topPriorities.length > 0;
+
+            if (!hasRecommendations && !hasPriorities) {
+                contentDiv.innerHTML = `
+                    <div class="text-muted">
+                        <i class="bi bi-info-circle me-2"></i>
+                        No AI recommendations available. Try refreshing the analysis or ensure LLM service is configured.
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+
+            // Top Priorities section - properly formatted
+            if (hasPriorities) {
+                html += `
+                    <div class="mb-4">
+                        <h6><i class="bi bi-star-fill text-warning me-2"></i>Top Priorities</h6>
+                `;
+                topPriorities.forEach((priority, idx) => {
+                    const urgencyClass = idx === 0 ? 'danger' : idx === 1 ? 'warning' : 'info';
+                    const effortBadge = priority.effort === 'high' ? 'danger' : priority.effort === 'medium' ? 'warning' : 'success';
+                    const categoryIcon = {
+                        'highCoupling': 'bi-diagram-3',
+                        'fieldSprawl': 'bi-grid-3x3-gap',
+                        'complexFormulas': 'bi-calculator',
+                        'codeQuality': 'bi-code-slash'
+                    }[priority.category] || 'bi-exclamation-triangle';
+
+                    html += `
+                        <div class="card mb-2 border-${urgencyClass}">
+                            <div class="card-body py-2">
+                                <div class="d-flex align-items-start">
+                                    <span class="badge bg-${urgencyClass} me-2">#${idx + 1}</span>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold"><i class="${categoryIcon} me-1"></i>${priority.item}</div>
+                                        <div class="text-muted small">${priority.impact}</div>
+                                        <span class="badge bg-${effortBadge} mt-1">Effort: ${priority.effort}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            // Recommendations section
+            if (hasRecommendations) {
+                html += `
+                    <div class="mb-3">
+                        <h6><i class="bi bi-lightbulb text-info me-2"></i>AI Analysis & Recommendations</h6>
+                `;
+
+                if (Array.isArray(recommendations)) {
+                    html += '<div class="list-group">';
+                    recommendations.forEach((rec, idx) => {
+                        const recText = typeof rec === 'string' ? rec : (rec.text || rec.recommendation || rec.description || JSON.stringify(rec));
+                        html += `
+                            <div class="list-group-item">
+                                <i class="bi bi-check2-circle text-success me-2"></i>${recText}
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                } else if (typeof recommendations === 'object') {
+                    Object.entries(recommendations).forEach(([category, recs]) => {
+                        const categoryTitle = category.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
+                        html += `<div class="mb-3"><strong>${categoryTitle}:</strong><ul class="mb-0">`;
+                        const recList = Array.isArray(recs) ? recs : [recs];
+                        recList.forEach(rec => {
+                            const recText = typeof rec === 'string' ? rec : (rec.text || rec.recommendation || rec.description || JSON.stringify(rec));
+                            html += `<li>${recText}</li>`;
+                        });
+                        html += '</ul></div>';
+                    });
+                } else if (typeof recommendations === 'string') {
+                    html += `<p>${recommendations}</p>`;
+                }
+
+                html += '</div>';
+            }
+
+            contentDiv.innerHTML = html;
+            console.log('✅ AI Recommendations updated');
+        }
+
+        // Get AI advice for a specific debt item
+        async function getAIAdvice(component, category, details) {
+            try {
+                const response = await authenticatedFetch(`${API_BASE}/technical-debt/ai-advice`, {
+                    method: 'POST',
+                    body: JSON.stringify({ component, category, details })
+                });
+                const result = await response.json();
+                if (result.success && result.advice) {
+                    return result.advice;
+                }
+                return null;
+            } catch (error) {
+                console.error('Error getting AI advice:', error);
+                return null;
+            }
+        }
+
+        let changeImpactSessionInitialized = false;
+
+        function ensureChangeImpactSession() {
+            if (changeImpactSessionInitialized || !window.SessionObjective) {
+                return;
+            }
+
+            try {
+                SessionObjective.init('change-impact', {
+                    name: 'Change Analysis',
+                    question: 'If I change or remove this metadata, what else is affected?',
+                    icon: 'bi-diagram-3'
+                });
+                changeImpactSessionInitialized = true;
+            } catch (error) {
+                console.warn('Failed to initialize Change Analysis session objective', error);
+            }
+        }
+
+        function normalizeTargetTypeForImpact(metadataType = 'metadata') {
+            if (!metadataType) return 'metadata';
+            const clean = metadataType.toString().toLowerCase();
+            if (clean.includes('workflow')) return 'workflow';
+            if (clean.includes('flow')) return 'flow';
+            if (clean.includes('validation')) return 'validation_rule';
+            if (clean.includes('permission')) return 'permission';
+            if (clean.includes('profile')) return 'profile';
+            if (clean.includes('apex')) return 'apex';
+            if (clean.includes('trigger')) return 'trigger';
+            if (clean.includes('field')) return 'field';
+            if (clean.includes('object')) return 'object';
+            return clean.replace(/[^a-z0-9_]/g, '') || 'metadata';
+        }
+
+        function launchChangeImpact(targetName, metadataType, objectName) {
+            ensureChangeImpactSession();
+            if (window.SessionObjective) {
+                if (targetName) {
+                    const normalizedType = normalizeTargetTypeForImpact(metadataType);
+                    SessionObjective.setTarget({
+                        targetId: `${normalizedType}:${targetName}`,
+                        targetType: normalizedType,
+                        targetName,
+                        objectName: objectName || null,
+                        displayLabel: targetName
+                    });
+                } else if (SessionObjective.clearTarget) {
+                    SessionObjective.clearTarget();
+                }
+            }
+
+            const params = new URLSearchParams();
+            if (targetName) params.set('target', targetName);
+            if (metadataType) params.set('type', metadataType);
+            const url = params.toString() ? `/change-impact.html?${params.toString()}` : '/change-impact.html';
+            window.location.href = url;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 400px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Longer timeout for info messages (loading indicators)
+            const timeout = type === 'info' ? 60000 : 5000;
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, timeout);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+{
+  "id": "impact-analysis",
+  "name": "Change Impact Analysis",
+  "description": "Analyze the blast radius and downstream impact of a proposed change",
+  "version": "1.1.0",
+
+  "input": {
+    "required": ["orgId", "target", "targetNodeId"],
+    "optional": ["changeType", "maxDepth"],
+    "defaults": {
+      "changeType": "modify",
+      "maxDepth": 2
+    }
+  },
+
+  "steps": [
+    {
+      "id": "parseTarget",
+      "step": "compute/filter",
+      "params": {
+        "data": [{ "target": "$target" }],
+        "conditions": {}
+      },
+      "onError": "default",
+      "defaultValue": { "objectName": null, "fieldName": "$target" }
+    },
+    {
+      "id": "targetNode",
+      "step": "compute/filter",
+      "params": {
+        "data": [
+          {
+            "_id": "$targetNodeId",
+            "_key": "$targetNodeKey",
+            "type": "$targetType",
+            "object": "$targetObject"
+          }
+        ]
+      }
+    },
+    {
+      "id": "getCachedStats",
+      "step": "haven/getCachedStats",
+      "params": {
+        "nodeId": "$targetNodeId"
+      },
+      "onError": "default",
+      "defaultValue": null,
+      "dependsOn": ["targetNode"]
+    },
+    {
+      "id": "getInboundTraversal",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v, e, p IN 1..@maxDepth INBOUND @targetNodeId org_@orgId_edges OPTIONS { bfs: true, uniqueVertices: 'global' } RETURN DISTINCT { _id: v._id, name: v.name || v.fullName || SPLIT(v._id, '/')[1], type: v.type || SPLIT(SPLIT(v._id, '/')[0], '_')[LENGTH(SPLIT(SPLIT(v._id, '/')[0], '_'))-1], depth: LENGTH(p.edges), edgeType: e.edgeType, refType: e.refType || e.edgeType, direction: 'inbound', object: v.object, collection: SPLIT(v._id, '/')[0] }",
+        "bindVars": {
+          "targetNodeId": "$targetNodeId",
+          "maxDepth": "$maxDepth"
+        }
+      }
+    },
+    {
+      "id": "getOutboundTraversal",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v, e, p IN 1..@maxDepth OUTBOUND @targetNodeId org_@orgId_edges OPTIONS { bfs: true, uniqueVertices: 'global' } RETURN DISTINCT { _id: v._id, name: v.name || v.fullName || SPLIT(v._id, '/')[1], type: v.type || SPLIT(SPLIT(v._id, '/')[0], '_')[LENGTH(SPLIT(SPLIT(v._id, '/')[0], '_'))-1], depth: LENGTH(p.edges), edgeType: e.edgeType, refType: e.refType || e.edgeType, direction: 'outbound', object: v.object, collection: SPLIT(v._id, '/')[0] }",
+        "bindVars": {
+          "targetNodeId": "$targetNodeId",
+          "maxDepth": "$maxDepth"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFormulaReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.Field, '.') LET objectName = parts[0] LET fieldName = parts[1] FILTER CONTAINS(fieldName, @target) LIMIT 100 RETURN { field: fieldName, object: objectName, type: 'FieldPermission', direction: 'inbound' }",
+        "bindVars": {
+          "target": "$target"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFlowReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER e.sourceType == 'Flow' AND CONTAINS(e._to, @target) RETURN DISTINCT { _id: e._from, name: SPLIT(e._from, '/')[1], type: 'Flow', edgeType: e.edgeType, direction: 'inbound' }",
+        "bindVars": {
+          "target": "$target"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "getApexReferences",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER (e.sourceType == 'ApexClass' OR e.sourceType == 'ApexTrigger') AND CONTAINS(e._to, @target) RETURN DISTINCT { _id: e._from, name: SPLIT(e._from, '/')[1], type: e.sourceType, edgeType: e.edgeType, direction: 'inbound' }",
+        "bindVars": {
+          "target": "$target"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "mergeAllReferences",
+      "step": "compute/merge",
+      "params": {
+        "sources": [
+          "$getInboundTraversal",
+          "$getOutboundTraversal",
+          "$getFormulaReferences",
+          "$getFlowReferences",
+          "$getApexReferences"
+        ],
+        "strategy": "concat"
+      },
+      "dependsOn": ["getInboundTraversal", "getOutboundTraversal", "getFormulaReferences", "getFlowReferences", "getApexReferences"]
+    },
+    {
+      "id": "categorizeImpact",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAllReferences",
+        "groupBy": "type",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["mergeAllReferences"]
+    },
+    {
+      "id": "calculateBlastRadius",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getInboundTraversal.length", "weight": 0.4, "max": 100 },
+          { "value": "$getOutboundTraversal.length", "weight": 0.3, "max": 100 },
+          { "value": "$getApexReferences.length", "weight": 0.2, "max": 20 },
+          { "value": "$getFlowReferences.length", "weight": 0.1, "max": 20 }
+        ]
+      },
+      "dependsOn": ["getInboundTraversal", "getOutboundTraversal", "getApexReferences", "getFlowReferences"]
+    },
+    {
+      "id": "analyzeImpact",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "target": "$target",
+          "changeType": "$changeType",
+          "maxDepth": "$maxDepth",
+          "inboundDependents": "$getInboundTraversal",
+          "outboundDependencies": "$getOutboundTraversal",
+          "formulaReferences": "$getFormulaReferences",
+          "flowReferences": "$getFlowReferences",
+          "apexReferences": "$getApexReferences",
+          "blastRadius": "$calculateBlastRadius",
+          "impactSummary": "$categorizeImpact"
+        },
+        "question": "Analyze the bi-directional impact of this change. Consider both INBOUND (what depends on this target) and OUTBOUND (what this target depends on). Identify high-risk dependencies in both directions, suggest a safe migration approach, and highlight any potential breaking changes. Group insights by component type.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "onError": "default",
+      "defaultValue": {
+        "insights": [],
+        "keyPoints": ["LLM analysis unavailable - review graph data manually"],
+        "riskLevel": "unknown",
+        "llmUnavailable": true
+      },
+      "dependsOn": ["calculateBlastRadius", "mergeAllReferences", "categorizeImpact"]
+    },
+    {
+      "id": "generateMigrationPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": "$analyzeImpact",
+        "context": "Generate a step-by-step migration plan for this change, considering all dependencies and risk factors",
+        "maxRecommendations": 10
+      },
+      "onError": "default",
+      "defaultValue": {
+        "recommendations": ["LLM recommendations unavailable - manual review required"],
+        "llmUnavailable": true
+      },
+      "dependsOn": ["analyzeImpact"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "target": "$target",
+      "changeType": "$changeType",
+      "maxDepth": "$maxDepth",
+      "blastRadius": "$calculateBlastRadius",
+      "impactSummary": "$categorizeImpact",
+      "inboundDependents": "$getInboundTraversal",
+      "outboundDependencies": "$getOutboundTraversal",
+      "allReferences": "$mergeAllReferences",
+      "analysis": "$analyzeImpact",
+      "migrationPlan": "$generateMigrationPlan"
+    },
+    "uiConfig": {
+      "primaryView": "detailed",
+      "title": "Impact Analysis: $target",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$calculateBlastRadius",
+          "title": "Blast Radius Score"
+        },
+        {
+          "type": "summary",
+          "data": "$categorizeImpact",
+          "title": "Impact by Type"
+        },
+        {
+          "type": "graph",
+          "data": {
+            "nodes": "$mergeAllReferences",
+            "center": "$target"
+          },
+          "title": "Dependency Graph"
+        },
+        {
+          "type": "cards",
+          "data": "$analyzeImpact.insights",
+          "title": "Analysis"
+        },
+        {
+          "type": "list",
+          "data": "$generateMigrationPlan.recommendations",
+          "title": "Migration Plan"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Check permission impact"
+      },
+      {
+        "intent": "discover:fields",
+        "label": "View related fields"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

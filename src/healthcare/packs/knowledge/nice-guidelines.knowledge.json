@@ -1,0 +1,366 @@
+{
+  "id": "nice-guidelines-v1",
+  "name": "NICE Clinical Guidelines Knowledge Pack",
+  "version": "1.0.0",
+  "description": "Clinical knowledge derived from NICE (National Institute for Health and Care Excellence) guidelines for diabetes, hypertension, asthma, cardiovascular risk, and diabetic foot care.",
+  "source": "NICE",
+  "categories": {
+    "diabetes_management": {
+      "annual_checks": {
+        "source": "NICE Diabetes annual general practice checks April 2022",
+        "description": "Annual review requirements for people with diabetes",
+        "requirements": [
+          {
+            "check": "HbA1c measurement",
+            "frequency": "At least annually, more often if not at target",
+            "target": "<48 mmol/mol (6.5%) for most adults",
+            "notes": "Individualize targets based on risk of hypoglycemia"
+          },
+          {
+            "check": "Blood pressure",
+            "frequency": "Every visit, at least annually",
+            "target": "<140/80 mmHg, or <130/80 if kidney/eye/cerebrovascular disease"
+          },
+          {
+            "check": "Cholesterol (lipid profile)",
+            "frequency": "Annually",
+            "target": "Offer statin if 10-year CVD risk >10%"
+          },
+          {
+            "check": "Kidney function (eGFR and ACR)",
+            "frequency": "Annually",
+            "action": "Refer if eGFR <30 or ACR >70"
+          },
+          {
+            "check": "Eye screening",
+            "frequency": "Annually (digital retinal photography)",
+            "action": "Refer if any retinopathy detected"
+          },
+          {
+            "check": "Foot examination",
+            "frequency": "Annually",
+            "components": ["Pulses", "Sensation (10g monofilament)", "Deformity assessment"]
+          },
+          {
+            "check": "BMI/Weight",
+            "frequency": "Annually",
+            "action": "Offer weight management if BMI >25"
+          },
+          {
+            "check": "Smoking status",
+            "frequency": "Every visit",
+            "action": "Offer smoking cessation support"
+          },
+          {
+            "check": "Depression screening",
+            "frequency": "Annually",
+            "tool": "PHQ-2 or PHQ-9"
+          }
+        ],
+        "patient_education": [
+          "Self-monitoring of blood glucose",
+          "Hypoglycemia recognition and management",
+          "Sick day rules",
+          "Foot care",
+          "Driving regulations"
+        ]
+      },
+      "type2_treatment_pathway": {
+        "firstLine": {
+          "drug": "Metformin",
+          "startDose": "500mg once daily with food",
+          "titration": "Increase gradually to 1g twice daily",
+          "contraindications": ["eGFR <30", "Acute kidney injury risk", "Tissue hypoxia conditions"],
+          "sideEffects": "GI symptoms - consider modified-release if intolerant"
+        },
+        "secondLine": {
+          "options": [
+            {
+              "drug": "SGLT2 inhibitor",
+              "indication": "CVD or high CVD risk, heart failure, CKD",
+              "examples": ["Dapagliflozin", "Empagliflozin", "Canagliflozin"],
+              "cautions": ["Diabetic ketoacidosis risk", "Genital infections"]
+            },
+            {
+              "drug": "DPP-4 inhibitor",
+              "indication": "If SGLT2i not suitable",
+              "examples": ["Sitagliptin", "Linagliptin", "Alogliptin"]
+            },
+            {
+              "drug": "Sulfonylurea",
+              "indication": "If rapid glucose lowering needed",
+              "examples": ["Gliclazide"],
+              "caution": "Hypoglycemia risk"
+            },
+            {
+              "drug": "GLP-1 receptor agonist",
+              "indication": "BMI >35, or BMI >30 with weight issues",
+              "examples": ["Semaglutide", "Liraglutide", "Dulaglutide"]
+            }
+          ]
+        },
+        "insulin": {
+          "indication": "HbA1c >58 despite dual/triple therapy, or symptomatic hyperglycemia",
+          "startingRegimen": "NPH insulin at bedtime",
+          "alternatives": ["Long-acting analogue if hypoglycemia concern", "Twice-daily mixed insulin"]
+        }
+      }
+    },
+    "hypertension": {
+      "source": "NICE hypertension in adults diagnosis and management 2023",
+      "diagnosis": {
+        "clinicBP": {
+          "stage1": "140-159/90-99 mmHg",
+          "stage2": "160-179/100-109 mmHg",
+          "stage3": "≥180/≥110 mmHg"
+        },
+        "confirmation": {
+          "method": "ABPM (ambulatory) or HBPM (home) monitoring",
+          "ABPMThreshold": "Daytime average ≥135/85 mmHg",
+          "HBPMThreshold": "Average ≥135/85 mmHg"
+        },
+        "assessments": [
+          "Test for end-organ damage (urine ACR, eGFR, fundoscopy, ECG)",
+          "Assess cardiovascular risk (QRISK3)",
+          "Check for secondary causes if young onset or resistant"
+        ]
+      },
+      "treatment": {
+        "lifestyle": [
+          "Reduce salt intake (<6g/day)",
+          "Reduce alcohol",
+          "Increase physical activity",
+          "Reduce caffeine",
+          "Stop smoking",
+          "DASH diet"
+        ],
+        "drugTherapy": {
+          "step1": {
+            "age<55_nonBlack": "ACE inhibitor or ARB",
+            "age>=55_or_Black": "Calcium channel blocker",
+            "ifCCBNotSuitable": "Thiazide-like diuretic"
+          },
+          "step2": {
+            "combination": "ACEi/ARB + CCB, or ACEi/ARB + Thiazide-like"
+          },
+          "step3": {
+            "tripleCombination": "ACEi/ARB + CCB + Thiazide-like"
+          },
+          "step4_resistant": {
+            "options": [
+              "Add spironolactone 25mg (if K+ <4.5)",
+              "Or alpha-blocker/beta-blocker if spironolactone contraindicated"
+            ],
+            "refer": "Consider specialist referral"
+          }
+        },
+        "targets": {
+          "age<80": "<140/90 mmHg clinic, <135/85 ABPM/HBPM",
+          "age>=80": "<150/90 mmHg clinic, <145/85 ABPM/HBPM",
+          "withDiabetes": "<140/80 mmHg, <130/80 if CKD with ACR >70"
+        }
+      },
+      "monitoring": {
+        "newlyDiagnosed": "Monthly until stable",
+        "stable": "Annually",
+        "checkAtEachReview": ["BP", "Symptoms", "Medication adherence", "Side effects"]
+      }
+    },
+    "asthma": {
+      "source": "NICE/BTS/SIGN Asthma diagnosis monitoring and chronic asthma management 2024",
+      "diagnosis": {
+        "objectiveTests": [
+          {
+            "test": "FeNO (Fractional exhaled nitric oxide)",
+            "positive": "≥40 ppb in adults",
+            "notes": "First-line objective test"
+          },
+          {
+            "test": "Spirometry with reversibility",
+            "positive": "FEV1 increase ≥12% AND ≥200ml post-bronchodilator"
+          },
+          {
+            "test": "Peak flow variability",
+            "positive": ">20% variability over 2-4 weeks"
+          },
+          {
+            "test": "Direct bronchial challenge",
+            "indication": "If other tests inconclusive"
+          }
+        ],
+        "clinicalAssessment": [
+          "Wheeze, cough, breathlessness, chest tightness",
+          "Symptom variability",
+          "Triggers (allergens, exercise, cold air)",
+          "Family history of atopy",
+          "Personal history of eczema, allergic rhinitis"
+        ]
+      },
+      "treatment_adults": {
+        "step1_reliever": {
+          "drug": "SABA (e.g., salbutamol)",
+          "use": "As needed for symptom relief",
+          "review": "If using ≥3 times/week, step up"
+        },
+        "step2_regular_preventer": {
+          "drug": "Low-dose ICS",
+          "examples": ["Beclometasone 200-400mcg/day", "Budesonide 200-400mcg/day"],
+          "indication": "Using SABA ≥3x/week, symptoms ≥3x/week, waking with asthma"
+        },
+        "step3_initial_add_on": {
+          "option1": "Add LABA (e.g., formoterol, salmeterol) to ICS",
+          "option2": "ICS/LABA combination inhaler (MART if formoterol-containing)",
+          "review": "Assess response in 4-8 weeks"
+        },
+        "step4_poor_control": {
+          "options": [
+            "Increase ICS to medium dose",
+            "Add LTRA (montelukast)",
+            "Add theophylline"
+          ]
+        },
+        "step5_continuous_oral": {
+          "refer": "Specialist referral before initiating",
+          "options": ["High-dose ICS", "Oral corticosteroids", "Biologic therapy"]
+        }
+      },
+      "monitoring": {
+        "reviewFrequency": "At least annually when stable",
+        "assessments": [
+          "Symptom control (ACT or ACQ)",
+          "Inhaler technique",
+          "Adherence",
+          "Exacerbation history",
+          "Lung function"
+        ],
+        "asthmaControlTest": {
+          "wellControlled": "Score ≥20",
+          "poorlyControlled": "Score <20"
+        }
+      },
+      "exacerbation_management": {
+        "mild_moderate": "Increase SABA, consider short course oral prednisolone",
+        "severe": {
+          "prednisolone": "40-50mg daily for 5-7 days",
+          "noTaper": "Taper not needed if <14 days"
+        }
+      }
+    },
+    "cardiovascular_risk": {
+      "source": "NICE Cardiovascular disease risk assessment",
+      "riskTool": "QRISK3",
+      "assessment": {
+        "who": "Adults 40-74 without existing CVD",
+        "frequency": "Every 5 years, or opportunistically",
+        "factors": [
+          "Age, sex, ethnicity",
+          "Smoking status",
+          "Diabetes status",
+          "Family history of premature CVD",
+          "CKD stage 3-5",
+          "Atrial fibrillation",
+          "Rheumatoid arthritis",
+          "Blood pressure",
+          "Total cholesterol and HDL",
+          "BMI"
+        ]
+      },
+      "thresholds": {
+        "lowRisk": "<10% 10-year risk",
+        "moderateRisk": "10-19% 10-year risk",
+        "highRisk": "≥20% 10-year risk"
+      },
+      "management": {
+        "lifestyle_all": [
+          "Smoking cessation",
+          "Healthy diet",
+          "Physical activity (150 min/week moderate)",
+          "Alcohol moderation",
+          "Weight management"
+        ],
+        "statinTherapy": {
+          "indication": "10-year CVD risk ≥10%",
+          "firstLine": "Atorvastatin 20mg",
+          "highIntensity": "Atorvastatin 80mg for secondary prevention",
+          "target": "Aim for >40% reduction in non-HDL cholesterol"
+        },
+        "antiplatelet": {
+          "primary": "Not routinely recommended for primary prevention",
+          "secondary": "Aspirin 75mg for established CVD"
+        }
+      }
+    },
+    "diabetic_foot": {
+      "source": "NICE Diabetic foot problems prevention and management October 2019",
+      "riskStratification": {
+        "lowRisk": {
+          "criteria": "No risk factors",
+          "review": "Annual foot check"
+        },
+        "moderateRisk": {
+          "criteria": "One risk factor (neuropathy OR PAD OR deformity)",
+          "review": "3-6 monthly by foot protection service"
+        },
+        "highRisk": {
+          "criteria": "Previous ulcer/amputation, OR neuropathy+PAD, OR neuropathy+deformity, OR PAD+deformity",
+          "review": "1-2 monthly by foot protection service"
+        },
+        "activeUlcer": {
+          "action": "Urgent referral to multidisciplinary foot team within 24 hours"
+        }
+      },
+      "examination": {
+        "sensation": "10g monofilament at 3-4 sites per foot",
+        "pulses": "Dorsalis pedis and posterior tibial",
+        "deformity": "Charcot, claw toes, prominent metatarsal heads",
+        "skin": "Callus, fissures, previous ulceration"
+      },
+      "prevention": [
+        "Daily foot inspection",
+        "Appropriate footwear",
+        "Avoid walking barefoot",
+        "Regular podiatry for callus management",
+        "Good glycemic control"
+      ],
+      "ulcer_management": {
+        "assessment": [
+          "Document size, depth, location",
+          "Assess for infection (IWGDF/IDSA criteria)",
+          "Assess for ischemia (ABPI, toe pressures)"
+        ],
+        "treatment": {
+          "offloading": "Total contact cast or removable cast walker",
+          "debridement": "Sharp debridement by trained professional",
+          "dressings": "Keep wound moist but not macerated",
+          "infection": "Antibiotics based on severity and culture"
+        },
+        "referral": {
+          "urgent_24hr": "Diabetic foot emergency (spreading infection, gangrene, suspected Charcot)"
+        }
+      }
+    }
+  },
+  "confidence_mappings": {
+    "description": "Mappings to confidence model factors",
+    "source_reliability": {
+      "NICE_guideline": 0.95,
+      "derived_from_NICE": 0.85
+    },
+    "evidence_levels": {
+      "NICE_recommendation": 0.90,
+      "expert_consensus": 0.75
+    }
+  },
+  "metadata": {
+    "lastUpdated": "2025-02-04",
+    "sources": [
+      "NICE Diabetes annual general practice checks April 2022",
+      "NICE hypertension in adults diagnosis and management 2023",
+      "NICE/BTS/SIGN Asthma diagnosis monitoring and chronic asthma management 2024",
+      "NICE Cardiovascular disease risk assessment",
+      "NICE Diabetic foot problems prevention and management October 2019"
+    ],
+    "disclaimer": "This knowledge pack is derived from NICE guidelines. Always refer to the original guidelines for clinical decision-making.",
+    "reviewedBy": "Healthcare Knowledge Team"
+  }
+}

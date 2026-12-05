@@ -1,0 +1,42 @@
+{
+  "appId": "permissions",
+  "name": "Permission & Security Analyst",
+  "version": "1.0.0",
+  "description": "Deep analysis of profiles, permission sets, field-level security, sharing rules, and access controls",
+
+  "capabilities": [
+    "Analyze profiles and permission sets",
+    "Review field-level security across objects",
+    "Find permission exposure risks",
+    "Detect over-permissioned profiles",
+    "Compare permission sets",
+    "Identify PII and sensitive data access",
+    "Analyze sharing rules and OWD",
+    "Find duplicate permission grants",
+    "Security audit and compliance checks",
+    "Track permission changes over time"
+  ],
+
+  "limitations": [
+    "Cannot modify permissions",
+    "Cannot access user login history",
+    "Requires prior permission ingestion",
+    "Record-level sharing requires additional analysis"
+  ],
+
+  "welcomeMessage": "I'm the Permission & Security Analyst. I help you understand and audit permissions in your Salesforce org. Ask me about profiles, permission sets, field-level security, or run a security audit.",
+
+  "suggestedQueries": [
+    "Show permission summary",
+    "Who can access Lead.Email?",
+    "Find over-permissioned profiles",
+    "Security audit",
+    "Compare Admin vs Standard User",
+    "PII exposure analysis"
+  ],
+
+  "theme": {
+    "primaryColor": "#8e44ad",
+    "icon": "security"
+  }
+}

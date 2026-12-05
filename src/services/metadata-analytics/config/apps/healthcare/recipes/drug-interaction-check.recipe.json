@@ -1,0 +1,58 @@
+{
+  "id": "drug-interaction-check",
+  "name": "Drug Interaction Check",
+  "description": "Check for potential drug interactions between medications",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["drugs"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "analyzeInteractions",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "drugs": "$drugs",
+          "context": "drug_interaction_check"
+        },
+        "question": "Check for drug interactions between the provided medications. For each potential interaction, provide: severity (high/medium/low), description, mechanism, and clinical recommendation. Include contraindications and monitoring requirements. Use evidence-based pharmacology references.",
+        "schema": "ClaudeInsightSchema",
+        "maxTokens": 4000
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "drugs": "$drugs",
+      "interactions": "$analyzeInteractions.insights",
+      "summary": "$analyzeInteractions.summary",
+      "checkedAt": "{{NOW}}",
+      "confidence": "$analyzeInteractions.confidence"
+    },
+    "uiConfig": {
+      "primaryView": "drug-interactions",
+      "title": "Drug Interaction Analysis",
+      "sections": [
+        {
+          "type": "cards",
+          "data": "$analyzeInteractions.interactions",
+          "title": "Potential Interactions"
+        }
+      ]
+    }
+  },
+
+  "correctness": {
+    "assertions": [
+      { "type": "output_has_field", "field": "drugs" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,155 @@
+{
+  "id": "migration-roadmap",
+  "name": "Workflow to Flow Migration Roadmap",
+  "description": "Generate a prioritized migration plan for converting workflows to flows with risk assessment",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["targetObject", "maxWorkflows"],
+    "defaults": {
+      "maxWorkflows": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getWorkflowsByObject",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT obj = w.TableEnumOrId WITH COUNT INTO cnt SORT cnt DESC RETURN { object: obj, workflowCount: cnt, priority: cnt > 50 ? 'critical' : cnt > 20 ? 'high' : cnt > 10 ? 'medium' : 'low' }",
+        "bindVars": {}
+      },
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getWorkflowDetails",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules SORT w.TableEnumOrId, w.fullName LIMIT @limit RETURN { name: w.fullName, object: w.TableEnumOrId, active: w.Active, description: w.description, hasFieldUpdates: w.actions != null, hasTasks: w.workflowTaskAssignments != null, hasAlerts: w.alerts != null, hasOutboundMessages: w.outboundMessages != null }",
+        "bindVars": {
+          "limit": "$maxWorkflows"
+        }
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getActiveWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER w.Active == true COLLECT obj = w.TableEnumOrId WITH COUNT INTO cnt RETURN { object: obj, activeCount: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getFlowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows COLLECT obj = f.triggerObject WITH COUNT INTO cnt RETURN { object: obj, flowCount: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "calculateMigrationScope",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getWorkflowDetails",
+        "groupBy": "object",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getWorkflowDetails"]
+    },
+
+    {
+      "id": "calculateMigrationRisk",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getWorkflowsByObject.length", "weight": 0.3, "max": 30 },
+          { "value": "$getWorkflowDetails.length", "weight": 0.4, "max": 100 },
+          { "value": "$getActiveWorkflows.length", "weight": 0.3, "max": 20 }
+        ]
+      },
+      "dependsOn": ["getWorkflowsByObject", "getWorkflowDetails", "getActiveWorkflows"]
+    },
+
+    {
+      "id": "generateMigrationRoadmap",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "workflowsByObject": "$getWorkflowsByObject",
+          "workflowDetails": "$getWorkflowDetails",
+          "activeWorkflows": "$getActiveWorkflows",
+          "existingFlows": "$getFlowCount",
+          "migrationRisk": "$calculateMigrationRisk"
+        },
+        "context": "You are a Salesforce architect creating a WORKFLOW TO FLOW MIGRATION ROADMAP. Salesforce is retiring Process Builder and Workflow Rules - migration to Flow is required.\n\n## MIGRATION PHASES:\n- **Phase 1 (Month 1-2)**: Simple workflows - field updates only, single criteria\n- **Phase 2 (Month 3-4)**: Medium complexity - multiple actions, time-based workflows\n- **Phase 3 (Month 5-6)**: Complex - outbound messages, cross-object, heavy automation\n- **Phase 4 (Month 7+)**: Consolidation - merge related workflows into single flows\n\n## FOR EACH OBJECT PROVIDE:\n1. **Object Name**\n2. **Workflow Count**: Total and active\n3. **Migration Priority**: P1/P2/P3 based on business criticality\n4. **Complexity Rating**: Simple/Medium/Complex\n5. **Recommended Phase**: Which phase to migrate\n6. **Consolidation Opportunity**: Can multiple workflows become 1 flow?\n7. **Risk Factors**: What could go wrong\n8. **Estimated Effort**: Hours per workflow\n\n## OUTPUT:\nCreate a phased migration roadmap organized by phase, starting with highest priority objects.\n\nFocus on objects with the most workflows first (from the data).",
+        "maxRecommendations": 20
+      },
+      "dependsOn": ["calculateMigrationRisk"]
+    },
+
+    {
+      "id": "generateExecutiveSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "totalObjects": "$getWorkflowsByObject.length",
+          "totalWorkflows": "$getWorkflowDetails.length",
+          "activeWorkflows": "$getActiveWorkflows",
+          "existingFlows": "$getFlowCount.length"
+        },
+        "question": "Generate a 3-4 sentence executive summary of the workflow to flow migration scope. Include: total workflows to migrate, estimated timeline, and biggest risk. Format for a stakeholder presentation."
+      },
+      "dependsOn": ["getWorkflowsByObject", "getWorkflowDetails", "getActiveWorkflows"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateExecutiveSummary",
+      "migrationRisk": "$calculateMigrationRisk",
+      "scope": {
+        "totalObjects": "$getWorkflowsByObject.length",
+        "totalWorkflows": "$getWorkflowDetails.length",
+        "objectBreakdown": "$getWorkflowsByObject",
+        "activeWorkflows": "$getActiveWorkflows",
+        "existingFlows": "$getFlowCount"
+      },
+      "roadmap": "$generateMigrationRoadmap"
+    },
+    "uiConfig": {
+      "primaryView": "migration-roadmap",
+      "title": "Workflow to Flow Migration Roadmap"
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:hypothesis",
+        "label": "Check impact of specific workflow"
+      },
+      {
+        "intent": "cmd:action-plan",
+        "label": "Full action plan"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

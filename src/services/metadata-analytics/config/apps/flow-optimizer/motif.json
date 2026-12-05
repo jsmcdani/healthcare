@@ -1,0 +1,40 @@
+{
+  "appId": "flow-optimizer",
+  "name": "Flow Optimizer",
+  "version": "1.0.0",
+  "description": "Analyze, optimize, and coalesce Record-Triggered Flows for better performance and maintainability",
+
+  "capabilities": [
+    "List all record-triggered flows by object",
+    "Analyze flow complexity and technical debt",
+    "Find coalescing opportunities (multiple flows per object)",
+    "Generate flow documentation for undocumented flows",
+    "Coalesce multiple flows into optimized single flow",
+    "Deploy coalesced flows to Salesforce",
+    "Track flow transformations with before/after logging",
+    "Identify refactoring opportunities",
+    "Compare flow versions"
+  ],
+
+  "limitations": [
+    "Only analyzes Record-Triggered Flows (Before/After Save)",
+    "Screen Flows, Scheduled Flows not included",
+    "Cannot modify flows without explicit deploy action",
+    "Coalescing requires manual review before deploy"
+  ],
+
+  "welcomeMessage": "I'm the Flow Optimizer. I help you analyze, document, and consolidate your Record-Triggered Flows for better performance. Ask me about flow summaries, optimization opportunities, or coalescing multiple flows.",
+
+  "suggestedQueries": [
+    "Show flow summary",
+    "Flows by object",
+    "Find coalesce opportunities",
+    "Describe this flow",
+    "Optimize Lead flows"
+  ],
+
+  "theme": {
+    "primaryColor": "#6f42c1",
+    "icon": "diagram-3"
+  }
+}

@@ -1,0 +1,1743 @@
+{
+  "workflowData": [
+    {
+      "_key": "rule_01Q60000000CGUQEA4",
+      "workflowId": "01Q60000000CGUQEA4",
+      "name": "\"Lead Interest\" to \"Lead Interest (hidden)\"",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CGUQEA4",
+        "name": "\"Lead Interest\" to \"Lead Interest (hidden)\"",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Interest_to_Lead_Interest_hidden",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.Interest__c",
+              "operation": "equals",
+              "value": "Purchase",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Lead_Interest_to_Lead_Interest_hidden",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000RYKmEAO",
+      "workflowId": "01Q60000000RYKmEAO",
+      "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" Air",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000RYKmEAO",
+        "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" Air",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Interest_to_Lead_Interest_hiddenAir",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.Interest__c",
+              "operation": "equals",
+              "value": "Air",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Lead_Interest_to_Lead_Interest_hiddenAir",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q4X0000016eoQUAQ",
+      "workflowId": "01Q4X0000016eoQUAQ",
+      "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" In Home",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q4X0000016eoQUAQ",
+        "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" In Home",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Update_Lead_Interest_hidden_In_Home",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.Interest__c",
+              "operation": "equals",
+              "value": "In-Home",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Update_Lead_Interest_hidden_In_Home",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJuqEAG",
+      "workflowId": "01Q60000000CJuqEAG",
+      "name": "24 Hour Lead Task Notification",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuqEAG",
+        "name": "24 Hour Lead Task Notification",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow will create a task when checked and send that task to the Owner of the lead. This is to be used if the Lead Owner doesn't followup with his customer after 24 hours.",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Lead_Name_has_be_unread_for_24_Hours",
+              "type": "Task"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "X24_Hour_Notification__c = TRUE",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow will create a task when checked and send that task to the Owner of the lead. This is to be used if the Lead Owner doesn't followup with his customer after 24 hours.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Lead_Lead_Name_has_be_unread_for_24_Hours",
+            "type": "Task"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJuvEAG",
+      "workflowId": "01Q60000000CJuvEAG",
+      "name": "48 Hour Lead Notification - East",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuvEAG",
+        "name": "48 Hour Lead Notification - East",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Immediate_Action_Required_Unread_Lead4",
+              "type": "Task"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND( \r\n\r\nX48_Hour_Notification__c = TRUE, \r\n\r\nOR(\r\n\r\nGeneral_Manager__r.UserRole.Name = 'East General Manager', \r\nGeneral_Manager__r.UserRole.Name = 'E National VP, Sales', \r\nGeneral_Manager__r.UserRole.Name = 'AC E District Sales Manager', \r\nGeneral_Manager__r.UserRole.Name = 'E District Sales Manager', \r\nGeneral_Manager__r.UserRole.Name = 'E Regional Sales Administrator'\r\n\r\n))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Immediate_Action_Required_Unread_Lead4",
+            "type": "Task"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJuuEAG",
+      "workflowId": "01Q60000000CJuuEAG",
+      "name": "48 Hour Lead Notification - Sales Rep",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuuEAG",
+        "name": "48 Hour Lead Notification - Sales Rep",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow will create an e-mail notification when checked and send that notification to the Owner of the lead and the GM. This is to be used if the Lead Owner doesn't followup with his customer after 48 hours.",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Immediate_Action_Required_Unread_Lead",
+              "type": "Task"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "X48_Hour_Notification__c = TRUE",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow will create an e-mail notification when checked and send that notification to the Owner of the lead and the GM. This is to be used if the Lead Owner doesn't followup with his customer after 48 hours.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Immediate_Action_Required_Unread_Lead",
+            "type": "Task"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJuwEAG",
+      "workflowId": "01Q60000000CJuwEAG",
+      "name": "48 Hour Lead Notification - South",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuwEAG",
+        "name": "48 Hour Lead Notification - South",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Immediate_Action_Required_Unread_Lead5",
+              "type": "Task"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND( \r\n\r\nX48_Hour_Notification__c = TRUE, \r\n\r\nOR( \r\n\r\nGeneral_Manager__r.UserRole.Name = 'South General Manager', \r\nGeneral_Manager__r.UserRole.Name = 'S National VP, Sales', \r\nGeneral_Manager__r.UserRole.Name = 'AC S District Sales Manager', \r\nGeneral_Manager__r.UserRole.Name = 'S District Sales Manager', \r\nGeneral_Manager__r.UserRole.Name = 'S Regional Sales Administrator'\r\n\r\n))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Immediate_Action_Required_Unread_Lead5",
+            "type": "Task"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJutEAG",
+      "workflowId": "01Q60000000CJutEAG",
+      "name": "48 Hour Lead Notification - West",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJutEAG",
+        "name": "48 Hour Lead Notification - West",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Immediate_Action_Required_Unread_Lead3",
+              "type": "Task"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND( \r\n\r\nX48_Hour_Notification__c = TRUE, \r\n\r\nOR( \r\n\r\nGeneral_Manager__r.UserRole.Name = 'West General Manager', \r\nGeneral_Manager__r.UserRole.Name = 'W National VP, Sales', \r\nGeneral_Manager__r.UserRole.Name = 'AC W District Sales Manager', \r\nGeneral_Manager__r.UserRole.Name = 'W District Sales Manager', \r\nGeneral_Manager__r.UserRole.Name = 'W Regional Sales Administrator'\r\n\r\n))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Immediate_Action_Required_Unread_Lead3",
+            "type": "Task"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJuxEAG",
+      "workflowId": "01Q60000000CJuxEAG",
+      "name": "Contact Time Delay (Lease)",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuxEAG",
+        "name": "Contact Time Delay (Lease)",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''), \r\nISPICKVAL(Interest__c, 'Lease'),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nCommon_Area_Laundry__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nTime_Delay__c = FALSE,  \r\nNOT(ISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [
+            {
+              "actions": [
+                {
+                  "name": "Status_Update",
+                  "type": "FieldUpdate"
+                },
+                {
+                  "name": "Time_Delay",
+                  "type": "FieldUpdate"
+                }
+              ],
+              "offsetFromField": null,
+              "timeLength": "30",
+              "workflowTimeTriggerUnit": "Days"
+            }
+          ],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": []
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJuyEAG",
+      "workflowId": "01Q60000000CJuyEAG",
+      "name": "Contact Time Delay (Lease) Qualified",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuyEAG",
+        "name": "Contact Time Delay (Lease) Qualified",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''),  \r\nISPICKVAL(Interest__c, 'Lease'), \r\nISPICKVAL(Status,\"Qualified\"),  \r\nCommon_Area_Laundry__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nTime_Delay__c = FALSE,  \r\nNOT(ISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [
+            {
+              "actions": [
+                {
+                  "name": "Status_Update",
+                  "type": "FieldUpdate"
+                },
+                {
+                  "name": "Time_Delay",
+                  "type": "FieldUpdate"
+                }
+              ],
+              "offsetFromField": null,
+              "timeLength": "30",
+              "workflowTimeTriggerUnit": "Days"
+            }
+          ],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": []
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q4X000000JuOvUAK",
+      "workflowId": "01Q4X000000JuOvUAK",
+      "name": "Lead Contacted Time",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q4X000000JuOvUAK",
+        "name": "Lead Contacted Time",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "Added 05/26/22 to timestamp when the Lead was contacted.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Contacted_Time",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.Qualification_Required__c",
+              "operation": "equals",
+              "value": "True",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "Added 05/26/22 to timestamp when the Lead was contacted.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Contacted_Time",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CF68EAG",
+      "workflowId": "01Q60000000CF68EAG",
+      "name": "Lead Dead",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CF68EAG",
+        "name": "Lead Dead",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow fires whenever Lead Status is set to Dead.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Change_Lead_Status_to_Dead",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "De_Activate_Convert_Button",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.Lead_Dead__c",
+              "operation": "equals",
+              "value": "True",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow fires whenever Lead Status is set to Dead.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Change_Lead_Status_to_Dead",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "De_Activate_Convert_Button",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q0z000000NDoaEAG",
+      "workflowId": "01Q0z000000NDoaEAG",
+      "name": "Lead Notification",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q0z000000NDoaEAG",
+        "name": "Lead Notification",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "Send new lead email notification to Customer Service Queue.",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Assigment_Notification_Queue",
+              "type": "Alert"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.OwnerId",
+              "operation": "equals",
+              "value": "Customer Service",
+              "valueField": null
+            },
+            {
+              "field": "Lead.Inquiry__c",
+              "operation": "equals",
+              "value": "Customer Support,General Inquiry",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "Send new lead email notification to Customer Service Queue.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Lead_Assigment_Notification_Queue",
+            "type": "Alert"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000DYiiEAG",
+      "workflowId": "01Q60000000DYiiEAG",
+      "name": "Lead Owner Changed",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000DYiiEAG",
+        "name": "Lead Owner Changed",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Owner_Changed_Date",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Lead_Owner_Changed_Read",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "ISCHANGED( OwnerId )",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Owner_Changed_Date",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Lead_Owner_Changed_Read",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000DgwwEAC",
+      "workflowId": "01Q60000000DgwwEAC",
+      "name": "Lead Qualification Required",
+      "objectApiName": "Lead",
+      "active": false,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000DgwwEAC",
+        "name": "Lead Qualification Required",
+        "objectApiName": "Lead",
+        "active": false,
+        "description": "This rule should send a task to Terri Allen the Inside Sales Director when the Qualification Required check box is checked on a Lead.",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Qualification_Required",
+              "type": "Task"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.Qualification_Required__c",
+              "operation": "equals",
+              "value": "True",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": false,
+          "description": "This rule should send a task to Terri Allen the Inside Sales Director when the Qualification Required check box is checked on a Lead.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Lead_Qualification_Required",
+            "type": "Task"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFUZEA4",
+      "workflowId": "01Q60000000CFUZEA4",
+      "name": "Lead Status (Lease): Any Status but Qualified to Assigned",
+      "objectApiName": "Lead",
+      "active": false,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFUZEA4",
+        "name": "Lead Status (Lease): Any Status but Qualified to Assigned",
+        "objectApiName": "Lead",
+        "active": false,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Contacted_to_Assigned",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(\r\nAND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''),  \r\nCommon_Area_Laundry__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nISPICKVAL(Interest__c, 'Lease'),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nISBLANK(Notes__c)),   \r\n\r\nAND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Interest__c, 'Lease'),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": false,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Contacted_to_Assigned",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFUPEA4",
+      "workflowId": "01Q60000000CFUPEA4",
+      "name": "Lead Status (Lease): Any Status But Qualified to Contacted",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFUPEA4",
+        "name": "Lead Status (Lease): Any Status But Qualified to Contacted",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow rule will automatically set the \"Lead Status\" to Contacted when a note is entered into the \"Contacted Customer Note\" Field.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Assigned_to_Contacted",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''), \r\nISPICKVAL(Interest__c, 'Lease'), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nCommon_Area_Laundry__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nTime_Delay__c = FALSE, \r\nNOT(ISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow rule will automatically set the \"Lead Status\" to Contacted when a note is entered into the \"Contacted Customer Note\" Field.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Assigned_to_Contacted",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFUeEAO",
+      "workflowId": "01Q60000000CFUeEAO",
+      "name": "Lead Status (Lease): Any Status but Qualified to Unqualified",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFUeEAO",
+        "name": "Lead Status (Lease): Any Status but Qualified to Unqualified",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Qualified_to_Unqualified",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''),  \r\nCommon_Area_Laundry__c = TRUE,  \r\nISPICKVAL(Interest__c, 'Lease'),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = TRUE, \r\nNOT(ISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Qualified_to_Unqualified",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CF6XEAW",
+      "workflowId": "01Q60000000CF6XEAW",
+      "name": "Lead Status (Lease): Qualified  to Assigned",
+      "objectApiName": "Lead",
+      "active": false,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CF6XEAW",
+        "name": "Lead Status (Lease): Qualified  to Assigned",
+        "objectApiName": "Lead",
+        "active": false,
+        "description": "This Workflow rule will automatically set the \"Lead Status\" from Contacted to Assigned when a note is removed from the \"Contacted Customer Note\" Field.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Contacted_to_Assigned",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Qualified_to_Assigned",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(\r\nAND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''),  \r\nCommon_Area_Laundry__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Interest__c, 'Lease'),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nISBLANK(Notes__c)),   \r\n\r\nAND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Interest__c, 'Lease'),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": false,
+          "description": "This Workflow rule will automatically set the \"Lead Status\" from Contacted to Assigned when a note is removed from the \"Contacted Customer Note\" Field.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Contacted_to_Assigned",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Qualified_to_Assigned",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CF6DEAW",
+      "workflowId": "01Q60000000CF6DEAW",
+      "name": "Lead Status (Lease): Qualified to Contacted",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CF6DEAW",
+        "name": "Lead Status (Lease): Qualified to Contacted",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow rule will automatically set the \"Lead Status\" to Contacted when a note is entered into the \"Contacted Customer Note\" Field.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "De_Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Lead_Status_Assigned_to_Contacted",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''),  \r\nISPICKVAL(Interest__c, 'Lease'), \r\nISPICKVAL(Status,\"Qualified\"),  \r\nCommon_Area_Laundry__c = TRUE, \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nTime_Delay__c = FALSE,  \r\nNOT(ISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow rule will automatically set the \"Lead Status\" to Contacted when a note is entered into the \"Contacted Customer Note\" Field.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "De_Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Lead_Status_Assigned_to_Contacted",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFRGEA4",
+      "workflowId": "01Q60000000CFRGEA4",
+      "name": "Lead Status (Lease): Qualified to Unqualified",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFRGEA4",
+        "name": "Lead Status (Lease): Qualified to Unqualified",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Activated_to_DeActivated",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Lead_Status_Qualified_to_Unqualified",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(Lead_Dead__c = FALSE,  \r\nISPICKVAL(Vendor__c,''),  \r\nCommon_Area_Laundry__c = TRUE,  \r\nISPICKVAL(Interest__c, 'Lease'),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = TRUE, \r\nNOT(ISBLANK(Notes__c)))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Activated_to_DeActivated",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Lead_Status_Qualified_to_Unqualified",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFfmEAG",
+      "workflowId": "01Q60000000CFfmEAG",
+      "name": "Lead Status (Purchase): Any Status but Qualified to Assigned",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFfmEAG",
+        "name": "Lead Status (Purchase): Any Status but Qualified to Assigned",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Contacted_to_Assigned",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR( \r\nAND(ISPICKVAL(Interest__c, 'Purchase'),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nISBLANK(Notes__c),  \r\nISBLANK(City), \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),  \r\n\r\nAND(ISPICKVAL(Interest__c, 'Purchase'),  \r\nISBLANK(Notes__c),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nLead_Dead__c = FALSE) )",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Contacted_to_Assigned",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFfhEAG",
+      "workflowId": "01Q60000000CFfhEAG",
+      "name": "Lead Status (Purchase): Any Status But Qualified to Contacted",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFfhEAG",
+        "name": "Lead Status (Purchase): Any Status But Qualified to Contacted",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow rule will automatically set the \"Lead Status\" to Contacted when a note is entered into the \"Contacted Customer Note\" Field.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Assigned_to_Contacted",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(   \r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),     \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nNOT(ISBLANK(City)),  \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),  \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(  ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nTime_Delay__c = FALSE,  \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)), \r\nISBLANK(State),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nNOT(ISBLANK(Notes__c)),  \r\nTime_Delay__c = FALSE, \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),     \r\nNOT(ISBLANK(Notes__c)),  \r\nTime_Delay__c = FALSE,  \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(City)), \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)),  \r\nTime_Delay__c = FALSE,  \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow rule will automatically set the \"Lead Status\" to Contacted when a note is entered into the \"Contacted Customer Note\" Field.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Assigned_to_Contacted",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFfcEAG",
+      "workflowId": "01Q60000000CFfcEAG",
+      "name": "Lead Status (Purchase): Any Status but Qualified to Unqualified",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFfcEAG",
+        "name": "Lead Status (Purchase): Any Status but Qualified to Unqualified",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Qualified_to_Unqualified",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(   \r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(  ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City), \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(  ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nNOT(ISBLANK(City)),  \r\nISBLANK(State),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nTime_Delay__c = TRUE,  \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)),  \r\nISBLANK(State),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),     \r\nNOT(ISBLANK(Notes__c)),  \r\nTime_Delay__c = TRUE,  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nNOT(ISBLANK(Notes__c)),  \r\nTime_Delay__c = TRUE,  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(City)),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nNOT(ISBLANK(Notes__c)),  \r\nTime_Delay__c = TRUE,  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Qualified_to_Unqualified",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000RYLuEAO",
+      "workflowId": "01Q60000000RYLuEAO",
+      "name": "Lead Status: (Lease) Activate Convert Button Air",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000RYLuEAO",
+        "name": "Lead Status: (Lease) Activate Convert Button Air",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow Rule changes the record type and page layout when the Lead Status changes to Qualified.\r\n\r\nMarketing: NOT($User.ProfileId = '00e60000000odrV'),\r\nSystem Administor: NOT($User.ProfileId = '00e6000000014g01'),",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Changed_to_Qualified",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(ISPICKVAL(Interest__c,\"Air\"),  \r\nNOT(ISPICKVAL(Vendor__c ,'')),    \r\nLead_Dead__c  = FALSE, \r\nNOT(ISBLANK(Notes__c)), \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow Rule changes the record type and page layout when the Lead Status changes to Qualified.\r\n\r\nMarketing: NOT($User.ProfileId = '00e60000000odrV'),\r\nSystem Administor: NOT($User.ProfileId = '00e6000000014g01'),",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Changed_to_Qualified",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CF0PEAW",
+      "workflowId": "01Q60000000CF0PEAW",
+      "name": "Lead Status: (Lease) Activate Convert Button Route",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CF0PEAW",
+        "name": "Lead Status: (Lease) Activate Convert Button Route",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow Rule changes the record type and page layout when the Lead Status changes to Qualified.\r\n\r\nMarketing: NOT($User.ProfileId = '00e60000000odrV'),\r\nSystem Administor: NOT($User.ProfileId = '00e6000000014g01'),",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Changed_to_Qualified",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(ISPICKVAL(Interest__c,\"Lease\"),  \r\nNOT(ISPICKVAL(Vendor__c ,'')),  \r\nCommon_Area_Laundry__c = TRUE,  \r\nLead_Dead__c  = FALSE, \r\nNOT(ISBLANK(Notes__c)), \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow Rule changes the record type and page layout when the Lead Status changes to Qualified.\r\n\r\nMarketing: NOT($User.ProfileId = '00e60000000odrV'),\r\nSystem Administor: NOT($User.ProfileId = '00e6000000014g01'),",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Changed_to_Qualified",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFejEAG",
+      "workflowId": "01Q60000000CFejEAG",
+      "name": "Lead Status: (Purchase) Activate Convert Button Comm",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFejEAG",
+        "name": "Lead Status: (Purchase) Activate Convert Button Comm",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "This Workflow Rule changes the record type and page layout when the Lead Status changes to Qualified.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Changed_to_Qualified",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(City)),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "This Workflow Rule changes the record type and page layout when the Lead Status changes to Qualified.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Changed_to_Qualified",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFfXEAW",
+      "workflowId": "01Q60000000CFfXEAW",
+      "name": "Lead Status: (Purchase) Qualified to Assigned",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFfXEAW",
+        "name": "Lead Status: (Purchase) Qualified to Assigned",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "De_Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Lead_Status_Contacted_to_Assigned",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(ISPICKVAL(Interest__c, 'Purchase'),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  ISBLANK(Notes__c), \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, ''))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "De_Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Lead_Status_Contacted_to_Assigned",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFfSEAW",
+      "workflowId": "01Q60000000CFfSEAW",
+      "name": "Lead Status: (Purchase) Qualified to Contacted",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFfSEAW",
+        "name": "Lead Status: (Purchase) Qualified to Contacted",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "De_Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Lead_Status_Assigned_to_Contacted",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(   \r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City), \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nNOT(ISBLANK(City)),  \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = FALSE,  \r\nNOT($User.ProfileId = '00e600000014g01'), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),  \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)), \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = FALSE,  \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),  \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)),  \r\nISBLANK(State),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nNOT(ISBLANK(Notes__c)),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE,  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),  \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)), \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE,  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),  \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street),  \r\nNOT(ISBLANK(City)), \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nNOT(ISBLANK(Notes__c)),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE,  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "De_Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Lead_Status_Assigned_to_Contacted",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFfNEAW",
+      "workflowId": "01Q60000000CFfNEAW",
+      "name": "Lead Status: (Purchase) Qualified to Unqualified",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFfNEAW",
+        "name": "Lead Status: (Purchase) Qualified to Unqualified",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "De_Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Lead_Status_Qualified_to_Unqualified",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(   \r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),     \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City), \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nNOT(ISBLANK(City)),  \r\nISBLANK(State),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(Notes__c)),  \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = TRUE,  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = TRUE,  \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '')),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nNOT(ISBLANK(City)),  \r\nISBLANK(State),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nNOT(ISBLANK(Notes__c)),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = TRUE,  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nNOT(ISBLANK(Street)),  \r\nISBLANK(City),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),   \r\nNOT(ISBLANK(Notes__c)),  \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = TRUE,  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))),   \r\n\r\nAND(ISPICKVAL(Interest__c,\"Purchase\"),  \r\nLead_Dead__c = FALSE,  \r\nISBLANK(Street),  \r\nNOT(ISBLANK(City)),  \r\nNOT(ISBLANK(State)),  \r\nOR(\r\nNOT($User.ProfileId = '00e60000000odrV'),   \r\nNOT($User.ProfileId = '00e60000000oggB')),    \r\nNOT(ISBLANK(Notes__c)), \r\nISPICKVAL(Status,\"Qualified\"),  \r\nTime_Delay__c = TRUE,  \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, ''))))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "De_Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Lead_Status_Qualified_to_Unqualified",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJuzEAG",
+      "workflowId": "01Q60000000CJuzEAG",
+      "name": "Lead Status: Interest Blank Any Status but Qualified to Assigned",
+      "objectApiName": "Lead",
+      "active": false,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJuzEAG",
+        "name": "Lead Status: Interest Blank Any Status but Qualified to Assigned",
+        "objectApiName": "Lead",
+        "active": false,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Status_Contacted_to_Assigned",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(\r\nAND(ISPICKVAL(Interest__c,''),  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nLead_Dead__c = FALSE),   \r\n\r\nAND(ISPICKVAL(Interest__c,'Lease'),  \r\nCommon_Area_Laundry__c = FALSE,  \r\nNOT(ISPICKVAL(Status,\"Qualified\")),  \r\nLead_Dead__c = FALSE))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": false,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Lead_Status_Contacted_to_Assigned",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJv0EAG",
+      "workflowId": "01Q60000000CJv0EAG",
+      "name": "Lead Status: Interest Blank Qualified to Assigned",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJv0EAG",
+        "name": "Lead Status: Interest Blank Qualified to Assigned",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "De_Activate_Convert_Button",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Lead_Status_Contacted_to_Assigned",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR(\r\nAND(ISPICKVAL(Interest__c,''),  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nLead_Dead__c = FALSE),   \r\n\r\nAND(ISPICKVAL(Interest__c,'Lease'),  \r\nCommon_Area_Laundry__c = FALSE,  \r\nISPICKVAL(Status,\"Qualified\"),  \r\nLead_Dead__c = FALSE))",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "De_Activate_Convert_Button",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Lead_Status_Contacted_to_Assigned",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJvoEAG",
+      "workflowId": "01Q60000000CJvoEAG",
+      "name": "Lead Time Delay (Purchase)",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJvoEAG",
+        "name": "Lead Time Delay (Purchase)",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR( \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nISBLANK(State), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nISBLANK(State), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nISBLANK(State), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nNOT(ISBLANK(City)), \r\nISBLANK(State), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nNOT(ISBLANK(State)), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(City)), \r\nNOT(ISBLANK(State)), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nTime_Delay__c = FALSE, \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(City)), \r\nISBLANK(State), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nTime_Delay__c = FALSE, \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nISBLANK(City), \r\nNOT(ISBLANK(State)), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nTime_Delay__c = FALSE, \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(City)), \r\nNOT(ISBLANK(State)), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nTime_Delay__c = FALSE, \r\nNOT(ISPICKVAL(Status,\"Qualified\")), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n) \r\n\r\n)",
+          "urls": null,
+          "workflowTimeTriggers": [
+            {
+              "actions": [
+                {
+                  "name": "Status_Update",
+                  "type": "FieldUpdate"
+                },
+                {
+                  "name": "Time_Delay",
+                  "type": "FieldUpdate"
+                }
+              ],
+              "offsetFromField": null,
+              "timeLength": "30",
+              "workflowTimeTriggerUnit": "Days"
+            }
+          ],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": []
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CJv2EAG",
+      "workflowId": "01Q60000000CJv2EAG",
+      "name": "Lead Time Delay (Purchase) Qualified",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CJv2EAG",
+        "name": "Lead Time Delay (Purchase) Qualified",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "OR( \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nISBLANK(State), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nISBLANK(State), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nISBLANK(State), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nNOT(ISBLANK(City)), \r\nISBLANK(State), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(Notes__c)), \r\nISBLANK(City), \r\nNOT(ISBLANK(State)), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(City)), \r\nNOT(ISBLANK(State)), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nISPICKVAL(Ownership_Mgmt_Status_property__c, '') \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nNOT(ISBLANK(City)), \r\nISBLANK(State), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nNOT(ISBLANK(Street)), \r\nISBLANK(City), \r\nNOT(ISBLANK(State)), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n), \r\n\r\nAND( \r\nISPICKVAL(Interest__c,\"Purchase\"), \r\nLead_Dead__c = FALSE, \r\nISBLANK(Street), \r\nNOT(ISBLANK(City)), \r\nNOT(ISBLANK(State)), \r\nOR( \r\nNOT($User.ProfileId = '00e60000000odrV'), \r\nNOT($User.ProfileId = '00e60000000oggB')), \r\nNOT(ISBLANK(Notes__c)), \r\nISPICKVAL(Status,\"Qualified\"), \r\nTime_Delay__c = FALSE, \r\nNOT(ISPICKVAL(Ownership_Mgmt_Status_property__c, '')) \r\n) \r\n\r\n\r\n)",
+          "urls": null,
+          "workflowTimeTriggers": [
+            {
+              "actions": [
+                {
+                  "name": "Status_Update",
+                  "type": "FieldUpdate"
+                },
+                {
+                  "name": "Time_Delay",
+                  "type": "FieldUpdate"
+                }
+              ],
+              "offsetFromField": null,
+              "timeLength": "30",
+              "workflowTimeTriggerUnit": "Days"
+            }
+          ],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": []
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CFquEAG",
+      "workflowId": "01Q60000000CFquEAG",
+      "name": "Lead: Change State to Upper Case",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CFquEAG",
+        "name": "Lead: Change State to Upper Case",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Upper_Case",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "NOT( ISBLANK(State) )",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Upper_Case",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000CGpsEAG",
+      "workflowId": "01Q60000000CGpsEAG",
+      "name": "Lead: Created / Edited",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000CGpsEAG",
+        "name": "Lead: Created / Edited",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "Field update Lat, Long and Mapping status.",
+        "triggerType": "onAllChanges",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Latitude",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Longitude",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Mapping_Status",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.CreatedDate",
+              "operation": "notEqual",
+              "value": "\"1/1/2001, 3:00 AM\"",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "Field update Lat, Long and Mapping status.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onAllChanges"
+        },
+        "actions": [
+          {
+            "name": "Latitude",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Longitude",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Mapping_Status",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q0z000000NDp4EAG",
+      "workflowId": "01Q0z000000NDp4EAG",
+      "name": "MI Lead Notification",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q0z000000NDp4EAG",
+        "name": "MI Lead Notification",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "Send new lead email notification to MI Lead Queue.",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Lead_Assigment_Notification_Queue",
+              "type": "Alert"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [
+            {
+              "field": "Lead.OwnerId",
+              "operation": "equals",
+              "value": "MI Leads",
+              "valueField": null
+            },
+            {
+              "field": "Lead.Inquiry__c",
+              "operation": "equals",
+              "value": "Air Service,Commercial Laundry Service,Community Laundry Service,In-Home Laundry Service,Request a Quote",
+              "valueField": null
+            }
+          ],
+          "formula": null,
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": "Send new lead email notification to MI Lead Queue.",
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Lead_Assigment_Notification_Queue",
+            "type": "Alert"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    },
+    {
+      "_key": "rule_01Q60000000DYQiEAO",
+      "workflowId": "01Q60000000DYQiEAO",
+      "name": "Read Leads",
+      "objectApiName": "Lead",
+      "active": true,
+      "source": "direct_extraction",
+      "metadata": {
+        "id": "01Q60000000DYQiEAO",
+        "name": "Read Leads",
+        "objectApiName": "Lead",
+        "active": true,
+        "description": "",
+        "triggerType": "onCreateOrTriggeringUpdate",
+        "metadata": {
+          "actions": [
+            {
+              "name": "Read_Date_Stamp",
+              "type": "FieldUpdate"
+            },
+            {
+              "name": "Unread_By_Owner",
+              "type": "FieldUpdate"
+            }
+          ],
+          "booleanFilter": null,
+          "criteriaItems": [],
+          "formula": "AND(  CreatedDate <> LastModifiedDate, OwnerId = LastModifiedById )",
+          "urls": null,
+          "workflowTimeTriggers": [],
+          "active": true,
+          "description": null,
+          "failedMigrationToolVersion": null,
+          "triggerType": "onCreateOrTriggeringUpdate"
+        },
+        "actions": [
+          {
+            "name": "Read_Date_Stamp",
+            "type": "FieldUpdate"
+          },
+          {
+            "name": "Unread_By_Owner",
+            "type": "FieldUpdate"
+          }
+        ]
+      },
+      "extractedAt": "2025-09-15T23:07:40.788Z"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "flow-unused-vars",
+  "name": "Unused Variable Detection",
+  "description": "Find flows with unused variables, formulas, or constants that should be cleaned up",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": []
+  },
+
+  "steps": [
+    {
+      "id": "findUnused",
+      "step": "flowOptimizer.unusedVariables",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlowsAnalyzed": "$findUnused.totalFlowsAnalyzed",
+      "flowsWithUnused": "$findUnused.flowsWithUnused",
+      "totalUnusedItems": "$findUnused.totalUnusedItems",
+      "findings": "$findUnused.findings"
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

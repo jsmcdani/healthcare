@@ -1,0 +1,178 @@
+{
+  "id": "execution-model",
+  "name": "Salesforce Execution Model",
+  "description": "Returns the complete order of execution for automations on a given object and operation",
+  "version": "1.0.0",
+  "category": "automation",
+  "tags": ["execution", "triggers", "flows", "validation", "order"],
+
+  "input": {
+    "required": ["orgId", "objectName"],
+    "optional": ["operation", "includeManaged", "maxDepth"],
+    "defaults": {
+      "operation": "UPDATE",
+      "includeManaged": true,
+      "maxDepth": 1
+    },
+    "schema": {
+      "orgId": { "type": "string", "description": "Salesforce org ID" },
+      "objectName": { "type": "string", "description": "Object API name (e.g., Account, Lead)" },
+      "operation": { "type": "string", "enum": ["INSERT", "UPDATE", "DELETE", "UNDELETE"], "description": "DML operation" },
+      "includeManaged": { "type": "boolean", "description": "Include managed package automations" },
+      "maxDepth": { "type": "integer", "description": "Recursion depth for downstream DML" }
+    }
+  },
+
+  "output": {
+    "schema": {
+      "object": "string",
+      "operation": "string",
+      "phases": [{
+        "id": "string",
+        "name": "string",
+        "order": "integer",
+        "items": [{
+          "type": "string",
+          "id": "string",
+          "name": "string",
+          "namespace": "string|null",
+          "confidence": "number",
+          "evidence": ["string"],
+          "downstream": [{ "type": "string", "name": "string" }]
+        }]
+      }],
+      "warnings": ["string"],
+      "meta": {
+        "totalItems": "integer",
+        "byType": "object",
+        "confidenceAvg": "number"
+      }
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getTriggers",
+      "type": "aql",
+      "description": "Get all Apex triggers on the object",
+      "query": "FOR t IN org_$orgId_triggers FILTER t.objectName == @objectName RETURN t",
+      "params": { "objectName": "$objectName" },
+      "cache": { "key": "triggers:$orgId:$objectName", "ttl": 3600 }
+    },
+    {
+      "id": "getFlows",
+      "type": "aql",
+      "description": "Get all record-triggered flows on the object",
+      "query": "FOR f IN org_$orgId_flows FILTER f.triggerObject == @objectName AND f.processType == 'AutoLaunchedFlow' RETURN f",
+      "params": { "objectName": "$objectName" },
+      "cache": { "key": "flows:$orgId:$objectName", "ttl": 3600 }
+    },
+    {
+      "id": "getValidationRules",
+      "type": "aql",
+      "description": "Get all validation rules on the object",
+      "query": "FOR v IN org_$orgId_validation_rules FILTER v.objectName == @objectName AND v.active == true RETURN v",
+      "params": { "objectName": "$objectName" },
+      "cache": { "key": "validation:$orgId:$objectName", "ttl": 3600 }
+    },
+    {
+      "id": "getDuplicateRules",
+      "type": "aql",
+      "description": "Get duplicate rules on the object",
+      "query": "FOR d IN org_$orgId_duplicate_rules FILTER d.objectName == @objectName AND d.isActive == true RETURN d",
+      "params": { "objectName": "$objectName" },
+      "cache": { "key": "duplicate:$orgId:$objectName", "ttl": 3600 }
+    },
+    {
+      "id": "getWorkflowRules",
+      "type": "aql",
+      "description": "Get legacy workflow rules on the object",
+      "query": "FOR w IN org_$orgId_workflows FILTER w.objectName == @objectName RETURN w",
+      "params": { "objectName": "$objectName" },
+      "cache": { "key": "workflow:$orgId:$objectName", "ttl": 3600 }
+    },
+    {
+      "id": "getApexClasses",
+      "type": "aql",
+      "description": "Get Apex classes referenced by triggers",
+      "query": "FOR t IN @triggers FOR c IN org_$orgId_apex_classes FILTER CONTAINS(t.body, c.name) RETURN DISTINCT c",
+      "params": { "triggers": "$getTriggers" },
+      "cache": { "key": "apex:$orgId:$objectName", "ttl": 3600 }
+    },
+    {
+      "id": "buildExecutionModel",
+      "type": "transform",
+      "description": "Build the execution model with phases",
+      "function": "buildExecutionModel",
+      "params": {
+        "objectName": "$objectName",
+        "operation": "$operation",
+        "triggers": "$getTriggers",
+        "flows": "$getFlows",
+        "validationRules": "$getValidationRules",
+        "duplicateRules": "$getDuplicateRules",
+        "workflowRules": "$getWorkflowRules",
+        "apexClasses": "$getApexClasses",
+        "includeManaged": "$includeManaged"
+      }
+    }
+  ],
+
+  "transforms": {
+    "buildExecutionModel": {
+      "description": "Organizes automations into canonical execution phases",
+      "code": "see ExecutionModelTransform.js"
+    }
+  },
+
+  "phases": {
+    "before_save": {
+      "id": "before_save",
+      "name": "Before Save",
+      "order": 1,
+      "steps": [3, 4],
+      "types": ["BeforeSaveFlow", "BeforeTrigger"],
+      "description": "Before-save flows and before triggers - can modify record fields"
+    },
+    "validation": {
+      "id": "validation",
+      "name": "Validation",
+      "order": 2,
+      "steps": [5, 6],
+      "types": ["ValidationRule", "DuplicateRule"],
+      "description": "Validation rules and duplicate rules - can block save"
+    },
+    "after_save": {
+      "id": "after_save",
+      "name": "After Save",
+      "order": 3,
+      "steps": [8, 14],
+      "types": ["AfterTrigger", "AfterSaveFlow"],
+      "description": "After triggers and after-save flows - record is saved but not committed"
+    },
+    "automation": {
+      "id": "automation",
+      "name": "Automation Rules",
+      "order": 4,
+      "steps": [9, 10, 11, 12, 13],
+      "types": ["AssignmentRule", "AutoResponseRule", "WorkflowRule", "EscalationRule", "ProcessBuilder"],
+      "description": "Assignment, auto-response, workflow, escalation rules"
+    },
+    "rollup": {
+      "id": "rollup",
+      "name": "Roll-up Calculations",
+      "order": 5,
+      "steps": [15, 16, 17],
+      "types": ["EntitlementRule", "RollupSummary"],
+      "description": "Entitlements and roll-up summary field calculations"
+    },
+    "async": {
+      "id": "async",
+      "name": "Async / Post-Commit",
+      "order": 6,
+      "steps": [20],
+      "types": ["EmailAlert", "Queueable", "Future", "Batch", "PlatformEvent", "AsyncFlow"],
+      "description": "Emails, queueable, future, batch, platform events, async flow paths"
+    }
+  }
+}

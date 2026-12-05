@@ -1,0 +1,73 @@
+{
+  "id": "flow-compare",
+  "name": "Flow Comparison",
+  "description": "Side-by-side comparison of two flows showing differences in elements, conditions, and fields touched",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "flow1", "flow2"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "compareFlows",
+      "step": "flowAnalyzer/compare",
+      "params": {
+        "orgId": "$orgId",
+        "flow1": "$flow1",
+        "flow2": "$flow2"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "comparison": "$compareFlows.comparison",
+      "canCoalesce": "$compareFlows.canCoalesce",
+      "recommendations": "$compareFlows.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "flow-compare",
+      "title": "Flow Comparison",
+      "sections": [
+        {
+          "type": "header",
+          "data": "$compareFlows.comparison.flow1.name",
+          "subtitle": "vs $compareFlows.comparison.flow2.name"
+        },
+        {
+          "type": "stats-grid",
+          "title": "Comparison Overview",
+          "stats": [
+            { "label": "Similarity", "value": "$compareFlows.comparison.similarity", "format": "percent" },
+            { "label": "Can Coalesce", "value": "$compareFlows.canCoalesce", "format": "boolean" }
+          ]
+        },
+        {
+          "type": "table",
+          "data": "$compareFlows.comparison.elements",
+          "title": "Element Differences"
+        },
+        {
+          "type": "summary",
+          "data": "$compareFlows.comparison.fields",
+          "title": "Field Usage Comparison"
+        },
+        {
+          "type": "list",
+          "data": "$compareFlows.recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:coalesce", "label": "Coalesce these flows" },
+      { "intent": "flow:paths", "label": "Analyze paths" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

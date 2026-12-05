@@ -1,0 +1,830 @@
+OrgAgent Landing Page Enhancement Specification
+Overview
+This document specifies the requirements for refactoring the OrgAgent login and landing page to support user-specific org access control and improved UX for v1 launch.
+Current State
+
+Landing page shows ALL orgs for a customer without user-level filtering
+System has ABAC capability at service level but not enforced at landing page
+Users can currently see orgs they shouldn't have access to
+No tree view (rejected design)
+
+Business Requirements
+Primary Use Case
+
+SaaS Application Entry Point: Users log in, select their authorized org, and begin working
+NOT an ops dashboard: Infrastructure monitoring (Grafana/Prometheus/Loki) is separate for platform administrators
+Target users: Salesforce administrators, architects, analysts using OrgAgent for their specific orgs
+
+Customer Scenarios
+
+Single business unit (80% of customers): 2-3 orgs, all users can access all orgs
+Multi-business unit customers: 10-20 orgs with data segregation requirements
+
+Healthcare org (HIPAA): Only healthcare analysts
+Finance org: Only finance team
+Retail org: Only retail team
+Executive users: Access to multiple/all orgs
+
+
+
+Design Requirements
+Landing Page Layout
+Minimal Top Section
+┌─────────────────────────────────────┐
+│  Welcome, [Customer Name]           │
+└─────────────────────────────────────┘
+Org Card Display (2-5 orgs)
+Large, prominent cards for easy visibility:
+┌──────────────────────────────┐  ┌──────────────────────────────┐
+│  Production                  │  │  Dev Sandbox                 │
+│  org-prod-001                │  │  org-dev-001                 │
+│                              │  │                              │
+│  ✓ Connected & Synced        │  │  ⚠ Sync delayed              │
+│  Last update: 2m ago         │  │  Last update: 45m ago        │
+│                              │  │                              │
+│     [Enter Org →]            │  │     [Enter Org →]            │
+└──────────────────────────────┘  └──────────────────────────────┘
+Org Grid Display (6+ orgs)
+Compact grid layout for scalability:
+Production (3)
+┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+│ Prod-1   ✓  │ │ Prod-2   ✓  │ │ Prod-3   ⚠  │
+│ [Enter →]   │ │ [Enter →]   │ │ [Enter →]   │
+└─────────────┘ └─────────────┘ └─────────────┘
+
+Sandboxes (2)
+┌─────────────┐ ┌─────────────┐
+│ Dev      ✓  │ │ UAT      ✓  │
+│ [Enter →]   │ │ [Enter →]   │
+└─────────────┘ └─────────────┘
+Health Status Indicators
+Per-org health status must be visible:
+
+✓ Green (Connected & Synced): Last sync < 15 minutes, all healthy
+⚠ Yellow (Sync Delayed): Last sync 15-60 minutes, connection OK but sync slow
+✗ Red (Connection Issue): No connection or sync failed, requires investigation
+
+Status information:
+
+Connection state
+Last sync timestamp (relative: "2m ago", "45m ago")
+Optional: Brief error message if red status
+
+Design Principles
+
+Minimalist: No unnecessary metrics, charts, or eye candy
+Actionable: Show only information that drives user decisions
+Fast: User should enter an org within 3 seconds of landing
+Scalable: Design works for 2 orgs or 20 orgs
+NO TREE VIEW: Rejected for v1 (looks sparse with few orgs, adds unnecessary complexity)
+
+Technical Requirements
+1. User-to-Org Access Control
+Critical v1 Requirement: Implement user-level org access filtering to support multi-business-unit customers with data segregation needs.
+User Registry Schema Extension
+Current State: User registry likely has basic authentication info
+Required State: Add org access mapping
+json{
+  "user_id": "analyst@acmecorp.com",
+  "email": "analyst@acmecorp.com",
+  "customer_id": "acme-corp",
+  "role": "analyst",
+  "accessible_orgs": [
+    "org-healthcare-001"
+  ],
+  "permissions": {
+    "org-healthcare-001": ["read", "analyze", "report"],
+    "org-finance-001": []  // No access
+  },
+  "created_at": "2025-01-15T10:00:00Z",
+  "last_login": "2025-04-20T14:30:00Z"
+}
+Admin/Super User Example:
+json{
+  "user_id": "cto@acmecorp.com",
+  "customer_id": "acme-corp",
+  "role": "admin",
+  "accessible_orgs": ["*"],  // All orgs
+  "permissions": {
+    "*": ["read", "write", "analyze", "report", "admin"]
+  }
+}
+Database Changes Required
+If using document database (MongoDB/similar):
+javascript// User collection
+{
+  _id: ObjectId("..."),
+  user_id: "analyst@acmecorp.com",
+  customer_id: "acme-corp",
+  accessible_org_ids: ["org-healthcare-001"],
+  role: "analyst",
+  // ... other fields
+}
+
+// Index on customer_id + user_id for fast lookups
+db.users.createIndex({ customer_id: 1, user_id: 1 })
+If using ArangoDB (graph database):
+javascript// User vertex
+{
+  _key: "user:analyst@acmecorp.com",
+  type: "user",
+  email: "analyst@acmecorp.com",
+  customer_id: "acme-corp",
+  role: "analyst"
+}
+
+// Org access edges
+{
+  _from: "users/user:analyst@acmecorp.com",
+  _to: "orgs/org-healthcare-001",
+  type: "can_access",
+  permissions: ["read", "analyze", "report"]
+}
+
+// Query: Get accessible orgs for user
+FOR v, e IN 1..1 OUTBOUND 'users/user:analyst@acmecorp.com' GRAPH 'access_graph'
+  FILTER e.type == 'can_access'
+  RETURN v
+2. API Endpoint Changes
+Current Endpoint (assumed)
+GET /api/landing/orgs
+Authorization: Bearer <token>
+
+Response:
+{
+  "customer_id": "acme-corp",
+  "customer_name": "Acme Corporation",
+  "orgs": [
+    {
+      "org_id": "org-prod-001",
+      "org_name": "Production",
+      "org_type": "production",
+      "status": "connected",
+      "last_sync": "2025-04-20T14:28:00Z"
+    },
+    // ... all customer orgs
+  ]
+}
+New Endpoint (user-filtered)
+GET /api/landing/user-orgs
+Authorization: Bearer <token>
+
+Response:
+{
+  "customer_id": "acme-corp",
+  "customer_name": "Acme Corporation",
+  "user_id": "analyst@acmecorp.com",
+  "user_role": "analyst",
+  "orgs": [
+    {
+      "org_id": "org-healthcare-001",
+      "org_name": "Healthcare Production",
+      "org_type": "production",
+      "status": "connected",
+      "last_sync": "2025-04-20T14:28:00Z",
+      "health": {
+        "status": "healthy",
+        "indicator": "green",
+        "message": "Connected & Synced"
+      },
+      "user_permissions": ["read", "analyze", "report"]
+    }
+    // Only orgs this user can access
+  ]
+}
+3. Security Middleware
+Add middleware to filter orgs by user permissions before rendering:
+javascript// middleware/orgAccessControl.js
+
+async function filterOrgsByUserPermission(req, res, next) {
+  const userId = req.user.user_id;
+  const customerId = req.user.customer_id;
+  
+  try {
+    // Get user's accessible orgs from registry
+    const userPermissions = await getUserOrgPermissions(userId, customerId);
+    
+    // Attach to request for downstream use
+    req.user.accessible_orgs = userPermissions.accessible_orgs;
+    req.user.org_permissions = userPermissions.permissions;
+    
+    next();
+  } catch (error) {
+    logger.error('Error filtering orgs by user permission', {
+      user_id: userId,
+      customer_id: customerId,
+      error: error.message
+    });
+    res.status(500).json({ error: 'Failed to load user permissions' });
+  }
+}
+
+async function getUserOrgPermissions(userId, customerId) {
+  // Check cache first (user permissions are in cache layer)
+  const cacheKey = `user:${userId}:orgs`;
+  const cached = await redis.get(cacheKey);
+  
+  if (cached) {
+    return JSON.parse(cached);
+  }
+  
+  // Query user registry/database
+  const user = await db.users.findOne({ 
+    user_id: userId, 
+    customer_id: customerId 
+  });
+  
+  if (!user) {
+    throw new Error('User not found');
+  }
+  
+  const permissions = {
+    accessible_orgs: user.accessible_orgs || [],
+    permissions: user.permissions || {},
+    role: user.role
+  };
+  
+  // Handle wildcard (admin access to all orgs)
+  if (user.accessible_orgs.includes('*')) {
+    const allOrgs = await db.orgs.find({ customer_id: customerId });
+    permissions.accessible_orgs = allOrgs.map(org => org.org_id);
+  }
+  
+  // Cache for 5 minutes
+  await redis.setex(cacheKey, 300, JSON.stringify(permissions));
+  
+  return permissions;
+}
+
+module.exports = { filterOrgsByUserPermission };
+4. Landing Page API Handler
+javascript// routes/landing.js
+
+const express = require('express');
+const router = express.Router();
+const { filterOrgsByUserPermission } = require('../middleware/orgAccessControl');
+
+router.get('/user-orgs', filterOrgsByUserPermission, async (req, res) => {
+  const userId = req.user.user_id;
+  const customerId = req.user.customer_id;
+  const accessibleOrgIds = req.user.accessible_orgs;
+  
+  try {
+    // Get org details for accessible orgs only
+    const orgs = await getOrgsWithHealthStatus(customerId, accessibleOrgIds);
+    
+    // Get customer info
+    const customer = await getCustomerInfo(customerId);
+    
+    res.json({
+      customer_id: customerId,
+      customer_name: customer.name,
+      user_id: userId,
+      user_role: req.user.role,
+      orgs: orgs
+    });
+    
+  } catch (error) {
+    logger.error('Error fetching user orgs', {
+      user_id: userId,
+      customer_id: customerId,
+      error: error.message
+    });
+    res.status(500).json({ error: 'Failed to load organizations' });
+  }
+});
+
+async function getOrgsWithHealthStatus(customerId, orgIds) {
+  // Query org registry for accessible orgs
+  const orgs = await db.orgs.find({
+    customer_id: customerId,
+    org_id: { $in: orgIds }
+  });
+  
+  // Enrich with health status from cache/monitoring
+  const enrichedOrgs = await Promise.all(orgs.map(async (org) => {
+    const health = await getOrgHealthStatus(org.org_id);
+    
+    return {
+      org_id: org.org_id,
+      org_name: org.org_name,
+      org_type: org.org_type,
+      salesforce_instance: org.salesforce_instance,
+      status: org.connection_status,
+      last_sync: org.last_sync_time,
+      health: {
+        status: health.status,
+        indicator: health.indicator, // 'green', 'yellow', 'red'
+        message: health.message,
+        last_update: health.last_update
+      }
+    };
+  }));
+  
+  return enrichedOrgs;
+}
+
+async function getOrgHealthStatus(orgId) {
+  // Check Redis cache for org health
+  const cacheKey = `org:${orgId}:health`;
+  const cached = await redis.get(cacheKey);
+  
+  if (cached) {
+    return JSON.parse(cached);
+  }
+  
+  // Fallback: check org metadata/connection status
+  const org = await db.orgs.findOne({ org_id: orgId });
+  
+  if (!org || !org.connection_status) {
+    return {
+      status: 'unhealthy',
+      indicator: 'red',
+      message: 'Connection issue',
+      last_update: new Date()
+    };
+  }
+  
+  // Calculate health based on last sync time
+  const lastSync = new Date(org.last_sync_time);
+  const minutesAgo = (Date.now() - lastSync.getTime()) / 1000 / 60;
+  
+  let health;
+  if (minutesAgo < 15) {
+    health = {
+      status: 'healthy',
+      indicator: 'green',
+      message: 'Connected & Synced',
+      last_update: lastSync
+    };
+  } else if (minutesAgo < 60) {
+    health = {
+      status: 'delayed',
+      indicator: 'yellow',
+      message: 'Sync delayed',
+      last_update: lastSync
+    };
+  } else {
+    health = {
+      status: 'unhealthy',
+      indicator: 'red',
+      message: 'Sync failed or stale',
+      last_update: lastSync
+    };
+  }
+  
+  // Cache for 1 minute
+  await redis.setex(cacheKey, 60, JSON.stringify(health));
+  
+  return health;
+}
+
+module.exports = router;
+5. Frontend Component (React/Vue/etc.)
+Assumptions:
+
+Using React or similar component framework
+Existing login page handles authentication
+Landing page renders after successful login
+
+jsx// components/LandingPage.jsx
+
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+const LandingPage = () => {
+  const [orgs, setOrgs] = useState([]);
+  const [customerName, setCustomerName] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchUserOrgs();
+  }, []);
+
+  const fetchUserOrgs = async () => {
+    try {
+      const response = await fetch('/api/landing/user-orgs', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to load organizations');
+      }
+
+      const data = await response.json();
+      setOrgs(data.orgs);
+      setCustomerName(data.customer_name);
+      setLoading(false);
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
+  };
+
+  const enterOrg = (orgId) => {
+    // Set org context (store in session/state management)
+    sessionStorage.setItem('current_org_id', orgId);
+    
+    // Navigate to main app with org context
+    navigate(`/org/${orgId}/dashboard`);
+  };
+
+  const getHealthIcon = (indicator) => {
+    switch (indicator) {
+      case 'green':
+        return '✓';
+      case 'yellow':
+        return '⚠';
+      case 'red':
+        return '✗';
+      default:
+        return '?';
+    }
+  };
+
+  const getHealthClass = (indicator) => {
+    switch (indicator) {
+      case 'green':
+        return 'health-green';
+      case 'yellow':
+        return 'health-yellow';
+      case 'red':
+        return 'health-red';
+      default:
+        return 'health-unknown';
+    }
+  };
+
+  const formatLastSync = (lastSyncTime) => {
+    const now = Date.now();
+    const syncTime = new Date(lastSyncTime).getTime();
+    const minutesAgo = Math.floor((now - syncTime) / 1000 / 60);
+
+    if (minutesAgo < 1) return 'Just now';
+    if (minutesAgo < 60) return `${minutesAgo}m ago`;
+    
+    const hoursAgo = Math.floor(minutesAgo / 60);
+    if (hoursAgo < 24) return `${hoursAgo}h ago`;
+    
+    const daysAgo = Math.floor(hoursAgo / 24);
+    return `${daysAgo}d ago`;
+  };
+
+  if (loading) {
+    return <div className="loading">Loading your organizations...</div>;
+  }
+
+  if (error) {
+    return <div className="error">Error: {error}</div>;
+  }
+
+  // Determine layout: cards (2-5 orgs) vs grid (6+ orgs)
+  const useCardLayout = orgs.length <= 5;
+
+  return (
+    <div className="landing-page">
+      <header className="landing-header">
+        <h1>Welcome, {customerName}</h1>
+      </header>
+
+      <section className="org-selection">
+        <div className={useCardLayout ? 'org-cards' : 'org-grid'}>
+          {orgs.map((org) => (
+            <div 
+              key={org.org_id} 
+              className={`org-item ${useCardLayout ? 'org-card' : 'org-tile'}`}
+            >
+              <div className="org-header">
+                <h3>{org.org_name}</h3>
+                <span className="org-type">{org.org_type}</span>
+              </div>
+              
+              <div className={`org-health ${getHealthClass(org.health.indicator)}`}>
+                <span className="health-icon">{getHealthIcon(org.health.indicator)}</span>
+                <span className="health-message">{org.health.message}</span>
+              </div>
+              
+              <div className="org-sync">
+                Last update: {formatLastSync(org.last_sync)}
+              </div>
+              
+              <button 
+                className="enter-org-btn"
+                onClick={() => enterOrg(org.org_id)}
+                disabled={org.health.indicator === 'red'}
+              >
+                Enter Org →
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default LandingPage;
+6. CSS Styling
+css/* styles/landing-page.css */
+
+.landing-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding: 2rem;
+}
+
+.landing-header {
+  margin-bottom: 2rem;
+}
+
+.landing-header h1 {
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Card Layout (2-5 orgs) */
+.org-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+}
+
+.org-card {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: box-shadow 0.2s;
+}
+
+.org-card:hover {
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Grid Layout (6+ orgs) */
+.org-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  max-width: 1400px;
+}
+
+.org-tile {
+  background: white;
+  border-radius: 6px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Org Item Common Styles */
+.org-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.org-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #222;
+  margin: 0;
+}
+
+.org-type {
+  font-size: 0.85rem;
+  color: #666;
+  text-transform: capitalize;
+}
+
+/* Health Status */
+.org-health {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.health-icon {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.health-green {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.health-yellow {
+  background: #fff8e1;
+  color: #f57c00;
+}
+
+.health-red {
+  background: #ffebee;
+  color: #c62828;
+}
+
+/* Sync Info */
+.org-sync {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+/* Enter Button */
+.enter-org-btn {
+  padding: 0.75rem 1.5rem;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: auto;
+}
+
+.enter-org-btn:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+.enter-org-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* Loading/Error States */
+.loading, .error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-size: 1.1rem;
+  color: #666;
+}
+
+.error {
+  color: #c62828;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .org-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .org-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+Implementation Checklist
+Phase 1: Data Model & Security (Critical for v1)
+
+ Extend user registry schema to include accessible_orgs and permissions
+ Create database migration/script to add fields to existing users
+ Implement getUserOrgPermissions() function with caching
+ Create filterOrgsByUserPermission middleware
+ Add audit logging for org access (user entered org X at timestamp Y)
+
+Phase 2: API Changes
+
+ Create new /api/landing/user-orgs endpoint with user filtering
+ Implement getOrgsWithHealthStatus() function
+ Add org health calculation logic (based on last_sync timing)
+ Cache org health status (1-minute TTL in Redis)
+ Test with multiple user permission scenarios
+
+Phase 3: Frontend Refactor
+
+ Update landing page component to call new API endpoint
+ Implement card layout for 2-5 orgs
+ Implement grid layout for 6+ orgs (responsive breakpoint)
+ Add health status indicators (green/yellow/red)
+ Format relative timestamps ("2m ago", "45m ago")
+ Disable "Enter Org" button for red health status
+ Set org context in session storage on org selection
+ Test responsive behavior on mobile/tablet
+
+Phase 4: Admin Tooling
+
+ Create admin API/interface to assign orgs to users
+ Add bulk user permission updates (e.g., "give all analysts access to new org")
+ Create audit report: "Which users have access to which orgs"
+
+Phase 5: Testing & Validation
+
+ Test single-org users (only see 1 org)
+ Test multi-org users (see subset of orgs)
+ Test admin users with wildcard access (see all orgs)
+ Test health status display (mock green/yellow/red scenarios)
+ Test org entry with context setting
+ Load test with customer having 20 orgs
+ Verify audit logs are capturing org access events
+
+Edge Cases to Handle
+
+User has no orgs assigned: Show message "No organizations available. Contact your administrator."
+All orgs unhealthy (red status): Show status but disable entry, display support contact
+New user provisioning: Default to no org access, require explicit assignment
+Org deletion: Remove from user accessible_orgs lists
+User role change: Clear cached permissions, force re-authentication
+Session management: Invalidate org context if user permissions change mid-session
+
+Security Considerations
+
+Never trust frontend: Always enforce permissions on backend API
+Cache invalidation: Clear user permission cache when permissions change
+Audit trail: Log every org access attempt (success and denial)
+Token validation: Verify JWT/token contains valid user_id and customer_id
+Rate limiting: Prevent abuse of landing page API endpoint
+SQL/NoSQL injection: Sanitize all user inputs in queries
+
+Performance Targets
+
+Landing page load: < 500ms
+Org filtering: < 50ms (from cache)
+Health status aggregation: < 100ms for 20 orgs
+API response time: < 200ms total
+
+Future Enhancements (Post-v1)
+
+Universal context layer: Query across all orgs (requires top-level cache key)
+Search/filter orgs: For customers with 50+ orgs
+Favorite orgs: Pin frequently used orgs to top
+Recent activity: "Last accessed: Production 2 hours ago"
+Org groups: Logical grouping (All Production, All Dev, etc.)
+Tree view: Only if needed for 20+ org customers (future consideration)
+
+Testing Scenarios for Claude Code
+When implementing, test with these user permission scenarios:
+Scenario 1: Healthcare Analyst (Restricted Access)
+json{
+  "user_id": "healthcare.analyst@acme.com",
+  "accessible_orgs": ["org-healthcare-001"],
+  "expected_result": "Shows only 1 org card"
+}
+Scenario 2: Multi-Business Unit Manager (Partial Access)
+json{
+  "user_id": "manager@acme.com",
+  "accessible_orgs": ["org-healthcare-001", "org-retail-001"],
+  "expected_result": "Shows 2 org cards, not finance org"
+}
+Scenario 3: CTO (Full Access)
+json{
+  "user_id": "cto@acme.com",
+  "accessible_orgs": ["*"],
+  "expected_result": "Shows all 12 orgs for customer"
+}
+Scenario 4: New User (No Access Yet)
+json{
+  "user_id": "newuser@acme.com",
+  "accessible_orgs": [],
+  "expected_result": "Shows 'No organizations available' message"
+}
+Questions/Decisions Needed
+
+Default user permissions: Should new users get access to any orgs by default, or require explicit assignment?
+
+Recommendation: Require explicit assignment for security
+
+
+Permission inheritance: Do we need role-based permissions (e.g., "all analysts get X orgs") or always explicit per-user?
+
+Recommendation: Start with explicit per-user, add role-based in v2 if needed
+
+
+Org context persistence: Should org selection persist across sessions, or always show landing page?
+
+Recommendation: Always show landing page on login, but could add "remember last org" feature later
+
+
+Health status refresh: Should landing page auto-refresh health status, or require manual refresh?
+
+Recommendation: Auto-refresh every 60 seconds while on landing page
+
+
+
+Notes for Claude Code
+
+All existing authentication logic should remain unchanged
+Org registry database location: [SPECIFY PATH/COLLECTION NAME]
+User registry database location: [SPECIFY PATH/COLLECTION NAME]
+Redis cache connection: [SPECIFY CONNECTION DETAILS]
+Current API gateway setup: [SPECIFY IF EXPRESS/FASTIFY/OTHER]
+Frontend framework: [SPECIFY REACT/VUE/ANGULAR/OTHER]
+
+Update these placeholders with actual system details before impleme

@@ -1,0 +1,139 @@
+{
+  "id": "isv-guide-data",
+  "name": "ISV Guide - Step 2: Data Scope",
+  "description": "Process data scope NLS input and generate entity mappings",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId", "dataDescription"],
+    "optional": ["motif"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "parseNLS",
+      "step": "llm/extract",
+      "params": {
+        "input": "$dataDescription",
+        "schema": {
+          "entities": {
+            "type": "array",
+            "description": "List of data entities/objects the app will work with. Each entity should have: name (string), description (string), keyFields (array of field names), relationships (array of related entity names)"
+          },
+          "primaryEntity": {
+            "type": "string",
+            "description": "The main entity that is the focus of the app"
+          },
+          "dataOperations": {
+            "type": "array",
+            "description": "Types of operations needed: 'read', 'aggregate', 'compare', 'track-changes', 'correlate'"
+          },
+          "timeRanges": {
+            "type": "array",
+            "description": "Relevant time ranges for analysis: 'real-time', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'historical'"
+          },
+          "volumeEstimate": {
+            "type": "string",
+            "description": "Estimated data volume: 'small' (<1K records), 'medium' (1K-100K), 'large' (100K-1M), 'enterprise' (1M+)"
+          }
+        }
+      }
+    },
+    {
+      "id": "generateDataMapping",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "entities": "$parseNLS.entities",
+          "primaryEntity": "$parseNLS.primaryEntity",
+          "operations": "$parseNLS.dataOperations"
+        },
+        "question": "Generate a data mapping configuration for these entities. Include: 1) Entity schema with fields and types, 2) Relationship definitions between entities, 3) Suggested indexes for common queries, 4) Sample AQL/query patterns for the operations needed. Return as structured JSON.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "generateSuggestions",
+      "step": "llm/analyze",
+      "params": {
+        "data": "$parseNLS",
+        "question": "Based on this data scope, suggest: 1) Additional fields that would be valuable for analysis, 2) Missing relationships between entities, 3) Useful derived/computed fields, 4) Common analysis patterns for this type of data. Return as JSON with 'suggestedFields', 'suggestedRelationships', 'derivedFields', and 'analysisPatterns' arrays.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": ["parseNLS"]
+    },
+    {
+      "id": "saveProgress",
+      "step": "isv/saveGuideState",
+      "params": {
+        "sessionId": "$sessionId",
+        "step": 2,
+        "data": {
+          "dataScope": "$parseNLS",
+          "dataMapping": "$generateDataMapping",
+          "suggestions": "$generateSuggestions"
+        }
+      },
+      "dependsOn": ["generateDataMapping", "generateSuggestions"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "step": 2,
+      "stepName": "Data Scope",
+      "artifacts": {
+        "dataScope": "$parseNLS",
+        "dataMapping": "$generateDataMapping"
+      },
+      "suggestions": "$generateSuggestions",
+      "nextStep": {
+        "step": 3,
+        "name": "User Questions",
+        "prompt": "What questions should users be able to ask your app? List the natural language queries users will make."
+      }
+    },
+    "uiConfig": {
+      "primaryView": "guide-step-complete",
+      "title": "Step 2 Complete: Data Scope Defined",
+      "sections": [
+        {
+          "type": "table",
+          "title": "Data Entities",
+          "data": "$parseNLS.entities",
+          "columns": ["name", "description", "keyFields"]
+        },
+        {
+          "type": "card",
+          "title": "Data Profile",
+          "data": {
+            "primaryEntity": "$parseNLS.primaryEntity",
+            "operations": "$parseNLS.dataOperations",
+            "volume": "$parseNLS.volumeEstimate"
+          }
+        },
+        {
+          "type": "json-preview",
+          "title": "Generated Data Mapping",
+          "data": "$generateDataMapping",
+          "collapsible": true
+        },
+        {
+          "type": "suggestions",
+          "title": "AI Suggestions",
+          "data": "$generateSuggestions"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:next-step", "label": "Continue to Step 3" },
+      { "intent": "isv:refine", "label": "Refine data scope" },
+      { "intent": "isv:back", "label": "Back to Step 1" }
+    ]
+  },
+
+  "cacheable": false
+}

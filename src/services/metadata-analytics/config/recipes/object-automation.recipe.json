@@ -1,0 +1,115 @@
+{
+  "id": "object-automation",
+  "name": "Object Automation",
+  "description": "All automation on a specific object - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "object"],
+    "optional": ["activeOnly"],
+    "defaults": {
+      "activeOnly": false
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER LOWER(w.objectName) == LOWER(@object) RETURN { type: 'WorkflowRule', id: w._key, name: w.name, active: w.active, actions: LENGTH(w.actions || []) }",
+        "bindVars": { "object": "$object" }
+      }
+    },
+    {
+      "id": "getFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER LOWER(f.start.object) == LOWER(@object) RETURN { type: 'Flow', id: f._key, name: f.label || f.fullName, active: f.status == 'Active', processType: f.processType }",
+        "bindVars": { "object": "$object" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "getValidationRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules FILTER LOWER(v.objectName) == LOWER(@object) OR LOWER(v.entityDefinitionId) == LOWER(@object) RETURN { type: 'ValidationRule', id: v._key, name: v.name || v.fullName, active: v.active }",
+        "bindVars": { "object": "$object" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "mergeAll",
+      "step": "compute/merge",
+      "params": {
+        "sources": ["$getWorkflows", "$getFlows", "$getValidationRules"],
+        "strategy": "concat"
+      },
+      "dependsOn": ["getWorkflows", "getFlows", "getValidationRules"]
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAll",
+        "groupBy": "type",
+        "metrics": {
+          "total": "count",
+          "active": "countWhere:active"
+        }
+      },
+      "dependsOn": ["mergeAll"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectName": "$object",
+      "workflows": "$getWorkflows",
+      "flows": "$getFlows",
+      "validationRules": "$getValidationRules",
+      "total": "$mergeAll.length",
+      "byType": "$calculateStats"
+    },
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Automation on $object",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Summary"
+        },
+        {
+          "type": "table",
+          "data": "$getWorkflows",
+          "title": "Workflow Rules"
+        },
+        {
+          "type": "table",
+          "data": "$getFlows",
+          "title": "Flows"
+        },
+        {
+          "type": "table",
+          "data": "$getValidationRules",
+          "title": "Validation Rules"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "cmd:automation",
+        "label": "View all automation"
+      },
+      {
+        "intent": "analyze:coupling",
+        "label": "Find high coupling"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

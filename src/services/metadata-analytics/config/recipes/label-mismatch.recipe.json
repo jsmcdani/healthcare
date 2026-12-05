@@ -1,0 +1,184 @@
+{
+  "id": "label-mismatch",
+  "name": "Field Label Mismatch Analysis (3-Tier)",
+  "description": "Classify field label/API mismatches into COSMETIC, DRIFT, or BREAK categories",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["objectFilter", "threshold", "includeCosmetic"],
+    "defaults": {
+      "threshold": 0.5,
+      "includeCosmetic": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.label != null AND f.label != '' RETURN { objectName: f.objectName, fieldName: f.name || f.fieldName, apiName: f.name || f.fieldName, label: f.label, fullName: f.fullName || CONCAT(f.objectName, '.', f.name), dataType: f.dataType, isCustom: f.isCustom }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "detectMismatches",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getFields",
+        "customFilter": "labelMismatch"
+      },
+      "dependsOn": ["getFields"]
+    },
+    {
+      "id": "classifyMismatches",
+      "step": "compute/transform",
+      "params": {
+        "data": "$detectMismatches",
+        "transform": "labelMismatchClassify3Tier"
+      },
+      "dependsOn": ["detectMismatches"]
+    },
+    {
+      "id": "separateByType",
+      "step": "compute/partition",
+      "params": {
+        "data": "$classifyMismatches",
+        "key": "labelMismatchType"
+      },
+      "dependsOn": ["classifyMismatches"]
+    },
+    {
+      "id": "groupByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$classifyMismatches",
+        "groupBy": "objectName",
+        "metrics": {
+          "total": "count",
+          "breaks": "countWhere:labelMismatchType=BREAK",
+          "drifts": "countWhere:labelMismatchType=DRIFT",
+          "cosmetic": "countWhere:labelMismatchType=COSMETIC"
+        }
+      },
+      "dependsOn": ["classifyMismatches"]
+    },
+    {
+      "id": "sortByRisk",
+      "step": "compute/sort",
+      "params": {
+        "data": "$classifyMismatches",
+        "by": ["labelMismatchType", "labelMismatchScore"],
+        "order": ["asc", "desc"],
+        "typeOrder": {"BREAK": 0, "DRIFT": 1, "COSMETIC": 2}
+      },
+      "dependsOn": ["classifyMismatches"]
+    },
+    {
+      "id": "topBreaks",
+      "step": "compute/filter",
+      "params": {
+        "data": "$sortByRisk",
+        "conditions": {"field": "labelMismatchType", "op": "==", "value": "BREAK"}
+      },
+      "dependsOn": ["sortByRisk"]
+    },
+    {
+      "id": "topDrift",
+      "step": "compute/filter",
+      "params": {
+        "data": "$sortByRisk",
+        "conditions": {"field": "labelMismatchType", "op": "==", "value": "DRIFT"}
+      },
+      "dependsOn": ["sortByRisk"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFields": "$getFields.length",
+      "mismatchCount": "$classifyMismatches.length",
+      "summary": {
+        "total": "$classifyMismatches.length",
+        "byType": {
+          "BREAK": "$topBreaks.length",
+          "DRIFT": "$topDrift.length",
+          "COSMETIC": "$classifyMismatches.length - $topBreaks.length - $topDrift.length"
+        },
+        "highRisk": "$topBreaks.length",
+        "mediumRisk": "$topDrift.length"
+      },
+      "byObject": "$groupByObject",
+      "topBreaks": "$topBreaks",
+      "topDrift": "$topDrift",
+      "allMismatches": "$sortByRisk"
+    },
+    "uiConfig": {
+      "primaryView": "dashboard",
+      "title": "Label Mismatch Analysis (3-Tier Semantic Integrity)",
+      "sections": [
+        {
+          "type": "summary",
+          "title": "Semantic Integrity Overview",
+          "data": {
+            "totalFields": "$getFields.length",
+            "mismatches": "$classifyMismatches.length",
+            "breaks": "$topBreaks.length",
+            "drifts": "$topDrift.length"
+          },
+          "cards": [
+            {"label": "Total Fields", "value": "$totalFields", "icon": "tag"},
+            {"label": "Semantic Breaks", "value": "$breaks", "icon": "exclamation-triangle", "color": "danger", "description": "High Risk - Mapping escape risk"},
+            {"label": "Semantic Drift", "value": "$drifts", "icon": "arrow-right-arrow-left", "color": "warning", "description": "Medium Risk - Meaning shifted"},
+            {"label": "Cosmetic Only", "value": "$cosmetic", "icon": "paintbrush", "color": "info", "description": "Low Risk - Label differs but semantics overlap"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Semantic Breaks (High Risk)",
+          "description": "Fields where label conflicts with API meaning - mapping escape risk",
+          "data": "$topBreaks",
+          "columns": [
+            {"key": "fullName", "label": "Field", "width": "25%"},
+            {"key": "apiName", "label": "API Name", "width": "15%"},
+            {"key": "label", "label": "Label", "width": "15%"},
+            {"key": "labelMismatchScore", "label": "Score", "width": "10%", "format": "badge:danger"},
+            {"key": "labelMismatchReasons", "label": "Reasons", "width": "35%", "format": "list"}
+          ],
+          "emptyMessage": "No semantic breaks detected",
+          "limit": 20
+        },
+        {
+          "type": "table",
+          "title": "Semantic Drift (Medium Risk)",
+          "description": "Fields where label suggests shifted meaning - confusion risk",
+          "data": "$topDrift",
+          "columns": [
+            {"key": "fullName", "label": "Field", "width": "25%"},
+            {"key": "apiName", "label": "API Name", "width": "15%"},
+            {"key": "label", "label": "Label", "width": "15%"},
+            {"key": "labelMismatchScore", "label": "Score", "width": "10%", "format": "badge:warning"},
+            {"key": "labelMismatchReasons", "label": "Reasons", "width": "35%", "format": "list"}
+          ],
+          "emptyMessage": "No semantic drift detected",
+          "limit": 20
+        },
+        {
+          "type": "cards",
+          "title": "Mismatches by Object",
+          "data": "$groupByObject",
+          "limit": 10
+        }
+      ]
+    },
+    "suggestions": [
+      {"intent": "analyze:field-impact", "label": "Analyze impact of fixing a field"},
+      {"intent": "discover:fields", "label": "List all fields on an object"},
+      {"intent": "governance:remediation", "label": "Get remediation recommendations"}
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

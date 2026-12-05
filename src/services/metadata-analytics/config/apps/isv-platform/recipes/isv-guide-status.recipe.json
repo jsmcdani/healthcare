@@ -1,0 +1,71 @@
+{
+  "id": "isv-guide-status",
+  "name": "ISV Guide - Check Status",
+  "description": "Check the current status of your guide session",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getSession",
+      "step": "isv/getSession",
+      "params": {
+        "sessionId": "$sessionId"
+      }
+    },
+    {
+      "id": "formatStatus",
+      "step": "format/markdown",
+      "params": {
+        "template": "# Guide Progress\\n\\n**Step $getSession.currentStep of 5**: $getSession.stepName\\n\\n## Completed Steps\\n{{#each getSession.completedSteps}}\\n- ✅ Step {{this.step}}: {{this.name}}\\n{{/each}}\\n\\n## Remaining Steps\\n{{#each getSession.remainingSteps}}\\n- ⬜ Step {{this.step}}: {{this.name}}\\n{{/each}}"
+      },
+      "dependsOn": ["getSession"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "sessionId": "$getSession.sessionId",
+      "currentStep": "$getSession.currentStep",
+      "totalSteps": 5,
+      "completedSteps": "$getSession.completedSteps",
+      "remainingSteps": "$getSession.remainingSteps",
+      "artifacts": "$getSession.artifacts",
+      "message": "$formatStatus"
+    },
+    "uiConfig": {
+      "primaryView": "guide-status",
+      "title": "Guide Progress",
+      "sections": [
+        {
+          "type": "progress",
+          "currentStep": "$getSession.currentStep",
+          "totalSteps": 5,
+          "steps": [
+            { "name": "Domain", "status": "$getSession.stepStatus.1" },
+            { "name": "Data", "status": "$getSession.stepStatus.2" },
+            { "name": "Questions", "status": "$getSession.stepStatus.3" },
+            { "name": "Outputs", "status": "$getSession.stepStatus.4" },
+            { "name": "Validate", "status": "$getSession.stepStatus.5" }
+          ]
+        },
+        {
+          "type": "markdown",
+          "content": "$formatStatus"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:next-step", "label": "Continue" },
+      { "intent": "isv:back", "label": "Go back" }
+    ]
+  },
+
+  "cacheable": false
+}

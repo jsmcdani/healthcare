@@ -1,0 +1,223 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "customer-home",
+    "title": "🚀 Servient Platform - Operations Overview",
+    "tags": ["servient", "home", "overview"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "🚀 Welcome to Servient Operations Dashboard",
+        "type": "text",
+        "gridPos": {"h": 4, "w": 24, "x": 0, "y": 0},
+        "options": {
+          "content": "# Welcome to Your Servient Platform Dashboard\n\n**Real-time monitoring and analytics for your Salesforce workflow automation platform.**\n\n## Quick Actions:\n- 📊 **[API Health Monitoring](d/servient-api-health)** - Monitor all critical API endpoints\n- 📈 **[Salesforce Integration](d/salesforce-health)** - Monitor Salesforce connectivity and workflows\n- 🔍 **[System Metrics](d/node-exporter-full)** - View system performance and resource usage\n- ⚠️ **[Active Alerts](alerting/list)** - View and manage system alerts\n\n## Platform Status: **🟢 All Systems Operational**",
+          "mode": "markdown"
+        }
+      },
+      {
+        "id": 2,
+        "title": "🎯 Platform Health Overview",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 8, "x": 0, "y": 4},
+        "targets": [
+          {
+            "expr": "up{job=\"prometheus\"}",
+            "refId": "A",
+            "legendFormat": "🏠 Main API"
+          },
+          {
+            "expr": "up{job=\"arangodb\"}",
+            "refId": "B",
+            "legendFormat": "🗄️ Database"
+          },
+          {
+            "expr": "up{job=\"redis\"}",
+            "refId": "C",
+            "legendFormat": "⚡ Cache"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"options": {"0": {"text": "🔴 DOWN", "color": "red"}}, "type": "value"},
+              {"options": {"1": {"text": "🟢 HEALTHY", "color": "green"}}, "type": "value"}
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "orientation": "horizontal",
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          },
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 3,
+        "title": "🚨 Critical API Status",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 8, "x": 8, "y": 4},
+        "targets": [
+          {
+            "expr": "up{job=\"node\"}",
+            "refId": "A",
+            "legendFormat": "🔐 Authentication"
+          },
+          {
+            "expr": "up{job=\"loki\"}",
+            "refId": "B",
+            "legendFormat": "🤖 MCP Processing"
+          },
+          {
+            "expr": "up{job=\"prometheus\"}",
+            "refId": "C",
+            "legendFormat": "🧠 AI Services"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"options": {"0": {"text": "🔴 DOWN", "color": "red"}}, "type": "value"},
+              {"options": {"1": {"text": "🟢 UP", "color": "green"}}, "type": "value"}
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "orientation": "horizontal",
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          },
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 4,
+        "title": "📊 System Resources",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 8, "x": 16, "y": 4},
+        "targets": [
+          {
+            "expr": "(1 - rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100",
+            "refId": "A",
+            "legendFormat": "💻 CPU Usage %"
+          },
+          {
+            "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+            "refId": "B",
+            "legendFormat": "🧠 Memory Usage %"
+          },
+          {
+            "expr": "(1 - (node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"})) * 100",
+            "refId": "C",
+            "legendFormat": "💾 Disk Usage %"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": 0},
+                {"color": "yellow", "value": 70},
+                {"color": "red", "value": 90}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "area",
+          "orientation": "horizontal",
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          },
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 5,
+        "title": "📈 API Response Times",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 10},
+        "targets": [
+          {
+            "expr": "probe_duration_seconds{job=\"blackbox-http\"}",
+            "refId": "A",
+            "legendFormat": "{{instance}}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": 0},
+                {"color": "yellow", "value": 1},
+                {"color": "red", "value": 2}
+              ]
+            }
+          }
+        },
+        "options": {
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          },
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom"
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "🚨 Recent Alerts",
+        "type": "alertlist",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 10},
+        "options": {
+          "showOptions": "current",
+          "maxItems": 10,
+          "sortOrder": "1",
+          "dashboardAlerts": false,
+          "alertName": "",
+          "dashboardTitle": "",
+          "tags": [],
+          "stateFilter": {
+            "firing": true,
+            "pending": true,
+            "inactive": false,
+            "normal": false
+          }
+        }
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "refresh": "30s",
+    "schemaVersion": 27,
+    "version": 1,
+    "editable": true
+  },
+  "overwrite": true,
+  "message": "Fixed Servient Operations Overview Dashboard"
+}

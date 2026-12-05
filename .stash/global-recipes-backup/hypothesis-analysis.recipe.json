@@ -1,0 +1,118 @@
+{
+  "id": "hypothesis-analysis",
+  "name": "What-If Scenario Analysis",
+  "description": "Analyze hypothetical changes and their potential impact",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "scenario"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "parseScenario",
+      "step": "llm/extract",
+      "params": {
+        "input": "$scenario",
+        "entities": {
+          "action": {
+            "type": "enum",
+            "values": ["delete", "rename", "modify", "deactivate", "remove"],
+            "description": "What action is being considered"
+          },
+          "targetType": {
+            "type": "enum",
+            "values": ["field", "object", "user", "profile", "workflow", "flow", "validation_rule", "trigger"],
+            "description": "Type of metadata being changed"
+          },
+          "targetName": {
+            "type": "string",
+            "description": "Name of the specific item"
+          }
+        }
+      }
+    },
+    {
+      "id": "getImpact",
+      "step": "analysis/impactAnalysis",
+      "params": {
+        "orgId": "$orgId",
+        "targetType": "$parseScenario.targetType",
+        "targetName": "$parseScenario.targetName"
+      },
+      "dependsOn": ["parseScenario"]
+    },
+    {
+      "id": "analyzeConsequences",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "scenario": "$scenario",
+          "parsedAction": "$parseScenario",
+          "impactAnalysis": "$getImpact"
+        },
+        "question": "Based on the scenario and impact analysis, what are the likely consequences of this change? Consider: 1) Immediate breaks, 2) Data loss risks, 3) User experience impact, 4) Integration effects. Provide a risk assessment and recommendations."
+      },
+      "dependsOn": ["parseScenario", "getImpact"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "scenario": "$scenario",
+      "parsedScenario": "$parseScenario",
+      "impactAnalysis": "$getImpact",
+      "consequences": "$analyzeConsequences",
+      "riskLevel": "$getImpact.riskScore"
+    },
+    "uiConfig": {
+      "primaryView": "hypothesis",
+      "title": "What-If Analysis: $scenario",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$getImpact.riskScore",
+          "title": "Risk Level"
+        },
+        {
+          "type": "alert",
+          "data": "$getImpact.immediateBreaks",
+          "title": "Immediate Breaks",
+          "alertType": "error",
+          "condition": "$getImpact.immediateBreaks.length > 0"
+        },
+        {
+          "type": "markdown",
+          "data": "$analyzeConsequences.analysis",
+          "title": "Analysis"
+        },
+        {
+          "type": "table",
+          "data": "$getImpact.affectedComponents",
+          "title": "Affected Components",
+          "columns": ["type", "name", "impact"]
+        },
+        {
+          "type": "list",
+          "data": "$analyzeConsequences.recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:blast-radius",
+        "label": "Detailed blast radius"
+      },
+      {
+        "intent": "analyze:permissions-exposure",
+        "label": "Check permission impact"
+      }
+    ]
+  },
+
+  "cacheable": false,
+  "ttl": 0
+}

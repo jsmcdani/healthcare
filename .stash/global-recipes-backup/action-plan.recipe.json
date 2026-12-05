@@ -1,0 +1,251 @@
+{
+  "id": "action-plan",
+  "name": "Prioritized Action Plan",
+  "description": "Generate a prioritized remediation plan from technical debt analysis with effort estimates and specific steps",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["focusArea", "maxItems"],
+    "defaults": {
+      "focusArea": "all",
+      "maxItems": 20
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/orphanedFields",
+      "params": {
+        "orgId": "$orgId"
+      },
+      "onError": "default",
+      "defaultValue": { "count": 0, "fields": [] }
+    },
+
+    {
+      "id": "getHighCoupling",
+      "step": "haven/highCoupling",
+      "params": {
+        "orgId": "$orgId",
+        "threshold": 5
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": { "maxCoupling": 0, "items": [] }
+    },
+
+    {
+      "id": "getFormulaChains",
+      "step": "haven/formulaChains",
+      "params": {
+        "orgId": "$orgId",
+        "minDepth": 3
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": { "maxDepth": 0, "chains": [] }
+    },
+
+    {
+      "id": "getWorkflowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT WITH COUNT INTO cnt RETURN { total: cnt, active: LENGTH(FOR w2 IN org_@orgId_workflow_rules FILTER w2.Active == true RETURN 1) }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": [{ "total": 0, "active": 0 }]
+    },
+
+    {
+      "id": "getHotspotObjects",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT obj = w.TableEnumOrId WITH COUNT INTO cnt FILTER cnt >= 10 SORT cnt DESC LIMIT 10 RETURN { object: obj, workflowCount: cnt, severity: cnt > 30 ? 'critical' : cnt > 20 ? 'high' : 'medium' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getApexWithoutTests",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes FILTER a.Name NOT LIKE '%Test%' AND a.Name NOT LIKE '%test%' LIMIT 20 RETURN { name: a.Name, apiVersion: a.ApiVersion, lengthCategory: LENGTH(a.Body) > 10000 ? 'large' : LENGTH(a.Body) > 3000 ? 'medium' : 'small' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "calculateOverallDebt",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getOrphanedFields.count", "weight": 0.2, "max": 100 },
+          { "value": "$getHighCoupling.items.length", "weight": 0.25, "max": 20 },
+          { "value": "$getFormulaChains.maxDepth", "weight": 0.15, "max": 10 },
+          { "value": "$getHotspotObjects.length", "weight": 0.2, "max": 10 },
+          { "value": "$getWorkflowCount[0].total", "weight": 0.2, "max": 500 }
+        ]
+      },
+      "dependsOn": ["getOrphanedFields", "getHighCoupling", "getFormulaChains", "getHotspotObjects", "getWorkflowCount"]
+    },
+
+    {
+      "id": "generateActionPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "debtScore": "$calculateOverallDebt",
+          "orphanedFields": "$getOrphanedFields",
+          "highCoupling": "$getHighCoupling",
+          "formulaChains": "$getFormulaChains",
+          "hotspotObjects": "$getHotspotObjects",
+          "workflowStats": "$getWorkflowCount",
+          "apexClasses": "$getApexWithoutTests"
+        },
+        "context": "You are a Salesforce architect creating a PRIORITIZED ACTION PLAN to reduce technical debt. Based on the data provided:\n\n## PRIORITIZATION CRITERIA:\n- **P1 (Do First)**: High impact, low effort - quick wins that reduce risk immediately\n- **P2 (Schedule Soon)**: High impact, medium effort - significant improvements\n- **P3 (Plan For)**: Medium impact, higher effort - strategic improvements\n- **P4 (Consider)**: Lower priority items for future sprints\n\n## FOR EACH ACTION ITEM PROVIDE:\n1. **Priority**: P1/P2/P3/P4\n2. **Category**: (Field Cleanup | Workflow Consolidation | Decoupling | Formula Refactor | Apex Optimization)\n3. **Specific Item**: Name the exact field, object, or component\n4. **Impact**: What problem does fixing this solve?\n5. **Effort Estimate**: (1 hour | 2-4 hours | 1 day | 2-3 days | 1 week+)\n6. **Steps**: 2-3 specific actions to fix it\n7. **Risk if Ignored**: What happens if we don't fix this?\n\n## OUTPUT FORMAT:\nCreate a numbered list of 10-15 actionable items, starting with P1 items.\n\nBe specific - use actual object names, field names, and counts from the data.",
+        "maxRecommendations": 15
+      },
+      "dependsOn": ["calculateOverallDebt"]
+    },
+
+    {
+      "id": "generateRemediationDetails",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "actionPlan": "$generateActionPlan",
+          "orphanedFields": "$getOrphanedFields.fields",
+          "highCoupling": "$getHighCoupling.items",
+          "hotspots": "$getHotspotObjects"
+        },
+        "question": "For the TOP 5 P1/P2 items from the action plan, provide DETAILED REMEDIATION STEPS:\n\n## FOR EACH ITEM:\n\n### 1. [Item Name]\n**Pre-requisites:**\n- What to backup first\n- Who to notify\n- Dependencies to check\n\n**Execution Steps:**\n1. Specific step with exact clicks/commands\n2. Next step...\n3. Verification after this step\n\n**Success Criteria:**\n- How to know it worked\n- What to test\n\nBe SPECIFIC - use actual field names, object names from the data. Include Salesforce Setup navigation paths where applicable."
+      },
+      "dependsOn": ["generateActionPlan"]
+    },
+
+    {
+      "id": "generateRiskAssessment",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "actionPlan": "$generateActionPlan",
+          "highCoupling": "$getHighCoupling.items",
+          "formulaChains": "$getFormulaChains.chains"
+        },
+        "question": "Analyze the RISK of implementing the top 5 action items:\n\n## RISK ASSESSMENT MATRIX\n\n| Item | Risk Level | Potential Impact | Mitigation |\n|------|------------|------------------|------------|\n\nFor each item evaluate:\n1. **Data Loss Risk**: Could this delete/corrupt data?\n2. **Integration Risk**: Could this break integrations?\n3. **User Impact**: Will users notice during change?\n4. **Rollback Difficulty**: How hard to undo?\n\nProvide a GO/NO-GO recommendation for each with conditions."
+      },
+      "dependsOn": ["generateActionPlan"]
+    },
+
+    {
+      "id": "generateRollbackPlan",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "actionPlan": "$generateActionPlan",
+          "remediationDetails": "$generateRemediationDetails"
+        },
+        "question": "Create a ROLLBACK PLAN for each of the top 5 remediation items:\n\n## ROLLBACK PROCEDURES\n\n### [Item 1]\n**Trigger for Rollback:** What symptoms indicate failure?\n**Immediate Actions:**\n1. Step to stop/pause\n2. Step to restore\n**Recovery Time Estimate:** X minutes/hours\n**Data Recovery:** How to restore any changed data\n\nInclude specific Salesforce steps (Setup paths, API calls, data loader steps as needed)."
+      },
+      "dependsOn": ["generateRemediationDetails"]
+    },
+
+    {
+      "id": "generateExecutionChecklist",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "remediationDetails": "$generateRemediationDetails",
+          "riskAssessment": "$generateRiskAssessment",
+          "rollbackPlan": "$generateRollbackPlan"
+        },
+        "question": "Create a SINGLE EXECUTION CHECKLIST combining all remediation steps:\n\n## PRE-FLIGHT CHECKLIST\n- [ ] Backup completed (specify what)\n- [ ] Stakeholders notified\n- [ ] Change window confirmed\n- [ ] Rollback plan reviewed\n\n## EXECUTION STEPS (in order)\n- [ ] Step 1: [specific action]\n- [ ] Step 2: [specific action]\n- [ ] Checkpoint: Verify X before continuing\n...\n\n## POST-CHANGE VALIDATION\n- [ ] Test 1: [what to test]\n- [ ] Test 2: [what to test]\n- [ ] Sign-off obtained\n\nMake this copy-paste ready for a change management ticket."
+      },
+      "dependsOn": ["generateRemediationDetails", "generateRiskAssessment", "generateRollbackPlan"]
+    },
+
+    {
+      "id": "generateExecutiveSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "debtScore": "$calculateOverallDebt",
+          "orphanedCount": "$getOrphanedFields.count",
+          "couplingIssues": "$getHighCoupling.items.length",
+          "hotspots": "$getHotspotObjects.length",
+          "totalWorkflows": "$getWorkflowCount[0].total",
+          "riskAssessment": "$generateRiskAssessment"
+        },
+        "question": "Generate a 3-4 sentence executive summary of the technical debt situation AND the remediation plan. Include: overall health score, biggest concern, recommended immediate action, and overall risk level of the proposed changes. Be direct and specific."
+      },
+      "dependsOn": ["calculateOverallDebt", "generateRiskAssessment"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateExecutiveSummary",
+      "debtScore": "$calculateOverallDebt",
+      "metrics": {
+        "orphanedFields": "$getOrphanedFields.count",
+        "highCouplingItems": "$getHighCoupling.items.length",
+        "formulaChainDepth": "$getFormulaChains.maxDepth",
+        "hotspotObjects": "$getHotspotObjects.length",
+        "totalWorkflows": "$getWorkflowCount[0].total",
+        "activeWorkflows": "$getWorkflowCount[0].active"
+      },
+      "details": {
+        "orphanedFields": "$getOrphanedFields.fields",
+        "highCoupling": "$getHighCoupling.items",
+        "formulaChains": "$getFormulaChains.chains",
+        "hotspots": "$getHotspotObjects"
+      },
+      "actionPlan": "$generateActionPlan",
+      "remediation": {
+        "details": "$generateRemediationDetails",
+        "riskAssessment": "$generateRiskAssessment",
+        "rollbackPlan": "$generateRollbackPlan",
+        "executionChecklist": "$generateExecutionChecklist"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "action-plan",
+      "title": "Technical Debt Action Plan with Remediation",
+      "sections": [
+        { "id": "summary", "title": "Executive Summary", "field": "summary" },
+        { "id": "actionPlan", "title": "Prioritized Actions", "field": "actionPlan" },
+        { "id": "remediation", "title": "Remediation Details", "field": "remediation.details" },
+        { "id": "risk", "title": "Risk Assessment", "field": "remediation.riskAssessment" },
+        { "id": "checklist", "title": "Execution Checklist", "field": "remediation.executionChecklist" },
+        { "id": "rollback", "title": "Rollback Plan", "field": "remediation.rollbackPlan" }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:hypothesis",
+        "label": "Analyze specific change impact"
+      },
+      {
+        "intent": "cmd:quick-wins",
+        "label": "Show quick wins only"
+      },
+      {
+        "intent": "cmd:debt",
+        "label": "View debt details"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

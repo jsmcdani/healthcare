@@ -1,0 +1,332 @@
+2025-11-24 10:05:14 [ServientOrchestrator] [32minfo[39m: Initializing ServientOrchestrator with complete service integration {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [EventSystem] [32minfo[39m: Initializing ServientEventSystem {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [EventSystem] [32minfo[39m: ServientEventSystem initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [MultiOrgArangoStore] [32minfo[39m: Initializing ArangoDB connection... {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [MultiOrgArangoStore] [32minfo[39m: ArangoDB initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [MultiOrgArangoStore] [32minfo[39m: Initializing ArangoDB connection... {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [MultiOrgArangoStore] [32minfo[39m: ArangoDB initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [ServientOrchestrator] [32minfo[39m: Metadata snapshot store initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [ServientOrchestrator] [32minfo[39m: Redis client initialized and connected {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [ServientOrchestrator] [33mwarn[39m: Cache configuration missing - cache service not initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [CacheManager] [32minfo[39m: Initializing cache manager... {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [CacheManager] [32minfo[39m: Cache manager initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [ServientOrchestrator] [32minfo[39m: CacheManager initialized with default config {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [ServientOrchestrator] [32minfo[39m: Store service initialized using ArangoDB wrapper {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [OrgRegistry] [32minfo[39m: Initializing Organization Registry with Redis persistence... {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [OrgRegistry] [32minfo[39m: Loaded org registry from Redis: 4 orgs {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [OrgRegistry] [32minfo[39m: Organization Registry initialized with Redis persistence {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [ServientOrchestrator] [32minfo[39m: Organization Registry initialized with Redis persistence {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [BusinessServiceRegistry] [32minfo[39m: Initializing Business Service Registry with Redis persistence... {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [BusinessServiceRegistry] [32minfo[39m: Loaded business service registry from Redis: 0 cached entries across 0 orgs {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [BusinessServiceRegistry] [32minfo[39m: Business Service Registry initialized with Redis persistence {"environment":"development","app":"servient"}
+2025-11-24 10:05:14 [ServientOrchestrator] [32minfo[39m: Business Service Registry initialized with Redis persistence and org integration {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: 🤖 Initializing Claude Admin Agent... {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: Initializing Admin Agent collections... {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_prompts {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_feature_flags {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_audit_log {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_service_configs {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_approval_requests {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ Admin Agent collections initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ Synced 3 feature flags to Redis {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ FeatureFlagStorage initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ AuditLogger initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ Admin Agent initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ Claude Admin Agent initialized - Platform administration ready {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: 🛠️ Initializing Claude Service Builder Agent... {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ Service Builder Agent initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ✅ Claude Service Builder Agent initialized - Development assistance ready {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServiceRegistry] [32minfo[39m: Loaded persisted services {"environment":"development","app":"servient","services":20,"instances":0}
+2025-11-24 10:05:15 [ServiceRegistry] [32minfo[39m: Cleanup timer started {"environment":"development","app":"servient","interval":60000}
+2025-11-24 10:05:15 [ServiceRegistry] [32minfo[39m: ServiceRegistry initialized {"environment":"development","app":"servient","heartbeatInterval":30000,"heartbeatTimeout":90000}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: ServiceRegistry initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Initializing MCP Connection Pool... {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Creating new connection: 0946c951fcaad745 {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Connection created successfully: 0946c951fcaad745 {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Creating new connection: 889fc18d6611ea36 {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Connection created successfully: 889fc18d6611ea36 {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Creating new connection: f98b6a26af2bbd2b {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Connection created successfully: f98b6a26af2bbd2b {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [MCPConnectionPool] [32minfo[39m: Pool initialized with 3 connections {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ServientOrchestrator] [32minfo[39m: MCP Connection Pool initialized {"environment":"development","app":"servient","minPoolSize":3,"maxPoolSize":10,"connections":3}
+2025-11-24 10:05:15 [ValidationService] [32minfo[39m: Registering ValidationService MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ValidationService] [32minfo[39m: ValidationService MCP handlers registered successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [ValidationService] [32minfo[39m: ValidationService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [PromptService] [32minfo[39m: Registering enhanced PromptService MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:05:15 [PromptService] [32minfo[39m: Enhanced PromptService MCP handlers registered successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [PromptService] [33mwarn[39m: Orchestrator may not be fully ready, proceeding with discovery {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [PromptService] [32minfo[39m: Discovered 3 services/agents from orchestrator: {"environment":"development","app":"servient","services":["validation","admin-agent","service-builder-agent"],"breakdown":{"agents":2,"services":1,"orchestratorComponents":0}}
+2025-11-24 10:05:20 [PromptService] [32minfo[39m: Enhanced PromptService initialized with full orchestrator integration {"environment":"development","app":"servient","discoveredServices":16,"systemPrompts":1,"serviceMeshIntegration":true,"structure":"controller-based with orchestrator awareness"}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: Initializing LLMService with MCP pool integration {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: LLMService connected to MCP connection pool {"environment":"development","app":"servient","poolSize":3,"usePooling":false}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: Registering LLM handler with MCP connection pool {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: Registering LLM MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: LLM MCP handlers registered successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: ✅ ANTHROPIC API authentication configured {"environment":"development","app":"servient","keyMasked":"sk-ant-a...ZgAA","keyLength":108}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: ✅ OPENAI API authentication configured {"environment":"development","app":"servient","keyMasked":"sk-proj-...w1EA","keyLength":164}
+2025-11-24 10:05:20 [LLMService] [32minfo[39m: LLMService initialized with pooling and authentication {"environment":"development","app":"servient","providers":2,"poolingEnabled":false,"mcpHandlers":8,"authStatus":{"ANTHROPIC":"CONFIGURED","OPENAI":"CONFIGURED"},"poolConnections":3}
+2025-11-24 10:05:20 [MetadataGraphService] [32minfo[39m: Initializing MetadataGraphService... {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataGraphService] [32minfo[39m: Verifying metadata graph collections... {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataGraphService] [32minfo[39m: Metadata graph already exists {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataGraphService] [32minfo[39m: Creating multi-tenant indexes on metadata graph... {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataGraphService] [32minfo[39m: ✅ Multi-tenant indexes created successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataGraphService] [32minfo[39m: MetadataGraphService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: metadataGraph (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Initializing Multi-Org MetadataIngestionService with auto-detection {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion configuration loaded {"environment":"development","app":"servient","source":"file","customerTiers":4}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Discovering customer organizations {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Discovering all connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Discovered 1 connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Organization discovery completed {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"avgOrgsPerCustomer":1}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Auto-detecting customer profiles and tiers {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [33mwarn[39m: No connection available for org 00Dcf000002TDjzEAG {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Customer profile detection completed {"environment":"development","app":"servient","profilesDetected":1,"tierDistribution":{"small_customer":1}}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Initializing API limit tracking {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: API limit tracking initialized {"environment":"development","app":"servient","trackedOrgs":1,"trackedCustomers":1}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Initializing adaptive scheduling {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Adaptive scheduling initialized {"environment":"development","app":"servient","customerSchedules":1}
+2025-11-24 10:05:20 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion service initialized {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"scheduledJobs":1}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: metadataIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: Initializing PermissionIngestionService {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [33mwarn[39m: SalesforceService not available during initialization - will be checked at runtime {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ PermissionIngestionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ PermissionIngestionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: permissionIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [TechnicalDebtAnalysisService] [32minfo[39m: Initializing TechnicalDebtAnalysisService {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [TechnicalDebtAnalysisService] [32minfo[39m: CodeQualityTechnicalDebtAnalyzer initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [TechnicalDebtAnalysisService] [32minfo[39m: LLM prompt templates ready (using PromptService caching) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ TechnicalDebtAnalysisService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: technicalDebtAnalysisService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [TechnicalDebtIngestionService] [32minfo[39m: Initializing TechnicalDebtIngestionService... {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [TechnicalDebtIngestionService] [32minfo[39m: ✅ TechnicalDebtIngestionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ TechnicalDebtIngestionService initialized - Persistent debt tracking ready {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: technicalDebtIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [InactiveUserDetectionService] [32minfo[39m: ✅ InactiveUserDetectionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ InactiveUserDetectionService initialized - Inactive user detection ready {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: inactiveUserDetectionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: Initializing TechnicalDebtRecommendationService {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: Loaded prompt template for technical debt analysis {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: TechnicalDebtRecommendationService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ TechnicalDebtRecommendationService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: technicalDebtRecommendationService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: Initializing PermissionSecurityAuditService {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: Loaded prompt template for permission security analysis {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ PermissionSecurityAuditService initialized (HAVEN LAYER) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ PermissionSecurityAuditService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: permissionSecurityAuditService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ✨ Intent IR Processor initialized (additive layer for metadata analysis) {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: ContextIntelligenceService initialized - 60% token reduction enabled {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: IntelligentCacheService initialized - 40% performance boost enabled {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: PromptContractValidator initialized - type-safe templates enabled {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: PromptExecutionTracker initialized - template performance learning enabled {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [EnhancedPromptService] [32minfo[39m: Initializing EnhancedPromptService AI intelligence layers {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [EnhancedPromptService] [32minfo[39m: EnhancedPromptService initialized with AI intelligence layers {"environment":"development","app":"servient","contextIntelligence":"60% token reduction","intelligentCaching":"40% performance boost","contractValidation":"type-safe templates","executionLearning":"performance optimization","strategiesEnabled":["contextOptimization","intelligentCaching","contractValidation","executionLearning","adaptivePipeline"]}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: EnhancedPromptService initialized - AI-native prompt enhancement active {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: WorkflowOptimizationAI initialized - Smart workflow analysis and Flow conversion enabled {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: PromptTemplateOptimizer initialized - Auto-optimization based on execution data enabled {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: analyze_performance {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: optimize_workflow {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: show_changes {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: fix_issue {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: cost_analysis {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: predict {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: list_services {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: system_status {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [NaturalLanguageController] [32minfo[39m: Registered NL command: help {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [ServientOrchestrator] [32minfo[39m: NaturalLanguageController initialized - Natural language commands enabled {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [PromptCompressionService] [32minfo[39m: Initializing Prompt Compression Service {"environment":"development","app":"servient","models":10,"safetyMargin":"75%"}
+2025-11-24 10:05:20 [PromptChainTestingService] [32minfo[39m: Prompt compression service available {"environment":"development","app":"servient"}
+2025-11-24 10:05:20 [PromptChainTestingService] [32minfo[39m: PromptChainTestingService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [SalesforceApiOrchestrator] [32minfo[39m: Initializing Salesforce API Orchestrator {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [SalesforceApiOrchestrator] [32minfo[39m: Salesforce API Orchestrator initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [CredentialEncryptionService] [32minfo[39m: CredentialEncryptionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MultiOrgSalesforceService] [32minfo[39m: Initializing MultiOrgSalesforceService... {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MultiOrgSalesforceService] [32minfo[39m: Found 1 organizations with active Salesforce integration out of 5 total {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MultiOrgSalesforceService] [32minfo[39m: Found 1 active organizations {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MultiOrgSalesforceService] [32minfo[39m: Connected to Salesforce via Client Credentials for org: 00Dcf000002TDjzEAG {"environment":"development","app":"servient","instanceUrl":"https://cscsw--full.sandbox.my.salesforce.com","clientId":"3MVG9R6Rj0..."}
+2025-11-24 10:05:21 [MultiOrgSalesforceService] [32minfo[39m: MultiOrgSalesforceService initialized with 1 active connections {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [ServientOrchestrator] [32minfo[39m: MultiOrgSalesforceService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [SalesforceService] [32minfo[39m: Initializing SalesforceService with identity propagation {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [SalesforceService] [32minfo[39m: MultiOrgSalesforceService detected - using per-org credentials {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [SalesforceService] [32minfo[39m: SalesforceService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MetadataIngestionService] [32minfo[39m: Initializing Multi-Org MetadataIngestionService with auto-detection {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion configuration loaded {"environment":"development","app":"servient","source":"file","customerTiers":4}
+2025-11-24 10:05:21 [MetadataIngestionService] [32minfo[39m: Discovering customer organizations {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MetadataIngestionService] [32minfo[39m: Discovering all connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MetadataIngestionService] [32minfo[39m: Discovered 1 connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:05:21 [MetadataIngestionService] [32minfo[39m: Organization discovery completed {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"avgOrgsPerCustomer":1}
+2025-11-24 10:05:21 [MetadataIngestionService] [32minfo[39m: Auto-detecting customer profiles and tiers {"environment":"development","app":"servient"}
+2025-11-24 10:05:23 [MetadataIngestionService] [33mwarn[39m: Failed to get Salesforce limits, using defaults: {"environment":"development","app":"servient"}
+2025-11-24 10:05:23 [MetadataIngestionService] [33mwarn[39m: Failed to get org info, using connection data: {"environment":"development","app":"servient"}
+2025-11-24 10:05:23 [MetadataIngestionService] [33mwarn[39m: Failed to get custom object stats, using defaults: {"environment":"development","app":"servient"}
+2025-11-24 10:05:23 [MetadataIngestionService] [33mwarn[39m: ApexCodeService not available, returning defaults {"environment":"development","app":"servient"}
+2025-11-24 10:05:23 [MetadataIngestionService] [33mwarn[39m: FlowDefinitionService not available, returning defaults {"environment":"development","app":"servient"}
+2025-11-24 10:05:23 [MetadataIngestionService] [33mwarn[39m: ValidationRuleService not available, returning defaults {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [MetadataIngestionService] [32minfo[39m: Customer profile detection completed {"environment":"development","app":"servient","profilesDetected":1,"tierDistribution":{"small_customer":1}}
+2025-11-24 10:05:24 [MetadataIngestionService] [32minfo[39m: Initializing API limit tracking {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [MetadataIngestionService] [32minfo[39m: API limit tracking initialized {"environment":"development","app":"servient","trackedOrgs":1,"trackedCustomers":1}
+2025-11-24 10:05:24 [MetadataIngestionService] [32minfo[39m: Initializing adaptive scheduling {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [MetadataIngestionService] [32minfo[39m: Adaptive scheduling initialized {"environment":"development","app":"servient","customerSchedules":1}
+2025-11-24 10:05:24 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion service initialized {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"scheduledJobs":1}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: metadataIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [MetadataInspectionsService] [32minfo[39m: Initializing MetadataInspectionsService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [PackageDiscovery] [32minfo[39m: Package Discovery Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [FieldImpactAnalysis] [32minfo[39m: Field Impact Analysis Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [DiffEngine] [32minfo[39m: Diff Engine Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [BlastRadiusAnalyzer] [32minfo[39m: Blast Radius Analyzer Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [SuggestionEngine] [32minfo[39m: Suggestion Engine Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [GitHubImpactAgent] [32minfo[39m: GitHub Impact Agent initialized with Claude SDK {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [GitHubImpactAgent] [32minfo[39m: System prompt template loaded successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [GitHubImpactAgent] [32minfo[39m: Loading metadata schema context... {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [GitHubImpactAgent] [32minfo[39m: Schema context loaded: 9 collections {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [GitHubImpactAgent] [32minfo[39m: GitHub Impact Agent service initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [MetadataImageRenderer] [32minfo[39m: Git repository found at /tmp/metadata-snapshots {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [MetadataImageRenderer] [32minfo[39m: Metadata Image Renderer Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [CodeScrubbingService] [32minfo[39m: CodeScrubbingService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ CodeScrubbingService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ApexCodeService] [32minfo[39m: Initializing ApexCodeService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ApexCodeService] [32minfo[39m: ApexCodeService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ ApexCodeService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [FlowDefinitionService] [32minfo[39m: Initializing FlowDefinitionService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [FlowDefinitionService] [32minfo[39m: FlowDefinitionService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ FlowDefinitionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ValidationRuleService] [32minfo[39m: Initializing ValidationRuleService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ValidationRuleService] [32minfo[39m: ValidationRuleService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ ValidationRuleService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [LabelMismatchService] [32minfo[39m: Initializing LabelMismatchService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [LabelMismatchService] [32minfo[39m: LabelMismatchService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [WorkflowDiscoveryService] [32minfo[39m: Initializing WorkflowDiscoveryService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [WorkflowDiscoveryService] [32minfo[39m: WorkflowDiscoveryService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [EnhancedWorkflowTransformationService] [32minfo[39m: EnhancedWorkflowTransformationService initialized with TypeScript mapping contract {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ PermissionDiscoveryService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ PermissionSetAnalysisService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: Initializing PermissionRecommendationService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: Loaded AI prompt templates (using PromptService caching) {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: PermissionRecommendationService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ PermissionRecommendationService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [ServientOrchestrator] [32minfo[39m: ✅ ComplianceFieldAnalysisService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [FlowPersistenceService] [32minfo[39m: Initializing FlowPersistenceService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [FlowDeploymentService] [32minfo[39m: Initializing FlowDeploymentService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [FlowDocumentationService] [32minfo[39m: Initializing FlowDocumentationService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [WorkflowOrchestrationService] [32minfo[39m: Initializing WorkflowOrchestrationService {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [WorkflowOrchestrationService] [32minfo[39m: Auto-detecting cache strategies based on available infrastructure {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [WorkflowOrchestrationService] [32minfo[39m: Cache strategies will be determined dynamically per service call {"environment":"development","app":"servient"}
+2025-11-24 10:05:24 [WorkflowOrchestrationService] [32minfo[39m: WorkflowOrchestrationService initialized successfully {"environment":"development","app":"servient","promptTracing":false}
+2025-11-24 10:05:24 [WorkflowConversionAnalytics] [32minfo[39m: Initializing WorkflowConversionAnalytics service {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [RAMLGenerationService] [32minfo[39m: Initializing RAML Generation Service {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [MuleSoftDiscoveryService] [32minfo[39m: Initializing MuleSoft Discovery Service {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Initializing BackgroundServiceManager {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Wiring service dependencies {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Service dependencies wired successfully {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Setting up cross-service event subscriptions {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Cross-service event subscriptions configured {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Registering all services with ServiceRegistry {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: validationService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 088ecca0-b963-4eeb-8653-679e541a8075 {"environment":"development","app":"servient","serviceName":"validationService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: llmService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: a3ffae42-3577-4715-ad45-01923caaeb41 {"environment":"development","app":"servient","serviceName":"llmService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: promptService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 3570ee1d-5ab6-439a-81dc-3138da765b05 {"environment":"development","app":"servient","serviceName":"promptService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: contextIntelligenceService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: cd202eaf-3e47-408c-8f44-bf1c9e42971f {"environment":"development","app":"servient","serviceName":"contextIntelligenceService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: intelligentCacheService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 7a292ac8-2393-46f6-9dff-18c8902643ad {"environment":"development","app":"servient","serviceName":"intelligentCacheService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: promptContractValidator {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: b64b6209-b043-4090-a856-787cbddebfa5 {"environment":"development","app":"servient","serviceName":"promptContractValidator","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: promptExecutionTracker {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 56e94e5e-f7bd-4d6d-a61e-a70bd161dff8 {"environment":"development","app":"servient","serviceName":"promptExecutionTracker","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: enhancedPromptService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 25e82967-0126-4fc5-ac87-cff0adad23c1 {"environment":"development","app":"servient","serviceName":"enhancedPromptService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: salesforceService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: c6f3215f-c143-4a97-ba17-e5b6b8d69531 {"environment":"development","app":"servient","serviceName":"salesforceService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: salesforceApiOrchestrator {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 8c993e1a-a4f7-41eb-9fe6-7700beda708b {"environment":"development","app":"servient","serviceName":"salesforceApiOrchestrator","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: metadataIngestionService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: c5455a0b-b780-44df-b1fb-b9cbfcfe604b {"environment":"development","app":"servient","serviceName":"metadataIngestionService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: metadataInspectionService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 93a55834-7f71-4dd2-971d-c8beb533a021 {"environment":"development","app":"servient","serviceName":"metadataInspectionService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: workflowOrchestrationService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 42ea824d-6175-4e55-a5ad-274dc18af78a {"environment":"development","app":"servient","serviceName":"workflowOrchestrationService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: workflowDiscoveryService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 1232169f-63d2-44b6-a794-0a01c8b3b46c {"environment":"development","app":"servient","serviceName":"workflowDiscoveryService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: flowPersistenceService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 2df63ca7-90f5-4a41-aa81-9b5acefe04c4 {"environment":"development","app":"servient","serviceName":"flowPersistenceService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: flowDeploymentService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 29cccbfb-3777-4bec-8403-0f0b24c9b261 {"environment":"development","app":"servient","serviceName":"flowDeploymentService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: findLabelApiMismatchesService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 9dedf5ad-f922-40ba-a35a-0380b2a863b6 {"environment":"development","app":"servient","serviceName":"findLabelApiMismatchesService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: promptCompressionService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: efc3032b-3f0b-43f8-94a2-93dbf05e6f47 {"environment":"development","app":"servient","serviceName":"promptCompressionService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: promptChainTestingService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: f3380925-6dca-48f4-9dd2-43352d40e1f3 {"environment":"development","app":"servient","serviceName":"promptChainTestingService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Service registered: backgroundServiceManager {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:05:25 [ServiceRegistry] [32minfo[39m: Instance registered: 6d1b0265-1bc0-4f89-b62b-8a76c2621d27 {"environment":"development","app":"servient","serviceName":"backgroundServiceManager","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Successfully registered services with ServiceRegistry {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Registering MCP handlers from all services {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Registered 42 MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Starting background processes {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"metadata_ingestion_scheduler"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"customer_profile_detection"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_diff_detection"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_blast_radius"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_suggestions"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_git_snapshot"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"permission_ingestion_daily"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"service_health_monitoring"}
+2025-11-24 10:05:25 [BackgroundServiceManager] [32minfo[39m: Starting BackgroundServiceManager {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [ServientOrchestrator] [32minfo[39m: Starting organization and business service discovery... {"environment":"development","app":"servient"}
+2025-11-24 10:05:25 [SalesforceService] [33mwarn[39m: MultiOrgService failed for null, falling back to env credentials {"environment":"development","app":"servient","error":"No active Salesforce configuration for org: null"}
+2025-11-24 10:05:27 [ServientOrchestrator] [32minfo[39m: Retrieved real org ID from Salesforce Organization query {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG"}
+2025-11-24 10:05:27 [SalesforceService] [32minfo[39m: Getting organization information {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG"}
+2025-11-24 10:05:27 [ServientOrchestrator] [32minfo[39m: Successfully retrieved org info from Salesforce {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG","name":"CSC ServiceWorks, Inc.","type":"Unlimited Edition"}
+2025-11-24 10:05:27 [OrgRegistry] [32minfo[39m: Registering inbound org: 00Dcf000002TDjzEAG {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [ServientOrchestrator] [32minfo[39m: Organization and business service discovery completed {"environment":"development","app":"servient","orgsRegistered":1,"totalOrgs":4,"inboundOrgs":1,"outboundOrgs":3,"activePolicies":4,"businessServices":{"totalEntries":0,"uniqueOrgs":0,"serviceTypes":[],"serviceTypeCount":0}}
+2025-11-24 10:05:27 [ServientOrchestrator] [32minfo[39m: ServientOrchestrator initialized successfully {"environment":"development","app":"servient","services":20,"mcpHandlers":42,"backgroundProcesses":0}
+
+========== TESTING GIT SNAPSHOT EXPORT ==========
+
+✅ MetadataImageRendererService exists
+Git repo path: /tmp/metadata-snapshots
+Git remote URL: NONE (local only)
+
+Calling runScheduledSnapshot()...
+
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: 🕐 Running scheduled snapshot export for all orgs... {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Found 4 active orgs for snapshot export {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: 📊 Running snapshot export for org: 00Dcf000002TDjzEAG (CSC ServiceWorks, Inc.) {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Rendering snapshot to Git: 00Dcf000002TDjzEAG/2025-11-24 {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Fetched 0 metadata objects from Arango {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: No metadata objects found for snapshot {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: Snapshot failed for 00Dcf000002TDjzEAG: No metadata objects found {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: 📊 Running snapshot export for org: undefined (undefined) {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Rendering snapshot to Git: undefined/2025-11-24 {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Fetched 0 metadata objects from Arango {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: No metadata objects found for snapshot {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: Snapshot failed for undefined: No metadata objects found {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: 📊 Running snapshot export for org: 00DU7000006cZZBMA2 (undefined) {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Rendering snapshot to Git: 00DU7000006cZZBMA2/2025-11-24 {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Fetched 0 metadata objects from Arango {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: No metadata objects found for snapshot {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: Snapshot failed for 00DU7000006cZZBMA2: No metadata objects found {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: 📊 Running snapshot export for org: null (undefined) {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Rendering snapshot to Git: null/2025-11-24 {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: Fetched 0 metadata objects from Arango {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: No metadata objects found for snapshot {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [33mwarn[39m: Snapshot failed for null: No metadata objects found {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataImageRenderer] [32minfo[39m: ✅ Scheduled snapshot export complete for all orgs {"environment":"development","app":"servient"}
+
+========== SNAPSHOT RESULT ==========
+{
+  "success": true,
+  "snapshotDate": "2025-11-24",
+  "orgsProcessed": 0,
+  "totalFilesWritten": 0,
+  "snapshots": []
+}
+
+✅ TEST PASSED!
+2025-11-24 10:05:27 [ServientOrchestrator] [32minfo[39m: Shutting down ServientOrchestrator {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [BackgroundServiceManager] [32minfo[39m: Stopping BackgroundServiceManager {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [MetadataIngestionService] [32minfo[39m: Shutting down MetadataIngestionService {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [EventSystem] [32minfo[39m: Event system shutdown complete {"environment":"development","app":"servient"}
+2025-11-24 10:05:27 [ServientOrchestrator] [32minfo[39m: ServientOrchestrator shutdown complete {"environment":"development","app":"servient"}

@@ -1,0 +1,152 @@
+{
+  "id": "change-history",
+  "name": "Metadata Change History",
+  "description": "Historical view of metadata changes over a specified period",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["amount", "unit"],
+    "defaults": {
+      "amount": 7,
+      "unit": "days"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "calculateSince",
+      "step": "compute/filter",
+      "params": {
+        "data": [{ "since": "$amount", "unit": "$unit" }],
+        "conditions": { "field": "since", "op": "exists", "value": true }
+      }
+    },
+    {
+      "id": "getChanges",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR change IN MetadataChange FILTER change.orgId == @orgId AND change.detectedAt >= DATE_SUBTRACT(DATE_NOW(), @amount, @unit) SORT change.detectedAt DESC RETURN change",
+        "bindVars": {
+          "orgId": "$orgId",
+          "amount": "$amount",
+          "unit": "$unit"
+        }
+      }
+    },
+    {
+      "id": "groupByDay",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getChanges",
+        "groupBy": "detectedDate",
+        "metrics": {
+          "changeCount": "count"
+        }
+      },
+      "dependsOn": ["getChanges"]
+    },
+    {
+      "id": "groupByType",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getChanges",
+        "groupBy": "changeType",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getChanges"]
+    },
+    {
+      "id": "groupByUser",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getChanges",
+        "groupBy": "changedBy",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getChanges"]
+    },
+    {
+      "id": "identifyHighImpact",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getChanges",
+        "conditions": {
+          "or": [
+            { "field": "changeType", "op": "eq", "value": "delete" },
+            { "field": "impactScore", "op": "gte", "value": 7 }
+          ]
+        }
+      },
+      "dependsOn": ["getChanges"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "period": {
+        "amount": "$amount",
+        "unit": "$unit"
+      },
+      "totalChanges": "$getChanges.length",
+      "changesByDay": "$groupByDay",
+      "changesByType": "$groupByType",
+      "changesByUser": "$groupByUser",
+      "highImpactChanges": "$identifyHighImpact",
+      "allChanges": "$getChanges"
+    },
+    "uiConfig": {
+      "primaryView": "change-history",
+      "title": "Metadata Changes - Last $amount $unit",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getChanges.length",
+          "title": "Total Changes"
+        },
+        {
+          "type": "chart",
+          "chartType": "line",
+          "data": "$groupByDay",
+          "title": "Changes Over Time"
+        },
+        {
+          "type": "chart",
+          "chartType": "pie",
+          "data": "$groupByType",
+          "title": "By Change Type"
+        },
+        {
+          "type": "alert",
+          "data": "$identifyHighImpact",
+          "title": "High Impact Changes",
+          "alertType": "warning",
+          "condition": "$identifyHighImpact.length > 0"
+        },
+        {
+          "type": "table",
+          "data": "$getChanges",
+          "title": "Change Log",
+          "columns": ["detectedAt", "changeType", "objectName", "changedBy"]
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:blast-radius",
+        "label": "Check impact of a change"
+      },
+      {
+        "intent": "analyze:metadata-changes",
+        "label": "Recent changes"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

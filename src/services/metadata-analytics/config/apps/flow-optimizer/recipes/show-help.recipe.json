@@ -1,0 +1,75 @@
+{
+  "id": "show-help:flow-optimizer",
+  "name": "Flow Optimizer Help",
+  "description": "Show available Flow Optimizer commands and capabilities",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [],
+
+  "output": {
+    "data": {
+      "appName": "Flow Optimizer",
+      "description": "Analyze, optimize, and coalesce Record-Triggered Flows for better performance and maintainability",
+      "commands": [
+        { "command": "/summary", "description": "Overview of all record-triggered flows" },
+        { "command": "/by-object", "description": "Flows grouped by trigger object" },
+        { "command": "/coalesce", "description": "Find flows that can be consolidated" },
+        { "command": "/describe", "description": "Generate documentation for undocumented flows" },
+        { "command": "/optimize", "description": "Get optimization recommendations" },
+        { "command": "/complexity", "description": "Analyze flow complexity and technical debt" },
+        { "command": "/active", "description": "Show active flows only" }
+      ],
+      "naturalLanguageExamples": [
+        "Show flow summary",
+        "Which objects have flows?",
+        "Find flows that can be coalesced",
+        "Show Lead flows",
+        "Optimize Opportunity flows",
+        "Which flows are complex?"
+      ],
+      "capabilities": [
+        "List all record-triggered flows by object",
+        "Analyze flow complexity and technical debt",
+        "Find coalescing opportunities (multiple flows per object)",
+        "Generate flow documentation",
+        "Coalesce multiple flows into optimized single flow",
+        "Deploy coalesced flows to Salesforce",
+        "Track flow transformations with before/after logging"
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "help",
+      "title": "Flow Optimizer Help",
+      "sections": [
+        {
+          "type": "list",
+          "data": "commands",
+          "title": "Available Commands"
+        },
+        {
+          "type": "list",
+          "data": "naturalLanguageExamples",
+          "title": "Example Questions"
+        },
+        {
+          "type": "list",
+          "data": "capabilities",
+          "title": "Capabilities"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:summary", "label": "Get started with summary" },
+      { "intent": "flow:coalesce", "label": "Find coalesce opportunities" }
+    ]
+  },
+
+  "cacheable": false,
+  "ttl": 0
+}

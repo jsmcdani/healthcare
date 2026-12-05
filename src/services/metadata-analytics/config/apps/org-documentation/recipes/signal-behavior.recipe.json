@@ -1,0 +1,95 @@
+{
+  "id": "signal-behavior",
+  "name": "Behavior Signal Collector",
+  "description": "Collects behavior signals: execution patterns, coupling, stability. Used by intelligence-brief-architectural recipe.",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["temporalWindows"],
+    "defaults": {
+      "temporalWindows": [30, 60, 90]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getFlowComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.status == 'Active' LET decisionCount = LENGTH(f.decisions || []) LET loopCount = LENGTH(f.loops || []) LET elemCount = LENGTH(f.assignments || []) + LENGTH(f.recordUpdates || []) + LENGTH(f.recordLookups || []) + decisionCount + loopCount LET complexityScore = elemCount + (decisionCount * 2) + (loopCount * 5) RETURN { name: f.name || f.fullName, processType: f.processType, elementCount: elemCount, decisionCount: decisionCount, loopCount: loopCount, complexityScore: complexityScore, triggerType: f.triggerType, objectName: f.triggerObject }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:behavior:flows:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getTriggerComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers LET lineCount = t.lineCount || 0 RETURN { name: t.name, objectName: t.entityDefinitionId || t.objectName, lineCount: lineCount, isActive: t.status == 'Active' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:behavior:triggers:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getCouplingMetrics",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR target IN (FOR e IN org_@orgId_edges COLLECT fieldId = e._to WITH COUNT INTO cnt FILTER cnt >= 20 RETURN { fieldId: fieldId, cnt: cnt }) FOR v IN org_@orgId_fields FILTER v._id == target.fieldId SORT target.cnt DESC LIMIT 100 RETURN { fieldName: v.fullName || v.name, objectName: v.objectName, inboundRefs: target.cnt, isCustom: v.isCustom == true }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:behavior:coupling:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getObjectAutomationDensity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR obj IN org_@orgId_objects FILTER obj.name NOT LIKE '%ChangeEvent' FILTER obj.name NOT LIKE '%History' LET flows = (FOR f IN org_@orgId_flows FILTER f.triggerObject == obj.name FILTER f.status == 'Active' RETURN f) LET triggers = (FOR t IN org_@orgId_apex_triggers FILTER t.entityDefinitionId == obj.name OR t.objectName == obj.name RETURN t) LET validationRules = (FOR v IN org_@orgId_validation_rules FILTER v.entityDefinitionId == obj.name FILTER v.active == true RETURN v) LET automationCount = LENGTH(flows) + LENGTH(triggers) + LENGTH(validationRules) FILTER automationCount > 0 SORT automationCount DESC LIMIT 50 RETURN { objectName: obj.name, flowCount: LENGTH(flows), triggerCount: LENGTH(triggers), validationRuleCount: LENGTH(validationRules), totalAutomation: automationCount }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:behavior:density:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getExecutionEntryPoints",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET recordTriggered = LENGTH(FOR f IN org_@orgId_flows FILTER f.status == 'Active' FILTER f.processType == 'AutoLaunchedFlow' OR f.triggerType == 'RecordAfterSave' OR f.triggerType == 'RecordBeforeSave' RETURN 1) LET scheduled = LENGTH(FOR f IN org_@orgId_flows FILTER f.status == 'Active' FILTER f.processType == 'Workflow' OR f.triggerType == 'Scheduled' RETURN 1) LET screenFlows = LENGTH(FOR f IN org_@orgId_flows FILTER f.status == 'Active' FILTER f.processType == 'Flow' RETURN 1) LET platformEvents = LENGTH(FOR f IN org_@orgId_flows FILTER f.status == 'Active' FILTER f.triggerType == 'PlatformEvent' RETURN 1) RETURN { recordTriggered: recordTriggered, scheduled: scheduled, screenFlows: screenFlows, platformEvents: platformEvents }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:behavior:entrypoints:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "aggregateSignals",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "signalType": "behavior",
+          "flowComplexity": "$getFlowComplexity",
+          "triggerComplexity": "$getTriggerComplexity",
+          "couplingMetrics": "$getCouplingMetrics",
+          "automationDensity": "$getObjectAutomationDensity",
+          "entryPoints": "$getExecutionEntryPoints",
+          "metrics": {
+            "totalActiveFlows": { "$expr": "LENGTH($getFlowComplexity)" },
+            "highComplexityFlows": { "$expr": "LENGTH(FOR f IN $getFlowComplexity FILTER f.complexityScore > 30 RETURN 1)" },
+            "objectsWithHighAutomation": { "$expr": "LENGTH(FOR o IN $getObjectAutomationDensity FILTER o.totalAutomation > 5 RETURN 1)" },
+            "highCouplingFields": { "$expr": "LENGTH(FOR c IN $getCouplingMetrics FILTER c.inboundRefs > 100 RETURN 1)" }
+          }
+        }
+      },
+      "dependsOn": ["getFlowComplexity", "getTriggerComplexity", "getCouplingMetrics", "getObjectAutomationDensity", "getExecutionEntryPoints"]
+    }
+  ],
+
+  "output": {
+    "data": "$aggregateSignals"
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

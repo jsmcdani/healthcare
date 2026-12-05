@@ -1,0 +1,187 @@
+{
+  "appId": "execution-explorer",
+  "version": "1.0.0",
+  "description": "Execution Explorer - intents for analyzing Salesforce order of execution",
+
+  "intents": [
+    {
+      "id": "exec:model",
+      "description": "Show complete execution model for an object",
+      "tier": "1",
+      "triggers": ["/execution", "/exec", "/order", "/what-fires"],
+      "patterns": [
+        { "regex": "(?:execution|order).*(?:for|on)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:what|which).*(?:fires?|runs?|executes?).*(?:on|for|when)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:show|get).*(?:execution|automations?).*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "(\\w+)\\s+(?:execution|order|automations?)", "groups": { "objectName": 1 }, "weight": 0.85 },
+        { "regex": "(?:when|if).*(?:save|update|insert)\\s+(\\w+).*(?:what|which).*(?:fires?|happens?)", "groups": { "objectName": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "execution-model",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:timeline",
+      "description": "Show execution timeline/phases for an object",
+      "tier": "1",
+      "triggers": ["/timeline", "/phases", "/steps"],
+      "patterns": [
+        { "regex": "(?:timeline|phases?|steps?).*(?:for|on)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(\\w+)\\s+(?:timeline|phases?|steps?)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "(?:show|get).*(?:20|eighteen|execution).*(?:steps?|phases?).*(?:for\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.85 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "execution-timeline",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:risks",
+      "description": "Find execution risks and conflicts for an object",
+      "tier": "1",
+      "triggers": ["/risks", "/conflicts", "/issues"],
+      "patterns": [
+        { "regex": "(?:execution|order).*(?:risks?|issues?|conflicts?|problems?).*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:risks?|issues?|conflicts?).*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "(?:what|any).*(?:wrong|bad|risky).*(?:execution|automations?).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.85 },
+        { "regex": "(\\w+).*(?:execution|order|trigger).*(?:risks?|issues?)", "groups": { "objectName": 1 }, "weight": 0.85 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "execution-risks",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:before-save",
+      "description": "Show only before-save automations",
+      "tier": "2",
+      "triggers": ["/before-save", "/before"],
+      "patterns": [
+        { "regex": "(?:before|pre).*(?:save|insert|update).*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:what|which).*(?:before|pre).*(?:save|triggers?|flows?).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" },
+        "phase": { "type": "string", "default": "before_save" }
+      },
+      "recipe": "execution-phase",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:after-save",
+      "description": "Show only after-save automations",
+      "tier": "2",
+      "triggers": ["/after-save", "/after"],
+      "patterns": [
+        { "regex": "(?:after|post).*(?:save|insert|update).*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:what|which).*(?:after|post).*(?:save|triggers?|flows?).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" },
+        "phase": { "type": "string", "default": "after_save" }
+      },
+      "recipe": "execution-phase",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:validations",
+      "description": "Show validation rules in execution order",
+      "tier": "2",
+      "triggers": ["/validations", "/vr"],
+      "patterns": [
+        { "regex": "(?:validation|vr).*(?:rules?)?.*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:what|which).*(?:validation|vr).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" },
+        "phase": { "type": "string", "default": "validation" }
+      },
+      "recipe": "execution-phase",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:recursion",
+      "description": "Analyze recursion risks from workflow field updates",
+      "tier": "1",
+      "triggers": ["/recursion", "/re-entry", "/loops"],
+      "patterns": [
+        { "regex": "(?:recursion|re-?entry|loop).*(?:risk|issue)?.*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:workflow|wf).*(?:field\\s+update|recursion).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "(?:will|can|does).*(?:re-?run|fire\\s+again).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.85 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "execution-recursion",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:compare",
+      "description": "Compare execution models between two objects",
+      "tier": "2",
+      "triggers": ["/compare-exec", "/diff-exec"],
+      "patterns": [
+        { "regex": "(?:compare|diff).*(?:execution|order).*(?:between)?\\s+(\\w+)\\s+(?:and|vs|to)\\s+(\\w+)", "groups": { "object1": 1, "object2": 2 }, "weight": 0.95 },
+        { "regex": "(\\w+)\\s+vs\\s+(\\w+).*(?:execution|order)", "groups": { "object1": 1, "object2": 2 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "object1": { "type": "string", "required": true, "extractFrom": "pattern" },
+        "object2": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "execution-compare",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:field-conflicts",
+      "description": "Find fields modified by multiple automations",
+      "tier": "1",
+      "triggers": ["/field-conflicts", "/conflicts"],
+      "patterns": [
+        { "regex": "(?:field|which).*(?:conflicts?|modified).*(?:multiple|many).*(?:on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:same\\s+field|field).*(?:modified|changed|touched).*(?:by\\s+)?(?:multiple|many|several).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "(?:overwrite|conflict|race).*(?:condition)?.*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.85 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "execution-field-conflicts",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:downstream",
+      "description": "Show downstream effects (DML, emails, async) from an object save",
+      "tier": "2",
+      "triggers": ["/downstream", "/effects", "/cascade"],
+      "patterns": [
+        { "regex": "(?:downstream|cascade|effects?).*(?:from|on|for)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:what|which).*(?:objects?|records?).*(?:affected|modified|updated).*(?:when|if)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "(\\w+).*(?:affects?|updates?|modifies?).*(?:other|related)", "groups": { "objectName": 1 }, "weight": 0.85 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "execution-downstream",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "exec:help",
+      "description": "Show available execution explorer commands",
+      "tier": "1",
+      "triggers": ["/help", "/?", "/commands"],
+      "patterns": [
+        { "regex": "(?:help|what\\s+can|commands?|how)", "weight": 0.9 }
+      ],
+      "recipe": "execution-explorer-help",
+      "confidenceThreshold": 0.7
+    }
+  ],
+
+  "fallback": {
+    "message": "I help you understand Salesforce's order of execution. Try /execution {Object}, /timeline {Object}, /risks {Object}, /recursion {Object}, /field-conflicts {Object}, or /downstream {Object}.",
+    "suggestions": ["/execution Lead", "/timeline Account", "/risks Opportunity", "/field-conflicts Case"]
+  }
+}

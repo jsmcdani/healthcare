@@ -1,0 +1,216 @@
+/**
+ * Metalligence Global Navigation Header Styles
+ */
+
+.mi-nav-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 9999;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.mi-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: 0 16px;
+    max-width: 100%;
+}
+
+/* Breadcrumb container */
+.mi-nav-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+}
+
+/* Individual breadcrumb items */
+.mi-nav-crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+/* Home button */
+.mi-nav-home {
+    background: rgba(102, 126, 234, 0.15);
+    color: #667eea;
+}
+
+.mi-nav-home:hover {
+    background: rgba(102, 126, 234, 0.3);
+    color: #8b9cf0;
+    transform: translateY(-1px);
+}
+
+.mi-nav-home i {
+    font-size: 14px;
+}
+
+/* Capability level */
+.mi-nav-capability {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--cap-color, #8b949e);
+    border-left: 3px solid var(--cap-color, #8b949e);
+}
+
+a.mi-nav-capability:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+}
+
+/* Tool level (e.g., "Execution Explorer", "Flow Optimizer") */
+.mi-nav-tool {
+    background: rgba(255, 255, 255, 0.06);
+    color: #b0b8c1;
+}
+
+a.mi-nav-tool:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e6edf3;
+    transform: translateY(-1px);
+}
+
+/* Context level (e.g., object name from URL param) */
+.mi-nav-context {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border-left: 2px solid #22c55e;
+}
+
+/* Current page (not clickable) */
+.mi-nav-current {
+    background: rgba(255, 255, 255, 0.05);
+    color: #e6edf3;
+    cursor: default;
+}
+
+/* Separator */
+.mi-nav-sep {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 10px;
+    margin: 0 2px;
+}
+
+/* Actions container */
+.mi-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Back button */
+.mi-nav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    color: #8b949e;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mi-nav-back:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #e6edf3;
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateX(-2px);
+}
+
+/* Org indicator */
+.mi-nav-org {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 6px;
+    color: #60a5fa;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.mi-nav-org i {
+    font-size: 12px;
+}
+
+.mi-nav-back i {
+    font-size: 14px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .mi-nav-header {
+        height: 40px;
+    }
+
+    .mi-nav-crumb {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .mi-nav-home span,
+    .mi-nav-back span {
+        display: none;
+    }
+
+    .mi-nav-capability,
+    .mi-nav-tool {
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mi-nav-current,
+    .mi-nav-context {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+@media (max-width: 480px) {
+    .mi-nav-inner {
+        padding: 0 8px;
+    }
+
+    /* On very small screens, hide capability, show tool and current */
+    .mi-nav-capability {
+        display: none;
+    }
+
+    .mi-nav-tool {
+        max-width: 80px;
+    }
+}
+
+/* Dark mode compatibility (already dark by default) */
+/* Light mode override if needed */
+@media (prefers-color-scheme: light) {
+    /* Keep dark nav for consistent branding */
+}
+
+/* Ensure nav doesn't interfere with Bootstrap modals */
+.modal-open .mi-nav-header {
+    padding-right: var(--bs-scroll-bar-width);
+}

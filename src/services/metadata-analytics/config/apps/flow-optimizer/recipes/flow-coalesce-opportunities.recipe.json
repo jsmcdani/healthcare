@@ -1,0 +1,71 @@
+{
+  "id": "flow-coalesce-opportunities",
+  "name": "Flow Coalesce Opportunities",
+  "description": "Find objects with multiple record-triggered flows that can be coalesced using FlowOptimizerService",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object", "minFlows"],
+    "defaults": {
+      "minFlows": 2
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOpportunities",
+      "step": "flowOptimizer/coalesceOpportunities",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "opportunities": "$getOpportunities.opportunities",
+      "opportunityCount": "$getOpportunities.opportunityCount",
+      "totalPotentialReduction": "$getOpportunities.totalPotentialReduction",
+      "bestPractice": "Salesforce recommends one flow per object per trigger type for optimal performance"
+    },
+    "uiConfig": {
+      "primaryView": "coalesce-opportunities",
+      "title": "Flow Coalesce Opportunities",
+      "sections": [
+        {
+          "type": "alert",
+          "data": "$getOpportunities.opportunityCount",
+          "title": "Coalesce Opportunities Found",
+          "alertType": "warning",
+          "condition": "$getOpportunities.opportunityCount > 0",
+          "message": "Objects with multiple flows on same trigger can be consolidated"
+        },
+        {
+          "type": "counter",
+          "data": "$getOpportunities.opportunityCount",
+          "title": "Objects to Optimize"
+        },
+        {
+          "type": "counter",
+          "data": "$getOpportunities.totalPotentialReduction",
+          "title": "Potential DML Savings"
+        },
+        {
+          "type": "table",
+          "data": "$getOpportunities.opportunities",
+          "title": "Coalesce Opportunities",
+          "columns": ["object", "triggerType", "flowCount", "potentialDmlSavings", "priority"],
+          "actions": ["analyzeCoalesce", "details"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:by-object", "label": "View all by object" },
+      { "intent": "flow:optimize", "label": "Full optimization analysis" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

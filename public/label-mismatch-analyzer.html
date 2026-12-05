@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Label Mismatch Analyzer - 3-Tier Semantic Integrity</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/nav-header.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e4e4e4;
+        }
+        .main-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .card-header {
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .table {
+            color: #e4e4e4;
+        }
+        .table thead th {
+            border-bottom-color: rgba(255, 255, 255, 0.2);
+            color: #9ca3af;
+        }
+        .table td {
+            border-bottom-color: rgba(255, 255, 255, 0.05);
+        }
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .stat-card.danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .stat-card.warning { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .stat-card.info { background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.3); }
+        .stat-card.success { background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.3); }
+        .stat-value { font-size: 2rem; font-weight: bold; }
+        .stat-label { font-size: 0.875rem; opacity: 0.8; }
+        .stat-desc { font-size: 0.75rem; opacity: 0.6; margin-top: 0.25rem; }
+        .badge { font-weight: 500; }
+        .badge-break { background: #dc3545; }
+        .badge-drift { background: #ffc107; color: #000; }
+        .badge-cosmetic { background: #0dcaf0; color: #000; }
+        .btn-analyze {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+        }
+        .btn-analyze:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        }
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-overlay.show { display: flex; }
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .page-header p {
+            opacity: 0.7;
+            margin-bottom: 0;
+        }
+        .reasons-list {
+            font-size: 0.75rem;
+            margin: 0;
+            padding-left: 1rem;
+            opacity: 0.8;
+        }
+        .tab-content { padding-top: 1rem; }
+        .nav-tabs .nav-link { color: #9ca3af; border: none; }
+        .nav-tabs .nav-link.active { background: rgba(255,255,255,0.1); color: #fff; border-bottom: 2px solid #3b82f6; }
+        .nav-tabs .nav-link:hover { color: #fff; }
+    </style>
+</head>
+<body>
+    <script src="/js/nav-header.js"></script>
+
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="bi bi-tags me-2"></i>Label Mismatch Analyzer</h1>
+            <p>3-Tier Semantic Integrity Analysis: COSMETIC (low), DRIFT (medium), BREAK (high risk)</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mb-4">
+            <button class="btn btn-analyze btn-primary" onclick="runLabelAnalysis()" id="analyzeBtn">
+                <i class="bi bi-search me-2"></i>Analyze All Fields
+            </button>
+            <button class="btn btn-secondary ms-2" onclick="exportResults()" id="exportBtn" disabled>
+                <i class="bi bi-download me-2"></i>Export CSV
+            </button>
+        </div>
+
+        <!-- Summary Stats - 3 Tier -->
+        <div class="row mb-4" id="summarySection" style="display: none;">
+            <div class="col-md-3">
+                <div class="stat-card danger">
+                    <div class="stat-value" id="breakCount">0</div>
+                    <div class="stat-label"><i class="bi bi-exclamation-triangle me-1"></i>Semantic Breaks</div>
+                    <div class="stat-desc">High Risk - Mapping escape risk</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card warning">
+                    <div class="stat-value" id="driftCount">0</div>
+                    <div class="stat-label"><i class="bi bi-arrow-left-right me-1"></i>Semantic Drift</div>
+                    <div class="stat-desc">Medium Risk - Meaning shifted</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card info">
+                    <div class="stat-value" id="cosmeticCount">0</div>
+                    <div class="stat-label"><i class="bi bi-brush me-1"></i>Cosmetic Only</div>
+                    <div class="stat-desc">Low Risk - Semantics overlap</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card danger">
+                    <div class="stat-value" id="totalMismatches">0</div>
+                    <div class="stat-label"><i class="bi bi-tags me-1"></i>Total Mismatches</div>
+                    <div class="stat-desc">Fields analyzed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Tabs -->
+        <div class="card" id="resultsSection" style="display: none;">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#breaksTab">
+                            <i class="bi bi-exclamation-triangle text-danger me-1"></i>Breaks <span class="badge bg-danger ms-1" id="breaksTabCount">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#driftTab">
+                            <i class="bi bi-arrow-left-right text-warning me-1"></i>Drift <span class="badge bg-warning text-dark ms-1" id="driftTabCount">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cosmeticTab">
+                            <i class="bi bi-brush text-info me-1"></i>Cosmetic <span class="badge bg-info text-dark ms-1" id="cosmeticTabCount">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#allTab">
+                            <i class="bi bi-list me-1"></i>All
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <!-- Breaks Tab -->
+                    <div class="tab-pane fade show active" id="breaksTab">
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-exclamation-triangle text-danger me-1"></i>
+                            <strong>Semantic Breaks</strong> - Label conflicts with API meaning. These are "mapping escapes" where automation/reporting may be wired against the wrong mental model.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Object.Field</th>
+                                        <th>API Name</th>
+                                        <th>Label</th>
+                                        <th>Score</th>
+                                        <th>Reasons</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="breaksBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Drift Tab -->
+                    <div class="tab-pane fade" id="driftTab">
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-arrow-left-right text-warning me-1"></i>
+                            <strong>Semantic Drift</strong> - Label implies shifted meaning. Confusion risk exists for admins and report builders.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Object.Field</th>
+                                        <th>API Name</th>
+                                        <th>Label</th>
+                                        <th>Score</th>
+                                        <th>Reasons</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="driftBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Cosmetic Tab -->
+                    <div class="tab-pane fade" id="cosmeticTab">
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-brush text-info me-1"></i>
+                            <strong>Cosmetic Mismatch</strong> - Label differs from API name but semantics strongly overlap. Low risk, often just formatting differences.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Object.Field</th>
+                                        <th>API Name</th>
+                                        <th>Label</th>
+                                        <th>Score</th>
+                                        <th>Reasons</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cosmeticBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- All Tab -->
+                    <div class="tab-pane fade" id="allTab">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Object.Field</th>
+                                        <th>API Name</th>
+                                        <th>Label</th>
+                                        <th>Type</th>
+                                        <th>Score</th>
+                                        <th>Reasons</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="card" id="emptyState">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-tags display-1 mb-3" style="opacity: 0.3;"></i>
+                <h4>No Analysis Yet</h4>
+                <p class="text-muted">Click "Analyze All Fields" to classify label mismatches into 3 tiers</p>
+                <div class="row justify-content-center mt-4">
+                    <div class="col-md-3">
+                        <div class="p-3 rounded" style="background: rgba(239, 68, 68, 0.1);">
+                            <strong class="text-danger">BREAK</strong>
+                            <p class="small mb-0 mt-1">High Risk - Mapping escape</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 rounded" style="background: rgba(245, 158, 11, 0.1);">
+                            <strong class="text-warning">DRIFT</strong>
+                            <p class="small mb-0 mt-1">Medium Risk - Meaning shifted</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 rounded" style="background: rgba(59, 130, 246, 0.1);">
+                            <strong class="text-info">COSMETIC</strong>
+                            <p class="small mb-0 mt-1">Low Risk - Format only</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
+            <div>Analyzing label mismatches (3-tier classification)...</div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const API_BASE = '/api';
+        let currentData = null;
+
+        async function getOrgId() {
+            try {
+                const response = await fetch('/api/org/context');
+                const data = await response.json();
+
+                if (data.success && data.data?.orgId) {
+                    const allOrgs = (data.data.allOrgs || []).filter(o =>
+                        typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                    );
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const urlOrgId = urlParams.get('orgId');
+                    const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                    let orgId = data.data.orgId;
+
+                    if (urlOrgId && allOrgs.find(o => o.orgId === urlOrgId)) {
+                        orgId = urlOrgId;
+                        sessionStorage.setItem('selectedOrgId', urlOrgId);
+                    } else if (savedOrgId && allOrgs.find(o => o.orgId === savedOrgId)) {
+                        orgId = savedOrgId;
+                    }
+
+                    return orgId;
+                }
+                return data.data?.orgId || data.orgId;
+            } catch (e) {
+                console.error('Failed to get org ID:', e);
+                return null;
+            }
+        }
+
+        async function runLabelAnalysis() {
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
+
+            document.getElementById('loadingOverlay').classList.add('show');
+            document.getElementById('emptyState').style.display = 'none';
+
+            try {
+                const orgId = await getOrgId();
+
+                // Use the working label-mismatches/analyze endpoint (now with 3-tier)
+                const response = await fetch(`${API_BASE}/label-mismatches/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': orgId
+                    },
+                    body: JSON.stringify({ orgId })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    currentData = data.data;
+                    displayResults(data.data);
+                    document.getElementById('exportBtn').disabled = false;
+                } else {
+                    alert('Failed to analyze labels: ' + (data.error || 'Unknown error'));
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Analysis error:', error);
+                alert('Error analyzing labels: ' + error.message);
+                document.getElementById('emptyState').style.display = 'block';
+            } finally {
+                document.getElementById('loadingOverlay').classList.remove('show');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-search me-2"></i>Analyze All Fields';
+            }
+        }
+
+        function displayResults(results) {
+            const summary = results.summary || {};
+            const byType = summary.byType || {};
+
+            // Update summary stats
+            document.getElementById('breakCount').textContent = byType.BREAK || 0;
+            document.getElementById('driftCount').textContent = byType.DRIFT || 0;
+            document.getElementById('cosmeticCount').textContent = byType.COSMETIC || 0;
+            document.getElementById('totalMismatches').textContent = summary.total || 0;
+
+            // Update tab badges
+            document.getElementById('breaksTabCount').textContent = byType.BREAK || 0;
+            document.getElementById('driftTabCount').textContent = byType.DRIFT || 0;
+            document.getElementById('cosmeticTabCount').textContent = byType.COSMETIC || 0;
+
+            document.getElementById('summarySection').style.display = 'flex';
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // Populate tables
+            const breaks = results.topBreaks || results.allMismatches?.filter(m => m.labelMismatchType === 'BREAK') || [];
+            const drifts = results.topDrift || results.allMismatches?.filter(m => m.labelMismatchType === 'DRIFT') || [];
+            const cosmetic = results.allMismatches?.filter(m => m.labelMismatchType === 'COSMETIC') || [];
+            const all = results.allMismatches || [];
+
+            populateTable('breaksBody', breaks, 'danger');
+            populateTable('driftBody', drifts, 'warning');
+            populateTable('cosmeticBody', cosmetic, 'info');
+            populateAllTable('allBody', all);
+        }
+
+        function populateTable(bodyId, items, badgeColor) {
+            const tbody = document.getElementById(bodyId);
+            tbody.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No items in this category</td></tr>`;
+                return;
+            }
+
+            items.slice(0, 50).forEach((item) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><code class="text-${badgeColor}">${item.fullName || item.objectName + '.' + item.apiName}</code></td>
+                    <td><code>${item.apiName}</code></td>
+                    <td>${item.label}</td>
+                    <td><span class="badge bg-${badgeColor}">${item.labelMismatchScore || 0}</span></td>
+                    <td><ul class="reasons-list">${(item.labelMismatchReasons || []).map(r => `<li>${r}</li>`).join('')}</ul></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function populateAllTable(bodyId, items) {
+            const tbody = document.getElementById(bodyId);
+            tbody.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No mismatches found</td></tr>`;
+                return;
+            }
+
+            items.slice(0, 100).forEach((item) => {
+                const type = item.labelMismatchType || 'UNKNOWN';
+                const badgeClass = type === 'BREAK' ? 'badge-break' : type === 'DRIFT' ? 'badge-drift' : 'badge-cosmetic';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><code>${item.fullName || item.objectName + '.' + item.apiName}</code></td>
+                    <td><code>${item.apiName}</code></td>
+                    <td>${item.label}</td>
+                    <td><span class="badge ${badgeClass}">${type}</span></td>
+                    <td><span class="badge bg-secondary">${item.labelMismatchScore || 0}</span></td>
+                    <td><ul class="reasons-list">${(item.labelMismatchReasons || []).slice(0, 3).map(r => `<li>${r}</li>`).join('')}</ul></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        async function exportResults() {
+            if (!currentData?.allMismatches) {
+                alert('No data to export');
+                return;
+            }
+
+            // Create CSV
+            const headers = ['Object.Field', 'API Name', 'Label', 'Type', 'Score', 'Severity', 'Reasons'];
+            const rows = currentData.allMismatches.map(m => [
+                m.fullName || `${m.objectName}.${m.apiName}`,
+                m.apiName,
+                `"${(m.label || '').replace(/"/g, '""')}"`,
+                m.labelMismatchType,
+                m.labelMismatchScore,
+                m.labelMismatchSeverity,
+                `"${(m.labelMismatchReasons || []).join('; ')}"`
+            ]);
+
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `label-mismatches-3tier-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>

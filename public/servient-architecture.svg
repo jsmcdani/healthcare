@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1400" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1400" height="1000" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text x="700" y="30" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#1a202c">
+    Servient Platform - AI-Native Universal Business Automation Architecture
+  </text>
+
+  <!-- DEV Environment Box -->
+  <rect x="50" y="70" width="600" height="400" fill="#e6f3ff" stroke="#3182ce" stroke-width="2" rx="10"/>
+  <text x="350" y="90" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2d3748">
+    DEV Environment (localhost:3001)
+  </text>
+
+  <!-- PROD Environment Box -->
+  <rect x="750" y="70" width="600" height="400" fill="#f0fff4" stroke="#38a169" stroke-width="2" rx="10"/>
+  <text x="1050" y="90" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2d3748">
+    PROD Environment (GCP: 34.9.178.69)
+  </text>
+
+  <!-- Claude Collaboration Bridge -->
+  <rect x="630" y="130" width="140" height="80" fill="#fef5e7" stroke="#d69e2e" stroke-width="2" rx="8"/>
+  <text x="700" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#744210">
+    Claude Collaboration
+  </text>
+  <text x="700" y="165" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#744210">
+    GitHub Actions
+  </text>
+  <text x="700" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#744210">
+    Context Sync (30min)
+  </text>
+  <text x="700" y="195" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#744210">
+    Health Monitoring
+  </text>
+
+  <!-- Client Layer -->
+  <rect x="70" y="110" width="120" height="60" fill="#fff5f5" stroke="#e53e3e" stroke-width="1" rx="5"/>
+  <text x="130" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">Client Layer</text>
+  <text x="130" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">React/HTML5</text>
+  <text x="130" y="155" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Dashboards</text>
+
+  <rect x="770" y="110" width="120" height="60" fill="#fff5f5" stroke="#e53e3e" stroke-width="1" rx="5"/>
+  <text x="830" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">Client Layer</text>
+  <text x="830" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Nginx Proxy</text>
+  <text x="830" y="155" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">SSL/TLS</text>
+
+  <!-- API Gateway & Security -->
+  <rect x="70" y="180" width="560" height="40" fill="#fffaf0" stroke="#dd6b20" stroke-width="1" rx="5"/>
+  <text x="350" y="195" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">API Gateway & Security Layer</text>
+  <text x="350" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">JWT Auth • Rate Limiting • CORS • Input Validation • Error Handling</text>
+
+  <rect x="770" y="180" width="560" height="40" fill="#fffaf0" stroke="#dd6b20" stroke-width="1" rx="5"/>
+  <text x="1050" y="195" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">API Gateway & Security Layer</text>
+  <text x="1050" y="210" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">JWT Auth • Rate Limiting • CORS • Input Validation • Error Handling</text>
+
+  <!-- Business Services Layer -->
+  <rect x="70" y="230" width="180" height="80" fill="#f7fafc" stroke="#4a5568" stroke-width="1" rx="5"/>
+  <text x="160" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">Business Services</text>
+  <text x="160" y="265" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">WorkflowOrchestration</text>
+  <text x="160" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">MuleSoftDiscovery</text>
+  <text x="160" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">LabelMismatchAnalysis</text>
+  <text x="160" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">FlowXMLGenerator</text>
+
+  <rect x="260" y="230" width="180" height="80" fill="#f0fff4" stroke="#38a169" stroke-width="1" rx="5"/>
+  <text x="350" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">MCP Framework</text>
+  <text x="350" y="265" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">ServientOrchestrator</text>
+  <text x="350" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">LLM Coordination</text>
+  <text x="350" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Prompt Templates</text>
+  <text x="350" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Session Management</text>
+
+  <rect x="450" y="230" width="180" height="80" fill="#fef5e7" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="540" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">AI Services</text>
+  <text x="540" y="265" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">OpenAI GPT-4</text>
+  <text x="540" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Anthropic Claude</text>
+  <text x="540" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Function Chaining</text>
+  <text x="540" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Context Preservation</text>
+
+  <!-- PROD Services (Mirror) -->
+  <rect x="770" y="230" width="180" height="80" fill="#f7fafc" stroke="#4a5568" stroke-width="1" rx="5"/>
+  <text x="860" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">Business Services</text>
+  <text x="860" y="265" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">WorkflowOrchestration</text>
+  <text x="860" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">MuleSoftDiscovery</text>
+  <text x="860" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">LabelMismatchAnalysis</text>
+  <text x="860" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">FlowXMLGenerator</text>
+
+  <rect x="960" y="230" width="180" height="80" fill="#f0fff4" stroke="#38a169" stroke-width="1" rx="5"/>
+  <text x="1050" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">MCP Framework</text>
+  <text x="1050" y="265" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">ServientOrchestrator</text>
+  <text x="1050" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">LLM Coordination</text>
+  <text x="1050" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Prompt Templates</text>
+  <text x="1050" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Session Management</text>
+
+  <rect x="1150" y="230" width="180" height="80" fill="#fef5e7" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="1240" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">AI Services</text>
+  <text x="1240" y="265" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">OpenAI GPT-4</text>
+  <text x="1240" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Anthropic Claude</text>
+  <text x="1240" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Function Chaining</text>
+  <text x="1240" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Context Preservation</text>
+
+  <!-- Cache Layers -->
+  <rect x="70" y="320" width="280" height="70" fill="#edf2f7" stroke="#718096" stroke-width="1" rx="5"/>
+  <text x="210" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">4-Layer Redis Cache (83% Hit Ratio)</text>
+  <text x="210" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L0: API Response Cache (TTL-based)</text>
+  <text x="210" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L1: Business Service Cache (Denormalized)</text>
+  <text x="210" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L2: Context-Aware Cache (User/Org metadata)</text>
+  <text x="210" y="385" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L3: Metadata Graph Service</text>
+
+  <rect x="360" y="320" width="270" height="70" fill="#fed7d7" stroke="#e53e3e" stroke-width="1" rx="5"/>
+  <text x="495" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">ArangoDB Multi-Org Graph Database</text>
+  <text x="495" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Collection Pattern: org_{orgId}_{type}</text>
+  <text x="495" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Workflow Processing Pipeline Data</text>
+  <text x="495" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Session Correlation & Context</text>
+  <text x="495" y="385" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Analysis-First Architecture</text>
+
+  <!-- PROD Cache/DB (Mirror) -->
+  <rect x="770" y="320" width="280" height="70" fill="#edf2f7" stroke="#718096" stroke-width="1" rx="5"/>
+  <text x="910" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">4-Layer Redis Cache (83% Hit Ratio)</text>
+  <text x="910" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L0: API Response Cache (TTL-based)</text>
+  <text x="910" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L1: Business Service Cache (Denormalized)</text>
+  <text x="910" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L2: Context-Aware Cache (User/Org metadata)</text>
+  <text x="910" y="385" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">L3: Metadata Graph Service</text>
+
+  <rect x="1060" y="320" width="270" height="70" fill="#fed7d7" stroke="#e53e3e" stroke-width="1" rx="5"/>
+  <text x="1195" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">ArangoDB Multi-Org Graph Database</text>
+  <text x="1195" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Collection Pattern: org_{orgId}_{type}</text>
+  <text x="1195" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Workflow Processing Pipeline Data</text>
+  <text x="1195" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Session Correlation & Context</text>
+  <text x="1195" y="385" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Analysis-First Architecture</text>
+
+  <!-- Container Infrastructure -->
+  <rect x="70" y="400" width="560" height="60" fill="#f7fafc" stroke="#4a5568" stroke-width="1" rx="5"/>
+  <text x="350" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">Container Infrastructure (DEV)</text>
+  <text x="350" y="435" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">App: npm run dev (localhost:3001) • ArangoDB:8529 • Redis:6379</text>
+  <text x="350" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Docker Compose: arangodb, redis containers + local Node.js</text>
+
+  <rect x="770" y="400" width="560" height="60" fill="#f7fafc" stroke="#4a5568" stroke-width="1" rx="5"/>
+  <text x="1050" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">Container Infrastructure (PROD)</text>
+  <text x="1050" y="435" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">App: jsmcdani/servient-platform:latest • ArangoDB:3.11 • Redis:7-alpine • Nginx</text>
+  <text x="1050" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">GCP VM: mcp-servops-vm1 (us-central1-a)</text>
+
+  <!-- External Integrations -->
+  <rect x="50" y="500" width="300" height="100" fill="#e6fffa" stroke="#319795" stroke-width="2" rx="8"/>
+  <text x="200" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2d3748">External Integrations</text>
+
+  <rect x="70" y="530" width="120" height="60" fill="#ffffff" stroke="#319795" stroke-width="1" rx="5"/>
+  <text x="130" y="550" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">Salesforce</text>
+  <text x="130" y="565" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">REST APIs</text>
+  <text x="130" y="575" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">OAuth 2.0</text>
+  <text x="130" y="585" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Metadata API</text>
+
+  <rect x="200" y="530" width="120" height="60" fill="#ffffff" stroke="#319795" stroke-width="1" rx="5"/>
+  <text x="260" y="550" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2d3748">MuleSoft</text>
+  <text x="260" y="565" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Anypoint Platform</text>
+  <text x="260" y="575" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">Exchange API</text>
+  <text x="260" y="585" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#4a5568">RAML Generation</text>
+
+  <!-- Testing & Validation Harnesses -->
+  <rect x="380" y="500" width="320" height="100" fill="#fff5f5" stroke="#e53e3e" stroke-width="2" rx="8"/>
+  <text x="540" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2d3748">Testing & Validation Harnesses</text>
+
+  <rect x="400" y="530" width="130" height="60" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="5"/>
+  <text x="465" y="545" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Workflow Testing</text>
+  <text x="465" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">95% Success Rate</text>
+  <text x="465" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Object-by-Object</text>
+  <text x="465" y="578" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">249 Workflow Rules</text>
+  <text x="465" y="588" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">XML Validation</text>
+
+  <rect x="540" y="530" width="130" height="60" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="5"/>
+  <text x="605" y="545" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Validation Pipeline</text>
+  <text x="605" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">IR Plan Generation</text>
+  <text x="605" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Auto-Correction</text>
+  <text x="605" y="578" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">XML Generation</text>
+  <text x="605" y="588" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Deployment Verify</text>
+
+  <!-- DevOps Automation -->
+  <rect x="750" y="500" width="600" height="100" fill="#fef5e7" stroke="#d69e2e" stroke-width="2" rx="8"/>
+  <text x="1050" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2d3748">Automated DevOps Pipeline</text>
+
+  <rect x="770" y="530" width="140" height="60" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="840" y="545" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">GitHub Actions</text>
+  <text x="840" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Context Sync</text>
+  <text x="840" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Health Monitoring</text>
+  <text x="840" y="578" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Approval Gates</text>
+  <text x="840" y="588" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Security Validation</text>
+
+  <rect x="920" y="530" width="140" height="60" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="990" y="545" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Claude Collaboration</text>
+  <text x="990" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">DEV ↔ PROD Sync</text>
+  <text x="990" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Bidirectional Status</text>
+  <text x="990" y="578" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Intelligent Handoffs</text>
+  <text x="990" y="588" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Context Preservation</text>
+
+  <rect x="1070" y="530" width="140" height="60" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="1140" y="545" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Auto-Deployment</text>
+  <text x="1140" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Docker Build</text>
+  <text x="1140" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">GCP Push</text>
+  <text x="1140" y="578" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Health Checks</text>
+  <text x="1140" y="588" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Rollback Capability</text>
+
+  <rect x="1220" y="530" width="110" height="60" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="1275" y="545" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Monitoring</text>
+  <text x="1275" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Container Health</text>
+  <text x="1275" y="568" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Performance Metrics</text>
+  <text x="1275" y="578" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Error Tracking</text>
+  <text x="1275" y="588" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Alert System</text>
+
+  <!-- Security Layer -->
+  <rect x="50" y="630" width="1300" height="80" fill="#fed7d7" stroke="#e53e3e" stroke-width="2" rx="8"/>
+  <text x="700" y="650" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2d3748">Security & Validation Layer</text>
+
+  <rect x="70" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="145" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">JWT Authentication</text>
+  <text x="145" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Org-scoped tokens</text>
+
+  <rect x="230" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="305" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Input Validation</text>
+  <text x="305" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Schema validation</text>
+
+  <rect x="390" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="465" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Rate Limiting</text>
+  <text x="465" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Endpoint protection</text>
+
+  <rect x="550" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="625" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">CORS Protection</text>
+  <text x="625" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Origin validation</text>
+
+  <rect x="710" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="785" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Multi-Org Isolation</text>
+  <text x="785" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Data partitioning</text>
+
+  <rect x="870" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="945" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Error Handling</text>
+  <text x="945" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Secure error messages</text>
+
+  <rect x="1030" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="1105" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Secret Management</text>
+  <text x="1105" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Environment variables</text>
+
+  <rect x="1190" y="660" width="150" height="40" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="1265" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">SSL/TLS</text>
+  <text x="1265" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">HTTPS everywhere</text>
+
+  <!-- MCP Connection Pool -->
+  <rect x="50" y="730" width="650" height="80" fill="#f0fff4" stroke="#38a169" stroke-width="2" rx="8"/>
+  <text x="375" y="750" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2d3748">MCP Server Connection Pool</text>
+
+  <rect x="70" y="760" width="120" height="40" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="130" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Session Manager</text>
+  <text x="130" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Correlation IDs</text>
+
+  <rect x="200" y="760" width="120" height="40" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="260" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Connection Pool</text>
+  <text x="260" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">HTTP/2 Persistent</text>
+
+  <rect x="330" y="760" width="120" height="40" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="390" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Load Balancing</text>
+  <text x="390" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Service discovery</text>
+
+  <rect x="460" y="760" width="120" height="40" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="520" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Retry Logic</text>
+  <text x="520" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Circuit breaker</text>
+
+  <rect x="590" y="760" width="100" height="40" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="640" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Health Checks</text>
+  <text x="640" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">Auto-recovery</text>
+
+  <!-- Performance Metrics -->
+  <rect x="720" y="730" width="630" height="80" fill="#fffaf0" stroke="#dd6b20" stroke-width="2" rx="8"/>
+  <text x="1035" y="750" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2d3748">Performance & Metrics</text>
+
+  <rect x="740" y="760" width="110" height="40" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="795" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Cache Hit Rate</text>
+  <text x="795" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">83% Redis</text>
+
+  <rect x="860" y="760" width="110" height="40" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="915" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Success Rate</text>
+  <text x="915" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">95% Workflows</text>
+
+  <rect x="980" y="760" width="110" height="40" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="1035" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Response Time</text>
+  <text x="1035" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">&lt;200ms avg</text>
+
+  <rect x="1100" y="760" width="110" height="40" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="1155" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Uptime</text>
+  <text x="1155" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">99.9% SLA</text>
+
+  <rect x="1220" y="760" width="110" height="40" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="1275" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#2d3748">Throughput</text>
+  <text x="1275" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#4a5568">1000 req/min</text>
+
+  <!-- Connection Arrows -->
+  <!-- DEV to PROD sync -->
+  <path d="M 650 170 L 750 170" stroke="#d69e2e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 750 190 L 650 190" stroke="#d69e2e" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Client to API Gateway -->
+  <path d="M 130 170 L 130 180" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 830 170 L 830 180" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- API to Services -->
+  <path d="M 200 220 L 200 230" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 900 220 L 900 230" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Services to Cache/DB -->
+  <path d="M 200 310 L 200 320" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 500 310 L 500 320" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 900 310 L 900 320" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 1200 310 L 1200 320" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- External integrations -->
+  <path d="M 130 590 L 130 630" stroke="#319795" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 260 590 L 260 630" stroke="#319795" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Testing to Services -->
+  <path d="M 465 530 L 350 310" stroke="#e53e3e" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+  <path d="M 605 530 L 540 310" stroke="#e53e3e" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+
+  <!-- DevOps to environments -->
+  <path d="M 990 530 L 700 210" stroke="#d69e2e" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+
+  <!-- MCP Pool to Services -->
+  <path d="M 375 730 L 350 310" stroke="#38a169" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 375 730 L 1050 310" stroke="#38a169" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- Arrow marker definition -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4a5568"/>
+    </marker>
+  </defs>
+
+  <!-- Key Metrics Box -->
+  <rect x="50" y="840" width="1300" height="120" fill="#f7fafc" stroke="#4a5568" stroke-width="2" rx="8"/>
+  <text x="700" y="860" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#2d3748">
+    Key Architecture Metrics & Capabilities
+  </text>
+
+  <text x="70" y="885" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">🏗️ Universal Business Platform:</text>
+  <text x="70" y="900" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• Supports ALL business domains (HR, Finance, Sales, Marketing, Workflows)</text>
+  <text x="70" y="915" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• Multi-org tenant isolation with org_{orgId}_{type} collection pattern</text>
+  <text x="70" y="930" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• Analysis-first architecture with 4-layer caching (83% hit ratio)</text>
+  <text x="70" y="945" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• 95% workflow conversion success rate across 249 test cases</text>
+
+  <text x="720" y="885" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">🤖 AI-Native Collaboration:</text>
+  <text x="720" y="900" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• DEV ↔ PROD Claude synchronization every 30 minutes</text>
+  <text x="720" y="915" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• MCP framework with session correlation and context preservation</text>
+  <text x="720" y="930" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• Automated GitHub Actions with approval gates and security validation</text>
+  <text x="720" y="945" font-family="Arial, sans-serif" font-size="11" fill="#4a5568">• Enterprise-grade testing harnesses with XML validation pipeline</text>
+</svg>

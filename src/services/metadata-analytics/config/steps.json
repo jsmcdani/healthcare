@@ -1,0 +1,1110 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "id": "config/getIntents",
+      "description": "Get all registered intents from ConfigLoader",
+      "category": "config",
+      "params": {},
+      "returns": "{ intents: Intent[] }",
+      "handler": "config.getIntents"
+    },
+    {
+      "id": "config/getRecipes",
+      "description": "Get all registered recipes from ConfigLoader",
+      "category": "config",
+      "params": {},
+      "returns": "{ recipes: Recipe[] }",
+      "handler": "config.getRecipes"
+    },
+    {
+      "id": "cache/get",
+      "description": "Get value from cache by key",
+      "category": "cache",
+      "params": {
+        "key": { "type": "string", "required": true, "description": "Cache key pattern with $variables" },
+        "layer": { "type": "string", "required": false, "default": "auto", "description": "Cache layer: L1, L2, L3, or auto" }
+      },
+      "returns": "any | null",
+      "handler": "cache.get"
+    },
+    {
+      "id": "cache/set",
+      "description": "Set value in cache",
+      "category": "cache",
+      "params": {
+        "key": { "type": "string", "required": true },
+        "value": { "type": "any", "required": true },
+        "ttl": { "type": "number", "required": false, "default": 3600 },
+        "layer": { "type": "string", "required": false, "default": "L2" }
+      },
+      "returns": "boolean",
+      "handler": "cache.set"
+    },
+    {
+      "id": "cache/invalidate",
+      "description": "Invalidate cache entries by pattern",
+      "category": "cache",
+      "params": {
+        "pattern": { "type": "string", "required": true }
+      },
+      "returns": "number",
+      "handler": "cache.invalidate"
+    },
+
+    {
+      "id": "recipe/execute",
+      "description": "Execute a nested recipe and return its result",
+      "category": "recipe",
+      "params": {
+        "recipeId": { "type": "string", "required": true, "description": "ID of recipe to execute" },
+        "input": { "type": "object", "required": false, "default": {}, "description": "Input parameters for the recipe" }
+      },
+      "returns": "object",
+      "handler": "recipe.execute"
+    },
+
+    {
+      "id": "haven/query",
+      "description": "Execute AQL query against Haven graph",
+      "category": "haven",
+      "params": {
+        "aql": { "type": "string", "required": true, "description": "AQL query string" },
+        "bindVars": { "type": "object", "required": false, "default": {} }
+      },
+      "returns": "array",
+      "handler": "haven.query"
+    },
+    {
+      "id": "haven/getNode",
+      "description": "Get a single node by key",
+      "category": "haven",
+      "params": {
+        "collection": { "type": "string", "required": true },
+        "key": { "type": "string", "required": true }
+      },
+      "returns": "object | null",
+      "handler": "haven.getNode"
+    },
+    {
+      "id": "haven/getCachedStats",
+      "description": "Fast lookup of pre-computed dependency stats from node document. Returns cached inboundCount, outboundCount, topDependents. Use for instant impact analysis without traversal.",
+      "category": "haven",
+      "params": {
+        "nodeId": { "type": "string", "required": true, "description": "Full node ID (e.g., org_xxx_objects/Account)" }
+      },
+      "returns": "{ _id, name, inboundCount, outboundCount, topDependents, hasCachedStats } | null",
+      "handler": "haven.getCachedStats"
+    },
+    {
+      "id": "haven/getEdges",
+      "description": "Get edges connected to a node",
+      "category": "haven",
+      "params": {
+        "nodeId": { "type": "string", "required": true },
+        "direction": { "type": "string", "required": false, "default": "any" },
+        "edgeCollection": { "type": "string", "required": false }
+      },
+      "returns": "array",
+      "handler": "haven.getEdges"
+    },
+    {
+      "id": "haven/traverse",
+      "description": "Graph traversal from a starting node",
+      "category": "haven",
+      "params": {
+        "startNode": { "type": "string", "required": true },
+        "direction": { "type": "string", "required": false, "default": "outbound" },
+        "minDepth": { "type": "number", "required": false, "default": 1 },
+        "maxDepth": { "type": "number", "required": false, "default": 3 },
+        "edgeCollections": { "type": "array", "required": false }
+      },
+      "returns": "array",
+      "handler": "haven.traverse"
+    },
+    {
+      "id": "haven/fieldSprawl",
+      "description": "Analyze field sprawl for an org or object",
+      "category": "haven",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "objectName": { "type": "string", "required": false }
+      },
+      "returns": "FieldSprawlResult",
+      "handler": "haven.fieldSprawl"
+    },
+    {
+      "id": "haven/orphanedFields",
+      "description": "Find orphaned/unused fields",
+      "category": "haven",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "objectName": { "type": "string", "required": false }
+      },
+      "returns": "OrphanedFieldsResult",
+      "handler": "haven.orphanedFields"
+    },
+    {
+      "id": "haven/highCoupling",
+      "description": "Find highly coupled components",
+      "category": "haven",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "threshold": { "type": "number", "required": false, "default": 10 }
+      },
+      "returns": "CouplingResult",
+      "handler": "haven.highCoupling"
+    },
+    {
+      "id": "haven/formulaChains",
+      "description": "Analyze formula field dependency chains",
+      "category": "haven",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "minDepth": { "type": "number", "required": false, "default": 3 }
+      },
+      "returns": "FormulaChainResult",
+      "handler": "haven.formulaChains"
+    },
+
+    {
+      "id": "compute/aggregate",
+      "description": "Aggregate data with grouping and metrics",
+      "category": "compute",
+      "params": {
+        "data": { "type": "array", "required": true },
+        "groupBy": { "type": "string", "required": false },
+        "metrics": { "type": "object", "required": true, "description": "{ field: 'sum'|'count'|'avg'|'max'|'min' }" }
+      },
+      "returns": "AggregateResult",
+      "handler": "compute.aggregate"
+    },
+    {
+      "id": "compute/filter",
+      "description": "Filter array by conditions",
+      "category": "compute",
+      "params": {
+        "data": { "type": "array", "required": true },
+        "conditions": { "type": "object", "required": true }
+      },
+      "returns": "array",
+      "handler": "compute.filter"
+    },
+    {
+      "id": "compute/sort",
+      "description": "Sort array by field(s)",
+      "category": "compute",
+      "params": {
+        "data": { "type": "array", "required": true },
+        "by": { "type": "string", "required": true },
+        "order": { "type": "string", "required": false, "default": "desc" }
+      },
+      "returns": "array",
+      "handler": "compute.sort"
+    },
+    {
+      "id": "compute/top",
+      "description": "Get top N items",
+      "category": "compute",
+      "params": {
+        "data": { "type": "array", "required": true },
+        "n": { "type": "number", "required": false, "default": 10 },
+        "by": { "type": "string", "required": true }
+      },
+      "returns": "array",
+      "handler": "compute.top"
+    },
+    {
+      "id": "compute/riskScore",
+      "description": "Calculate risk score based on weighted factors",
+      "category": "compute",
+      "params": {
+        "factors": { "type": "array", "required": true, "description": "Array of { value, weight, max }" }
+      },
+      "returns": "RiskScoreResult",
+      "handler": "compute.riskScore"
+    },
+    {
+      "id": "compute/merge",
+      "description": "Merge multiple data sources",
+      "category": "compute",
+      "params": {
+        "sources": { "type": "array", "required": true },
+        "strategy": { "type": "string", "required": false, "default": "concat" }
+      },
+      "returns": "any",
+      "handler": "compute.merge"
+    },
+    {
+      "id": "compute/classify",
+      "description": "Classify data items into categories based on pattern matching rules",
+      "category": "compute",
+      "params": {
+        "data": { "type": "array", "required": true, "description": "Array of items to classify" },
+        "rules": { "type": "array", "required": true, "description": "Array of { pattern, category, frameworks? } rules" }
+      },
+      "returns": "ClassifyResult",
+      "handler": "compute.classify"
+    },
+    {
+      "id": "compute/executionModel",
+      "description": "Build Salesforce execution order model from triggers, flows, validation rules, workflows, and apex classes",
+      "category": "compute",
+      "params": {
+        "objectName": { "type": "string", "required": true, "description": "SObject API name" },
+        "operation": { "type": "string", "required": false, "default": "UPDATE" },
+        "triggers": { "type": "array", "required": true },
+        "flows": { "type": "array", "required": true },
+        "validationRules": { "type": "array", "required": true },
+        "workflowRules": { "type": "array", "required": true },
+        "apexClasses": { "type": "array", "required": false, "description": "Apex classes related to this object" },
+        "includeManaged": { "type": "boolean", "required": false, "default": true }
+      },
+      "returns": "ExecutionModelResult",
+      "handler": "compute.executionModel"
+    },
+    {
+      "id": "compute/apex-summary",
+      "description": "Summarize Apex classes and triggers for the Apex Analyzer overview experience",
+      "category": "compute",
+      "params": {
+        "classes": {
+          "type": "array",
+          "required": false,
+          "description": "Apex class inventory used for categorization, complexity scoring, and insights"
+        },
+        "triggers": {
+          "type": "array",
+          "required": false,
+          "description": "Trigger inventory used to calculate risk per object"
+        }
+      },
+      "returns": "{ summary, classes, triggers, triggersByObject, insights, recommendations }",
+      "handler": "compute.apexSummary"
+    },
+    {
+      "id": "compute/themeConstruct",
+      "description": "Construct architectural themes from signal data for intelligence documents. Groups signals by type (behavior, governance, drift, fragility) and identifies cross-cutting opportunity themes.",
+      "category": "compute",
+      "params": {
+        "signals": {
+          "type": "array",
+          "required": true,
+          "description": "Array of signal objects from signal collector recipes (behavior, governance, drift, fragility)"
+        },
+        "salienceThreshold": {
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "Minimum salience score (0-1) for theme inclusion"
+        }
+      },
+      "returns": "{ themes: { behavior, governance, drift, fragility, opportunity }, facts, evidenceRefs, signalCounts }",
+      "handler": "compute.themeConstruct"
+    },
+
+    {
+      "id": "format/table",
+      "description": "Format data as table structure",
+      "category": "format",
+      "params": {
+        "data": { "type": "array", "required": true },
+        "columns": { "type": "array", "required": true, "description": "Column definitions" }
+      },
+      "returns": "TableResult",
+      "handler": "format.table"
+    },
+    {
+      "id": "format/summary",
+      "description": "Generate summary statistics",
+      "category": "format",
+      "params": {
+        "data": { "type": "any", "required": true },
+        "template": { "type": "string", "required": true }
+      },
+      "returns": "SummaryResult",
+      "handler": "format.summary"
+    },
+    {
+      "id": "format/cards",
+      "description": "Format data as card items",
+      "category": "format",
+      "params": {
+        "data": { "type": "array", "required": true },
+        "titleField": { "type": "string", "required": true },
+        "subtitleField": { "type": "string", "required": false },
+        "metricField": { "type": "string", "required": false }
+      },
+      "returns": "CardResult",
+      "handler": "format.cards"
+    },
+    {
+      "id": "format/markdown",
+      "description": "Format data as markdown",
+      "category": "format",
+      "params": {
+        "data": { "type": "any", "required": true },
+        "template": { "type": "string", "required": true }
+      },
+      "returns": "string",
+      "handler": "format.markdown"
+    },
+    {
+      "id": "format/graph",
+      "description": "Format data as Cytoscape-compatible graph visualization (nodes + edges)",
+      "category": "format",
+      "params": {
+        "nodes": { "type": "array", "required": true, "description": "Array of node objects with id, type, label, flags, metrics" },
+        "edges": { "type": "array", "required": true, "description": "Array of edge objects with from, to, type, label" },
+        "centerNode": { "type": "string", "required": false, "description": "ID of node to center/highlight" },
+        "layout": { "type": "string", "required": false, "default": "cose", "description": "Graph layout: cose, concentric, breadthfirst, circle" },
+        "nodeStyles": { "type": "object", "required": false, "description": "Custom node styling by type or flag" },
+        "maxNodes": { "type": "number", "required": false, "default": 50, "description": "Maximum nodes to include" }
+      },
+      "returns": "GraphSliceResponse",
+      "handler": "format.graph"
+    },
+
+    {
+      "id": "llm/classify",
+      "description": "Classify input using LLM with structured output",
+      "category": "llm",
+      "params": {
+        "input": { "type": "string", "required": true },
+        "schema": { "type": "string", "required": true, "description": "Schema name from claude-outputs" },
+        "context": { "type": "object", "required": false }
+      },
+      "returns": "LLMClassifyResult",
+      "handler": "llm.classify"
+    },
+    {
+      "id": "llm/extract",
+      "description": "Extract entities from text using LLM",
+      "category": "llm",
+      "params": {
+        "input": { "type": "string", "required": true, "description": "Natural language input to parse" },
+        "schema": { "type": "object", "required": true, "description": "Schema defining fields to extract with types and descriptions" }
+      },
+      "returns": "object",
+      "handler": "llm.extract"
+    },
+    {
+      "id": "llm/analyze",
+      "description": "Analyze data and generate insights",
+      "category": "llm",
+      "params": {
+        "data": { "type": "any", "required": true },
+        "question": { "type": "string", "required": true },
+        "schema": { "type": "string", "required": false, "default": "ClaudeInsightSchema" }
+      },
+      "returns": "LLMAnalyzeResult",
+      "handler": "llm.analyze"
+    },
+    {
+      "id": "llm/recommend",
+      "description": "Generate recommendations based on analysis",
+      "category": "llm",
+      "params": {
+        "data": { "type": "any", "required": true },
+        "context": { "type": "string", "required": true },
+        "maxRecommendations": { "type": "number", "required": false, "default": 5 }
+      },
+      "returns": "LLMRecommendResult",
+      "handler": "llm.recommend"
+    },
+    {
+      "id": "llm/answer",
+      "description": "Answer complex question using data context",
+      "category": "llm",
+      "params": {
+        "question": { "type": "string", "required": true },
+        "context": { "type": "any", "required": true },
+        "schema": { "type": "string", "required": false, "default": "ClaudeAnswerSchema" }
+      },
+      "returns": "LLMAnswerResult",
+      "handler": "llm.answer"
+    },
+
+    {
+      "id": "data/context",
+      "description": "Fetch data context (skew, churn, record volumes) for deterministic code behavior analysis",
+      "category": "data",
+      "params": {
+        "orgId": { "type": "string", "required": false, "description": "Org ID (defaults to context)" },
+        "objectName": { "type": "string", "required": true, "description": "SObject API name to analyze" }
+      },
+      "returns": "{ objectName, recordCount, ownerSkew: { skewLevel, maxCount, maxOwner }, churn: { churnLevel, activeCount, stalePercent }, collectedAt }",
+      "handler": "data.context"
+    },
+
+    {
+      "id": "api/salesforce",
+      "description": "Execute Salesforce API call",
+      "category": "api",
+      "params": {
+        "method": { "type": "string", "required": true },
+        "endpoint": { "type": "string", "required": true },
+        "body": { "type": "object", "required": false }
+      },
+      "returns": "any",
+      "handler": "api.salesforce"
+    },
+    {
+      "id": "api/metadata",
+      "description": "Fetch metadata from Salesforce",
+      "category": "api",
+      "params": {
+        "type": { "type": "string", "required": true, "description": "CustomObject, Flow, ApexClass, etc." },
+        "names": { "type": "array", "required": false }
+      },
+      "returns": "MetadataResult",
+      "handler": "api.metadata"
+    },
+
+    {
+      "id": "analysis/search",
+      "description": "Search across all metadata types (workflows, flows, profiles, fields) by keyword or pattern",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true, "description": "Salesforce org ID" },
+        "searchTerm": { "type": "string", "required": true, "description": "Keyword or pattern to search" },
+        "metadataTypes": { "type": "array", "required": false, "description": "Types to search: workflows, flows, profiles, fields, validation_rules" }
+      },
+      "returns": "SearchResults",
+      "handler": "analysis.search"
+    },
+    {
+      "id": "analysis/fieldReferences",
+      "description": "Find all references to a field across workflows, validation rules, formulas, and flows",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "objectName": { "type": "string", "required": true, "description": "SObject API name" },
+        "fieldName": { "type": "string", "required": true, "description": "Field API name" }
+      },
+      "returns": "FieldReferenceResult",
+      "handler": "analysis.fieldReferences"
+    },
+    {
+      "id": "analysis/objectAutomation",
+      "description": "Get all automation (workflows, flows, triggers, validation rules) for a specific object",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "objectName": { "type": "string", "required": true, "description": "SObject API name" }
+      },
+      "returns": "ObjectAutomationResult",
+      "handler": "analysis.objectAutomation"
+    },
+    {
+      "id": "analysis/comparePermissions",
+      "description": "Compare permissions between two profiles or permission sets",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "profile1": { "type": "string", "required": true, "description": "First profile/permset name" },
+        "profile2": { "type": "string", "required": true, "description": "Second profile/permset name" }
+      },
+      "returns": "PermissionComparisonResult",
+      "handler": "analysis.comparePermissions"
+    },
+    {
+      "id": "analysis/orgSummary",
+      "description": "Get comprehensive org metadata summary with counts by type",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true }
+      },
+      "returns": "OrgSummaryResult",
+      "handler": "analysis.orgSummary"
+    },
+    {
+      "id": "analysis/impactAnalysis",
+      "description": "Analyze the impact of changing a field or removing automation",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "targetType": { "type": "string", "required": true, "description": "field, workflow, flow, validation_rule" },
+        "targetName": { "type": "string", "required": true, "description": "Full API name of target" }
+      },
+      "returns": "ImpactAnalysisResult",
+      "handler": "analysis.impactAnalysis"
+    },
+    {
+      "id": "analysis/securityAudit",
+      "description": "Audit security configuration - profiles, permission sets, field-level security",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "scope": { "type": "string", "required": false, "default": "all", "description": "all, profiles, permsets, fls" }
+      },
+      "returns": "SecurityAuditResult",
+      "handler": "analysis.securityAudit"
+    },
+    {
+      "id": "analysis/technicalDebt",
+      "description": "Calculate technical debt score and identify issues",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "includeRecommendations": { "type": "boolean", "required": false, "default": true }
+      },
+      "returns": "TechnicalDebtResult",
+      "handler": "analysis.technicalDebt"
+    },
+    {
+      "id": "analysis/hotspotFields",
+      "description": "Get fields with highest inbound reference counts (most impactful if changed)",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "limit": { "type": "number", "required": false, "default": 25 }
+      },
+      "returns": "HotspotFieldsResult",
+      "handler": "analysis.hotspotFields"
+    },
+    {
+      "id": "analysis/sharedConnectors",
+      "description": "Find automations that reference multiple hotspot fields - the connectors that link problem areas",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "hotspotIds": { "type": "array", "required": true, "description": "Array of hotspot node IDs" },
+        "limit": { "type": "number", "required": false, "default": 20 }
+      },
+      "returns": "SharedConnectorsResult",
+      "handler": "analysis.sharedConnectors"
+    },
+    {
+      "id": "analysis/riskClusterGraph",
+      "description": "Generate complete risk cluster graph with hotspot fields and their shared connectors",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "maxNodes": { "type": "number", "required": false, "default": 40 }
+      },
+      "returns": "RiskClusterGraphResult",
+      "handler": "analysis.riskClusterGraph"
+    },
+    {
+      "id": "analysis/fieldImpactGraph",
+      "description": "Generate field impact graph showing what depends on a specific field",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "field": { "type": "string", "required": true, "description": "Field name in Object.Field format" },
+        "maxNodes": { "type": "number", "required": false, "default": 50 }
+      },
+      "returns": "FieldImpactGraphResult",
+      "handler": "analysis.fieldImpactGraph"
+    },
+    {
+      "id": "analysis/apexCodeQuality",
+      "description": "Compute code quality issues for all Apex classes using CodeQualityTechnicalDebtAnalyzer",
+      "category": "analysis",
+      "params": {
+        "orgId": { "type": "string", "required": true }
+      },
+      "returns": "{ issues: CodeQualityIssue[], totalIssues: number, bySeverity: object, classesAnalyzed: number }",
+      "handler": "analysis.apexCodeQuality"
+    },
+
+    {
+      "id": "flowOptimizer/summary",
+      "description": "Get flow summary statistics for an org",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false, "description": "Org ID (defaults to context)" }
+      },
+      "returns": "FlowSummaryResult",
+      "handler": "flowOptimizer.summary"
+    },
+    {
+      "id": "flowOptimizer/byObject",
+      "description": "Get Record-Triggered Flows grouped by trigger object",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "FlowsByObjectResult",
+      "handler": "flowOptimizer.byObject"
+    },
+    {
+      "id": "flowOptimizer/coalesceOpportunities",
+      "description": "Find all coalescing opportunities across the org",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "CoalesceOpportunitiesResult",
+      "handler": "flowOptimizer.coalesceOpportunities"
+    },
+    {
+      "id": "flowOptimizer/undocumented",
+      "description": "Find flows that need documentation",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "UndocumentedFlowsResult",
+      "handler": "flowOptimizer.undocumented"
+    },
+    {
+      "id": "flowOptimizer/analyze",
+      "description": "Analyze a specific flow for complexity and technical debt (LLM-powered)",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowApiName": { "type": "string", "required": true, "description": "API name of the flow to analyze" }
+      },
+      "returns": "FlowAnalysisResult",
+      "handler": "flowOptimizer.analyze"
+    },
+    {
+      "id": "flowOptimizer/describe",
+      "description": "Generate documentation for a flow (LLM-powered)",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowApiName": { "type": "string", "required": true }
+      },
+      "returns": "FlowDescriptionResult",
+      "handler": "flowOptimizer.describe"
+    },
+    {
+      "id": "flowOptimizer/analyzeCoalesce",
+      "description": "Analyze coalescing opportunities for flows on an object (LLM-powered)",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "triggerObject": { "type": "string", "required": true, "description": "Object API name (e.g., Lead, Account)" },
+        "triggerType": { "type": "string", "required": true, "description": "RecordBeforeSave or RecordAfterSave" }
+      },
+      "returns": "CoalesceAnalysisResult",
+      "handler": "flowOptimizer.analyzeCoalesce"
+    },
+    {
+      "id": "flowOptimizer/plan",
+      "description": "Create a conversion/optimization plan for a flow (LLM-powered)",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowApiName": { "type": "string", "required": true },
+        "planType": { "type": "string", "required": false, "default": "optimization", "description": "optimization|refactoring|documentation|coalescing|migration" },
+        "goals": { "type": "array", "required": false, "default": [], "description": "Specific goals for the plan" }
+      },
+      "returns": "ConversionPlanResult",
+      "handler": "flowOptimizer.plan"
+    },
+    {
+      "id": "flowOptimizer/getFlow",
+      "description": "Get a single flow by fullName from ArangoDB",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowName": { "type": "string", "required": true, "description": "Flow fullName to retrieve" }
+      },
+      "returns": "{ success, flow }",
+      "handler": "flowOptimizer.getFlow"
+    },
+    {
+      "id": "flowOptimizer/flowsForObject",
+      "description": "Get all flows for a specific trigger object",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "object": { "type": "string", "required": true, "description": "Trigger object name (e.g., Account, Lead)" }
+      },
+      "returns": "{ success, object, flowCount, flows[] }",
+      "handler": "flowOptimizer.flowsForObject"
+    },
+    {
+      "id": "flowOptimizer/llmAnalyze",
+      "description": "LLM-powered analysis of a specific flow for tech debt, description generation, and recommendations",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowName": { "type": "string", "required": true, "description": "The flow fullName/apiName to analyze" }
+      },
+      "returns": "{ success, analysis: { fullName, elements, complexityScore, llmGenerated: { description, techDebt[], recommendations[], riskLevel } } }",
+      "handler": "flowOptimizer.llmAnalyze"
+    },
+    {
+      "id": "flowOptimizer/batchAnalyze",
+      "description": "Batch analysis of flows that need attention (high complexity or undocumented)",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "limit": { "type": "number", "required": false, "default": 10, "description": "Max number of flows to analyze" }
+      },
+      "returns": "{ success, summary: { analyzed, highComplexity, undocumented }, flows[] }",
+      "handler": "flowOptimizer.batchAnalyze"
+    },
+
+    {
+      "id": "flowOptimizer/buildOptimizationCandidates",
+      "description": "Build prioritized list of flows needing optimization from RecordType, complexity, documentation, and coalesce analysis",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "recordTypeResults": { "type": "object", "required": false, "description": "Results from recordTypeOptimizer/scan" },
+        "coalesceResults": { "type": "object", "required": false, "description": "Results from flowOptimizer/coalesceOpportunities" },
+        "undocumentedResults": { "type": "object", "required": false, "description": "Results from flowOptimizer/undocumented" },
+        "summaryResults": { "type": "object", "required": false, "description": "Results from flowOptimizer/summary" },
+        "limit": { "type": "number", "required": false, "default": 50, "description": "Max number of candidates to return" }
+      },
+      "returns": "{ success, totalCandidates, highComplexityCount, candidates[] }",
+      "handler": "flowOptimizer.buildOptimizationCandidates"
+    },
+
+    {
+      "id": "recordTypeOptimizer/scan",
+      "description": "Scan all flows in an org for hardcoded RecordTypeIds (deployment portability issue)",
+      "category": "recordTypeOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "{ totalFlows, flowsWithIssues, totalIssues, byFlow[] }",
+      "handler": "recordTypeOptimizer.scan"
+    },
+    {
+      "id": "recordTypeOptimizer/analyze",
+      "description": "Analyze a specific flow XML for hardcoded RecordTypeIds",
+      "category": "recordTypeOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowXml": { "type": "string", "required": true, "description": "The Flow XML to analyze" }
+      },
+      "returns": "{ findings[], count, uniqueRecordTypeIds, autoFixableCount }",
+      "handler": "recordTypeOptimizer.analyze"
+    },
+    {
+      "id": "recordTypeOptimizer/optimize",
+      "description": "Transform flow XML to replace hardcoded RecordTypeIds with portable DeveloperName references",
+      "category": "recordTypeOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowXml": { "type": "string", "required": true, "description": "The Flow XML to transform" },
+        "dryRun": { "type": "boolean", "required": false, "default": true, "description": "If true, return transformed XML without persisting" }
+      },
+      "returns": "{ success, changed, originalXml, optimizedXml, changes[], analysis }",
+      "handler": "recordTypeOptimizer.optimize"
+    },
+
+    {
+      "id": "flowOptimizer/duplicateLogic",
+      "description": "Detect duplicate/identical logic across flows (decision conditions, record updates, action calls)",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "{ totalFlowsAnalyzed, duplicateGroups, affectedFlows, duplicates[] }",
+      "handler": "flowOptimizer.duplicateLogic"
+    },
+    {
+      "id": "flowOptimizer/unusedVariables",
+      "description": "Find unused variables, formulas, and constants in flows that should be cleaned up",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "{ totalFlowsAnalyzed, flowsWithUnused, totalUnusedItems, findings[] }",
+      "handler": "flowOptimizer.unusedVariables"
+    },
+    {
+      "id": "flowOptimizer/loopOptimization",
+      "description": "Detect DML operations inside loops (governor limit anti-pattern) and other loop issues",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "{ totalFlowsWithLoops, flowsWithIssues, highSeverityCount, findings[] }",
+      "handler": "flowOptimizer.loopOptimization"
+    },
+    {
+      "id": "flowOptimizer/soqlConsolidation",
+      "description": "Find multiple Get Records queries on the same object that could be consolidated",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "{ totalFlowsAnalyzed, flowsWithOpportunities, totalPotentialQuerySavings, findings[] }",
+      "handler": "flowOptimizer.soqlConsolidation"
+    },
+    {
+      "id": "flowOptimizer/fullTechDebtScan",
+      "description": "Run all tech debt analyses in parallel (duplicates, unused vars, loops, SOQL consolidation)",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "{ summary, duplicateLogic, unusedVariables, loopOptimization, soqlConsolidation }",
+      "handler": "flowOptimizer.fullTechDebtScan"
+    },
+    {
+      "id": "flowOptimizer/remediateTechDebt",
+      "description": "Generate detailed LLM-powered remediation plan for a specific flow's tech debt issues",
+      "category": "flowOptimizer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowName": { "type": "string", "required": true, "description": "API name of the flow to analyze" }
+      },
+      "returns": "{ flowName, issues[], remediationPlan: { summary, priority, steps[], architectureChanges[], testingNotes, risks[] } }",
+      "handler": "flowOptimizer.remediateTechDebt"
+    },
+    {
+      "id": "flowAnalyzer/buildGraph",
+      "description": "Build a directed graph from a flow document for path analysis",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowName": { "type": "string", "required": true, "description": "API name or label of the flow" }
+      },
+      "returns": "{ flowName, label, triggerObject, graph: { nodes, edges }, stats, fieldsRead, fieldsWritten }",
+      "handler": "flowAnalyzer.buildGraph"
+    },
+    {
+      "id": "flowAnalyzer/paths",
+      "description": "Analyze all execution paths through a flow using DFS traversal",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowName": { "type": "string", "required": true, "description": "API name or label of the flow" }
+      },
+      "returns": "{ flowName, analysis: { totalPaths, completePaths, maxDepth, cyclomaticComplexity }, paths[], deadCode, recommendations[] }",
+      "handler": "flowAnalyzer.paths"
+    },
+    {
+      "id": "flowAnalyzer/simulate",
+      "description": "Simulate flow execution with synthetic or provided test data",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowName": { "type": "string", "required": true, "description": "API name or label of the flow" },
+        "inputRecord": { "type": "object", "required": false, "description": "Optional test record - if not provided, synthetic data is generated" },
+        "pathId": { "type": "string", "required": false, "description": "Optional path ID to simulate specific path" }
+      },
+      "returns": "{ flowName, inputRecord, simulation: { path, decisions, recordsQueried, etc. }, coverage, allTestCases[] }",
+      "handler": "flowAnalyzer.simulate"
+    },
+    {
+      "id": "flowAnalyzer/fieldImpact",
+      "description": "Find all flows that read or write a specific field - useful for impact analysis before field changes",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "fieldName": { "type": "string", "required": true, "description": "Field name to analyze (e.g., Lead.Status or Status)" }
+      },
+      "returns": "{ fieldName, totalFlows, summary: { readOnly, writeOnly, readWrite }, flows[], byObject[], recommendations[] }",
+      "handler": "flowAnalyzer.fieldImpact"
+    },
+    {
+      "id": "flowAnalyzer/triggerOrder",
+      "description": "Show execution order for record-triggered flows on the same object",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "objectName": { "type": "string", "required": true, "description": "Object API name (e.g., Lead, Account)" }
+      },
+      "returns": "{ objectName, totalFlows, summary: { beforeSave, afterSave }, executionOrder[], potentialIssues[], recommendations[] }",
+      "handler": "flowAnalyzer.triggerOrder"
+    },
+    {
+      "id": "flowAnalyzer/compare",
+      "description": "Side-by-side comparison of two flows showing differences in elements, conditions, and fields",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flow1": { "type": "string", "required": true, "description": "First flow API name" },
+        "flow2": { "type": "string", "required": true, "description": "Second flow API name" }
+      },
+      "returns": "{ comparison: { flow1, flow2, similarity, elements, fields, conditions }, canCoalesce, recommendations[] }",
+      "handler": "flowAnalyzer.compare"
+    },
+    {
+      "id": "flowAnalyzer/healthScan",
+      "description": "Bulk health check on all record-triggered flows with prioritized issue list",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false }
+      },
+      "returns": "{ totalFlows, summary: { averageHealth, critical, high, medium, low }, worstFlows[], issuesByPriority[], recommendations[] }",
+      "handler": "flowAnalyzer.healthScan"
+    },
+    {
+      "id": "flowAnalyzer/dependencyMap",
+      "description": "Show what a flow affects - objects touched, fields updated, actions called",
+      "category": "flowAnalyzer",
+      "params": {
+        "orgId": { "type": "string", "required": false },
+        "flowName": { "type": "string", "required": true, "description": "Flow API name to analyze" }
+      },
+      "returns": "{ flowName, dependencies: { objectsRead, objectsWritten, fieldsRead, fieldsWritten, subflows, apexActions }, graph: { nodes, edges }, impactSummary[] }",
+      "handler": "flowAnalyzer.dependencyMap"
+    },
+
+    {
+      "id": "isv/startGuide",
+      "description": "Start a new ISV guide session for creating an app",
+      "category": "isv",
+      "params": {
+        "userId": { "type": "string", "required": false, "description": "User ID starting the guide" },
+        "namespace": { "type": "string", "required": false, "description": "ISV namespace" }
+      },
+      "returns": "{ sessionId, currentStep, totalSteps, status }",
+      "handler": "isv.startGuide"
+    },
+    {
+      "id": "isv/processStep",
+      "description": "Process NLS input for the current guide step and generate artifacts",
+      "category": "isv",
+      "params": {
+        "sessionId": { "type": "string", "required": true, "description": "Guide session ID" },
+        "input": { "type": "string", "required": true, "description": "Natural language input for this step" }
+      },
+      "returns": "{ success, step, artifacts, suggestions, nextStep }",
+      "handler": "isv.processStep"
+    },
+    {
+      "id": "isv/getSession",
+      "description": "Get the current state of an ISV guide session",
+      "category": "isv",
+      "params": {
+        "sessionId": { "type": "string", "required": true, "description": "Guide session ID" }
+      },
+      "returns": "{ sessionId, currentStep, inputs, artifacts, status }",
+      "handler": "isv.getSession"
+    },
+    {
+      "id": "isv/listApps",
+      "description": "List all ISV apps for a user or namespace",
+      "category": "isv",
+      "params": {
+        "userId": { "type": "string", "required": false, "description": "Filter by user ID" },
+        "namespace": { "type": "string", "required": false, "description": "Filter by namespace" },
+        "status": { "type": "string", "required": false, "description": "Filter by status: draft, deployed, archived" }
+      },
+      "returns": "{ apps: ISVApp[], count: number }",
+      "handler": "isv.listApps"
+    },
+    {
+      "id": "isv/testQuery",
+      "description": "Test a query against an ISV app in sandbox mode",
+      "category": "isv",
+      "params": {
+        "sessionId": { "type": "string", "required": false, "description": "Guide session ID (for draft apps)" },
+        "appId": { "type": "string", "required": false, "description": "App ID (for deployed apps)" },
+        "query": { "type": "string", "required": true, "description": "Natural language query to test" }
+      },
+      "returns": "{ success, matchedIntent, executionTrace, result, errors }",
+      "handler": "isv.testQuery"
+    },
+    {
+      "id": "isv/validate",
+      "description": "Validate generated ISV app artifacts for completeness and correctness",
+      "category": "isv",
+      "params": {
+        "sessionId": { "type": "string", "required": true, "description": "Guide session ID" }
+      },
+      "returns": "{ valid, errors[], warnings[], artifactStatus }",
+      "handler": "isv.validate"
+    },
+    {
+      "id": "isv/deploy",
+      "description": "Deploy a validated ISV app to the platform",
+      "category": "isv",
+      "params": {
+        "sessionId": { "type": "string", "required": true, "description": "Guide session ID" }
+      },
+      "returns": "{ success, appId, version, deployedAt, accessUrl }",
+      "handler": "isv.deploy"
+    },
+    {
+      "id": "isv/saveGuideState",
+      "description": "Save guide session state to persistent storage",
+      "category": "isv",
+      "params": {
+        "sessionId": { "type": "string", "required": true },
+        "step": { "type": "number", "required": true },
+        "data": { "type": "object", "required": true }
+      },
+      "returns": "{ success, savedAt }",
+      "handler": "isv.saveGuideState"
+    },
+    {
+      "id": "isv/generateMotif",
+      "description": "Generate motif.json from parsed domain NLS input",
+      "category": "isv",
+      "params": {
+        "parsed": { "type": "object", "required": true, "description": "Parsed domain info with appId, name, industry, description, capabilities, theme" }
+      },
+      "returns": "{ motif: MotifConfig }",
+      "handler": "isv.generateMotif"
+    },
+    {
+      "id": "isv/generateIntents",
+      "description": "Generate intents.json from parsed user questions",
+      "category": "isv",
+      "params": {
+        "parsed": { "type": "object", "required": true, "description": "Parsed questions with intent definitions" },
+        "dataScope": { "type": "object", "required": false, "description": "Data scope from Step 2 for entity references" }
+      },
+      "returns": "{ intents: IntentConfig[] }",
+      "handler": "isv.generateIntents"
+    },
+
+    {
+      "id": "doc/generatePDF",
+      "description": "Generate PDF document from documentation data structure",
+      "category": "doc",
+      "params": {
+        "data": { "type": "object", "required": true, "description": "Documentation data with title, sections, branding" },
+        "filename": { "type": "string", "required": false, "description": "Output filename (auto-generated if not provided)" }
+      },
+      "returns": "{ filepath, filename, downloadUrl }",
+      "handler": "doc.generatePDF"
+    },
+    {
+      "id": "doc/generateDocx",
+      "description": "Generate Word (.docx) document from documentation data structure",
+      "category": "doc",
+      "params": {
+        "data": { "type": "object", "required": true, "description": "Documentation data with title, sections, branding" },
+        "filename": { "type": "string", "required": false, "description": "Output filename (auto-generated if not provided)" }
+      },
+      "returns": "{ filepath, filename, downloadUrl }",
+      "handler": "doc.generateDocx"
+    },
+    {
+      "id": "doc/generateMarkdown",
+      "description": "Generate Markdown string from documentation data structure",
+      "category": "doc",
+      "params": {
+        "data": { "type": "object", "required": true, "description": "Documentation data with title, sections, branding" }
+      },
+      "returns": "string",
+      "handler": "doc.generateMarkdown"
+    },
+    {
+      "id": "doc/getOrgInfo",
+      "description": "Get organization info for documentation header",
+      "category": "doc",
+      "params": {
+        "orgId": { "type": "string", "required": true }
+      },
+      "returns": "{ name, id, instanceUrl }",
+      "handler": "doc.getOrgInfo"
+    },
+    {
+      "id": "doc/generateAISummary",
+      "description": "Generate AI-powered executive summary for org documentation",
+      "category": "doc",
+      "params": {
+        "orgId": { "type": "string", "required": true },
+        "counts": { "type": "object", "required": true, "description": "Metadata counts object" }
+      },
+      "returns": "string",
+      "handler": "doc.generateAISummary"
+    }
+  ]
+}

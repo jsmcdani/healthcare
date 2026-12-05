@@ -1,0 +1,140 @@
+{
+  "id": "healthcare-clinical-v1",
+  "name": "Healthcare Clinical Knowledge",
+  "version": "1.0.0",
+  "description": "Clinical knowledge for healthcare AI experts - guidelines, drug info, care protocols",
+  "categories": {
+    "treatment_protocols": {
+      "diabetes_type_2": {
+        "firstLine": "Metformin 500mg BID, titrate to 1000mg BID",
+        "targets": {
+          "hba1c": "<7.0%",
+          "fastingGlucose": "80-130 mg/dL",
+          "postprandialGlucose": "<180 mg/dL"
+        },
+        "monitoring": ["HbA1c every 3 months", "Fasting glucose weekly", "Annual eye exam", "Annual foot exam"],
+        "escalation": ["Add sulfonylurea if HbA1c >8%", "Add insulin if HbA1c >9%"],
+        "contraindications": ["eGFR <30", "Active liver disease"],
+        "source": "ADA Standards of Care 2024"
+      },
+      "hypertension": {
+        "firstLine": "ACE inhibitor or ARB for patients with diabetes/CKD, otherwise thiazide diuretic",
+        "targets": {
+          "systolic": "<130 mmHg",
+          "diastolic": "<80 mmHg"
+        },
+        "monitoring": ["BP check every visit", "BMP every 6 months", "Annual urine albumin"],
+        "escalation": ["Add calcium channel blocker", "Add thiazide if not on one"],
+        "source": "ACC/AHA Hypertension Guidelines 2023"
+      },
+      "heart_failure": {
+        "firstLine": "ACE inhibitor + Beta blocker + Diuretic",
+        "targets": {
+          "ejectionFraction": "Monitor every 6 months",
+          "bnp": "<100 pg/mL",
+          "weight": "Daily monitoring"
+        },
+        "monitoring": ["Daily weight", "BMP monthly", "Echo every 6 months"],
+        "escalation": ["Add aldosterone antagonist", "Consider ICD if EF <35%"],
+        "source": "AHA Heart Failure Guidelines 2023"
+      }
+    },
+    "drug_interactions": {
+      "warfarin_aspirin": {
+        "severity": "major",
+        "effect": "Increased bleeding risk",
+        "recommendation": "Avoid combination unless specifically indicated; monitor INR closely"
+      },
+      "metformin_contrast": {
+        "severity": "major",
+        "effect": "Risk of lactic acidosis",
+        "recommendation": "Hold metformin 48h before and after contrast administration"
+      },
+      "lisinopril_potassium": {
+        "severity": "moderate",
+        "effect": "Hyperkalemia risk",
+        "recommendation": "Monitor potassium levels regularly"
+      },
+      "simvastatin_amiodarone": {
+        "severity": "major",
+        "effect": "Increased risk of myopathy/rhabdomyolysis",
+        "recommendation": "Limit simvastatin to 20mg daily"
+      }
+    },
+    "reference_ranges": {
+      "hba1c": {"normal": "<5.7%", "prediabetes": "5.7-6.4%", "diabetes": ">=6.5%"},
+      "fasting_glucose": {"normal": "70-100 mg/dL", "prediabetes": "100-125 mg/dL", "diabetes": ">=126 mg/dL"},
+      "ldl": {"optimal": "<100 mg/dL", "near_optimal": "100-129 mg/dL", "borderline_high": "130-159 mg/dL", "high": ">=160 mg/dL"},
+      "blood_pressure": {"normal": "<120/80", "elevated": "120-129/<80", "stage1": "130-139/80-89", "stage2": ">=140/>=90"},
+      "egfr": {"normal": ">=90", "mild_decrease": "60-89", "moderate_decrease": "30-59", "severe_decrease": "15-29", "kidney_failure": "<15"},
+      "potassium": {"low": "<3.5 mEq/L", "normal": "3.5-5.0 mEq/L", "high": ">5.0 mEq/L"},
+      "sodium": {"low": "<136 mEq/L", "normal": "136-145 mEq/L", "high": ">145 mEq/L"}
+    },
+    "care_gap_definitions": {
+      "diabetes_annual_eye_exam": {
+        "condition": "Diabetes diagnosis",
+        "requirement": "Annual dilated eye exam",
+        "lookback": "12 months",
+        "cptCodes": ["92002", "92004", "92012", "92014"]
+      },
+      "diabetes_hba1c": {
+        "condition": "Diabetes diagnosis",
+        "requirement": "HbA1c test",
+        "lookback": "3 months",
+        "loincCodes": ["4548-4", "17856-6"]
+      },
+      "hypertension_bp_control": {
+        "condition": "Hypertension diagnosis",
+        "requirement": "BP <140/90",
+        "lookback": "most recent"
+      },
+      "colorectal_screening": {
+        "condition": "Age >= 45",
+        "requirement": "Colonoscopy or FIT test",
+        "lookback": "10 years (colonoscopy) or 1 year (FIT)"
+      },
+      "mammogram_screening": {
+        "condition": "Female, Age >= 40",
+        "requirement": "Mammogram",
+        "lookback": "2 years"
+      }
+    },
+    "synthetic_patients": {
+      "P001": {
+        "name": "John Smith",
+        "dob": "1965-03-15",
+        "gender": "male",
+        "mrn": "MRN-001234",
+        "diagnoses": [
+          { "code": "E11.9", "description": "Type 2 diabetes mellitus without complications", "onset": "2020-01-15" },
+          { "code": "I10", "description": "Essential hypertension", "onset": "2019-06-20" }
+        ],
+        "medications": [
+          { "name": "Metformin", "dose": "500mg", "frequency": "BID", "active": true },
+          { "name": "Lisinopril", "dose": "10mg", "frequency": "daily", "active": true }
+        ],
+        "allergies": ["Penicillin"],
+        "lastVisit": "2025-01-15"
+      },
+      "P002": {
+        "name": "Mary Johnson",
+        "dob": "1978-08-22",
+        "gender": "female",
+        "mrn": "MRN-001235",
+        "diagnoses": [
+          { "code": "J45.20", "description": "Mild intermittent asthma, uncomplicated", "onset": "2015-04-10" }
+        ],
+        "medications": [
+          { "name": "Albuterol", "dose": "90mcg", "frequency": "PRN", "active": true }
+        ],
+        "allergies": [],
+        "lastVisit": "2025-01-28"
+      }
+    }
+  },
+  "metadata": {
+    "lastUpdated": "2025-02-02",
+    "sources": ["ADA", "ACC", "AHA", "USPSTF"],
+    "reviewedBy": "Clinical Advisory Board"
+  }
+}

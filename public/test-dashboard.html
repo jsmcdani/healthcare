@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Workflow Test</title>
+</head>
+<body>
+    <h1>Workflow Discovery Test</h1>
+    <div id="status">Loading...</div>
+    <div id="data"></div>
+
+    <script>
+        console.log('Test dashboard loading...');
+        
+        async function testAPI() {
+            try {
+                console.log('Fetching from API...');
+                const response = await fetch('/api/workflows/summary', {
+                    headers: {
+                        'X-Org-Id': 'test-org-001'
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                document.getElementById('status').innerHTML = 'Success!';
+                document.getElementById('data').innerHTML = `
+                    <h2>Total Rules: ${data.data.totalRules}</h2>
+                    <h2>Active Rules: ${data.data.activeRules}</h2>
+                    <h2>Objects: ${Object.keys(data.data.objectBreakdown).length}</h2>
+                `;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('status').innerHTML = 'Error: ' + error.message;
+                document.getElementById('data').innerHTML = error.stack;
+            }
+        }
+        
+        // Test immediately
+        testAPI();
+    </script>
+</body>
+</html>

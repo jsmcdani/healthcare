@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Org Comparison | Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/org-comparison.css">
+</head>
+<body class="org-comparison-body">
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <a class="back-link" href="/app.html">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div class="header-title">
+                <h1>Org Comparison</h1>
+                <div class="org-pills" id="orgPills">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-outline-light btn-sm" id="exportBtn">
+                <i class="bi bi-download me-1"></i>
+                Export CSV
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Intent Tabs -->
+        <nav class="intent-tabs">
+            <button class="intent-tab active" data-intent="xorg:full">
+                <i class="bi bi-grid-3x3-gap"></i>
+                Full
+            </button>
+            <button class="intent-tab" data-intent="xorg:schema">
+                <i class="bi bi-diagram-3"></i>
+                Schema
+            </button>
+            <button class="intent-tab" data-intent="xorg:automation">
+                <i class="bi bi-lightning-charge"></i>
+                Automation
+            </button>
+            <button class="intent-tab" data-intent="xorg:code">
+                <i class="bi bi-code-slash"></i>
+                Code
+            </button>
+            <button class="intent-tab" data-intent="xorg:permissions">
+                <i class="bi bi-shield-lock"></i>
+                Permissions
+            </button>
+        </nav>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar" id="summaryBar">
+            <div class="summary-stat match">
+                <span class="stat-value" id="matchCount">--</span>
+                <span class="stat-label">Match</span>
+            </div>
+            <div class="summary-stat drift">
+                <span class="stat-value" id="driftCount">--</span>
+                <span class="stat-label">Drift</span>
+            </div>
+            <div class="summary-stat org-a-only">
+                <span class="stat-value" id="orgAOnlyCount">--</span>
+                <span class="stat-label" id="orgAOnlyLabel">Org A Only</span>
+            </div>
+            <div class="summary-stat org-b-only">
+                <span class="stat-value" id="orgBOnlyCount">--</span>
+                <span class="stat-label" id="orgBOnlyLabel">Org B Only</span>
+            </div>
+            <div class="summary-stat overlap">
+                <span class="stat-value" id="overlapPercent">--%</span>
+                <span class="stat-label">Overlap</span>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>Status:</label>
+                <select class="form-select form-select-sm" id="statusFilter">
+                    <option value="differences" selected>Differences Only</option>
+                    <option value="all">All</option>
+                    <option value="DRIFT">Drift Only</option>
+                    <option value="ORG_A_ONLY">Sandbox Only</option>
+                    <option value="ORG_B_ONLY">Production Only</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Packages:</label>
+                <div class="btn-group btn-group-sm" role="group">
+                    <input type="radio" class="btn-check" name="packagesFilter" id="packagesOff" value="off" checked>
+                    <label class="btn btn-outline-secondary" for="packagesOff">Off</label>
+                    <input type="radio" class="btn-check" name="packagesFilter" id="packagesOn" value="on">
+                    <label class="btn btn-outline-secondary" for="packagesOn">On</label>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>Category:</label>
+                <select class="form-select form-select-sm" id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
+            <div class="filter-group search">
+                <label>Search:</label>
+                <div class="search-input">
+                    <i class="bi bi-search"></i>
+                    <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search items...">
+                </div>
+            </div>
+            <div class="filter-group">
+                <button class="btn btn-outline-secondary btn-sm" id="expandAllBtn">
+                    <i class="bi bi-arrows-expand"></i>
+                    Expand All
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" id="collapseAllBtn">
+                    <i class="bi bi-arrows-collapse"></i>
+                    Collapse All
+                </button>
+            </div>
+        </div>
+
+        <!-- Diff Table Container -->
+        <div class="diff-table-container" id="diffTableContainer">
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p>Analyzing org differences...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state d-none" id="emptyState">
+                <i class="bi bi-inbox"></i>
+                <h3>No differences found</h3>
+                <p>The selected orgs appear to be identical for this comparison type.</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-state d-none" id="errorState">
+                <i class="bi bi-exclamation-triangle"></i>
+                <h3>Comparison failed</h3>
+                <p id="errorMessage">Unable to compare orgs. Please try again.</p>
+                <button class="btn btn-primary" id="retryBtn">Retry</button>
+            </div>
+
+            <!-- Diff Table -->
+            <table class="diff-table d-none" id="diffTable">
+                <thead>
+                    <tr>
+                        <th class="col-expand"></th>
+                        <th class="col-item">Item</th>
+                        <th class="col-org-a" id="colOrgA">Org A</th>
+                        <th class="col-org-b" id="colOrgB">Org B</th>
+                        <th class="col-status">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="diffTableBody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/components/diff-table.js"></script>
+    <script src="/js/org-comparison.js"></script>
+</body>
+</html>

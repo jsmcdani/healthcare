@@ -1,0 +1,99 @@
+{
+  "id": "org-doc-sections",
+  "name": "Available Documentation Sections",
+  "description": "List available sections for org documentation",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [],
+
+  "output": {
+    "data": {
+      "sections": [
+        {
+          "id": "summary",
+          "name": "Executive Summary",
+          "description": "High-level overview with metadata counts and AI-generated insights",
+          "includes": ["Metadata counts", "AI summary", "Key highlights"],
+          "default": true
+        },
+        {
+          "id": "schema",
+          "name": "Schema (Objects & Fields)",
+          "description": "Complete data model documentation",
+          "includes": ["Object list", "Custom fields", "Field counts per object"],
+          "default": true
+        },
+        {
+          "id": "automation",
+          "name": "Automation",
+          "description": "All automation components",
+          "includes": ["Flows by type", "Triggers", "Validation rules"],
+          "default": true
+        },
+        {
+          "id": "code",
+          "name": "Apex Code",
+          "description": "Apex classes and triggers",
+          "includes": ["Class list", "API versions", "Test vs production"],
+          "default": true
+        },
+        {
+          "id": "security",
+          "name": "Security",
+          "description": "Profiles and permission sets",
+          "includes": ["Profile list", "Permission sets", "License types"],
+          "default": true
+        },
+        {
+          "id": "reports",
+          "name": "Reports & Dashboards",
+          "description": "Reporting components",
+          "includes": ["Report list", "Dashboard list", "Folder structure"],
+          "default": false
+        },
+        {
+          "id": "technicalDebt",
+          "name": "Technical Debt",
+          "description": "Complexity and improvement areas",
+          "includes": ["Complex flows", "Complex validation rules", "Recommendations"],
+          "default": false
+        },
+        {
+          "id": "dependencies",
+          "name": "Dependencies",
+          "description": "Component relationships",
+          "includes": ["High-impact components", "Dependency counts"],
+          "default": false
+        }
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "list",
+      "title": "Documentation Sections",
+      "sections": [
+        {
+          "type": "text",
+          "content": "Choose which sections to include in your documentation:"
+        },
+        {
+          "type": "list",
+          "data": "$sections",
+          "template": "section-selector"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "doc:preview", "label": "Preview documentation" },
+      { "intent": "doc:generate", "label": "Generate documentation" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 86400
+}

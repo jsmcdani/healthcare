@@ -1,0 +1,8 @@
+      case 'codeQualityIngestionService':
+        const { CodeQualityIngestionService } = await import('../services/CodeQualityIngestionService.js');
+        this.codeQualityIngestionService = new CodeQualityIngestionService(this);
+        await this.codeQualityIngestionService.initialize();
+        this.logger.info('✅ CodeQualityIngestionService initialized');
+        this.logger.info('✅ Haven Layer service initialized: codeQualityIngestionService (zero-latency analytics)');
+        break;
+

@@ -1,0 +1,103 @@
+{
+  "id": "risk-cluster-view",
+  "name": "Risk Cluster Graph",
+  "description": "AI-centric view of problem clusters - shows hotspot fields connected through shared automations",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["maxNodes"],
+    "defaults": {
+      "maxNodes": 40
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getClusterGraph",
+      "step": "analysis.riskClusterGraph",
+      "description": "Get complete risk cluster graph with hotspots and connectors",
+      "params": {
+        "orgId": "$orgId",
+        "maxNodes": "$maxNodes"
+      }
+    },
+    {
+      "id": "calculateRisk",
+      "step": "compute/riskScore",
+      "description": "Calculate overall cluster risk score",
+      "params": {
+        "factors": [
+          { "name": "hotspotCount", "value": "$getClusterGraph.hotspotCount", "weight": 0.4, "max": 25 },
+          { "name": "connectorCount", "value": "$getClusterGraph.connectorCount", "weight": 0.3, "max": 20 },
+          { "name": "edgeCount", "value": "$getClusterGraph.edges.length", "weight": 0.3, "max": 50 }
+        ]
+      },
+      "dependsOn": ["getClusterGraph"]
+    },
+    {
+      "id": "formatGraph",
+      "step": "format/graph",
+      "description": "Format as Cytoscape-compatible graph",
+      "params": {
+        "nodes": "$getClusterGraph.nodes",
+        "edges": "$getClusterGraph.edges",
+        "layout": "cose",
+        "maxNodes": "$maxNodes",
+        "nodeStyles": {
+          "Field": { "color": "#4a90d9", "shape": "ellipse" },
+          "FormulaField": { "color": "#3498db", "shape": "ellipse" },
+          "Flow": { "color": "#27ae60", "shape": "round-rectangle" },
+          "ApexClass": { "color": "#8e44ad", "shape": "diamond" },
+          "ApexTrigger": { "color": "#e74c3c", "shape": "triangle" },
+          "Report": { "color": "#f39c12", "shape": "rectangle" },
+          "Layout": { "color": "#1abc9c", "shape": "rectangle" },
+          "FlexiPage": { "color": "#16a085", "shape": "round-rectangle" },
+          "Dashboard": { "color": "#9b59b6", "shape": "rectangle" },
+          "ValidationRule": { "color": "#e91e63", "shape": "pentagon" },
+          "WorkflowRule": { "color": "#c0392b", "shape": "hexagon" },
+          "ProcessBuilder": { "color": "#2980b9", "shape": "round-rectangle" },
+          "EmailAlert": { "color": "#d35400", "shape": "rectangle" },
+          "flag:hotspot": { "border": "#e74c3c", "borderWidth": 3 },
+          "flag:connector": { "border": "#3498db", "borderWidth": 2 }
+        }
+      },
+      "dependsOn": ["getClusterGraph"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "graph": "$formatGraph",
+      "riskScore": "$calculateRisk",
+      "hotspotCount": "$getClusterGraph.hotspotCount",
+      "connectorCount": "$getClusterGraph.connectorCount"
+    },
+    "uiConfig": {
+      "primaryView": "graph",
+      "title": "Risk Cluster Analysis",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$calculateRisk",
+          "title": "Cluster Risk Score"
+        },
+        {
+          "type": "graph",
+          "data": "$formatGraph",
+          "title": "Risk Cluster Graph",
+          "description": "Hotspot fields (blue circles) connected through shared automations (shapes). Thicker borders = higher risk."
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:field-impact",
+        "label": "Analyze specific field impact"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 900
+}

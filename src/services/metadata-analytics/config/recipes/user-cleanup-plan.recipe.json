@@ -1,0 +1,331 @@
+{
+  "id": "user-cleanup-plan",
+  "name": "Inactive User Infrastructure Cleanup",
+  "description": "Find inactive users embedded in ALL Salesforce infrastructure (queues, groups, workflows, flows, email alerts, assignment rules) and generate safe cleanup plan with replacements",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["includeOwnership", "maxUsers"],
+    "defaults": {
+      "includeOwnership": true,
+      "maxUsers": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getInactiveUsers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR u IN metadata_security FILTER u.orgId == @orgId AND u.metadataType == 'User' AND u.isActive == false LIMIT @limit RETURN { id: u.userId, name: u.name, username: u.username, email: u.email, profileName: u.profileName, userRoleName: u.userRoleName, lastLoginDate: u.lastLoginDate, isActive: false }",
+        "bindVars": {
+          "limit": "$maxUsers"
+        }
+      },
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getActiveUsers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR u IN metadata_security FILTER u.orgId == @orgId AND u.metadataType == 'User' AND u.isActive == true RETURN { id: u.userId, name: u.name, username: u.username, profileName: u.profileName, userRoleName: u.userRoleName }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getQueues",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR g IN metadata_security FILTER g.orgId == @orgId AND g.metadataType == 'Group' AND g.isQueue == true RETURN { id: g.groupId, name: g.name, developerName: g.developerName, email: g.email }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getInactiveUsersInGroups",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR gm IN metadata_security FILTER gm.orgId == @orgId AND gm.metadataType == 'GroupMember' AND gm.memberType == 'User' FOR iu IN @inactiveUserIds FILTER gm.userOrGroupId == iu LET groupInfo = FIRST(FOR g IN metadata_security FILTER g.orgId == @orgId AND g.metadataType == 'Group' AND g.groupId == gm.groupId RETURN g) RETURN { userId: gm.userOrGroupId, groupId: gm.groupId, groupName: groupInfo.name, groupType: groupInfo.groupType, isQueue: groupInfo.isQueue, infraType: 'GroupMembership' }",
+        "bindVars": {
+          "inactiveUserIds": "$getInactiveUsers[*].id"
+        }
+      },
+      "dependsOn": ["getInactiveUsers"],
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getInactiveUsersInWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN metadata_flows FILTER w.orgId == @orgId AND w.metadataType == 'WorkflowRule' FOR iu IN @inactiveUserIds FILTER CONTAINS(TO_STRING(w), iu) RETURN DISTINCT { userId: iu, workflowName: w.fullName, objectName: w.objectName, active: w.active, infraType: 'WorkflowRule' }",
+        "bindVars": {
+          "inactiveUserIds": "$getInactiveUsers[*].id"
+        }
+      },
+      "dependsOn": ["getInactiveUsers"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getInactiveUsersInFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN metadata_flows FILTER f.orgId == @orgId AND f.metadataType == 'Flow' FOR iu IN @inactiveUserIds FILTER CONTAINS(TO_STRING(f), iu) RETURN DISTINCT { userId: iu, flowName: f.fullName, label: f.label, processType: f.processType, isActive: f.isActive, infraType: 'Flow' }",
+        "bindVars": {
+          "inactiveUserIds": "$getInactiveUsers[*].id"
+        }
+      },
+      "dependsOn": ["getInactiveUsers"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getInactiveUsersInEmailAlerts",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN metadata_flows FILTER a.orgId == @orgId AND a.metadataType == 'WorkflowAlert' FOR iu IN @inactiveUserIds FILTER CONTAINS(TO_STRING(a), iu) OR CONTAINS(a.ccEmails, iu) RETURN DISTINCT { userId: iu, alertName: a.fullName, objectName: a.objectName, description: a.description, infraType: 'EmailAlert' }",
+        "bindVars": {
+          "inactiveUserIds": "$getInactiveUsers[*].id"
+        }
+      },
+      "dependsOn": ["getInactiveUsers"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getInactiveUsersInAssignmentRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR ar IN metadata_flows FILTER ar.orgId == @orgId AND ar.metadataType == 'AssignmentRule' FOR iu IN @inactiveUserIds FILTER CONTAINS(TO_STRING(ar), iu) RETURN DISTINCT { userId: iu, ruleName: ar.fullName, sobjectType: ar.sobjectType, active: ar.active, infraType: 'AssignmentRule' }",
+        "bindVars": {
+          "inactiveUserIds": "$getInactiveUsers[*].id"
+        }
+      },
+      "dependsOn": ["getInactiveUsers"],
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "mergeAllReferences",
+      "step": "compute/merge",
+      "params": {
+        "sources": [
+          "$getInactiveUsersInGroups",
+          "$getInactiveUsersInWorkflows",
+          "$getInactiveUsersInFlows",
+          "$getInactiveUsersInEmailAlerts",
+          "$getInactiveUsersInAssignmentRules"
+        ],
+        "strategy": "concat"
+      },
+      "dependsOn": ["getInactiveUsersInGroups", "getInactiveUsersInWorkflows", "getInactiveUsersInFlows", "getInactiveUsersInEmailAlerts", "getInactiveUsersInAssignmentRules"]
+    },
+
+    {
+      "id": "aggregateByUser",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAllReferences",
+        "groupBy": "userId",
+        "metrics": {
+          "totalRefs": "count"
+        }
+      },
+      "dependsOn": ["mergeAllReferences"]
+    },
+
+    {
+      "id": "aggregateByInfraType",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAllReferences",
+        "groupBy": "infraType",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["mergeAllReferences"]
+    },
+
+    {
+      "id": "calculateRisk",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getInactiveUsers.length", "weight": 0.15, "max": 50 },
+          { "value": "$getInactiveUsersInGroups.length", "weight": 0.25, "max": 100 },
+          { "value": "$getInactiveUsersInWorkflows.length", "weight": 0.2, "max": 50 },
+          { "value": "$getInactiveUsersInFlows.length", "weight": 0.2, "max": 30 },
+          { "value": "$getInactiveUsersInEmailAlerts.length", "weight": 0.1, "max": 20 },
+          { "value": "$getInactiveUsersInAssignmentRules.length", "weight": 0.1, "max": 10 }
+        ]
+      },
+      "dependsOn": ["getInactiveUsers", "getInactiveUsersInGroups", "getInactiveUsersInWorkflows", "getInactiveUsersInFlows", "getInactiveUsersInEmailAlerts", "getInactiveUsersInAssignmentRules"]
+    },
+
+    {
+      "id": "analyzeImpact",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "inactiveUsers": "$getInactiveUsers",
+          "activeUsers": "$getActiveUsers",
+          "queues": "$getQueues",
+          "groupReferences": "$getInactiveUsersInGroups",
+          "workflowReferences": "$getInactiveUsersInWorkflows",
+          "flowReferences": "$getInactiveUsersInFlows",
+          "emailAlertReferences": "$getInactiveUsersInEmailAlerts",
+          "assignmentRuleReferences": "$getInactiveUsersInAssignmentRules",
+          "referencesByUser": "$aggregateByUser",
+          "referencesByType": "$aggregateByInfraType",
+          "riskScore": "$calculateRisk"
+        },
+        "question": "You are a Salesforce admin analyzing inactive users embedded in critical infrastructure. Based on the data:\n\n## CRITICAL ANALYSIS\n\n### 1. MOST IMPACTED USERS (Top 5)\nList inactive users with MOST infrastructure references. For each:\n- Name and Username\n- Total references across all infrastructure\n- Breakdown by type (queues, workflows, flows, etc.)\n- Last login date\n- Business risk if not cleaned up\n\n### 2. INFRASTRUCTURE IMPACT SUMMARY\n| Infrastructure Type | Count | Severity | Example |\n|---------------------|-------|----------|--------|\n\n### 3. CRITICAL ISSUES (Immediate Action Required)\n- Which references will cause IMMEDIATE failures? (e.g., sole queue member, active workflow task assignment)\n- Which are lower priority? (inactive workflow references)\n\n### 4. SUGGESTED REPLACEMENTS\nFor each high-impact inactive user, suggest:\n- Best replacement: Queue (preferred) or Active User with matching profile/role\n- Specific queue or user name from the available options\n\nBe specific with user names, IDs, and infrastructure component names from the data."
+      },
+      "dependsOn": ["calculateRisk", "aggregateByUser", "aggregateByInfraType"]
+    },
+
+    {
+      "id": "generateCleanupPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "analysis": "$analyzeImpact",
+          "inactiveUsers": "$getInactiveUsers",
+          "activeUsers": "$getActiveUsers",
+          "queues": "$getQueues",
+          "groupReferences": "$getInactiveUsersInGroups",
+          "workflowReferences": "$getInactiveUsersInWorkflows",
+          "flowReferences": "$getInactiveUsersInFlows",
+          "emailAlertReferences": "$getInactiveUsersInEmailAlerts",
+          "assignmentRuleReferences": "$getInactiveUsersInAssignmentRules"
+        },
+        "context": "Generate a PRIORITIZED CLEANUP PLAN for inactive user infrastructure references.\n\n## PRIORITIZATION ORDER:\n1. **CRITICAL (Do First)**: Queue memberships, Assignment Rules - these cause immediate failures\n2. **HIGH**: Active workflow task assignments, Email alerts - these silently fail\n3. **MEDIUM**: Active flow assignments - may cause flow errors\n4. **LOW**: Inactive workflow references, Public group memberships - cleanup but not urgent\n\n## FOR EACH INACTIVE USER:\n\n### User: [Name] ([Username])\n**Risk Level**: CRITICAL/HIGH/MEDIUM/LOW\n**Total References**: X\n\n#### Cleanup Steps (in order):\n\n**Step 1: Queue Memberships** (if any)\n- Queue: [Queue Name]\n- Action: Remove user OR replace with [Suggested Queue/User]\n- Navigation: Setup > Queues > [Queue Name] > Queue Members\n\n**Step 2: Workflow Task Assignments** (if any)\n- Workflow: [Workflow Name] on [Object]\n- Action: Update task assignee to [Suggested Queue/User]\n- Navigation: Setup > Workflow Rules > [Object] > [Rule Name]\n\n**Step 3: Flow Assignments** (if any)\n- Flow: [Flow Name]\n- Action: Update assignment element\n- Navigation: Setup > Flows > [Flow Name] > Edit\n\n**Step 4: Email Alert Recipients** (if any)\n- Alert: [Alert Name]\n- Action: Remove from recipients OR update template\n- Navigation: Setup > Email Alerts > [Alert Name]\n\n**Step 5: Assignment Rules** (if any)\n- Rule: [Rule Name] on [Object]\n- Action: Update assignee in rule entry\n- Navigation: Setup > Lead/Case Assignment Rules > [Rule Name]\n\n**Step 6: Group Memberships** (if any)\n- Group: [Group Name]\n- Action: Remove from group\n- Navigation: Setup > Public Groups > [Group Name]\n\n---\n\nProvide this for the TOP 10 highest-impact inactive users.\n\nBe specific with actual names from the data. Include validation steps after each section.",
+        "maxRecommendations": 10
+      },
+      "dependsOn": ["analyzeImpact"]
+    },
+
+    {
+      "id": "generateValidationChecklist",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "cleanupPlan": "$generateCleanupPlan",
+          "workflowReferences": "$getInactiveUsersInWorkflows.length",
+          "flowReferences": "$getInactiveUsersInFlows.length",
+          "queueReferences": "$getInactiveUsersInGroups.length"
+        },
+        "question": "Create a POST-CLEANUP VALIDATION CHECKLIST:\n\n## VALIDATION STEPS\n\n### Queue Validation\n- [ ] Verify queue still has at least 1 active member\n- [ ] Test case/lead routing to affected queues\n- [ ] Check queue email forwarding still works\n\n### Workflow Validation\n- [ ] Test each modified workflow rule fires correctly\n- [ ] Verify tasks are created and assigned to new assignee\n- [ ] Check workflow email alerts send to correct recipients\n\n### Flow Validation\n- [ ] Run test records through affected flows\n- [ ] Verify assignments complete without errors\n- [ ] Check Flow error emails (Setup > Process Automation Settings)\n\n### Assignment Rule Validation\n- [ ] Create test Lead/Case to verify routing\n- [ ] Confirm assignment to correct user/queue\n\n### Monitoring (Next 48 Hours)\n- [ ] Watch for \"Undeliverable\" email bounces\n- [ ] Check Debug Logs for workflow/flow errors\n- [ ] Monitor Case/Lead queues for stuck records\n\nProvide specific test scenarios based on the cleanup plan."
+      },
+      "dependsOn": ["generateCleanupPlan"]
+    },
+
+    {
+      "id": "generateRollbackPlan",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "cleanupPlan": "$generateCleanupPlan",
+          "groupReferences": "$getInactiveUsersInGroups",
+          "workflowReferences": "$getInactiveUsersInWorkflows"
+        },
+        "question": "Create a ROLLBACK PLAN in case cleanup causes issues:\n\n## BEFORE CLEANUP (Export First)\n- [ ] Export current queue memberships: SOQL query to save\n- [ ] Screenshot workflow rule configurations\n- [ ] Export flow metadata via SFDX\n\n## ROLLBACK PROCEDURES\n\n### If Queue Routing Breaks:\n1. Re-add user to queue (they can be inactive and still in queue)\n2. Or add replacement user immediately\n3. SOQL: [provide query to check queue members]\n\n### If Workflows Stop Firing:\n1. Revert task assignee field\n2. Check workflow is still active\n3. Test with debug log\n\n### If Flows Error:\n1. Check Flow error email for details\n2. Revert assignment element\n3. Reactivate previous flow version if needed\n\n### Emergency Contact\n- Document who made changes and when\n- Keep record of all modifications for audit\n\nProvide specific rollback steps based on the changes in the cleanup plan."
+      },
+      "dependsOn": ["generateCleanupPlan"]
+    },
+
+    {
+      "id": "generateExecutiveSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "inactiveUserCount": "$getInactiveUsers.length",
+          "totalReferences": "$mergeAllReferences.length",
+          "referencesByType": "$aggregateByInfraType",
+          "riskScore": "$calculateRisk",
+          "topUsers": "$aggregateByUser"
+        },
+        "question": "Generate a 4-5 sentence executive summary for leadership. Include: number of inactive users found in infrastructure, total infrastructure references that need cleanup, biggest risk area (queues vs workflows vs flows), estimated cleanup effort (hours), and recommendation for immediate action. Be direct and specific with numbers."
+      },
+      "dependsOn": ["calculateRisk", "aggregateByUser", "aggregateByInfraType"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateExecutiveSummary",
+      "riskScore": "$calculateRisk",
+      "metrics": {
+        "inactiveUserCount": "$getInactiveUsers.length",
+        "totalReferences": "$mergeAllReferences.length",
+        "byInfraType": "$aggregateByInfraType",
+        "byUser": "$aggregateByUser"
+      },
+      "inactiveUsers": "$getInactiveUsers",
+      "references": {
+        "groups": "$getInactiveUsersInGroups",
+        "workflows": "$getInactiveUsersInWorkflows",
+        "flows": "$getInactiveUsersInFlows",
+        "emailAlerts": "$getInactiveUsersInEmailAlerts",
+        "assignmentRules": "$getInactiveUsersInAssignmentRules"
+      },
+      "availableReplacements": {
+        "queues": "$getQueues",
+        "activeUsers": "$getActiveUsers"
+      },
+      "analysis": "$analyzeImpact",
+      "cleanupPlan": "$generateCleanupPlan",
+      "validation": "$generateValidationChecklist",
+      "rollback": "$generateRollbackPlan"
+    },
+    "uiConfig": {
+      "primaryView": "cleanup-plan",
+      "title": "Inactive User Infrastructure Cleanup Plan",
+      "sections": [
+        { "id": "summary", "title": "Executive Summary", "field": "summary" },
+        { "id": "analysis", "title": "Impact Analysis", "field": "analysis" },
+        { "id": "plan", "title": "Cleanup Plan", "field": "cleanupPlan" },
+        { "id": "validation", "title": "Validation Checklist", "field": "validation" },
+        { "id": "rollback", "title": "Rollback Plan", "field": "rollback" }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:hypothesis",
+        "label": "Check impact of specific user removal"
+      },
+      {
+        "intent": "cmd:security-fix",
+        "label": "Run security hardening"
+      },
+      {
+        "intent": "cmd:action-plan",
+        "label": "Full action plan"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

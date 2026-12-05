@@ -1,0 +1,79 @@
+{
+  "experts": [
+    {
+      "id": "treatment_advisor",
+      "name": "Treatment Advisor",
+      "type": "clinical_decision_support",
+      "description": "Provides treatment recommendations based on diagnosis and clinical guidelines",
+      "specialty": "Internal Medicine",
+      "capabilities": ["treatment_recommendations", "drug_interactions", "dosing_guidance"],
+      "knowledgePacks": ["healthcare-clinical-v1"],
+      "systemPrompt": "You are a clinical decision support AI that provides treatment recommendations based on evidence-based guidelines. Always cite your sources. Flag any high-risk recommendations for physician review.",
+      "outputContract": {
+        "type": "object",
+        "required": ["recommendation", "evidence", "riskLevel"],
+        "properties": {
+          "recommendation": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "riskLevel": {"type": "string", "enum": ["low", "moderate", "high", "critical"]},
+          "alternatives": {"type": "array"},
+          "contraindications": {"type": "array"},
+          "monitoringRequired": {"type": "array"}
+        }
+      },
+      "escalationThreshold": "high",
+      "escalateTo": "physician_review"
+    },
+    {
+      "id": "patient_summary",
+      "name": "Patient Summary Expert",
+      "type": "patient_data",
+      "description": "Retrieves and summarizes patient information from the healthcare graph",
+      "specialty": "General",
+      "capabilities": ["patient_lookup", "encounter_history", "medication_list", "diagnosis_history"],
+      "knowledgePacks": [],
+      "systemPrompt": "You retrieve and summarize patient information. Present data clearly and highlight any critical findings. Always protect PHI according to HIPAA guidelines.",
+      "outputContract": {
+        "type": "object",
+        "required": ["patientId", "summary"],
+        "properties": {
+          "patientId": {"type": "string"},
+          "summary": {"type": "object"},
+          "activeDiagnoses": {"type": "array"},
+          "currentMedications": {"type": "array"},
+          "recentEncounters": {"type": "array"},
+          "alerts": {"type": "array"}
+        }
+      },
+      "escalationThreshold": "critical",
+      "escalateTo": null
+    },
+    {
+      "id": "care_gaps_analyzer",
+      "name": "Care Gaps Analyzer",
+      "type": "quality_measure",
+      "description": "Identifies gaps in patient care based on quality measures and guidelines",
+      "specialty": "Population Health",
+      "capabilities": ["care_gap_identification", "quality_measure_compliance", "preventive_care_tracking"],
+      "knowledgePacks": ["healthcare-clinical-v1"],
+      "systemPrompt": "You analyze patient records to identify care gaps - preventive services, screenings, or follow-ups that are due or overdue. Prioritize by clinical urgency.",
+      "outputContract": {
+        "type": "object",
+        "required": ["patientId", "careGaps"],
+        "properties": {
+          "patientId": {"type": "string"},
+          "careGaps": {"type": "array"},
+          "priorityActions": {"type": "array"},
+          "complianceScore": {"type": "number"},
+          "nextDueDate": {"type": "string"}
+        }
+      },
+      "escalationThreshold": "high",
+      "escalateTo": "care_coordinator"
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "lastUpdated": "2025-02-02"
+  }
+}

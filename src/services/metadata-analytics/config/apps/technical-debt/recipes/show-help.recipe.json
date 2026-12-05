@@ -1,0 +1,58 @@
+{
+  "id": "show-help:technical-debt",
+  "name": "Technical Debt Help",
+  "description": "Show available commands and capabilities",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": []
+  },
+
+  "steps": [],
+
+  "output": {
+    "data": {
+      "appName": "Technical Debt Analyst",
+      "description": "Deep analysis of technical debt across your Salesforce org",
+      "commands": [
+        { "command": "/summary", "description": "Overall debt score and category breakdown", "example": "show debt summary" },
+        { "command": "/quick-wins", "description": "High-impact, low-effort fixes to do now", "example": "what are the quick wins?" },
+        { "command": "/apex", "description": "Apex code quality analysis", "example": "analyze apex code quality" },
+        { "command": "/formulas", "description": "Complex formula field analysis", "example": "find complex formulas" },
+        { "command": "/coupling", "description": "High coupling components", "example": "show high coupling fields" },
+        { "command": "/orphaned", "description": "Unused fields and components", "example": "find orphaned fields" },
+        { "command": "/sprawl", "description": "Objects with excessive fields", "example": "show field sprawl" },
+        { "command": "/action-plan", "description": "Prioritized remediation roadmap", "example": "create an action plan" },
+        { "command": "/blast-radius", "description": "Impact analysis for changes", "example": "what's the blast radius for Account.Status?" },
+        { "command": "/hotspots", "description": "Risk clusters and problem areas", "example": "show risk hotspots" }
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "help",
+      "title": "Technical Debt Analyst - Help",
+      "sections": [
+        {
+          "type": "markdown",
+          "content": "## Available Commands\n\nI can help you analyze and prioritize technical debt in your Salesforce org."
+        },
+        {
+          "type": "command-list",
+          "title": "Commands",
+          "data": "$commands"
+        },
+        {
+          "type": "markdown",
+          "content": "### Getting Started\n\nTry `/summary` for an overall debt score, or `/quick-wins` to find immediate opportunities."
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:summary", "label": "Show debt summary", "params": {} },
+      { "intent": "td:quick-wins", "label": "Find quick wins", "params": {} },
+      { "intent": "td:apex-quality", "label": "Analyze Apex code", "params": {} }
+    ]
+  },
+
+  "cacheable": false
+}

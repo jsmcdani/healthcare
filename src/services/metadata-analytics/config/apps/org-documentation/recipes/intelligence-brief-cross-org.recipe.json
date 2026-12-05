@@ -1,0 +1,261 @@
+{
+  "id": "intelligence-brief-cross-org",
+  "name": "Cross-Org Architectural Intelligence Brief",
+  "description": "Homogeneous intent mode variant - focuses on cross-org consistency and pattern detection across regional orgs.",
+  "version": "1.0.0",
+  "extends": "intelligence-brief-architectural",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["anchorSnapshotId", "temporalWindows", "intentContext", "orgSet"],
+    "defaults": {
+      "temporalWindows": [30, 60, 90],
+      "outputMode": "intelligence"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "anchorSnapshot",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN { snapshotId: 'current', timestamp: DATE_ISO8601(DATE_NOW()), orgId: @orgId, intentMode: 'homogeneous' }",
+        "bindVars": { "orgId": "$orgId" }
+      }
+    },
+
+    {
+      "id": "behaviorSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-behavior",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "governanceSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-governance",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "driftSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-drift",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "fragilitySignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-fragility",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+
+    {
+      "id": "constructThemes",
+      "step": "compute/themeConstruct",
+      "params": {
+        "signals": ["$behaviorSignals", "$governanceSignals", "$driftSignals", "$fragilitySignals"],
+        "salienceThreshold": 0.3
+      },
+      "dependsOn": ["behaviorSignals", "governanceSignals", "driftSignals", "fragilitySignals"]
+    },
+
+    {
+      "id": "interpretSummary",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ArchitecturalSummarySchema",
+        "data": {
+          "themes": "$constructThemes.themes",
+          "facts": "$constructThemes.facts",
+          "signalCounts": "$constructThemes.signalCounts",
+          "intentMode": "homogeneous"
+        },
+        "systemPrompt": "You are generating a CROSS-ORG Architectural Intelligence Summary for a HOMOGENEOUS org topology (same business domain split by region).\n\nADDITIONAL FOCUS:\n- Identify patterns that should be CONSISTENT across regional orgs\n- Flag divergences that may indicate drift from standards\n- Note opportunities for cross-org consolidation\n- Consider regulatory implications of regional differences\n\nAI BOUNDARY RULES:\n- You may SYNTHESIZE patterns and prioritize findings\n- You may NOT create facts or prescribe tactical steps\n\nProvide: systemPosture, keyObservations (include cross-org consistency observations), materialChanges.",
+        "temperature": 0.3,
+        "maxTokens": 2000
+      },
+      "dependsOn": ["constructThemes"]
+    },
+
+    {
+      "id": "interpretBehavior",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "BehaviorOverviewSchema",
+        "data": {
+          "behaviorThemes": "$constructThemes.themes.behavior",
+          "behaviorSignals": "$behaviorSignals",
+          "facts": "$constructThemes.facts",
+          "intentMode": "homogeneous"
+        },
+        "systemPrompt": "You are generating Section 2: System Behavior Overview for a HOMOGENEOUS (multi-region) org.\n\nADDITIONAL FOCUS:\n- Identify automation patterns that should be standardized\n- Note where regional variations exist in execution patterns\n- Highlight coupling patterns that may differ across regions\n\nAI BOUNDARY RULES: Explain patterns, do not prescribe changes.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "behaviorSignals"]
+    },
+
+    {
+      "id": "interpretGovernance",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "GovernancePostureSchema",
+        "data": {
+          "governanceThemes": "$constructThemes.themes.governance",
+          "governanceSignals": "$governanceSignals",
+          "facts": "$constructThemes.facts",
+          "intentMode": "homogeneous"
+        },
+        "systemPrompt": "You are generating Section 3: Governance Posture for a HOMOGENEOUS (multi-region) org.\n\nADDITIONAL FOCUS:\n- Permission models that should be consistent across regions\n- Sharing rules that may need regional variation (data residency)\n- Profile/permission set standardization opportunities\n\nAI BOUNDARY RULES: Interpretive summary only, NO security prescriptions.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "governanceSignals"]
+    },
+
+    {
+      "id": "interpretDrift",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "DriftIntelligenceSchema",
+        "data": {
+          "driftThemes": "$constructThemes.themes.drift",
+          "driftSignals": "$driftSignals",
+          "facts": "$constructThemes.facts",
+          "intentMode": "homogeneous"
+        },
+        "systemPrompt": "You are generating Section 4: Drift Intelligence for a HOMOGENEOUS (multi-region) org.\n\nADDITIONAL FOCUS:\n- Drift that creates DIVERGENCE from cross-org standards\n- Changes in one region that should propagate to others\n- Regional drift that may be intentional (legitimate) vs accidental\n\nAI BOUNDARY RULES: Classify drift, qualify urgency, NO migration steps.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "driftSignals"]
+    },
+
+    {
+      "id": "interpretFragility",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "FragilityAssessmentSchema",
+        "data": {
+          "fragilityThemes": "$constructThemes.themes.fragility",
+          "fragilitySignals": "$fragilitySignals",
+          "facts": "$constructThemes.facts",
+          "intentMode": "homogeneous"
+        },
+        "systemPrompt": "You are generating Section 5: Fragility Assessment for a HOMOGENEOUS (multi-region) org.\n\nADDITIONAL FOCUS:\n- Fragility that could cascade across regions\n- Single points of failure that affect multiple orgs\n- Regional isolation that PROTECTS vs creates risk\n\nAI BOUNDARY RULES: Failure analysis with uncertainties, NO remediation steps.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "fragilitySignals"]
+    },
+
+    {
+      "id": "interpretOpportunities",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "OpportunityThemesSchema",
+        "data": {
+          "opportunityThemes": "$constructThemes.themes.opportunity",
+          "allThemes": "$constructThemes.themes",
+          "facts": "$constructThemes.facts",
+          "intentMode": "homogeneous"
+        },
+        "systemPrompt": "You are generating Section 6: Opportunity Themes for a HOMOGENEOUS (multi-region) org.\n\nADDITIONAL FOCUS:\n- Cross-org consolidation opportunities\n- Standardization themes\n- Regional autonomy vs global consistency tradeoffs\n\nAI BOUNDARY RULES: Advisory themes ONLY, NO tactical steps, confidence-tagged.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes"]
+    },
+
+    {
+      "id": "assembleDocument",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "anchorSnapshot": "$anchorSnapshot[0]",
+          "temporalWindows": "$temporalWindows",
+          "intentMode": "homogeneous",
+          "sections": {
+            "summary": "$interpretSummary",
+            "behavior": "$interpretBehavior",
+            "governance": "$interpretGovernance",
+            "drift": "$interpretDrift",
+            "fragility": "$interpretFragility",
+            "opportunities": "$interpretOpportunities"
+          },
+          "facts": "$constructThemes.facts",
+          "evidenceReferences": "$constructThemes.evidenceRefs",
+          "signalCounts": "$constructThemes.signalCounts",
+          "generatedAt": "{{NOW}}"
+        }
+      },
+      "dependsOn": ["anchorSnapshot", "interpretSummary", "interpretBehavior", "interpretGovernance", "interpretDrift", "interpretFragility", "interpretOpportunities"]
+    }
+  ],
+
+  "output": {
+    "data": "$assembleDocument",
+    "uiConfig": {
+      "primaryView": "intelligence-document",
+      "title": "Cross-Org Architectural Intelligence Brief",
+      "subtitle": "Homogeneous Intent Mode",
+      "sections": [
+        {
+          "type": "posture-banner",
+          "title": "System Posture",
+          "data": "$interpretSummary.systemPosture"
+        },
+        {
+          "type": "observations-list",
+          "title": "Key Observations",
+          "data": "$interpretSummary.keyObservations"
+        },
+        {
+          "type": "themed-section",
+          "title": "System Behavior",
+          "data": "$interpretBehavior",
+          "sectionId": "behavior"
+        },
+        {
+          "type": "themed-section",
+          "title": "Governance Posture",
+          "data": "$interpretGovernance",
+          "sectionId": "governance"
+        },
+        {
+          "type": "themed-section",
+          "title": "Change & Drift Intelligence",
+          "data": "$interpretDrift",
+          "sectionId": "drift"
+        },
+        {
+          "type": "themed-section",
+          "title": "Risk & Fragility",
+          "data": "$interpretFragility",
+          "sectionId": "fragility"
+        },
+        {
+          "type": "opportunity-themes",
+          "title": "Cross-Org Opportunities",
+          "data": "$interpretOpportunities",
+          "sectionId": "opportunities"
+        }
+      ]
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

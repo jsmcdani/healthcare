@@ -1,0 +1,105 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .box { fill: #f8fafc; stroke: #1f2933; stroke-width: 1.5; rx: 10; ry: 10; }
+      .title { font-size: 16px; font-weight: 600; fill: #0f172a; }
+      .body { font-size: 13px; fill: #0f172a; }
+      .caption { font-size: 13px; fill: #475569; }
+      .arrow { stroke: #1f2933; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .dashed { stroke-dasharray: 6 4; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto" fill="#1f2933">
+      <path d="M0,0 L10,4 L0,8 Z" />
+    </marker>
+  </defs>
+
+  <!-- labels -->
+  <text x="40" y="40" class="caption">OrgAgent-Driven Salesforce Backup / Restore / Release</text>
+
+  <!-- Left column -->
+  <rect class="box" x="40" y="80" width="240" height="110" />
+  <text class="title" x="60" y="110">Admin / LWC Console</text>
+  <text class="body" x="60" y="135">- Restore / Promote commands</text>
+  <text class="body" x="60" y="155">- Run visibility &amp; approvals</text>
+  <text class="body" x="60" y="175">- Manual overrides</text>
+
+  <rect class="box" x="40" y="230" width="240" height="110" />
+  <text class="title" x="60" y="260">DevOps Center (read-only)</text>
+  <text class="body" x="60" y="285">- Work items &amp; PR linkage</text>
+  <text class="body" x="60" y="305">- Optional approvals</text>
+
+  <!-- AI Controller -->
+  <rect class="box" x="330" y="80" width="280" height="170" />
+  <text class="title" x="350" y="110">AI Controller + Runbook Layer</text>
+  <text class="body" x="350" y="135">Prompt engine + context loader</text>
+  <text class="body" x="350" y="155">Structured action-graph runbooks</text>
+  <text class="body" x="350" y="175">ReAct-style reasoning &amp; planning</text>
+  <text class="body" x="350" y="195">Human-in-loop guardrails</text>
+
+  <rect class="box" x="330" y="280" width="280" height="90" />
+  <text class="title" x="350" y="310">Runbook Graph Store</text>
+  <text class="body" x="350" y="335">JSON / YAML action graphs</text>
+  <text class="body" x="350" y="355">Versioned templates per scenario</text>
+
+  <!-- OrgAgent -->
+  <rect class="box" x="650" y="140" width="250" height="180" />
+  <text class="title" x="670" y="170">OrgAgent Control Plane</text>
+  <text class="body" x="670" y="195">Metadata collector &amp; snapshot mgr</text>
+  <text class="body" x="670" y="215">Restore validator (scratch default)</text>
+  <text class="body" x="670" y="235">Deployment orchestrator</text>
+  <text class="body" x="670" y="255">Git / Dev Hub / SF adapters</text>
+
+  <!-- Right column targets -->
+  <rect class="box" x="940" y="60" width="220" height="130" />
+  <text class="title" x="960" y="90">Customer Git Repo</text>
+  <text class="body" x="960" y="115">Snapshots / known-good bundles</text>
+  <text class="body" x="960" y="135">GitHub Actions workflows</text>
+  <text class="body" x="960" y="155">Tags &amp; release artifacts</text>
+
+  <rect class="box" x="940" y="220" width="220" height="120" />
+  <text class="title" x="960" y="250">Dev Hub / Scratch Orgs</text>
+  <text class="body" x="960" y="275">Rapid restore validation</text>
+  <text class="body" x="960" y="295">Apex tests &amp; smoke data</text>
+
+  <rect class="box" x="940" y="370" width="220" height="140" />
+  <text class="title" x="960" y="400">Sandboxes / Production</text>
+  <text class="body" x="960" y="425">UAT, full, prod org targets</text>
+  <text class="body" x="960" y="445">Matrix fan-out deployments</text>
+
+  <!-- Support systems -->
+  <rect class="box" x="640" y="360" width="140" height="110" />
+  <text class="title" x="660" y="390">Redis Streams</text>
+  <text class="body" x="660" y="415">Async jobs &amp; locks</text>
+
+  <rect class="box" x="800" y="360" width="140" height="110" />
+  <text class="title" x="820" y="390">ArangoDB</text>
+  <text class="body" x="820" y="415">Lineage &amp; run history</text>
+
+  <rect class="box" x="720" y="500" width="200" height="110" />
+  <text class="title" x="740" y="530">Artifact Storage</text>
+  <text class="body" x="740" y="555">MDAPI zips / evidence</text>
+  <text class="body" x="740" y="575">(GitHub releases / S3)</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M280 135 L330 135" />
+  <path class="arrow" d="M280 285 L330 285" />
+  <path class="arrow" d="M470 250 L470 280" marker-end="url(#arrowhead)" />
+  <path class="arrow" d="M610 200 L650 200" />
+    <path class="arrow" d="M900 120 L940 120" />
+  <path class="arrow" d="M900 280 L940 280" />
+  <path class="arrow" d="M900 430 L940 430" />
+  <path class="arrow" d="M775 320 L775 360" />
+  <path class="arrow" d="M720 415 L640 415" />
+  <path class="arrow" d="M845 415 L890 415" />
+  <path class="arrow" d="M775 470 L775 500" />
+  <path class="arrow" d="M740 580 L400 620" marker-end="url(#arrowhead)" />
+
+  <!-- dashed return arrows -->
+  <path class="arrow dashed" d="M650 220 L330 220" />
+  <path class="arrow dashed" d="M900 170 L650 220" />
+  <path class="arrow dashed" d="M900 330 L650 250" />
+  <path class="arrow dashed" d="M900 470 L650 260" />
+
+  <!-- captions -->
+  <text class="caption" x="360" y="620">Telemetry &amp; outcomes stream back to AI layer / console</text>
+</svg>

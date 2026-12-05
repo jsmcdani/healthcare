@@ -1,0 +1,906 @@
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: Initializing ServientOrchestrator with complete service integration {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [EventSystem] [32minfo[39m: Initializing ServientEventSystem {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [EventSystem] [32minfo[39m: ServientEventSystem initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [MultiOrgArangoStore] [32minfo[39m: Initializing ArangoDB connection... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [MultiOrgArangoStore] [32minfo[39m: ArangoDB initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [MultiOrgArangoStore] [32minfo[39m: Initializing ArangoDB connection... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [MultiOrgArangoStore] [32minfo[39m: ArangoDB initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: Metadata snapshot store initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: Redis client initialized and connected {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [33mwarn[39m: Cache configuration missing - cache service not initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [CacheManager] [32minfo[39m: Initializing cache manager... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [CacheManager] [32minfo[39m: Cache manager initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: CacheManager initialized with default config {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: Store service initialized using ArangoDB wrapper {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [OrgRegistry] [32minfo[39m: Initializing Organization Registry with Redis persistence... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [OrgRegistry] [32minfo[39m: Loaded org registry from Redis: 4 orgs {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [OrgRegistry] [32minfo[39m: Organization Registry initialized with Redis persistence {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: Organization Registry initialized with Redis persistence {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [BusinessServiceRegistry] [32minfo[39m: Initializing Business Service Registry with Redis persistence... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [BusinessServiceRegistry] [32minfo[39m: Loaded business service registry from Redis: 0 cached entries across 0 orgs {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [BusinessServiceRegistry] [32minfo[39m: Business Service Registry initialized with Redis persistence {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: Business Service Registry initialized with Redis persistence and org integration {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: 🤖 Initializing Claude Admin Agent... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: Initializing Admin Agent collections... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_prompts {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_feature_flags {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_audit_log {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_service_configs {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✓ Collection exists: admin_approval_requests {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ Admin Agent collections initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ Synced 3 feature flags to Redis {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ FeatureFlagStorage initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ AuditLogger initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ Admin Agent initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ Claude Admin Agent initialized - Platform administration ready {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: 🛠️ Initializing Claude Service Builder Agent... {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ Service Builder Agent initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:44 [ServientOrchestrator] [32minfo[39m: ✅ Claude Service Builder Agent initialized - Development assistance ready {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [ServiceRegistry] [32minfo[39m: Loaded persisted services {"environment":"development","app":"servient","services":20,"instances":0}
+2025-11-24 10:18:45 [ServiceRegistry] [32minfo[39m: Cleanup timer started {"environment":"development","app":"servient","interval":60000}
+2025-11-24 10:18:45 [ServiceRegistry] [32minfo[39m: ServiceRegistry initialized {"environment":"development","app":"servient","heartbeatInterval":30000,"heartbeatTimeout":90000}
+2025-11-24 10:18:45 [ServientOrchestrator] [32minfo[39m: ServiceRegistry initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Initializing MCP Connection Pool... {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Creating new connection: e7bd8ae569f409ed {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Connection created successfully: e7bd8ae569f409ed {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Creating new connection: ae14ab50e9f46018 {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Connection created successfully: ae14ab50e9f46018 {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Creating new connection: c138787a979d7ef6 {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Connection created successfully: c138787a979d7ef6 {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [MCPConnectionPool] [32minfo[39m: Pool initialized with 3 connections {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [ServientOrchestrator] [32minfo[39m: MCP Connection Pool initialized {"environment":"development","app":"servient","minPoolSize":3,"maxPoolSize":10,"connections":3}
+2025-11-24 10:18:45 [ValidationService] [32minfo[39m: Registering ValidationService MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [ValidationService] [32minfo[39m: ValidationService MCP handlers registered successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [ValidationService] [32minfo[39m: ValidationService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [PromptService] [32minfo[39m: Registering enhanced PromptService MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:18:45 [PromptService] [32minfo[39m: Enhanced PromptService MCP handlers registered successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [PromptService] [33mwarn[39m: Orchestrator may not be fully ready, proceeding with discovery {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [PromptService] [32minfo[39m: Discovered 3 services/agents from orchestrator: {"environment":"development","app":"servient","services":["validation","admin-agent","service-builder-agent"],"breakdown":{"agents":2,"services":1,"orchestratorComponents":0}}
+2025-11-24 10:18:50 [PromptService] [32minfo[39m: Enhanced PromptService initialized with full orchestrator integration {"environment":"development","app":"servient","discoveredServices":16,"systemPrompts":1,"serviceMeshIntegration":true,"structure":"controller-based with orchestrator awareness"}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: Initializing LLMService with MCP pool integration {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: LLMService connected to MCP connection pool {"environment":"development","app":"servient","poolSize":3,"usePooling":false}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: Registering LLM handler with MCP connection pool {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: Registering LLM MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: LLM MCP handlers registered successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: ✅ ANTHROPIC API authentication configured {"environment":"development","app":"servient","keyMasked":"sk-ant-a...ZgAA","keyLength":108}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: ✅ OPENAI API authentication configured {"environment":"development","app":"servient","keyMasked":"sk-proj-...w1EA","keyLength":164}
+2025-11-24 10:18:50 [LLMService] [32minfo[39m: LLMService initialized with pooling and authentication {"environment":"development","app":"servient","providers":2,"poolingEnabled":false,"mcpHandlers":8,"authStatus":{"ANTHROPIC":"CONFIGURED","OPENAI":"CONFIGURED"},"poolConnections":3}
+2025-11-24 10:18:50 [MetadataGraphService] [32minfo[39m: Initializing MetadataGraphService... {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataGraphService] [32minfo[39m: Verifying metadata graph collections... {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataGraphService] [32minfo[39m: Metadata graph already exists {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataGraphService] [32minfo[39m: Creating multi-tenant indexes on metadata graph... {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataGraphService] [32minfo[39m: ✅ Multi-tenant indexes created successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataGraphService] [32minfo[39m: MetadataGraphService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: metadataGraph (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Initializing Multi-Org MetadataIngestionService with auto-detection {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion configuration loaded {"environment":"development","app":"servient","source":"file","customerTiers":4}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Discovering customer organizations {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Discovering all connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Discovered 1 connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Organization discovery completed {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"avgOrgsPerCustomer":1}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Auto-detecting customer profiles and tiers {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [33mwarn[39m: No connection available for org 00Dcf000002TDjzEAG {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Customer profile detection completed {"environment":"development","app":"servient","profilesDetected":1,"tierDistribution":{"small_customer":1}}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Initializing API limit tracking {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: API limit tracking initialized {"environment":"development","app":"servient","trackedOrgs":1,"trackedCustomers":1}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Initializing adaptive scheduling {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Adaptive scheduling initialized {"environment":"development","app":"servient","customerSchedules":1}
+2025-11-24 10:18:50 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion service initialized {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"scheduledJobs":1}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: metadataIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: Initializing PermissionIngestionService {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [33mwarn[39m: SalesforceService not available during initialization - will be checked at runtime {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ PermissionIngestionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ PermissionIngestionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: permissionIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [TechnicalDebtAnalysisService] [32minfo[39m: Initializing TechnicalDebtAnalysisService {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [TechnicalDebtAnalysisService] [32minfo[39m: CodeQualityTechnicalDebtAnalyzer initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [TechnicalDebtAnalysisService] [32minfo[39m: LLM prompt templates ready (using PromptService caching) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ TechnicalDebtAnalysisService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: technicalDebtAnalysisService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [TechnicalDebtIngestionService] [32minfo[39m: Initializing TechnicalDebtIngestionService... {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [TechnicalDebtIngestionService] [32minfo[39m: ✅ TechnicalDebtIngestionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ TechnicalDebtIngestionService initialized - Persistent debt tracking ready {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: technicalDebtIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [InactiveUserDetectionService] [32minfo[39m: ✅ InactiveUserDetectionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ InactiveUserDetectionService initialized - Inactive user detection ready {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: inactiveUserDetectionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: Initializing TechnicalDebtRecommendationService {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: Loaded prompt template for technical debt analysis {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: TechnicalDebtRecommendationService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ TechnicalDebtRecommendationService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: technicalDebtRecommendationService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: Initializing PermissionSecurityAuditService {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: Loaded prompt template for permission security analysis {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ PermissionSecurityAuditService initialized (HAVEN LAYER) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ PermissionSecurityAuditService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: permissionSecurityAuditService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ✨ Intent IR Processor initialized (additive layer for metadata analysis) {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: ContextIntelligenceService initialized - 60% token reduction enabled {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: IntelligentCacheService initialized - 40% performance boost enabled {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: PromptContractValidator initialized - type-safe templates enabled {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: PromptExecutionTracker initialized - template performance learning enabled {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [EnhancedPromptService] [32minfo[39m: Initializing EnhancedPromptService AI intelligence layers {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [EnhancedPromptService] [32minfo[39m: EnhancedPromptService initialized with AI intelligence layers {"environment":"development","app":"servient","contextIntelligence":"60% token reduction","intelligentCaching":"40% performance boost","contractValidation":"type-safe templates","executionLearning":"performance optimization","strategiesEnabled":["contextOptimization","intelligentCaching","contractValidation","executionLearning","adaptivePipeline"]}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: EnhancedPromptService initialized - AI-native prompt enhancement active {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: WorkflowOptimizationAI initialized - Smart workflow analysis and Flow conversion enabled {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: PromptTemplateOptimizer initialized - Auto-optimization based on execution data enabled {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: analyze_performance {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: optimize_workflow {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: show_changes {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: fix_issue {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: cost_analysis {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: predict {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: list_services {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: system_status {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [NaturalLanguageController] [32minfo[39m: Registered NL command: help {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [ServientOrchestrator] [32minfo[39m: NaturalLanguageController initialized - Natural language commands enabled {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [PromptCompressionService] [32minfo[39m: Initializing Prompt Compression Service {"environment":"development","app":"servient","models":10,"safetyMargin":"75%"}
+2025-11-24 10:18:50 [PromptChainTestingService] [32minfo[39m: Prompt compression service available {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [PromptChainTestingService] [32minfo[39m: PromptChainTestingService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [SalesforceApiOrchestrator] [32minfo[39m: Initializing Salesforce API Orchestrator {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [SalesforceApiOrchestrator] [32minfo[39m: Salesforce API Orchestrator initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [CredentialEncryptionService] [32minfo[39m: CredentialEncryptionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MultiOrgSalesforceService] [32minfo[39m: Initializing MultiOrgSalesforceService... {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MultiOrgSalesforceService] [32minfo[39m: Found 1 organizations with active Salesforce integration out of 5 total {"environment":"development","app":"servient"}
+2025-11-24 10:18:50 [MultiOrgSalesforceService] [32minfo[39m: Found 1 active organizations {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [MultiOrgSalesforceService] [32minfo[39m: Connected to Salesforce via Client Credentials for org: 00Dcf000002TDjzEAG {"environment":"development","app":"servient","instanceUrl":"https://cscsw--full.sandbox.my.salesforce.com","clientId":"3MVG9R6Rj0..."}
+2025-11-24 10:18:51 [MultiOrgSalesforceService] [32minfo[39m: MultiOrgSalesforceService initialized with 1 active connections {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [ServientOrchestrator] [32minfo[39m: MultiOrgSalesforceService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [SalesforceService] [32minfo[39m: Initializing SalesforceService with identity propagation {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [SalesforceService] [32minfo[39m: MultiOrgSalesforceService detected - using per-org credentials {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [SalesforceService] [32minfo[39m: SalesforceService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [MetadataIngestionService] [32minfo[39m: Initializing Multi-Org MetadataIngestionService with auto-detection {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion configuration loaded {"environment":"development","app":"servient","source":"file","customerTiers":4}
+2025-11-24 10:18:51 [MetadataIngestionService] [32minfo[39m: Discovering customer organizations {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [MetadataIngestionService] [32minfo[39m: Discovering all connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [MetadataIngestionService] [32minfo[39m: Discovered 1 connected organizations {"environment":"development","app":"servient"}
+2025-11-24 10:18:51 [MetadataIngestionService] [32minfo[39m: Organization discovery completed {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"avgOrgsPerCustomer":1}
+2025-11-24 10:18:51 [MetadataIngestionService] [32minfo[39m: Auto-detecting customer profiles and tiers {"environment":"development","app":"servient"}
+2025-11-24 10:18:53 [MetadataIngestionService] [33mwarn[39m: Failed to get Salesforce limits, using defaults: {"environment":"development","app":"servient"}
+2025-11-24 10:18:53 [MetadataIngestionService] [33mwarn[39m: Failed to get org info, using connection data: {"environment":"development","app":"servient"}
+2025-11-24 10:18:53 [MetadataIngestionService] [33mwarn[39m: Failed to get custom object stats, using defaults: {"environment":"development","app":"servient"}
+2025-11-24 10:18:53 [MetadataIngestionService] [33mwarn[39m: ApexCodeService not available, returning defaults {"environment":"development","app":"servient"}
+2025-11-24 10:18:53 [MetadataIngestionService] [33mwarn[39m: FlowDefinitionService not available, returning defaults {"environment":"development","app":"servient"}
+2025-11-24 10:18:53 [MetadataIngestionService] [33mwarn[39m: ValidationRuleService not available, returning defaults {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [MetadataIngestionService] [32minfo[39m: Customer profile detection completed {"environment":"development","app":"servient","profilesDetected":1,"tierDistribution":{"small_customer":1}}
+2025-11-24 10:18:54 [MetadataIngestionService] [32minfo[39m: Initializing API limit tracking {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [MetadataIngestionService] [32minfo[39m: API limit tracking initialized {"environment":"development","app":"servient","trackedOrgs":1,"trackedCustomers":1}
+2025-11-24 10:18:54 [MetadataIngestionService] [32minfo[39m: Initializing adaptive scheduling {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [MetadataIngestionService] [32minfo[39m: Adaptive scheduling initialized {"environment":"development","app":"servient","customerSchedules":1}
+2025-11-24 10:18:54 [MetadataIngestionService] [32minfo[39m: Multi-org ingestion service initialized {"environment":"development","app":"servient","customers":1,"totalOrgs":1,"scheduledJobs":1}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ Haven Layer service initialized: metadataIngestionService (zero-latency analytics) {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [MetadataInspectionsService] [32minfo[39m: Initializing MetadataInspectionsService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [PackageDiscovery] [32minfo[39m: Package Discovery Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [FieldImpactAnalysis] [32minfo[39m: Field Impact Analysis Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [DiffEngine] [32minfo[39m: Diff Engine Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [BlastRadiusAnalyzer] [32minfo[39m: Blast Radius Analyzer Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [SuggestionEngine] [32minfo[39m: Suggestion Engine Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [GitHubImpactAgent] [32minfo[39m: GitHub Impact Agent initialized with Claude SDK {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [GitHubImpactAgent] [32minfo[39m: System prompt template loaded successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [GitHubImpactAgent] [32minfo[39m: Loading metadata schema context... {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [GitHubImpactAgent] [32minfo[39m: Schema context loaded: 9 collections {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [GitHubImpactAgent] [32minfo[39m: GitHub Impact Agent service initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [MetadataImageRenderer] [32minfo[39m: Git repository found at /tmp/metadata-snapshots {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [MetadataImageRenderer] [32minfo[39m: Metadata Image Renderer Service initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [CodeScrubbingService] [32minfo[39m: CodeScrubbingService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ CodeScrubbingService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ApexCodeService] [32minfo[39m: Initializing ApexCodeService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ApexCodeService] [32minfo[39m: ApexCodeService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ ApexCodeService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [FlowDefinitionService] [32minfo[39m: Initializing FlowDefinitionService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [FlowDefinitionService] [32minfo[39m: FlowDefinitionService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ FlowDefinitionService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ValidationRuleService] [32minfo[39m: Initializing ValidationRuleService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ValidationRuleService] [32minfo[39m: ValidationRuleService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ ValidationRuleService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [LabelMismatchService] [32minfo[39m: Initializing LabelMismatchService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [LabelMismatchService] [32minfo[39m: LabelMismatchService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [WorkflowDiscoveryService] [32minfo[39m: Initializing WorkflowDiscoveryService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [WorkflowDiscoveryService] [32minfo[39m: WorkflowDiscoveryService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [EnhancedWorkflowTransformationService] [32minfo[39m: EnhancedWorkflowTransformationService initialized with TypeScript mapping contract {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ PermissionDiscoveryService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ PermissionSetAnalysisService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: Initializing PermissionRecommendationService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: Loaded AI prompt templates (using PromptService caching) {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: PermissionRecommendationService initialized successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ PermissionRecommendationService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [ServientOrchestrator] [32minfo[39m: ✅ ComplianceFieldAnalysisService initialized {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [FlowPersistenceService] [32minfo[39m: Initializing FlowPersistenceService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [FlowDeploymentService] [32minfo[39m: Initializing FlowDeploymentService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [FlowDocumentationService] [32minfo[39m: Initializing FlowDocumentationService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [WorkflowOrchestrationService] [32minfo[39m: Initializing WorkflowOrchestrationService {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [WorkflowOrchestrationService] [32minfo[39m: Auto-detecting cache strategies based on available infrastructure {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [WorkflowOrchestrationService] [32minfo[39m: Cache strategies will be determined dynamically per service call {"environment":"development","app":"servient"}
+2025-11-24 10:18:54 [WorkflowOrchestrationService] [32minfo[39m: WorkflowOrchestrationService initialized successfully {"environment":"development","app":"servient","promptTracing":false}
+2025-11-24 10:18:54 [WorkflowConversionAnalytics] [32minfo[39m: Initializing WorkflowConversionAnalytics service {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [RAMLGenerationService] [32minfo[39m: Initializing RAML Generation Service {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [MuleSoftDiscoveryService] [32minfo[39m: Initializing MuleSoft Discovery Service {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [BackgroundServiceManager] [32minfo[39m: Initializing BackgroundServiceManager {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [ServientOrchestrator] [32minfo[39m: Wiring service dependencies {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [ServientOrchestrator] [32minfo[39m: Service dependencies wired successfully {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [ServientOrchestrator] [32minfo[39m: Setting up cross-service event subscriptions {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [ServientOrchestrator] [32minfo[39m: Cross-service event subscriptions configured {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [ServientOrchestrator] [32minfo[39m: Registering all services with ServiceRegistry {"environment":"development","app":"servient"}
+2025-11-24 10:18:55 [ServiceRegistry] [32minfo[39m: Service registered: validationService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 32aa0ca1-ee70-44fe-9405-1c60a068329b {"environment":"development","app":"servient","serviceName":"validationService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: llmService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 9d2d0cf2-8299-477e-b6f9-45e23140f7c6 {"environment":"development","app":"servient","serviceName":"llmService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: promptService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: a049b75f-25fe-406e-ba84-a39336bf6e56 {"environment":"development","app":"servient","serviceName":"promptService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: contextIntelligenceService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 85348d9c-ed6c-4389-8dac-41b0667ff5fa {"environment":"development","app":"servient","serviceName":"contextIntelligenceService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: intelligentCacheService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 5e443502-bbdf-4696-adf1-7d4dbb86a8a6 {"environment":"development","app":"servient","serviceName":"intelligentCacheService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: promptContractValidator {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: c70f62fa-645d-4e80-9896-f60f781b3313 {"environment":"development","app":"servient","serviceName":"promptContractValidator","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: promptExecutionTracker {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: e7d35437-7172-4e27-ad1a-f8d0c2b44df6 {"environment":"development","app":"servient","serviceName":"promptExecutionTracker","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: enhancedPromptService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 191ef9cb-72d2-43c5-a541-87be5220a34a {"environment":"development","app":"servient","serviceName":"enhancedPromptService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: salesforceService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: ce3463a5-6779-4ac2-94ec-853dd77dfa8a {"environment":"development","app":"servient","serviceName":"salesforceService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: salesforceApiOrchestrator {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: d3f22310-cc4e-4ed3-99b0-b95f519c806b {"environment":"development","app":"servient","serviceName":"salesforceApiOrchestrator","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: metadataIngestionService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: a012c00e-900a-4c13-918e-7a83d81ce7fa {"environment":"development","app":"servient","serviceName":"metadataIngestionService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: metadataInspectionService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 38f43c1f-2850-441f-89b8-a284cef46591 {"environment":"development","app":"servient","serviceName":"metadataInspectionService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: workflowOrchestrationService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 05b01358-0ba3-4d2f-8b97-ef498f2e07d7 {"environment":"development","app":"servient","serviceName":"workflowOrchestrationService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: workflowDiscoveryService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: f8beb52b-4fab-4824-8bf0-633899264368 {"environment":"development","app":"servient","serviceName":"workflowDiscoveryService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: flowPersistenceService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: c53d709a-bfcc-4135-8a27-28b6d02e415e {"environment":"development","app":"servient","serviceName":"flowPersistenceService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: flowDeploymentService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 198832d8-10da-4406-9eba-a63f2d5c0d2a {"environment":"development","app":"servient","serviceName":"flowDeploymentService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: findLabelApiMismatchesService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 2243d543-7364-4876-91f1-08af04673a20 {"environment":"development","app":"servient","serviceName":"findLabelApiMismatchesService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: promptCompressionService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 8bd0d3fa-93b9-491f-928d-7ba3ed2487b3 {"environment":"development","app":"servient","serviceName":"promptCompressionService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: promptChainTestingService {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: 939a8185-c2ef-4136-9cb0-5bd00b91a5af {"environment":"development","app":"servient","serviceName":"promptChainTestingService","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Service registered: backgroundServiceManager {"environment":"development","app":"servient","version":"1.0.0","protocol":"internal"}
+2025-11-24 10:18:56 [ServiceRegistry] [32minfo[39m: Instance registered: e6350055-f7d1-4702-84eb-a39a02a920c7 {"environment":"development","app":"servient","serviceName":"backgroundServiceManager","host":"localhost","port":null,"type":"service"}
+2025-11-24 10:18:56 [ServientOrchestrator] [32minfo[39m: Successfully registered services with ServiceRegistry {"environment":"development","app":"servient"}
+2025-11-24 10:18:56 [ServientOrchestrator] [32minfo[39m: Registering MCP handlers from all services {"environment":"development","app":"servient"}
+2025-11-24 10:18:56 [ServientOrchestrator] [32minfo[39m: Registered 42 MCP handlers {"environment":"development","app":"servient"}
+2025-11-24 10:18:56 [ServientOrchestrator] [32minfo[39m: Starting background processes {"environment":"development","app":"servient"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"metadata_ingestion_scheduler"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"customer_profile_detection"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_diff_detection"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_blast_radius"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_suggestions"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"nightly_git_snapshot"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"permission_ingestion_daily"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Registering background process {"environment":"development","app":"servient","name":"service_health_monitoring"}
+2025-11-24 10:18:56 [BackgroundServiceManager] [32minfo[39m: Starting BackgroundServiceManager {"environment":"development","app":"servient"}
+2025-11-24 10:18:56 [ServientOrchestrator] [32minfo[39m: Starting organization and business service discovery... {"environment":"development","app":"servient"}
+2025-11-24 10:18:56 [SalesforceService] [33mwarn[39m: MultiOrgService failed for null, falling back to env credentials {"environment":"development","app":"servient","error":"No active Salesforce configuration for org: null"}
+2025-11-24 10:18:58 [ServientOrchestrator] [32minfo[39m: Retrieved real org ID from Salesforce Organization query {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG"}
+2025-11-24 10:18:58 [SalesforceService] [32minfo[39m: Getting organization information {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG"}
+2025-11-24 10:18:58 [ServientOrchestrator] [32minfo[39m: Successfully retrieved org info from Salesforce {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG","name":"CSC ServiceWorks, Inc.","type":"Unlimited Edition"}
+2025-11-24 10:18:58 [OrgRegistry] [32minfo[39m: Registering inbound org: 00Dcf000002TDjzEAG {"environment":"development","app":"servient"}
+2025-11-24 10:18:58 [ServientOrchestrator] [32minfo[39m: Organization and business service discovery completed {"environment":"development","app":"servient","orgsRegistered":1,"totalOrgs":4,"inboundOrgs":1,"outboundOrgs":3,"activePolicies":4,"businessServices":{"totalEntries":0,"uniqueOrgs":0,"serviceTypes":[],"serviceTypeCount":0}}
+2025-11-24 10:18:58 [ServientOrchestrator] [32minfo[39m: ServientOrchestrator initialized successfully {"environment":"development","app":"servient","services":20,"mcpHandlers":42,"backgroundProcesses":0}
+
+========== STEP 1: RUN METADATA INGESTION ==========
+
+Running runScheduledIngestion()...
+
+2025-11-24 10:18:58 [MetadataIngestionService] [32minfo[39m: 🕐 Running scheduled daily metadata ingestion for all orgs... {"environment":"development","app":"servient"}
+2025-11-24 10:18:58 [MetadataIngestionService] [32minfo[39m: Found 4 active orgs for daily ingestion {"environment":"development","app":"servient"}
+2025-11-24 10:18:58 [MetadataIngestionService] [32minfo[39m: 📅 Daily snapshot ingestion for org: 00Dcf000002TDjzEAG (CSC ServiceWorks, Inc.) {"environment":"development","app":"servient"}
+2025-11-24 10:18:58 [MetadataIngestionService] [32minfo[39m: Starting metadata graph ingestion {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG"}
+2025-11-24 10:18:58 [MetadataIngestionService] [32minfo[39m: Clearing existing metadata for org and rebuilding indexes {"environment":"development","app":"servient","orgId":"00Dcf000002TDjzEAG"}
+2025-11-24 10:18:58 [MetadataIngestionService] [32minfo[39m: ✅ Dropped old indexes {"environment":"development","app":"servient"}
+2025-11-24 10:18:58 [MetadataIngestionService] [33mwarn[39m: Failed to clear existing metadata (may not exist): {"environment":"development","app":"servient"}
+2025-11-24 10:18:58 [MetadataIngestionService] [32minfo[39m: Fetching sObject list via describeGlobal {"environment":"development","app":"servient"}
+2025-11-24 10:18:59 [MetadataIngestionService] [32minfo[39m: Found 1907 sObjects to process {"environment":"development","app":"servient"}
+2025-11-24 10:18:59 [MetadataIngestionService] [32minfo[39m: Processing 1170 non-package sObjects (filtered from 1907 total) {"environment":"development","app":"servient"}
+2025-11-24 10:18:59 [MetadataIngestionService] [32minfo[39m: 🔵 Pass 1: Ingesting all object and field vertices... {"environment":"development","app":"servient"}
+2025-11-24 10:19:00 [MetadataIngestionService] [32minfo[39m: 📋 AIApplication: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:00 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIApplication: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:00 [MetadataIngestionService] [32minfo[39m: 📋 AIApplicationConfig: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:00 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIApplicationConfig: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:01 [MetadataIngestionService] [32minfo[39m: 📋 AIInsightAction: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:01 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIInsightAction: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:02 [MetadataIngestionService] [32minfo[39m: 📋 AIInsightFeedback: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:02 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIInsightFeedback: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:02 [MetadataIngestionService] [32minfo[39m: 📋 AIInsightReason: 20 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:02 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIInsightReason: 20 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:11 [MetadataIngestionService] [32minfo[39m: 📋 AIInsightValue: 18 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:11 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIInsightValue: 18 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:11 [MetadataIngestionService] [32minfo[39m: 📋 AIPredictionEvent: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:11 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIPredictionEvent: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:12 [MetadataIngestionService] [32minfo[39m: 📋 AIRecordInsight: 21 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:12 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AIRecordInsight: 21 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:13 [MetadataIngestionService] [32minfo[39m: 📋 ALN_Data__ChangeEvent: 56 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:13 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ALN_Data__ChangeEvent: 56 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:13 [MetadataIngestionService] [32minfo[39m: 📋 ALN_Data__c: 58 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:13 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ALN_Data__c: 58 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:14 [MetadataIngestionService] [32minfo[39m: 📋 AcceptedEventRelation: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:14 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AcceptedEventRelation: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:14 [MetadataIngestionService] [32minfo[39m: 📋 Account: 612 total fields, 168 formula fields (158 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:14 [MetadataIngestionService] [32minfo[39m: 🔧 HYBRID FORMULA FETCH for Account - 10 fields missing formula text... {"environment":"development","app":"servient"}
+2025-11-24 10:19:15 [MetadataIngestionService] [32minfo[39m: 🔵 Step 1: Tooling API query for Account... {"environment":"development","app":"servient"}
+2025-11-24 10:19:15 [MetadataIngestionService] [32minfo[39m:    ⚡ Tooling API: Fetching 168 formula fields for Account {"environment":"development","app":"servient"}
+2025-11-24 10:19:15 [SalesforceService] [31merror[39m: Salesforce queryToolingAPI failed: {"environment":"development","app":"servient"}
+2025-11-24 10:19:15 [MetadataIngestionService] [31merror[39m: ❌ Tooling API failed for Account: Salesforce queryToolingAPI failed: Request failed with status code 400 {"environment":"development","app":"servient"}
+2025-11-24 10:19:15 [MetadataIngestionService] [32minfo[39m: 🟢 Step 2: Metadata API for 168 custom formula fields in Account... {"environment":"development","app":"servient"}
+2025-11-24 10:19:29 [MetadataIngestionService] [32minfo[39m:    📊 Metadata API returned 168 results (17 batches) {"environment":"development","app":"servient"}
+2025-11-24 10:19:29 [MetadataIngestionService] [32minfo[39m: ✅ Metadata API: Enhanced 168 custom fields with deep metadata for Account {"environment":"development","app":"servient"}
+2025-11-24 10:19:30 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account: 612 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:31 [MetadataIngestionService] [32minfo[39m: 📋 AccountChangeEvent: 610 total fields, 10 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:31 [MetadataIngestionService] [32minfo[39m: 🔧 HYBRID FORMULA FETCH for AccountChangeEvent - 10 fields missing formula text... {"environment":"development","app":"servient"}
+2025-11-24 10:19:31 [MetadataIngestionService] [32minfo[39m: 🔵 Step 1: Tooling API query for AccountChangeEvent... {"environment":"development","app":"servient"}
+2025-11-24 10:19:32 [MetadataIngestionService] [32minfo[39m:    ⚡ Tooling API: Fetching 10 formula fields for AccountChangeEvent {"environment":"development","app":"servient"}
+2025-11-24 10:19:32 [SalesforceService] [31merror[39m: Salesforce queryToolingAPI failed: {"environment":"development","app":"servient"}
+2025-11-24 10:19:32 [MetadataIngestionService] [31merror[39m: ❌ Tooling API failed for AccountChangeEvent: Salesforce queryToolingAPI failed: Request failed with status code 400 {"environment":"development","app":"servient"}
+2025-11-24 10:19:32 [MetadataIngestionService] [32minfo[39m: 🟢 Step 2: Metadata API for 10 custom formula fields in AccountChangeEvent... {"environment":"development","app":"servient"}
+2025-11-24 10:19:32 [MetadataIngestionService] [32minfo[39m:    📊 Metadata API returned 10 results (1 batches) {"environment":"development","app":"servient"}
+2025-11-24 10:19:32 [MetadataIngestionService] [32minfo[39m: ✅ Metadata API: Enhanced 10 custom fields with deep metadata for AccountChangeEvent {"environment":"development","app":"servient"}
+2025-11-24 10:19:33 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountChangeEvent: 610 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:33 [MetadataIngestionService] [32minfo[39m: 📋 AccountContactRelation: 18 total fields, 2 formula fields (2 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:33 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountContactRelation: 18 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:34 [MetadataIngestionService] [32minfo[39m: 📋 AccountContactRole: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:34 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountContactRole: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:35 [MetadataIngestionService] [32minfo[39m: 📋 AccountContactRoleChangeEvent: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:35 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountContactRoleChangeEvent: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:35 [MetadataIngestionService] [32minfo[39m: 📋 AccountFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:35 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:36 [MetadataIngestionService] [32minfo[39m: 📋 AccountHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:36 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:36 [MetadataIngestionService] [32minfo[39m: 📋 AccountPartner: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:36 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountPartner: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:37 [MetadataIngestionService] [32minfo[39m: 📋 AccountShare: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:37 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountShare: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:37 [MetadataIngestionService] [32minfo[39m: 📋 AccountTeamMember: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:37 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AccountTeamMember: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:38 [MetadataIngestionService] [32minfo[39m: 📋 Account_History__ChangeEvent: 36 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:39 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_History__ChangeEvent: 36 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:39 [MetadataIngestionService] [32minfo[39m: 📋 Account_History__c: 38 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:39 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_History__c: 38 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:40 [MetadataIngestionService] [32minfo[39m: 📋 Account_Key_Update_Settings__ChangeEvent: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:40 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Key_Update_Settings__ChangeEvent: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:40 [MetadataIngestionService] [32minfo[39m: 📋 Account_Key_Update_Settings__c: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:40 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Key_Update_Settings__c: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:41 [MetadataIngestionService] [32minfo[39m: 📋 Account_Key_Update__ChangeEvent: 33 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:41 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Key_Update__ChangeEvent: 33 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:41 [MetadataIngestionService] [32minfo[39m: 📋 Account_Key_Update__History: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:41 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Key_Update__History: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:42 [MetadataIngestionService] [32minfo[39m: 📋 Account_Key_Update__c: 36 total fields, 3 formula fields (3 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:42 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Key_Update__c: 36 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:42 [MetadataIngestionService] [32minfo[39m: 📋 Account_Roll_Up__ChangeEvent: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:42 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Roll_Up__ChangeEvent: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:43 [MetadataIngestionService] [32minfo[39m: 📋 Account_Roll_Up__c: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:43 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Roll_Up__c: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:43 [MetadataIngestionService] [32minfo[39m: 📋 Account_Rollup_Source_Fields__mdt: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:43 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Account_Rollup_Source_Fields__mdt: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:44 [MetadataIngestionService] [32minfo[39m: 📋 Acct_DAR__ChangeEvent: 32 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:44 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Acct_DAR__ChangeEvent: 32 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:44 [MetadataIngestionService] [32minfo[39m: 📋 Acct_DAR__c: 34 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:44 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Acct_DAR__c: 34 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:44 [MetadataIngestionService] [32minfo[39m: 📋 ActionLinkGroupTemplate: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:44 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionLinkGroupTemplate: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:45 [MetadataIngestionService] [32minfo[39m: 📋 ActionLinkTemplate: 20 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:45 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionLinkTemplate: 20 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:46 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlan: 24 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:46 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlan: 24 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:46 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:47 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:47 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanItem: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:47 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanItem: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:48 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanItemDependency: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:48 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanItemDependency: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:48 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:48 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:49 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanTemplate: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:49 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanTemplate: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:49 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanTemplateItem: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:49 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanTemplateItem: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:50 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanTemplateItemValue: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:50 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanTemplateItemValue: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:50 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanTemplateShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:50 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanTemplateShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:51 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanTemplateVersion: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:51 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanTemplateVersion: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:51 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlanTmplPkgConfig: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:51 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlanTmplPkgConfig: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:52 [MetadataIngestionService] [32minfo[39m: 📋 ActionPlnTmplItmDependency: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:52 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActionPlnTmplItmDependency: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:52 [MetadataIngestionService] [32minfo[39m: 📋 ActiveFeatureLicenseMetric: 7 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:52 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActiveFeatureLicenseMetric: 7 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:53 [MetadataIngestionService] [32minfo[39m: 📋 ActivePermSetLicenseMetric: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:53 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActivePermSetLicenseMetric: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:53 [MetadataIngestionService] [32minfo[39m: 📋 ActiveProfileMetric: 7 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:53 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActiveProfileMetric: 7 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:54 [MetadataIngestionService] [32minfo[39m: 📋 ActivityFieldHistory: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:54 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActivityFieldHistory: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:55 [MetadataIngestionService] [32minfo[39m: 📋 ActivityHistory: 86 total fields, 23 formula fields (23 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:55 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ActivityHistory: 86 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:55 [MetadataIngestionService] [32minfo[39m: 📋 Actual_Sales_Commission_Users__ChangeEvent: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:55 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Actual_Sales_Commission_Users__ChangeEvent: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:56 [MetadataIngestionService] [32minfo[39m: 📋 Actual_Sales_Commission_Users__c: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:56 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Actual_Sales_Commission_Users__c: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:56 [MetadataIngestionService] [32minfo[39m: 📋 AdditionalNumber: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:56 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AdditionalNumber: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:57 [MetadataIngestionService] [32minfo[39m: 📋 Address: 23 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:57 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Address: 23 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:58 [MetadataIngestionService] [32minfo[39m: 📋 AddressHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:58 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AddressHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:19:58 [MetadataIngestionService] [32minfo[39m: 📋 AgentWork: 46 total fields, 1 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:19:58 [MetadataIngestionService] [32minfo[39m: 🔧 HYBRID FORMULA FETCH for AgentWork - 1 fields missing formula text... {"environment":"development","app":"servient"}
+2025-11-24 10:19:59 [MetadataIngestionService] [32minfo[39m: 🔵 Step 1: Tooling API query for AgentWork... {"environment":"development","app":"servient"}
+2025-11-24 10:19:59 [MetadataIngestionService] [32minfo[39m:    ⚡ Tooling API: Fetching 1 formula fields for AgentWork {"environment":"development","app":"servient"}
+2025-11-24 10:19:59 [SalesforceService] [31merror[39m: Salesforce queryToolingAPI failed: {"environment":"development","app":"servient"}
+2025-11-24 10:19:59 [MetadataIngestionService] [31merror[39m: ❌ Tooling API failed for AgentWork: Salesforce queryToolingAPI failed: Request failed with status code 400 {"environment":"development","app":"servient"}
+2025-11-24 10:19:59 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AgentWork: 46 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:00 [MetadataIngestionService] [32minfo[39m: 📋 AgentWorkShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:00 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AgentWorkShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:00 [MetadataIngestionService] [32minfo[39m: 📋 AgentWorkSkill: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:00 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AgentWorkSkill: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:01 [MetadataIngestionService] [32minfo[39m: 📋 AggregateResult: 1 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:01 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AggregateResult: 1 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:01 [MetadataIngestionService] [32minfo[39m: 📋 Announcement: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:01 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Announcement: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:02 [MetadataIngestionService] [32minfo[39m: 📋 ApexClass: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:02 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexClass: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:03 [MetadataIngestionService] [32minfo[39m: 📋 ApexComponent: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:03 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexComponent: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:03 [MetadataIngestionService] [32minfo[39m: 📋 ApexEmailNotification: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:03 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexEmailNotification: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:04 [MetadataIngestionService] [32minfo[39m: 📋 ApexLog: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:04 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexLog: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:04 [MetadataIngestionService] [32minfo[39m: 📋 ApexPage: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:04 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexPage: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:05 [MetadataIngestionService] [32minfo[39m: 📋 ApexPageInfo: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:05 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexPageInfo: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:05 [MetadataIngestionService] [32minfo[39m: 📋 ApexTestQueueItem: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:05 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexTestQueueItem: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:06 [MetadataIngestionService] [32minfo[39m: 📋 ApexTestResult: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:06 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexTestResult: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:06 [MetadataIngestionService] [32minfo[39m: 📋 ApexTestResultLimits: 20 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:06 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexTestResultLimits: 20 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:07 [MetadataIngestionService] [32minfo[39m: 📋 ApexTestRunResult: 21 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:07 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexTestRunResult: 21 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:07 [MetadataIngestionService] [32minfo[39m: 📋 ApexTestSuite: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:07 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexTestSuite: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:09 [MetadataIngestionService] [32minfo[39m: 📋 ApexTrigger: 23 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:09 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexTrigger: 23 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:09 [MetadataIngestionService] [32minfo[39m: 📋 ApexTypeImplementor: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:09 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApexTypeImplementor: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:10 [MetadataIngestionService] [32minfo[39m: 📋 AppAnalyticsQueryRequest: 24 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:10 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AppAnalyticsQueryRequest: 24 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:11 [MetadataIngestionService] [32minfo[39m: 📋 AppDefinition: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:11 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AppDefinition: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:11 [MetadataIngestionService] [32minfo[39m: 📋 AppMenuItem: 38 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:11 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AppMenuItem: 38 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:12 [MetadataIngestionService] [32minfo[39m: 📋 AppTabMember: 6 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:12 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AppTabMember: 6 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:12 [MetadataIngestionService] [32minfo[39m: 📋 ApplicationSubtypeDefinition: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:12 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ApplicationSubtypeDefinition: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:13 [MetadataIngestionService] [32minfo[39m: 📋 Approval: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:13 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Approval: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:13 [MetadataIngestionService] [32minfo[39m: 📋 Archive__b: 4 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:13 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Archive__b: 4 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:14 [MetadataIngestionService] [32minfo[39m: 📋 Asset: 84 total fields, 4 formula fields (4 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:14 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Asset: 84 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:14 [MetadataIngestionService] [32minfo[39m: 📋 AssetChangeEvent: 78 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:14 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssetChangeEvent: 78 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:15 [MetadataIngestionService] [32minfo[39m: 📋 AssetFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:15 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssetFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:16 [MetadataIngestionService] [32minfo[39m: 📋 AssetHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:16 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssetHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:16 [MetadataIngestionService] [32minfo[39m: 📋 AssetRelationship: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:16 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssetRelationship: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:17 [MetadataIngestionService] [32minfo[39m: 📋 AssetRelationshipFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:17 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssetRelationshipFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:17 [MetadataIngestionService] [32minfo[39m: 📋 AssetRelationshipHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:17 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssetRelationshipHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:18 [MetadataIngestionService] [32minfo[39m: 📋 AssetTokenEvent: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:18 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssetTokenEvent: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:18 [MetadataIngestionService] [32minfo[39m: 📋 Asset_Deletion_LogC__ChangeEvent: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:18 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Asset_Deletion_LogC__ChangeEvent: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:18 [MetadataIngestionService] [32minfo[39m: 📋 Asset_Deletion_LogC__c: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:19 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Asset_Deletion_LogC__c: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:19 [MetadataIngestionService] [32minfo[39m: 📋 Asset_Deletion_Log__b: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:19 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Asset_Deletion_Log__b: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:20 [MetadataIngestionService] [32minfo[39m: 📋 Asset_Split__ChangeEvent: 26 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:20 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Asset_Split__ChangeEvent: 26 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:20 [MetadataIngestionService] [32minfo[39m: 📋 Asset_Split__c: 28 total fields, 6 formula fields (6 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:20 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Asset_Split__c: 28 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:20 [MetadataIngestionService] [32minfo[39m: 📋 AssignmentRule: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:20 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssignmentRule: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:21 [MetadataIngestionService] [32minfo[39m: 📋 AssociatedLocation: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:21 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssociatedLocation: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:21 [MetadataIngestionService] [32minfo[39m: 📋 AssociatedLocationHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:21 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AssociatedLocationHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:22 [MetadataIngestionService] [32minfo[39m: 📋 AsyncApexJob: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:22 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AsyncApexJob: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:22 [MetadataIngestionService] [32minfo[39m: 📋 AsyncOperationEvent: 7 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:22 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AsyncOperationEvent: 7 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:23 [MetadataIngestionService] [32minfo[39m: 📋 AsyncOperationStatus: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:23 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AsyncOperationStatus: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:23 [MetadataIngestionService] [32minfo[39m: 📋 AttachedContentDocument: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:23 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AttachedContentDocument: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:24 [MetadataIngestionService] [32minfo[39m: 📋 AttachedContentNote: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:24 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AttachedContentNote: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:25 [MetadataIngestionService] [32minfo[39m: 📋 Attachment: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:25 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Attachment: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:26 [MetadataIngestionService] [32minfo[39m: 📋 AuditTrailFileExport: 22 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:26 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuditTrailFileExport: 22 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 32aa0ca1-ee70-44fe-9405-1c60a068329b {"environment":"development","app":"servient","serviceName":"validationService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 32aa0ca1-ee70-44fe-9405-1c60a068329b {"environment":"development","app":"servient","serviceName":"validationService","lastSeen":"2025-11-24T15:18:56.002Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 9d2d0cf2-8299-477e-b6f9-45e23140f7c6 {"environment":"development","app":"servient","serviceName":"llmService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 9d2d0cf2-8299-477e-b6f9-45e23140f7c6 {"environment":"development","app":"servient","serviceName":"llmService","lastSeen":"2025-11-24T15:18:56.009Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: a049b75f-25fe-406e-ba84-a39336bf6e56 {"environment":"development","app":"servient","serviceName":"promptService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: a049b75f-25fe-406e-ba84-a39336bf6e56 {"environment":"development","app":"servient","serviceName":"promptService","lastSeen":"2025-11-24T15:18:56.017Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 85348d9c-ed6c-4389-8dac-41b0667ff5fa {"environment":"development","app":"servient","serviceName":"contextIntelligenceService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 85348d9c-ed6c-4389-8dac-41b0667ff5fa {"environment":"development","app":"servient","serviceName":"contextIntelligenceService","lastSeen":"2025-11-24T15:18:56.024Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 5e443502-bbdf-4696-adf1-7d4dbb86a8a6 {"environment":"development","app":"servient","serviceName":"intelligentCacheService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 5e443502-bbdf-4696-adf1-7d4dbb86a8a6 {"environment":"development","app":"servient","serviceName":"intelligentCacheService","lastSeen":"2025-11-24T15:18:56.032Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: c70f62fa-645d-4e80-9896-f60f781b3313 {"environment":"development","app":"servient","serviceName":"promptContractValidator","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: c70f62fa-645d-4e80-9896-f60f781b3313 {"environment":"development","app":"servient","serviceName":"promptContractValidator","lastSeen":"2025-11-24T15:18:56.039Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: e7d35437-7172-4e27-ad1a-f8d0c2b44df6 {"environment":"development","app":"servient","serviceName":"promptExecutionTracker","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: e7d35437-7172-4e27-ad1a-f8d0c2b44df6 {"environment":"development","app":"servient","serviceName":"promptExecutionTracker","lastSeen":"2025-11-24T15:18:56.046Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 191ef9cb-72d2-43c5-a541-87be5220a34a {"environment":"development","app":"servient","serviceName":"enhancedPromptService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 191ef9cb-72d2-43c5-a541-87be5220a34a {"environment":"development","app":"servient","serviceName":"enhancedPromptService","lastSeen":"2025-11-24T15:18:56.053Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: ce3463a5-6779-4ac2-94ec-853dd77dfa8a {"environment":"development","app":"servient","serviceName":"salesforceService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: ce3463a5-6779-4ac2-94ec-853dd77dfa8a {"environment":"development","app":"servient","serviceName":"salesforceService","lastSeen":"2025-11-24T15:18:56.059Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: d3f22310-cc4e-4ed3-99b0-b95f519c806b {"environment":"development","app":"servient","serviceName":"salesforceApiOrchestrator","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: d3f22310-cc4e-4ed3-99b0-b95f519c806b {"environment":"development","app":"servient","serviceName":"salesforceApiOrchestrator","lastSeen":"2025-11-24T15:18:56.066Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: a012c00e-900a-4c13-918e-7a83d81ce7fa {"environment":"development","app":"servient","serviceName":"metadataIngestionService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: a012c00e-900a-4c13-918e-7a83d81ce7fa {"environment":"development","app":"servient","serviceName":"metadataIngestionService","lastSeen":"2025-11-24T15:18:56.074Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 38f43c1f-2850-441f-89b8-a284cef46591 {"environment":"development","app":"servient","serviceName":"metadataInspectionService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 38f43c1f-2850-441f-89b8-a284cef46591 {"environment":"development","app":"servient","serviceName":"metadataInspectionService","lastSeen":"2025-11-24T15:18:56.083Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 05b01358-0ba3-4d2f-8b97-ef498f2e07d7 {"environment":"development","app":"servient","serviceName":"workflowOrchestrationService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 05b01358-0ba3-4d2f-8b97-ef498f2e07d7 {"environment":"development","app":"servient","serviceName":"workflowOrchestrationService","lastSeen":"2025-11-24T15:18:56.091Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: f8beb52b-4fab-4824-8bf0-633899264368 {"environment":"development","app":"servient","serviceName":"workflowDiscoveryService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: f8beb52b-4fab-4824-8bf0-633899264368 {"environment":"development","app":"servient","serviceName":"workflowDiscoveryService","lastSeen":"2025-11-24T15:18:56.100Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: c53d709a-bfcc-4135-8a27-28b6d02e415e {"environment":"development","app":"servient","serviceName":"flowPersistenceService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: c53d709a-bfcc-4135-8a27-28b6d02e415e {"environment":"development","app":"servient","serviceName":"flowPersistenceService","lastSeen":"2025-11-24T15:18:56.107Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 198832d8-10da-4406-9eba-a63f2d5c0d2a {"environment":"development","app":"servient","serviceName":"flowDeploymentService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 198832d8-10da-4406-9eba-a63f2d5c0d2a {"environment":"development","app":"servient","serviceName":"flowDeploymentService","lastSeen":"2025-11-24T15:18:56.115Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 2243d543-7364-4876-91f1-08af04673a20 {"environment":"development","app":"servient","serviceName":"findLabelApiMismatchesService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 2243d543-7364-4876-91f1-08af04673a20 {"environment":"development","app":"servient","serviceName":"findLabelApiMismatchesService","lastSeen":"2025-11-24T15:18:56.122Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 8bd0d3fa-93b9-491f-928d-7ba3ed2487b3 {"environment":"development","app":"servient","serviceName":"promptCompressionService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 8bd0d3fa-93b9-491f-928d-7ba3ed2487b3 {"environment":"development","app":"servient","serviceName":"promptCompressionService","lastSeen":"2025-11-24T15:18:56.128Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: 939a8185-c2ef-4136-9cb0-5bd00b91a5af {"environment":"development","app":"servient","serviceName":"promptChainTestingService","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: 939a8185-c2ef-4136-9cb0-5bd00b91a5af {"environment":"development","app":"servient","serviceName":"promptChainTestingService","lastSeen":"2025-11-24T15:18:56.134Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Instance health changed: e6350055-f7d1-4702-84eb-a39a02a920c7 {"environment":"development","app":"servient","serviceName":"backgroundServiceManager","healthy":false,"previousHealth":true}
+2025-11-24 10:20:26 [ServiceRegistry] [33mwarn[39m: Instance marked unhealthy due to stale heartbeat: e6350055-f7d1-4702-84eb-a39a02a920c7 {"environment":"development","app":"servient","serviceName":"backgroundServiceManager","lastSeen":"2025-11-24T15:18:56.141Z"}
+2025-11-24 10:20:26 [ServiceRegistry] [32minfo[39m: Cleaned up 20 stale instances {"environment":"development","app":"servient"}
+2025-11-24 10:20:26 [MetadataIngestionService] [32minfo[39m: 📋 AuditTrailFileExportShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:26 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuditTrailFileExportShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:27 [MetadataIngestionService] [32minfo[39m: 📋 AuraDefinition: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:27 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuraDefinition: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:27 [MetadataIngestionService] [32minfo[39m: 📋 AuraDefinitionBundle: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:27 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuraDefinitionBundle: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:28 [MetadataIngestionService] [32minfo[39m: 📋 AuraDefinitionBundleInfo: 6 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:28 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuraDefinitionBundleInfo: 6 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:28 [MetadataIngestionService] [32minfo[39m: 📋 AuraDefinitionInfo: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:28 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuraDefinitionInfo: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:29 [MetadataIngestionService] [32minfo[39m: 📋 AuthConfig: 18 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:29 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthConfig: 18 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:29 [MetadataIngestionService] [32minfo[39m: 📋 AuthConfigProviders: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:29 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthConfigProviders: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:30 [MetadataIngestionService] [32minfo[39m: 📋 AuthProvider: 32 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:30 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthProvider: 32 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:30 [MetadataIngestionService] [32minfo[39m: 📋 AuthSession: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:30 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthSession: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:31 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationForm: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:31 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationForm: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:32 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormConsent: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:32 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormConsent: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:32 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormConsentChangeEvent: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:32 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormConsentChangeEvent: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:33 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormConsentHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:33 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormConsentHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:33 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormConsentShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:33 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormConsentShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:34 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormDataUse: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:34 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormDataUse: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:35 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormDataUseHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:35 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormDataUseHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:35 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormDataUseShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:35 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormDataUseShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:35 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:35 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:36 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:36 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:36 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormText: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:37 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormText: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:37 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormTextFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:37 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormTextFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:37 [MetadataIngestionService] [32minfo[39m: 📋 AuthorizationFormTextHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:37 [MetadataIngestionService] [32minfo[39m: ✅ Ingested AuthorizationFormTextHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:38 [MetadataIngestionService] [32minfo[39m: 📋 BackgroundOperation: 27 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:38 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BackgroundOperation: 27 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:38 [MetadataIngestionService] [32minfo[39m: 📋 BatchApexErrorEvent: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:38 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchApexErrorEvent: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:39 [MetadataIngestionService] [32minfo[39m: 📋 BatchDataSource: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:39 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchDataSource: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:39 [MetadataIngestionService] [32minfo[39m: 📋 BatchDataSrcFilterCriteria: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:39 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchDataSrcFilterCriteria: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:40 [MetadataIngestionService] [32minfo[39m: 📋 BatchJob: 22 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:40 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJob: 22 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:41 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobDefinition: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:41 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobDefinition: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:41 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:41 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:42 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:42 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:42 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobPart: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:43 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobPart: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:43 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobPartFailedRecord: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:43 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobPartFailedRecord: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:44 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobPartFailedRecordFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:44 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobPartFailedRecordFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:45 [ServiceRegistry] [32minfo[39m: Cleaned up 20 stale instances {"environment":"development","app":"servient"}
+2025-11-24 10:20:45 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobPartFailedRecordHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:45 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobPartFailedRecordHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:45 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobPartFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:45 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobPartFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:46 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobPartHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:46 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobPartHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:46 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:46 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:47 [MetadataIngestionService] [32minfo[39m: 📋 BatchJobStatusChangedEvent: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:47 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchJobStatusChangedEvent: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:48 [MetadataIngestionService] [32minfo[39m: 📋 BatchProcessJobDefView: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:48 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchProcessJobDefView: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:48 [MetadataIngestionService] [32minfo[39m: 📋 BatchProcessJobDefinition: 22 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:48 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BatchProcessJobDefinition: 22 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:49 [MetadataIngestionService] [32minfo[39m: 📋 Bookmark: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:49 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Bookmark: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:50 [MetadataIngestionService] [32minfo[39m: 📋 Branch_Account_Staging__ChangeEvent: 23 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:50 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch_Account_Staging__ChangeEvent: 23 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:50 [MetadataIngestionService] [32minfo[39m: 📋 Branch_Account_Staging__c: 23 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:50 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch_Account_Staging__c: 23 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:51 [MetadataIngestionService] [32minfo[39m: 📋 Branch_Change__ChangeEvent: 20 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:51 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch_Change__ChangeEvent: 20 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:51 [MetadataIngestionService] [32minfo[39m: 📋 Branch_Change__History: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:51 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch_Change__History: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:52 [MetadataIngestionService] [32minfo[39m: 📋 Branch_Change__c: 23 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:52 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch_Change__c: 23 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:52 [MetadataIngestionService] [32minfo[39m: 📋 Branch__ChangeEvent: 125 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:53 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch__ChangeEvent: 125 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:53 [MetadataIngestionService] [32minfo[39m: 📋 Branch__Feed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:53 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch__Feed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:54 [MetadataIngestionService] [32minfo[39m: 📋 Branch__History: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:54 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch__History: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:54 [MetadataIngestionService] [32minfo[39m: 📋 Branch__c: 128 total fields, 15 formula fields (15 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:55 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Branch__c: 128 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:55 [MetadataIngestionService] [32minfo[39m: 📋 BrandTemplate: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:55 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BrandTemplate: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:55 [MetadataIngestionService] [32minfo[39m: 📋 BrandingSet: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:55 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BrandingSet: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:56 [ServiceRegistry] [32minfo[39m: Cleaned up 20 stale instances {"environment":"development","app":"servient"}
+2025-11-24 10:20:56 [MetadataIngestionService] [32minfo[39m: 📋 BrandingSetProperty: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:56 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BrandingSetProperty: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:56 [MetadataIngestionService] [32minfo[39m: 📋 BriefcaseAssignment: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:56 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BriefcaseAssignment: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:57 [MetadataIngestionService] [32minfo[39m: 📋 BriefcaseAssignmentChangeEvent: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:57 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BriefcaseAssignmentChangeEvent: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:57 [MetadataIngestionService] [32minfo[39m: 📋 BriefcaseDefinition: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:58 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BriefcaseDefinition: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:58 [MetadataIngestionService] [32minfo[39m: 📋 BriefcaseDefinitionChangeEvent: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:58 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BriefcaseDefinitionChangeEvent: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:20:59 [MetadataIngestionService] [32minfo[39m: 📋 BriefcaseRule: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:20:59 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BriefcaseRule: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:00 [MetadataIngestionService] [32minfo[39m: 📋 BriefcaseRuleFilter: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:00 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BriefcaseRuleFilter: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:00 [MetadataIngestionService] [32minfo[39m: 📋 BusinessBrand: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:00 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BusinessBrand: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:01 [MetadataIngestionService] [32minfo[39m: 📋 BusinessBrandShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:01 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BusinessBrandShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:02 [MetadataIngestionService] [32minfo[39m: 📋 BusinessHours: 25 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:02 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BusinessHours: 25 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:02 [MetadataIngestionService] [32minfo[39m: 📋 BusinessProcess: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:02 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BusinessProcess: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:03 [MetadataIngestionService] [32minfo[39m: 📋 BusinessProcessTypeDef: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:03 [MetadataIngestionService] [32minfo[39m: ✅ Ingested BusinessProcessTypeDef: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:03 [MetadataIngestionService] [32minfo[39m: 📋 CSCSW_Task_List_Clean_CSV__ChangeEvent: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:03 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CSCSW_Task_List_Clean_CSV__ChangeEvent: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:04 [MetadataIngestionService] [32minfo[39m: 📋 CSCSW_Task_List_Clean_CSV__c: 21 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:04 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CSCSW_Task_List_Clean_CSV__c: 21 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:04 [MetadataIngestionService] [32minfo[39m: 📋 CSC_Link_Library__ChangeEvent: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:04 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CSC_Link_Library__ChangeEvent: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:04 [MetadataIngestionService] [32minfo[39m: 📋 CSC_Link_Library__c: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:04 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CSC_Link_Library__c: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:05 [MetadataIngestionService] [32minfo[39m: 📋 CSC_Pay_Portal_Modem__mdt: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:05 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CSC_Pay_Portal_Modem__mdt: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:05 [MetadataIngestionService] [32minfo[39m: 📋 CalcProcStepRelationship: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:05 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalcProcStepRelationship: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:06 [MetadataIngestionService] [32minfo[39m: 📋 CalcProcStepRelationshipFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:06 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalcProcStepRelationshipFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:06 [MetadataIngestionService] [32minfo[39m: 📋 CalcProcStepRelationshipHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:06 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalcProcStepRelationshipHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:07 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrix: 20 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:07 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrix: 20 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:08 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixColumn: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:08 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixColumn: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:08 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixColumnFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:08 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixColumnFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:09 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixColumnHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:09 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixColumnHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:10 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:10 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:10 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:10 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:11 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixRow: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:11 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixRow: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:11 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixRowFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:11 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixRowFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:12 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixRowHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:12 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixRowHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:12 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:12 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:13 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixVersion: 24 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:13 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixVersion: 24 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:13 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixVersionFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:13 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixVersionFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:14 [MetadataIngestionService] [32minfo[39m: 📋 CalculationMatrixVersionHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:14 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationMatrixVersionHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:15 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedure: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:15 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedure: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:16 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:16 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:16 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:16 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:17 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:17 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:18 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureStep: 31 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:18 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureStep: 31 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:18 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureStepFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:18 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureStepFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:19 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureStepHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:19 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureStepHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:19 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureVariable: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:19 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureVariable: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:20 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureVariableFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:20 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureVariableFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:21 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureVariableHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:21 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureVariableHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:21 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureVersion: 22 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:21 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureVersion: 22 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:22 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureVersionFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:22 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureVersionFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:23 [MetadataIngestionService] [32minfo[39m: 📋 CalculationProcedureVersionHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:23 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalculationProcedureVersionHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:23 [MetadataIngestionService] [32minfo[39m: 📋 Calendar: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:23 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Calendar: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:24 [MetadataIngestionService] [32minfo[39m: 📋 CalendarView: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:24 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalendarView: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:25 [MetadataIngestionService] [32minfo[39m: 📋 CalendarViewShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:25 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CalendarViewShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:25 [MetadataIngestionService] [32minfo[39m: 📋 CallCenter: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:25 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CallCenter: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:26 [ServiceRegistry] [32minfo[39m: Cleaned up 20 stale instances {"environment":"development","app":"servient"}
+2025-11-24 10:21:26 [MetadataIngestionService] [32minfo[39m: 📋 CallCenterRoutingMap: 14 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:26 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CallCenterRoutingMap: 14 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:26 [MetadataIngestionService] [32minfo[39m: 📋 CallCoachConfigModifyEvent: 7 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:26 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CallCoachConfigModifyEvent: 7 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:27 [MetadataIngestionService] [32minfo[39m: 📋 CallCoachingMediaProvider: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:27 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CallCoachingMediaProvider: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:28 [MetadataIngestionService] [32minfo[39m: 📋 Campaign: 66 total fields, 3 formula fields (3 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:28 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Campaign: 66 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:28 [MetadataIngestionService] [32minfo[39m: 📋 CampaignChangeEvent: 62 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:28 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignChangeEvent: 62 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:29 [MetadataIngestionService] [32minfo[39m: 📋 CampaignFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:29 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:29 [MetadataIngestionService] [32minfo[39m: 📋 CampaignHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:29 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:30 [MetadataIngestionService] [32minfo[39m: 📋 CampaignInfluence: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:30 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignInfluence: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:31 [MetadataIngestionService] [32minfo[39m: 📋 CampaignInfluenceModel: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:31 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignInfluenceModel: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:31 [MetadataIngestionService] [32minfo[39m: 📋 CampaignMember: 39 total fields, 1 formula fields (1 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:31 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignMember: 39 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:33 [MetadataIngestionService] [32minfo[39m: 📋 CampaignMemberChangeEvent: 16 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:33 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignMemberChangeEvent: 16 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:33 [MetadataIngestionService] [32minfo[39m: 📋 CampaignMemberStatus: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:33 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignMemberStatus: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:34 [MetadataIngestionService] [32minfo[39m: 📋 CampaignMemberStatusChangeEvent: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:34 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignMemberStatusChangeEvent: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:34 [MetadataIngestionService] [32minfo[39m: 📋 CampaignShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:34 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CampaignShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:35 [MetadataIngestionService] [32minfo[39m: 📋 Case: 286 total fields, 75 formula fields (67 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:35 [MetadataIngestionService] [32minfo[39m: 🔧 HYBRID FORMULA FETCH for Case - 8 fields missing formula text... {"environment":"development","app":"servient"}
+2025-11-24 10:21:36 [MetadataIngestionService] [32minfo[39m: 🔵 Step 1: Tooling API query for Case... {"environment":"development","app":"servient"}
+2025-11-24 10:21:36 [MetadataIngestionService] [32minfo[39m:    ⚡ Tooling API: Fetching 75 formula fields for Case {"environment":"development","app":"servient"}
+2025-11-24 10:21:36 [SalesforceService] [31merror[39m: Salesforce queryToolingAPI failed: {"environment":"development","app":"servient"}
+2025-11-24 10:21:36 [MetadataIngestionService] [31merror[39m: ❌ Tooling API failed for Case: Salesforce queryToolingAPI failed: Request failed with status code 400 {"environment":"development","app":"servient"}
+2025-11-24 10:21:36 [MetadataIngestionService] [32minfo[39m: 🟢 Step 2: Metadata API for 75 custom formula fields in Case... {"environment":"development","app":"servient"}
+2025-11-24 10:21:43 [MetadataIngestionService] [32minfo[39m:    📊 Metadata API returned 75 results (8 batches) {"environment":"development","app":"servient"}
+2025-11-24 10:21:43 [MetadataIngestionService] [32minfo[39m: ✅ Metadata API: Enhanced 75 custom fields with deep metadata for Case {"environment":"development","app":"servient"}
+2025-11-24 10:21:43 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Case: 286 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:44 [MetadataIngestionService] [32minfo[39m: 📋 CaseArticle: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:44 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseArticle: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:44 [MetadataIngestionService] [32minfo[39m: 📋 CaseChangeEvent: 277 total fields, 8 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:44 [MetadataIngestionService] [32minfo[39m: 🔧 HYBRID FORMULA FETCH for CaseChangeEvent - 8 fields missing formula text... {"environment":"development","app":"servient"}
+2025-11-24 10:21:45 [ServiceRegistry] [32minfo[39m: Cleaned up 20 stale instances {"environment":"development","app":"servient"}
+2025-11-24 10:21:45 [MetadataIngestionService] [32minfo[39m: 🔵 Step 1: Tooling API query for CaseChangeEvent... {"environment":"development","app":"servient"}
+2025-11-24 10:21:45 [MetadataIngestionService] [32minfo[39m:    ⚡ Tooling API: Fetching 8 formula fields for CaseChangeEvent {"environment":"development","app":"servient"}
+2025-11-24 10:21:45 [SalesforceService] [31merror[39m: Salesforce queryToolingAPI failed: {"environment":"development","app":"servient"}
+2025-11-24 10:21:45 [MetadataIngestionService] [31merror[39m: ❌ Tooling API failed for CaseChangeEvent: Salesforce queryToolingAPI failed: Request failed with status code 400 {"environment":"development","app":"servient"}
+2025-11-24 10:21:45 [MetadataIngestionService] [32minfo[39m: 🟢 Step 2: Metadata API for 8 custom formula fields in CaseChangeEvent... {"environment":"development","app":"servient"}
+2025-11-24 10:21:46 [MetadataIngestionService] [32minfo[39m:    📊 Metadata API returned 8 results (1 batches) {"environment":"development","app":"servient"}
+2025-11-24 10:21:46 [MetadataIngestionService] [32minfo[39m: ✅ Metadata API: Enhanced 8 custom fields with deep metadata for CaseChangeEvent {"environment":"development","app":"servient"}
+2025-11-24 10:21:46 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseChangeEvent: 277 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:47 [MetadataIngestionService] [32minfo[39m: 📋 CaseComment: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:47 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseComment: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:47 [MetadataIngestionService] [32minfo[39m: 📋 CaseContactRole: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:47 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseContactRole: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:48 [MetadataIngestionService] [32minfo[39m: 📋 CaseExternalDocument: 13 total fields, 1 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:48 [MetadataIngestionService] [32minfo[39m: 🔧 HYBRID FORMULA FETCH for CaseExternalDocument - 1 fields missing formula text... {"environment":"development","app":"servient"}
+2025-11-24 10:21:48 [MetadataIngestionService] [32minfo[39m: 🔵 Step 1: Tooling API query for CaseExternalDocument... {"environment":"development","app":"servient"}
+2025-11-24 10:21:49 [MetadataIngestionService] [32minfo[39m:    ⚡ Tooling API: Fetching 1 formula fields for CaseExternalDocument {"environment":"development","app":"servient"}
+2025-11-24 10:21:49 [SalesforceService] [31merror[39m: Salesforce queryToolingAPI failed: {"environment":"development","app":"servient"}
+2025-11-24 10:21:49 [MetadataIngestionService] [31merror[39m: ❌ Tooling API failed for CaseExternalDocument: Salesforce queryToolingAPI failed: Request failed with status code 400 {"environment":"development","app":"servient"}
+2025-11-24 10:21:49 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseExternalDocument: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:49 [MetadataIngestionService] [32minfo[39m: 📋 CaseFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:49 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:50 [MetadataIngestionService] [32minfo[39m: 📋 CaseHistory: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:50 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseHistory: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:51 [MetadataIngestionService] [32minfo[39m: 📋 CaseMilestone: 27 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:51 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseMilestone: 27 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:51 [MetadataIngestionService] [32minfo[39m: 📋 CaseShare: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:51 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseShare: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:52 [MetadataIngestionService] [32minfo[39m: 📋 CaseSolution: 7 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:52 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseSolution: 7 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:52 [MetadataIngestionService] [32minfo[39m: 📋 CaseStatus: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:52 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseStatus: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:53 [MetadataIngestionService] [32minfo[39m: 📋 CaseSubjectParticle: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:53 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseSubjectParticle: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:53 [MetadataIngestionService] [32minfo[39m: 📋 CaseTeamMember: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:54 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseTeamMember: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:54 [MetadataIngestionService] [32minfo[39m: 📋 CaseTeamRole: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:54 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseTeamRole: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:55 [MetadataIngestionService] [32minfo[39m: 📋 CaseTeamTemplate: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:55 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseTeamTemplate: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:55 [MetadataIngestionService] [32minfo[39m: 📋 CaseTeamTemplateMember: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:55 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseTeamTemplateMember: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:56 [ServiceRegistry] [32minfo[39m: Cleaned up 20 stale instances {"environment":"development","app":"servient"}
+2025-11-24 10:21:56 [MetadataIngestionService] [32minfo[39m: 📋 CaseTeamTemplateRecord: 6 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:56 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CaseTeamTemplateRecord: 6 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:56 [MetadataIngestionService] [32minfo[39m: 📋 Case_Classification__mdt: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:56 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Case_Classification__mdt: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:57 [MetadataIngestionService] [32minfo[39m: 📋 Case_Email_Address__ChangeEvent: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:57 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Case_Email_Address__ChangeEvent: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:57 [MetadataIngestionService] [32minfo[39m: 📋 Case_Email_Address__c: 15 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:57 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Case_Email_Address__c: 15 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:58 [MetadataIngestionService] [32minfo[39m: 📋 CategoryData: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:58 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CategoryData: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:58 [MetadataIngestionService] [32minfo[39m: 📋 CategoryNode: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:58 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CategoryNode: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:59 [MetadataIngestionService] [32minfo[39m: 📋 ChannelObjectLinkingRule: 19 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:59 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ChannelObjectLinkingRule: 19 fields {"environment":"development","app":"servient"}
+2025-11-24 10:21:59 [MetadataIngestionService] [32minfo[39m: 📋 ChatRetirementRdyMetrics: 30 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:21:59 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ChatRetirementRdyMetrics: 30 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:00 [MetadataIngestionService] [32minfo[39m: 📋 ChatterActivity: 8 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:00 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ChatterActivity: 8 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:01 [MetadataIngestionService] [32minfo[39m: 📋 ChatterExtension: 20 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:01 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ChatterExtension: 20 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:01 [MetadataIngestionService] [32minfo[39m: 📋 ChatterExtensionConfig: 11 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:01 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ChatterExtensionConfig: 11 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:02 [MetadataIngestionService] [32minfo[39m: 📋 Clarify_Clone_Service_CSAT_Survey__ChangeEvent: 24 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:02 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Clarify_Clone_Service_CSAT_Survey__ChangeEvent: 24 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:02 [MetadataIngestionService] [32minfo[39m: 📋 Clarify_Clone_Service_CSAT_Survey__c: 26 total fields, 5 formula fields (5 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:02 [MetadataIngestionService] [32minfo[39m: ✅ Ingested Clarify_Clone_Service_CSAT_Survey__c: 26 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:03 [MetadataIngestionService] [32minfo[39m: 📋 ClientBrowser: 6 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:03 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ClientBrowser: 6 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:03 [MetadataIngestionService] [32minfo[39m: 📋 CollaborationGroup: 26 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:03 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CollaborationGroup: 26 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:04 [MetadataIngestionService] [32minfo[39m: 📋 CollaborationGroupFeed: 17 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:04 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CollaborationGroupFeed: 17 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:05 [MetadataIngestionService] [32minfo[39m: 📋 CollaborationGroupMember: 12 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:05 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CollaborationGroupMember: 12 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:05 [MetadataIngestionService] [32minfo[39m: 📋 CollaborationGroupMemberRequest: 10 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:05 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CollaborationGroupMemberRequest: 10 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:06 [MetadataIngestionService] [32minfo[39m: 📋 CollaborationGroupRecord: 9 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:06 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CollaborationGroupRecord: 9 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:06 [MetadataIngestionService] [32minfo[39m: 📋 CollaborationInvitation: 13 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:06 [MetadataIngestionService] [32minfo[39m: ✅ Ingested CollaborationInvitation: 13 fields {"environment":"development","app":"servient"}
+2025-11-24 10:22:07 [MetadataIngestionService] [32minfo[39m: 📋 ColorDefinition: 6 total fields, 0 formula fields (0 with text from describe API) {"environment":"development","app":"servient"}
+2025-11-24 10:22:07 [MetadataIngestionService] [32minfo[39m: ✅ Ingested ColorDefinition: 6 fields {"environment":"development","app":"servient"}

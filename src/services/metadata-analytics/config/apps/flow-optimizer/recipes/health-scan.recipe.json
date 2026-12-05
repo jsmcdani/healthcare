@@ -1,0 +1,76 @@
+{
+  "id": "health-scan",
+  "name": "Flow Health Scan",
+  "description": "Bulk health check on all record-triggered flows with prioritized issue list",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "scanHealth",
+      "step": "flowAnalyzer/healthScan",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlows": "$scanHealth.totalFlows",
+      "summary": "$scanHealth.summary",
+      "worstFlows": "$scanHealth.worstFlows",
+      "issuesByPriority": "$scanHealth.issuesByPriority",
+      "recommendations": "$scanHealth.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "health-scan",
+      "title": "Flow Health Scan",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$scanHealth.summary.averageHealth",
+          "title": "Overall Health Score"
+        },
+        {
+          "type": "stats-grid",
+          "title": "Issue Summary",
+          "stats": [
+            { "label": "Total Flows", "value": "$scanHealth.totalFlows" },
+            { "label": "Critical", "value": "$scanHealth.summary.critical", "color": "danger" },
+            { "label": "High", "value": "$scanHealth.summary.high", "color": "warning" },
+            { "label": "Medium", "value": "$scanHealth.summary.medium", "color": "info" },
+            { "label": "Low", "value": "$scanHealth.summary.low", "color": "secondary" }
+          ]
+        },
+        {
+          "type": "table",
+          "data": "$scanHealth.worstFlows",
+          "title": "Flows Needing Attention (Top 10)"
+        },
+        {
+          "type": "accordion",
+          "data": "$scanHealth.issuesByPriority",
+          "title": "Prioritized Issues"
+        },
+        {
+          "type": "list",
+          "data": "$scanHealth.recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:tech-debt", "label": "View tech debt details" },
+      { "intent": "flow:full-scan", "label": "Full tech debt scan" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

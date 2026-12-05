@@ -1,0 +1,282 @@
+{
+  "id": "intelligence-brief-acquisition",
+  "name": "Acquisition Architectural Intelligence Brief",
+  "description": "Acquisition intent mode variant - focuses on legacy systems, migration readiness, and metadata convention differences.",
+  "version": "1.0.0",
+  "extends": "intelligence-brief-architectural",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["anchorSnapshotId", "temporalWindows", "intentContext", "parentOrgId", "metadataMapping"],
+    "defaults": {
+      "temporalWindows": [30, 60, 90],
+      "outputMode": "intelligence"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "anchorSnapshot",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN { snapshotId: 'current', timestamp: DATE_ISO8601(DATE_NOW()), orgId: @orgId, intentMode: 'acquisition' }",
+        "bindVars": { "orgId": "$orgId" }
+      }
+    },
+
+    {
+      "id": "behaviorSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-behavior",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "governanceSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-governance",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "driftSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-drift",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "fragilitySignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-fragility",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+
+    {
+      "id": "getLegacyIndicators",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET oldApiApex = (FOR c IN org_@orgId_apex_classes LET ver = TO_NUMBER(c.apiVersion) || 0 FILTER ver < 50 RETURN { name: c.name, apiVersion: ver }) LET legacyFields = (FOR f IN org_@orgId_fields FILTER f.isCustom == true FILTER f.name LIKE 'Legacy%' OR f.name LIKE 'Old%' OR f.name LIKE '%_OLD' OR f.name LIKE 'X%' RETURN { name: f.fullName, objectName: f.objectName }) LET deprecatedWorkflows = (FOR w IN org_@orgId_workflow_rules FILTER w.active == false RETURN { name: w.fullName }) RETURN { oldApiApex: oldApiApex, legacyFields: legacyFields, deprecatedWorkflows: deprecatedWorkflows, counts: { oldApiApexCount: LENGTH(oldApiApex), legacyFieldCount: LENGTH(legacyFields), deprecatedWorkflowCount: LENGTH(deprecatedWorkflows) } }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:legacy:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "constructThemes",
+      "step": "compute/themeConstruct",
+      "params": {
+        "signals": ["$behaviorSignals", "$governanceSignals", "$driftSignals", "$fragilitySignals"],
+        "salienceThreshold": 0.3
+      },
+      "dependsOn": ["behaviorSignals", "governanceSignals", "driftSignals", "fragilitySignals"]
+    },
+
+    {
+      "id": "interpretSummary",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ArchitecturalSummarySchema",
+        "data": {
+          "themes": "$constructThemes.themes",
+          "facts": "$constructThemes.facts",
+          "signalCounts": "$constructThemes.signalCounts",
+          "legacyIndicators": "$getLegacyIndicators[0]",
+          "intentMode": "acquisition"
+        },
+        "systemPrompt": "You are generating an ACQUISITION Architectural Intelligence Summary for an acquired org with potentially different metadata conventions.\n\nADDITIONAL FOCUS:\n- Identify LEGACY patterns that differ from parent org standards\n- Assess migration readiness based on complexity and coupling\n- Note naming conventions that may need mapping\n- Highlight deprecated components that may need retirement\n\nLEGACY INDICATORS TO CONSIDER:\n- Old API versions in Apex (pre-v50)\n- Field naming patterns (Legacy_, Old_, _OLD, X prefix)\n- Deprecated/inactive workflows\n\nAI BOUNDARY RULES:\n- You may SYNTHESIZE and PRIORITIZE\n- You may NOT create facts or prescribe migration steps\n\nProvide: systemPosture (include migration readiness context), keyObservations (include legacy/acquisition-specific observations), materialChanges.",
+        "temperature": 0.3,
+        "maxTokens": 2000
+      },
+      "dependsOn": ["constructThemes", "getLegacyIndicators"]
+    },
+
+    {
+      "id": "interpretBehavior",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "BehaviorOverviewSchema",
+        "data": {
+          "behaviorThemes": "$constructThemes.themes.behavior",
+          "behaviorSignals": "$behaviorSignals",
+          "facts": "$constructThemes.facts",
+          "legacyIndicators": "$getLegacyIndicators[0]",
+          "intentMode": "acquisition"
+        },
+        "systemPrompt": "You are generating Section 2: System Behavior Overview for an ACQUIRED org.\n\nADDITIONAL FOCUS:\n- Automation patterns that may not match parent org conventions\n- Entry points that may need integration consideration\n- Coupling patterns that could affect migration\n\nAI BOUNDARY RULES: Explain patterns, do not prescribe migration steps.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "behaviorSignals", "getLegacyIndicators"]
+    },
+
+    {
+      "id": "interpretGovernance",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "GovernancePostureSchema",
+        "data": {
+          "governanceThemes": "$constructThemes.themes.governance",
+          "governanceSignals": "$governanceSignals",
+          "facts": "$constructThemes.facts",
+          "intentMode": "acquisition"
+        },
+        "systemPrompt": "You are generating Section 3: Governance Posture for an ACQUIRED org.\n\nADDITIONAL FOCUS:\n- Permission models that may differ from parent org standards\n- Access patterns that need harmonization\n- Sharing models that may need adjustment post-acquisition\n\nAI BOUNDARY RULES: Interpretive summary only, NO security prescriptions.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "governanceSignals"]
+    },
+
+    {
+      "id": "interpretDrift",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "DriftIntelligenceSchema",
+        "data": {
+          "driftThemes": "$constructThemes.themes.drift",
+          "driftSignals": "$driftSignals",
+          "facts": "$constructThemes.facts",
+          "intentMode": "acquisition"
+        },
+        "systemPrompt": "You are generating Section 4: Drift Intelligence for an ACQUIRED org.\n\nADDITIONAL FOCUS:\n- Drift patterns that indicate ongoing development (sign of active use)\n- Stagnation that may indicate abandonment candidates\n- Recent changes that affect migration planning\n\nAI BOUNDARY RULES: Classify drift, qualify urgency, NO migration steps.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "driftSignals"]
+    },
+
+    {
+      "id": "interpretFragility",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "FragilityAssessmentSchema",
+        "data": {
+          "fragilityThemes": "$constructThemes.themes.fragility",
+          "fragilitySignals": "$fragilitySignals",
+          "facts": "$constructThemes.facts",
+          "legacyIndicators": "$getLegacyIndicators[0]",
+          "intentMode": "acquisition"
+        },
+        "systemPrompt": "You are generating Section 5: Fragility Assessment for an ACQUIRED org.\n\nADDITIONAL FOCUS:\n- Legacy code fragility (old API versions, undocumented patterns)\n- Components that may break during migration\n- Areas that need extra testing during integration\n\nAI BOUNDARY RULES: Failure analysis with uncertainties, NO remediation steps.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "fragilitySignals", "getLegacyIndicators"]
+    },
+
+    {
+      "id": "interpretOpportunities",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "OpportunityThemesSchema",
+        "data": {
+          "opportunityThemes": "$constructThemes.themes.opportunity",
+          "allThemes": "$constructThemes.themes",
+          "facts": "$constructThemes.facts",
+          "legacyIndicators": "$getLegacyIndicators[0]",
+          "intentMode": "acquisition"
+        },
+        "systemPrompt": "You are generating Section 6: Opportunity Themes for an ACQUIRED org.\n\nADDITIONAL FOCUS:\n- Retirement candidates (legacy, unused, deprecated)\n- Consolidation with parent org opportunities\n- Phasing themes (what to migrate first, what to defer)\n- What to NOT touch during transition period\n\nAI BOUNDARY RULES: Advisory themes ONLY, NO tactical steps, confidence-tagged.",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "getLegacyIndicators"]
+    },
+
+    {
+      "id": "assembleDocument",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "anchorSnapshot": "$anchorSnapshot[0]",
+          "temporalWindows": "$temporalWindows",
+          "intentMode": "acquisition",
+          "legacySummary": "$getLegacyIndicators[0].counts",
+          "sections": {
+            "summary": "$interpretSummary",
+            "behavior": "$interpretBehavior",
+            "governance": "$interpretGovernance",
+            "drift": "$interpretDrift",
+            "fragility": "$interpretFragility",
+            "opportunities": "$interpretOpportunities"
+          },
+          "facts": "$constructThemes.facts",
+          "evidenceReferences": "$constructThemes.evidenceRefs",
+          "signalCounts": "$constructThemes.signalCounts",
+          "generatedAt": "{{NOW}}"
+        }
+      },
+      "dependsOn": ["anchorSnapshot", "getLegacyIndicators", "interpretSummary", "interpretBehavior", "interpretGovernance", "interpretDrift", "interpretFragility", "interpretOpportunities"]
+    }
+  ],
+
+  "output": {
+    "data": "$assembleDocument",
+    "uiConfig": {
+      "primaryView": "intelligence-document",
+      "title": "Acquisition Intelligence Brief",
+      "subtitle": "Legacy/Migration Assessment",
+      "sections": [
+        {
+          "type": "legacy-banner",
+          "title": "Legacy Indicators",
+          "data": "$getLegacyIndicators[0].counts"
+        },
+        {
+          "type": "posture-banner",
+          "title": "System Posture",
+          "data": "$interpretSummary.systemPosture"
+        },
+        {
+          "type": "observations-list",
+          "title": "Key Observations",
+          "data": "$interpretSummary.keyObservations"
+        },
+        {
+          "type": "themed-section",
+          "title": "System Behavior",
+          "data": "$interpretBehavior",
+          "sectionId": "behavior"
+        },
+        {
+          "type": "themed-section",
+          "title": "Governance Posture",
+          "data": "$interpretGovernance",
+          "sectionId": "governance"
+        },
+        {
+          "type": "themed-section",
+          "title": "Change & Drift Intelligence",
+          "data": "$interpretDrift",
+          "sectionId": "drift"
+        },
+        {
+          "type": "themed-section",
+          "title": "Risk & Fragility",
+          "data": "$interpretFragility",
+          "sectionId": "fragility"
+        },
+        {
+          "type": "opportunity-themes",
+          "title": "Migration & Retirement Opportunities",
+          "data": "$interpretOpportunities",
+          "sectionId": "opportunities"
+        }
+      ]
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

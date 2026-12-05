@@ -1,0 +1,31 @@
+{
+  "id": "apex-analyzer",
+  "name": "Apex Code Analyzer",
+  "description": "Deep analysis of Apex classes, triggers, dependencies, and execution order",
+  "version": "1.0.0",
+  "icon": "code-square",
+  "color": "#6B5B95",
+
+  "keywords": [
+    "apex", "class", "trigger", "code", "dependency", "dependencies",
+    "call", "calls", "calling", "references", "soql", "dml",
+    "execution order", "trigger order", "before", "after",
+    "test", "coverage", "quality", "governor", "limits"
+  ],
+
+  "capabilities": [
+    "List all Apex classes and triggers",
+    "Analyze class dependencies (what calls what)",
+    "Show field usage by class",
+    "Trigger execution order by object",
+    "Deep LLM-powered code analysis",
+    "Test coverage analysis",
+    "Governor limit risk detection"
+  ],
+
+  "dataRequirements": [
+    "org_{orgId}_apex_classes",
+    "org_{orgId}_apex_triggers",
+    "org_{orgId}_edges (REFERENCES, READS_FIELD, WRITES_FIELD)"
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "id": "full-inventory",
+  "name": "Full Metadata Inventory",
+  "description": "Comprehensive catalog of all metadata in the org",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getOrgSummary",
+      "step": "analysis/orgSummary",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "getObjects",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR o IN metadata_objects FILTER o.orgId == @orgId COLLECT type = o.isCustom ? 'custom' : 'standard' WITH COUNT INTO cnt RETURN { type, count: cnt }",
+        "bindVars": {
+          "orgId": "$orgId"
+        }
+      }
+    },
+    {
+      "id": "getFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN metadata_fields FILTER f.orgId == @orgId COLLECT type = f.isCustom ? 'custom' : 'standard' WITH COUNT INTO cnt RETURN { type, count: cnt }",
+        "bindVars": {
+          "orgId": "$orgId"
+        }
+      }
+    },
+    {
+      "id": "getAutomation",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET workflows = LENGTH(FOR w IN org_@orgId_workflow_rules RETURN 1) LET flows = LENGTH(FOR f IN org_@orgId_flows RETURN 1) LET triggers = LENGTH(FOR t IN org_@orgId_apex_triggers RETURN 1) LET validationRules = LENGTH(FOR v IN org_@orgId_validation_rules RETURN 1) RETURN { workflows, flows, triggers, validationRules }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getProfiles",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET profiles = LENGTH(FOR p IN org_@orgId_profiles RETURN 1) LET permissionSets = LENGTH(FOR ps IN org_@orgId_permission_sets RETURN 1) RETURN { profiles, permissionSets }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getApex",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET classes = LENGTH(FOR c IN org_@orgId_apex_classes RETURN 1) LET triggers = LENGTH(FOR t IN org_@orgId_apex_triggers RETURN 1) RETURN { classes, triggers }",
+        "bindVars": {}
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$getOrgSummary",
+      "objects": "$getObjects",
+      "fields": "$getFields",
+      "automation": "$getAutomation",
+      "profiles": "$getProfiles",
+      "apex": "$getApex",
+      "metadata": {
+        "objects": "$getObjects",
+        "fields": "$getFields",
+        "automation": "$getAutomation",
+        "security": "$getProfiles",
+        "code": "$getApex"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "inventory",
+      "title": "Full Metadata Inventory",
+      "sections": [
+        {
+          "type": "grid",
+          "data": [
+            { "label": "Objects", "value": "$getOrgSummary.objectCount" },
+            { "label": "Fields", "value": "$getOrgSummary.fieldCount" },
+            { "label": "Workflows", "value": "$getAutomation.workflows" },
+            { "label": "Flows", "value": "$getAutomation.flows" },
+            { "label": "Profiles", "value": "$getProfiles.profiles" },
+            { "label": "Permission Sets", "value": "$getProfiles.permissionSets" },
+            { "label": "Apex Classes", "value": "$getApex.classes" },
+            { "label": "Apex Triggers", "value": "$getApex.triggers" }
+          ],
+          "title": "Metadata Counts"
+        },
+        {
+          "type": "chart",
+          "chartType": "bar",
+          "data": "$getObjects",
+          "title": "Objects by Type"
+        },
+        {
+          "type": "chart",
+          "chartType": "bar",
+          "data": "$getFields",
+          "title": "Fields by Type"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:cleanup",
+        "label": "Technical debt analysis"
+      },
+      {
+        "intent": "analyze:org-overview",
+        "label": "Org health overview"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

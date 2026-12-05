@@ -1,0 +1,15 @@
+[
+  {
+    "workflowRule": "11) Workflow E-Mail: Commercial Account Integrated",
+    "workflowRuleId": "01Q60000000CH3uEAG",
+    "actionCount": 0,
+    "xmlGenerated": true,
+    "isValid": true,
+    "validationErrors": [],
+    "validationWarnings": [],
+    "deployed": true,
+    "flowId": "301U700000RFM2MIAX",
+    "flowStatus": "Draft",
+    "flowUrl": "https://cscsw--full.sandbox.my.salesforce.com/builder_platform_interaction/flowBuilder.app?flowId=301U700000RFM2MIAX"
+  }
+]
