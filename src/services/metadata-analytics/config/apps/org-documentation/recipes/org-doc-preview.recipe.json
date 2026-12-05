@@ -1,0 +1,127 @@
+{
+  "id": "org-doc-preview",
+  "name": "Documentation Preview",
+  "description": "Preview documentation data and counts",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getOrgInfo",
+      "step": "doc/getOrgInfo",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "getObjectCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET total = LENGTH(FOR o IN org_@orgId_objects RETURN 1) LET custom = LENGTH(FOR o IN org_@orgId_objects FILTER o.isCustom == true RETURN 1) RETURN { total, custom }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getFieldCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR f IN org_@orgId_fields FILTER f.isCustom == true RETURN 1)",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getFlowCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET total = LENGTH(FOR f IN org_@orgId_flows RETURN 1) LET active = LENGTH(FOR f IN org_@orgId_flows FILTER f.status == 'Active' RETURN 1) RETURN { total, active }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getApexCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET classes = LENGTH(FOR c IN org_@orgId_apex_classes RETURN 1) LET triggers = LENGTH(FOR t IN org_@orgId_apex_triggers RETURN 1) RETURN { classes, triggers }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getValidationCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET total = LENGTH(FOR v IN org_@orgId_validation_rules RETURN 1) LET active = LENGTH(FOR v IN org_@orgId_validation_rules FILTER v.active == true RETURN 1) RETURN { total, active }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getSecurityCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET profiles = LENGTH(FOR p IN org_@orgId_profiles RETURN 1) LET permSets = LENGTH(FOR ps IN org_@orgId_permission_sets RETURN 1) RETURN { profiles, permSets }",
+        "bindVars": {}
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "orgInfo": "$getOrgInfo",
+      "counts": {
+        "objects": "$getObjectCounts[0].total",
+        "customObjects": "$getObjectCounts[0].custom",
+        "fields": "$getFieldCount[0]",
+        "flows": "$getFlowCounts[0].total",
+        "activeFlows": "$getFlowCounts[0].active",
+        "apexClasses": "$getApexCounts[0].classes",
+        "apexTriggers": "$getApexCounts[0].triggers",
+        "validationRules": "$getValidationCount[0].total",
+        "profiles": "$getSecurityCounts[0].profiles",
+        "permissionSets": "$getSecurityCounts[0].permSets"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "preview",
+      "title": "Documentation Preview",
+      "sections": [
+        {
+          "type": "text",
+          "content": "Here's what will be included in your documentation:"
+        },
+        {
+          "type": "grid",
+          "title": "Metadata Summary",
+          "data": [
+            { "label": "Objects", "value": "$getObjectCounts[0].total" },
+            { "label": "Custom Objects", "value": "$getObjectCounts[0].custom" },
+            { "label": "Custom Fields", "value": "$getFieldCount[0]" },
+            { "label": "Flows", "value": "$getFlowCounts[0].total" },
+            { "label": "Active Flows", "value": "$getFlowCounts[0].active" },
+            { "label": "Apex Classes", "value": "$getApexCounts[0].classes" },
+            { "label": "Apex Triggers", "value": "$getApexCounts[0].triggers" },
+            { "label": "Validation Rules", "value": "$getValidationCount[0].total" },
+            { "label": "Profiles", "value": "$getSecurityCounts[0].profiles" },
+            { "label": "Permission Sets", "value": "$getSecurityCounts[0].permSets" }
+          ]
+        },
+        {
+          "type": "actions",
+          "actions": [
+            { "label": "Export as PDF", "intent": "doc:generate", "params": { "format": "pdf" } },
+            { "label": "Export as Word", "intent": "doc:generate", "params": { "format": "docx" } }
+          ]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "doc:generate", "label": "Generate PDF documentation" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

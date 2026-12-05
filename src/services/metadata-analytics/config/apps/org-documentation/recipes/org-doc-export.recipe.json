@@ -1,0 +1,258 @@
+{
+  "id": "org-doc-export",
+  "name": "Org Documentation Export",
+  "description": "Generate comprehensive org documentation from cached analysis data",
+  "version": "4.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["format", "branding", "title", "sections"],
+    "defaults": {
+      "format": "pdf",
+      "sections": ["summary", "schema", "automation", "code", "security"]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOrgInfo",
+      "step": "doc/getOrgInfo",
+      "params": { "orgId": "$orgId" },
+      "parallel": true
+    },
+
+    {
+      "id": "getObjectCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET allObjs = (FOR o IN org_@orgId_objects FILTER o.name NOT LIKE '%ChangeEvent' FILTER o.name NOT LIKE '%History' FILTER o.name NOT LIKE '%Share' FILTER o.name NOT LIKE '%Feed' RETURN o) LET custom = (FOR o IN allObjs FILTER o.isCustom == true RETURN o) RETURN { total: LENGTH(allObjs), custom: LENGTH(custom), standard: LENGTH(allObjs) - LENGTH(custom) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:objects:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getFieldCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET allFields = (FOR f IN org_@orgId_fields FILTER f.objectName NOT LIKE '%ChangeEvent' FILTER f.objectName NOT LIKE '%History' RETURN f) LET custom = (FOR f IN allFields FILTER f.isCustom == true RETURN f) LET formula = (FOR f IN allFields FILTER f.isFormula == true RETURN f) RETURN { total: LENGTH(allFields), custom: LENGTH(custom), formula: LENGTH(formula) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:fields:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getTopObjectsByFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR o IN org_@orgId_objects FILTER o.name NOT LIKE '%ChangeEvent' FILTER o.name NOT LIKE '%History' LET fieldCount = LENGTH(FOR f IN org_@orgId_fields FILTER f.objectName == o.name RETURN 1) FILTER fieldCount > 50 SORT fieldCount DESC LIMIT 15 RETURN { name: o.label || o.name, apiName: o.name, isCustom: o.isCustom, fieldCount }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:top-objects:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getHighCouplingFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR target IN (FOR e IN org_@orgId_edges COLLECT fieldId = e._to WITH COUNT INTO cnt FILTER cnt >= 50 RETURN { fieldId, cnt }) FOR f IN org_@orgId_fields FILTER f._id == target.fieldId SORT target.cnt DESC LIMIT 15 RETURN { name: f.fullName, object: f.objectName, inboundRefs: target.cnt, changeRisk: target.cnt > 500 ? 'Critical' : target.cnt > 100 ? 'High' : 'Medium' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:coupling:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getFlowCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET allFlows = (FOR f IN org_@orgId_flows RETURN f) LET active = (FOR f IN allFlows FILTER f.status == 'Active' RETURN f) RETURN { total: LENGTH(allFlows), active: LENGTH(active), inactive: LENGTH(allFlows) - LENGTH(active) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:flows:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getComplexFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.status == 'Active' LET elemCount = LENGTH(f.decisions || []) + LENGTH(f.assignments || []) + LENGTH(f.recordUpdates || []) + LENGTH(f.loops || []) + LENGTH(f.actionCalls || []) LET loopCount = LENGTH(f.loops || []) FILTER elemCount >= 15 OR loopCount >= 2 SORT elemCount DESC LIMIT 15 RETURN { name: f.fullName || f.name, processType: f.processType, elements: elemCount, loops: loopCount, complexity: elemCount > 30 ? 'Very High' : elemCount > 20 ? 'High' : 'Medium' }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:complex-flows:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getTopObjectsByAutomation",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.status == 'Active' FILTER f.start.object != null COLLECT obj = f.start.object WITH COUNT INTO flowCount SORT flowCount DESC LIMIT 10 RETURN { object: obj, flows: flowCount }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:auto-objects:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getValidationCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET allRules = (FOR v IN org_@orgId_validation_rules RETURN v) LET active = (FOR v IN allRules FILTER v.active == true RETURN v) RETURN { total: LENGTH(allRules), active: LENGTH(active) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:validations:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getApexCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET classes = (FOR c IN org_@orgId_apex_classes RETURN c) LET triggers = (FOR t IN org_@orgId_apex_triggers RETURN t) LET testClasses = (FOR c IN classes FILTER CONTAINS(LOWER(c.name), 'test') RETURN c) RETURN { classes: LENGTH(classes), triggers: LENGTH(triggers), testClasses: LENGTH(testClasses), productionClasses: LENGTH(classes) - LENGTH(testClasses) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:apex:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getLargeApexClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes LET lineCount = c.lineCount || 0 FILTER lineCount > 500 SORT lineCount DESC LIMIT 15 RETURN { name: c.name, lineCount, methodCount: c.methodCount || 0, apiVersion: c.apiVersion }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:large-apex:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getOldApiClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes FILTER TO_NUMBER(c.apiVersion) < 50 SORT c.apiVersion ASC LIMIT 15 RETURN { name: c.name, apiVersion: c.apiVersion, lineCount: c.lineCount || 0 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:old-api:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getSecurityCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET profiles = (FOR p IN org_@orgId_profiles RETURN p) LET permSets = (FOR ps IN org_@orgId_permission_sets RETURN ps) LET elevated = (FOR p IN profiles FILTER p.permissionsModifyAllData == true OR p.permissionsViewAllData == true RETURN p) RETURN { profiles: LENGTH(profiles), permissionSets: LENGTH(permSets), elevatedProfiles: LENGTH(elevated) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:security:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getElevatedProfiles",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles FILTER p.permissionsModifyAllData == true OR p.permissionsViewAllData == true RETURN { name: p.name || p.fullName, modifyAll: p.permissionsModifyAllData == true, viewAll: p.permissionsViewAllData == true }",
+        "bindVars": {}
+      },
+      "cache": { "key": "doc:elevated:$orgId", "ttl": 3600 },
+      "parallel": true
+    },
+
+    {
+      "id": "buildDocData",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "title": "$title",
+          "orgId": "$orgId",
+          "orgInfo": "$getOrgInfo",
+          "generatedAt": "{{NOW}}",
+          "branding": "$branding",
+          "sections": [
+            {
+              "id": "summary",
+              "name": "Executive Summary",
+              "type": "summary",
+              "metrics": {
+                "objects": "$getObjectCounts[0].total",
+                "customObjects": "$getObjectCounts[0].custom",
+                "fields": "$getFieldCounts[0].total",
+                "customFields": "$getFieldCounts[0].custom",
+                "activeFlows": "$getFlowCounts[0].active",
+                "apexClasses": "$getApexCounts[0].classes",
+                "validationRules": "$getValidationCounts[0].active",
+                "profiles": "$getSecurityCounts[0].profiles"
+              }
+            },
+            {
+              "id": "schema",
+              "name": "Data Model",
+              "type": "schema",
+              "metrics": {
+                "totalObjects": "$getObjectCounts[0].total",
+                "customObjects": "$getObjectCounts[0].custom",
+                "totalFields": "$getFieldCounts[0].total",
+                "customFields": "$getFieldCounts[0].custom",
+                "formulaFields": "$getFieldCounts[0].formula"
+              },
+              "topObjectsByFields": "$getTopObjectsByFields",
+              "highCouplingFields": "$getHighCouplingFields"
+            },
+            {
+              "id": "automation",
+              "name": "Automation",
+              "type": "automation",
+              "metrics": {
+                "totalFlows": "$getFlowCounts[0].total",
+                "activeFlows": "$getFlowCounts[0].active",
+                "validationRules": "$getValidationCounts[0].active"
+              },
+              "complexFlows": "$getComplexFlows",
+              "topObjectsByAutomation": "$getTopObjectsByAutomation"
+            },
+            {
+              "id": "code",
+              "name": "Apex Code",
+              "type": "code",
+              "metrics": {
+                "totalClasses": "$getApexCounts[0].classes",
+                "productionClasses": "$getApexCounts[0].productionClasses",
+                "testClasses": "$getApexCounts[0].testClasses",
+                "triggers": "$getApexCounts[0].triggers"
+              },
+              "largeClasses": "$getLargeApexClasses",
+              "oldApiClasses": "$getOldApiClasses"
+            },
+            {
+              "id": "security",
+              "name": "Security",
+              "type": "security",
+              "metrics": {
+                "profiles": "$getSecurityCounts[0].profiles",
+                "permissionSets": "$getSecurityCounts[0].permissionSets",
+                "elevatedProfiles": "$getSecurityCounts[0].elevatedProfiles"
+              },
+              "elevatedProfiles": "$getElevatedProfiles"
+            }
+          ]
+        }
+      },
+      "dependsOn": ["getOrgInfo", "getObjectCounts", "getFieldCounts", "getTopObjectsByFields", "getHighCouplingFields", "getFlowCounts", "getComplexFlows", "getTopObjectsByAutomation", "getValidationCounts", "getApexCounts", "getLargeApexClasses", "getOldApiClasses", "getSecurityCounts", "getElevatedProfiles"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "docData": "$buildDocData"
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

@@ -1,0 +1,193 @@
+{
+  "appId": "technical-debt",
+  "version": "1.0.0",
+
+  "intents": [
+    {
+      "id": "td:summary",
+      "description": "Technical debt overview with scores and counts",
+      "triggers": ["/summary", "/debt", "/overview"],
+      "patterns": [
+        { "regex": "(?:show|get|what).*(?:debt|technical.*debt).*(?:summary|overview)?", "weight": 0.9 },
+        { "regex": "debt\\s+(?:score|status|health)", "weight": 0.9 },
+        { "regex": "how.*(?:much|bad).*debt", "weight": 0.85 },
+        { "regex": "overall.*(?:score|debt|status)", "weight": 0.85 }
+      ],
+      "recipe": "debt-summary",
+      "modeRecipes": {
+        "homogeneous": "debt-summary-cross-org",
+        "acquisition": "debt-summary-acquisition"
+      },
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:field-sprawl",
+      "description": "Objects with excessive custom fields",
+      "triggers": ["/sprawl", "/field-sprawl", "/fields"],
+      "patterns": [
+        { "regex": "field\\s+sprawl", "weight": 0.95 },
+        { "regex": "(?:too\\s+many|excessive)\\s+(?:custom\\s+)?fields", "weight": 0.9 },
+        { "regex": "objects?\\s+with\\s+(?:most|many)\\s+fields", "weight": 0.85 },
+        { "regex": "(?:bloated|large)\\s+objects?", "weight": 0.8 }
+      ],
+      "recipe": "field-risk-analysis",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:formulas",
+      "description": "Complex and deeply nested formulas",
+      "triggers": ["/formulas", "/complex-formulas", "/formula-chains"],
+      "patterns": [
+        { "regex": "(?:complex|complicated|nested)\\s+formulas?", "weight": 0.95 },
+        { "regex": "formula\\s+(?:chains?|depth|complexity)", "weight": 0.9 },
+        { "regex": "(?:deeply\\s+)?nested\\s+formulas?", "weight": 0.9 },
+        { "regex": "formula.*(?:maintenance|hard.*maintain)", "weight": 0.8 }
+      ],
+      "recipe": "formula-analysis",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:coupling",
+      "description": "Fields with high coupling (many dependencies)",
+      "triggers": ["/coupling", "/high-coupling", "/dependencies"],
+      "patterns": [
+        { "regex": "(?:high|tight)\\s+coupling", "weight": 0.95 },
+        { "regex": "(?:many|most)\\s+dependencies", "weight": 0.9 },
+        { "regex": "(?:tightly|heavily)\\s+coupled", "weight": 0.9 },
+        { "regex": "fields?.*(?:most|many).*(?:dependenc|reference)", "weight": 0.85 }
+      ],
+      "recipe": "coupling-analysis",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:orphaned",
+      "description": "Orphaned and unused components",
+      "triggers": ["/orphaned", "/unused", "/dead-code"],
+      "patterns": [
+        { "regex": "(?:orphaned|unused|dead)\\s+(?:fields?|components?|code)", "weight": 0.95 },
+        { "regex": "(?:not|never)\\s+(?:used|referenced)", "weight": 0.9 },
+        { "regex": "(?:stale|obsolete)\\s+(?:fields?|metadata)", "weight": 0.85 },
+        { "regex": "what.*(?:can|safe).*delete", "weight": 0.8 }
+      ],
+      "recipe": "orphaned-analysis",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:apex-quality",
+      "description": "Apex code quality issues",
+      "triggers": ["/apex", "/apex-quality", "/code-quality"],
+      "patterns": [
+        { "regex": "apex\\s+(?:code\\s+)?quality", "weight": 0.95 },
+        { "regex": "(?:code|apex)\\s+(?:issues?|problems?|smells?)", "weight": 0.9 },
+        { "regex": "(?:soql|dml)\\s+in\\s+loops?", "weight": 0.9 },
+        { "regex": "(?:test\\s+)?coverage", "weight": 0.85 },
+        { "regex": "governor\\s+(?:limit|issues?)", "weight": 0.85 }
+      ],
+      "recipe": "apex-code-quality",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:action-plan",
+      "description": "Prioritized remediation plan with LLM recommendations",
+      "triggers": ["/action-plan", "/plan", "/remediation", "/todo"],
+      "patterns": [
+        { "regex": "(?:action|remediation|fix)\\s+plan", "weight": 0.95 },
+        { "regex": "what.*(?:fix|address|prioritize)\\s+first", "weight": 0.9 },
+        { "regex": "(?:prioritized?|ranked?)\\s+(?:list|plan|issues?)", "weight": 0.9 },
+        { "regex": "where.*start", "weight": 0.8 },
+        { "regex": "create.*(?:plan|roadmap)", "weight": 0.85 }
+      ],
+      "recipe": "action-plan",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:quick-wins",
+      "description": "Quick wins - high impact, low effort fixes",
+      "triggers": ["/quick-wins", "/quick", "/easy-fixes"],
+      "patterns": [
+        { "regex": "quick\\s+wins?", "weight": 0.95 },
+        { "regex": "(?:easy|simple|fast)\\s+(?:fixes?|wins?)", "weight": 0.9 },
+        { "regex": "low\\s+(?:hanging\\s+)?fruit", "weight": 0.9 },
+        { "regex": "(?:quick|fast).*(?:impact|improvement)", "weight": 0.85 }
+      ],
+      "recipe": "quick-wins",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:migration",
+      "description": "Migration roadmap for workflows to flows",
+      "triggers": ["/migration", "/migrate", "/roadmap"],
+      "patterns": [
+        { "regex": "migration\\s+(?:roadmap|plan)", "weight": 0.95 },
+        { "regex": "(?:workflow|wf).*(?:to|->).*flow", "weight": 0.9 },
+        { "regex": "modernize.*(?:workflow|automation)", "weight": 0.85 }
+      ],
+      "recipe": "migration-roadmap",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:prioritized",
+      "description": "Prioritized debt items by severity",
+      "triggers": ["/prioritized", "/priority", "/severity"],
+      "patterns": [
+        { "regex": "(?:prioritize|rank).*debt", "weight": 0.9 },
+        { "regex": "(?:worst|highest|critical).*(?:debt|issues?)", "weight": 0.9 },
+        { "regex": "by\\s+(?:priority|severity)", "weight": 0.85 }
+      ],
+      "recipe": "prioritized-debt",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:blast-radius",
+      "description": "Blast radius analysis for changes",
+      "triggers": ["/blast", "/blast-radius", "/impact"],
+      "patterns": [
+        { "regex": "blast\\s+radius", "weight": 0.95 },
+        { "regex": "impact.*(?:change|modification)", "weight": 0.9 },
+        { "regex": "what.*(?:affect|break).*if", "weight": 0.85 }
+      ],
+      "recipe": "blast-radius",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:hotspots",
+      "description": "Risk cluster and hotspot analysis",
+      "triggers": ["/hotspots", "/clusters", "/risk-clusters"],
+      "patterns": [
+        { "regex": "hotspots?", "weight": 0.95 },
+        { "regex": "risk\\s+clusters?", "weight": 0.9 },
+        { "regex": "problem\\s+areas?", "weight": 0.85 }
+      ],
+      "recipe": "risk-cluster-view",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:hypothesis",
+      "description": "Analyze what-if scenarios for changes",
+      "triggers": ["/hypothesis", "/what-if", "/analyze"],
+      "patterns": [
+        { "regex": "what.*(?:if|happens).*(?:change|delete|modify)", "weight": 0.95, "groups": { "target": 2 } },
+        { "regex": "(?:impact|effect).*(?:changing|deleting|modifying)", "weight": 0.9 },
+        { "regex": "analyze.*(?:change|modification)", "weight": 0.85 }
+      ],
+      "recipe": "hypothesis-analysis",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "td:help",
+      "description": "Available commands in Technical Debt app",
+      "triggers": ["/help", "/commands", "/?"],
+      "patterns": [
+        { "regex": "(?:what|show|list).*(?:can\\s+you\\s+do|commands?|help)", "weight": 0.9 },
+        { "regex": "help", "weight": 0.8 }
+      ],
+      "recipe": "show-help",
+      "confidenceThreshold": 0.8
+    }
+  ],
+
+  "fallback": {
+    "message": "I specialize in technical debt analysis with AI-powered recommendations. Try commands like /summary, /action-plan, /quick-wins, /coupling, or /orphaned. Type /help for all available commands.",
+    "suggestions": ["/summary", "/action-plan", "/quick-wins", "/help"]
+  }
+}

@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500">
+  <!-- Define styles -->
+  <defs>
+    <style>
+      .layer-box { fill: #f0f4f8; stroke: #2c5282; stroke-width: 3; }
+      .layer-title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; fill: #1a365d; }
+      .layer-text { font-family: Arial, sans-serif; font-size: 14px; fill: #2d3748; }
+      .layer-subtext { font-family: Arial, sans-serif; font-size: 12px; fill: #4a5568; }
+      .pattern-box { fill: #edf2f7; stroke: #4299e1; stroke-width: 2; }
+      .pattern-title { font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #2c5282; }
+      .pattern-text { font-family: Arial, sans-serif; font-size: 12px; fill: #2d3748; }
+      .arrow { stroke: #2c5282; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-stop { stroke: #e53e3e; stroke-width: 3; fill: none; marker-end: url(#arrowhead-red); stroke-dasharray: 5,5; }
+      .stop-box { fill: #fff5f5; stroke: #e53e3e; stroke-width: 2; }
+      .score-high { fill: #48bb78; }
+      .score-medium { fill: #ed8936; }
+      .score-low { fill: #f56565; }
+      .metric-text { font-family: Arial, sans-serif; font-size: 11px; fill: #ffffff; font-weight: bold; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#2c5282" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#e53e3e" />
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="600" y="30" text-anchor="middle" style="font-family: Arial; font-size: 24px; font-weight: bold; fill: #1a365d;">
+    Workflow Consolidation &amp; Coalescing Architecture
+  </text>
+  <text x="600" y="55" text-anchor="middle" style="font-family: Arial; font-size: 14px; fill: #4a5568;">
+    AI-Native Design for Level 4 Autonomous Migration
+  </text>
+
+  <!-- Layer 1: Discovery -->
+  <rect x="50" y="80" width="1100" height="120" class="layer-box" rx="8"/>
+  <text x="600" y="105" text-anchor="middle" class="layer-title">LAYER 1: WORKFLOW DISCOVERY &amp; CONSOLIDATION</text>
+  <text x="70" y="130" class="layer-text">WorkflowDiscoveryService</text>
+  <text x="70" y="150" class="layer-subtext">• Parallel metadata fetch (52.8s for 229 workflows)</text>
+  <text x="70" y="170" class="layer-subtext">• FieldUpdate_Consolidated: Multiple field updates → 1 Update Records node</text>
+  <text x="70" y="190" class="layer-subtext">• Output: 229 workflows with 54 consolidated (24% consolidation rate)</text>
+
+  <!-- Arrow 1 -->
+  <path d="M 600 200 L 600 230" class="arrow"/>
+
+  <!-- Layer 2: Prefilter & Evaluation -->
+  <rect x="50" y="230" width="1100" height="180" class="layer-box" rx="8"/>
+  <text x="600" y="255" text-anchor="middle" class="layer-title">LAYER 2: PREFILTER &amp; COALESCIBILITY EVALUATION (FILTER POINT)</text>
+  <text x="70" y="280" class="layer-text">WorkflowPrefilterService</text>
+
+  <!-- Evaluation Factors -->
+  <rect x="70" y="295" width="340" height="100" class="pattern-box" rx="4"/>
+  <text x="80" y="315" class="pattern-title">Scoring Factors (0-100)</text>
+  <text x="80" y="335" class="pattern-text">✅ +25 Same target &amp; immediate</text>
+  <text x="80" y="355" class="pattern-text">✅ +20 No RecordType/Owner</text>
+  <text x="80" y="375" class="pattern-text">❌ -20 Monster formulas</text>
+
+  <!-- Routing Logic -->
+  <rect x="430" y="295" width="340" height="100" class="pattern-box" rx="4"/>
+  <text x="440" y="315" class="pattern-title">Routing Logic (3 Patterns)</text>
+  <text x="440" y="335" class="pattern-text">80-100 → Refactor (1 DML)</text>
+  <text x="440" y="355" class="pattern-text">60-79 → MicroSplit (2 DML)</text>
+  <text x="440" y="375" class="pattern-text">&lt;60 → Lift + CSE (or filtered out)</text>
+
+  <!-- Output -->
+  <rect x="790" y="295" width="340" height="100" class="pattern-box" rx="4"/>
+  <text x="800" y="315" class="pattern-title">Evaluation Output</text>
+  <text x="800" y="335" class="pattern-text">• Score, routing type, flags</text>
+  <text x="800" y="355" class="pattern-text">• Recommendation + DML estimate</text>
+  <text x="800" y="375" class="pattern-text">• Filter: Can/cannot coalesce</text>
+
+  <!-- Fork: Arrow to Transform (success path) -->
+  <path d="M 600 410 L 600 480" class="arrow"/>
+  <text x="550" y="450" style="font-family: Arial; font-size: 13px; fill: #48bb78; font-weight: bold;">✓ CAN COALESCE</text>
+
+  <!-- Fork: Arrow to Stop Box (filtered out path) -->
+  <path d="M 750 410 L 950 410 L 950 480" class="arrow-stop"/>
+  <text x="820" y="400" style="font-family: Arial; font-size: 13px; fill: #e53e3e; font-weight: bold;">✗ CANNOT COALESCE</text>
+
+  <!-- Stop Box (Filtered Out) -->
+  <rect x="850" y="480" width="250" height="100" class="stop-box" rx="6"/>
+  <text x="975" y="505" text-anchor="middle" style="font-family: Arial; font-size: 14px; font-weight: bold; fill: #c53030;">
+    FILTERED OUT
+  </text>
+  <text x="975" y="530" text-anchor="middle" class="pattern-text">Workflows that cannot be</text>
+  <text x="975" y="548" text-anchor="middle" class="pattern-text">coalesced are excluded from</text>
+  <text x="975" y="566" text-anchor="middle" class="pattern-text">this process. Not presented</text>
+
+  <!-- Layer 3: Transform Service -->
+  <rect x="50" y="480" width="750" height="120" class="layer-box" rx="8"/>
+  <text x="425" y="505" text-anchor="middle" class="layer-title">LAYER 3: COALESCE TRANSFORM SERVICE</text>
+  <text x="70" y="530" class="layer-text">CoalesceTransformService (Only coalesceable workflows)</text>
+  <text x="70" y="550" class="layer-subtext">• Receives grouped workflows + evaluation JSON</text>
+  <text x="70" y="570" class="layer-subtext">• Passes routing data to prompt template</text>
+  <text x="70" y="590" class="layer-subtext">• Invokes LLM with pattern-specific instructions</text>
+
+  <!-- Arrow 3 -->
+  <path d="M 425 600 L 425 630" class="arrow"/>
+
+  <!-- Layer 4: Pattern Execution (3 patterns) -->
+  <rect x="50" y="630" width="750" height="280" class="layer-box" rx="8"/>
+  <text x="425" y="655" text-anchor="middle" class="layer-title">LAYER 4: PATTERN EXECUTION (LLM via coalesce-workflows.md)</text>
+
+  <!-- Pattern 1: Refactor -->
+  <rect x="70" y="675" width="220" height="220" class="pattern-box" rx="6"/>
+  <rect x="70" y="675" width="220" height="30" class="score-high" rx="6"/>
+  <text x="180" y="695" text-anchor="middle" class="metric-text">REFACTOR (80-100)</text>
+  <text x="80" y="720" class="pattern-title">Variables Fan-In</text>
+  <text x="80" y="740" class="pattern-text">✅ Same target ($Record.Id)</text>
+  <text x="80" y="760" class="pattern-text">✅ Immediate timing</text>
+  <text x="80" y="780" class="pattern-text">✅ No RT/Owner deps</text>
+  <text x="80" y="805" class="pattern-text" style="font-weight: bold;">→ 1 Update Records</text>
+  <text x="80" y="825" class="pattern-text" style="font-weight: bold;">→ CSE optimization</text>
+  <text x="80" y="845" class="pattern-text" style="font-weight: bold;">→ isUnset guards</text>
+
+  <!-- Pattern 2: MicroSplit -->
+  <rect x="310" y="675" width="220" height="220" class="pattern-box" rx="6"/>
+  <rect x="310" y="675" width="220" height="30" class="score-medium" rx="6"/>
+  <text x="420" y="695" text-anchor="middle" class="metric-text">MICROSPLIT (60-79)</text>
+  <text x="320" y="720" class="pattern-title">Variables Fan-In + Split</text>
+  <text x="320" y="740" class="pattern-text">⚠️ RecordType/Owner</text>
+  <text x="320" y="760" class="pattern-text">⚠️ Order dependencies</text>
+  <text x="320" y="780" class="pattern-text">✅ Otherwise clean</text>
+  <text x="320" y="805" class="pattern-text" style="font-weight: bold;">→ Update 1: RT/Owner</text>
+  <text x="320" y="825" class="pattern-text" style="font-weight: bold;">→ Update 2: Others</text>
+  <text x="320" y="845" class="pattern-text" style="font-weight: bold;">→ Max 2 DML ops</text>
+
+  <!-- Pattern 3: Lift -->
+  <rect x="550" y="675" width="220" height="220" class="pattern-box" rx="6"/>
+  <rect x="550" y="675" width="220" height="30" class="score-low" rx="6"/>
+  <text x="660" y="695" text-anchor="middle" class="metric-text">LIFT (&lt;60)</text>
+  <text x="560" y="720" class="pattern-title">Formula-Lift + CSE</text>
+  <text x="560" y="740" class="pattern-text">🔧 Complex IF/CASE</text>
+  <text x="560" y="760" class="pattern-text">🔧 Monster formulas</text>
+  <text x="560" y="780" class="pattern-text">🔧 Aggressive CSE</text>
+  <text x="560" y="805" class="pattern-text" style="font-weight: bold;">→ Extract formulas</text>
+  <text x="560" y="825" class="pattern-text" style="font-weight: bold;">→ CSE predicates</text>
+  <text x="560" y="845" class="pattern-text" style="font-weight: bold;">→ 1 Update (or fail)</text>
+
+  <!-- Arrow 4 -->
+  <path d="M 425 910 L 425 940" class="arrow"/>
+
+  <!-- Layer 5: Validation & Deployment -->
+  <rect x="50" y="940" width="750" height="100" class="layer-box" rx="8"/>
+  <text x="425" y="965" text-anchor="middle" class="layer-title">LAYER 5: VALIDATION &amp; DEPLOYMENT</text>
+  <text x="70" y="990" class="layer-text">FlowXMLGenerator + Salesforce Deployment</text>
+  <text x="70" y="1010" class="layer-subtext">• Validate DML count • Schema validation • Deploy to org • Rollback on errors</text>
+  <text x="70" y="1030" class="layer-subtext">• Output: Production-ready coalesced Flows activated in Salesforce</text>
+
+  <!-- Benefits Box -->
+  <rect x="50" y="1060" width="1100" height="150" style="fill: #edf2f7; stroke: #48bb78; stroke-width: 3;" rx="8"/>
+  <text x="600" y="1085" text-anchor="middle" style="font-family: Arial; font-size: 18px; font-weight: bold; fill: #22543d;">
+    BUSINESS IMPACT: Level 4 Autonomous Migration
+  </text>
+
+  <!-- Metrics Grid -->
+  <rect x="70" y="1100" width="260" height="95" style="fill: #48bb78;" rx="4"/>
+  <text x="200" y="1120" text-anchor="middle" class="metric-text">DML REDUCTION</text>
+  <text x="200" y="1145" text-anchor="middle" style="font-family: Arial; font-size: 28px; fill: #ffffff; font-weight: bold;">85-90%</text>
+  <text x="200" y="1170" text-anchor="middle" class="metric-text">229 workflows → ~30 Flows</text>
+  <text x="200" y="1185" text-anchor="middle" class="metric-text">1 DML per group</text>
+
+  <rect x="350" y="1100" width="260" height="95" style="fill: #4299e1;" rx="4"/>
+  <text x="480" y="1120" text-anchor="middle" class="metric-text">TIME SAVINGS</text>
+  <text x="480" y="1145" text-anchor="middle" style="font-family: Arial; font-size: 28px; fill: #ffffff; font-weight: bold;">80%</text>
+  <text x="480" y="1170" text-anchor="middle" class="metric-text">6-12 months → 2-4 weeks</text>
+  <text x="480" y="1185" text-anchor="middle" class="metric-text">Autonomous migration</text>
+
+  <rect x="630" y="1100" width="260" height="95" style="fill: #9f7aea;" rx="4"/>
+  <text x="760" y="1120" text-anchor="middle" class="metric-text">COST REDUCTION</text>
+  <text x="760" y="1145" text-anchor="middle" style="font-family: Arial; font-size: 28px; fill: #ffffff; font-weight: bold;">70-80%</text>
+  <text x="760" y="1170" text-anchor="middle" class="metric-text">$200K-$500K → $50K-$100K</text>
+  <text x="760" y="1185" text-anchor="middle" class="metric-text">Platform vs consulting</text>
+
+  <rect x="910" y="1100" width="260" height="95" style="fill: #ed8936;" rx="4"/>
+  <text x="1040" y="1120" text-anchor="middle" class="metric-text">QUALITY IMPROVEMENT</text>
+  <text x="1040" y="1145" text-anchor="middle" style="font-family: Arial; font-size: 28px; fill: #ffffff; font-weight: bold;">90%</text>
+  <text x="1040" y="1170" text-anchor="middle" class="metric-text">30-40% defects → &lt;5%</text>
+  <text x="1040" y="1185" text-anchor="middle" class="metric-text">Validated patterns</text>
+
+  <!-- Level 4 Progress Bar -->
+  <rect x="50" y="1240" width="1100" height="80" style="fill: #ffffff; stroke: #2c5282; stroke-width: 2;" rx="8"/>
+  <text x="600" y="1265" text-anchor="middle" style="font-family: Arial; font-size: 16px; font-weight: bold; fill: #1a365d;">
+    Level 4 Autonomy Progress: 60% Complete
+  </text>
+
+  <!-- Progress bar background -->
+  <rect x="150" y="1280" width="900" height="30" style="fill: #e2e8f0; stroke: #cbd5e0; stroke-width: 1;" rx="15"/>
+
+  <!-- Progress bar fill (60%) -->
+  <rect x="150" y="1280" width="540" height="30" style="fill: #48bb78;" rx="15"/>
+
+  <!-- Progress labels -->
+  <text x="180" y="1300" style="font-family: Arial; font-size: 12px; fill: #ffffff; font-weight: bold;">Discovery ✓</text>
+  <text x="310" y="1300" style="font-family: Arial; font-size: 12px; fill: #ffffff; font-weight: bold;">Evaluation ✓</text>
+  <text x="460" y="1300" style="font-family: Arial; font-size: 12px; fill: #ffffff; font-weight: bold;">Pattern Selection ✓</text>
+  <text x="730" y="1300" style="font-family: Arial; font-size: 12px; fill: #718096;">Validation (TODO)</text>
+  <text x="920" y="1300" style="font-family: Arial; font-size: 12px; fill: #718096;">Deployment (TODO)</text>
+
+  <!-- Footer -->
+  <text x="600" y="1360" text-anchor="middle" style="font-family: Arial; font-size: 12px; fill: #718096;">
+    ServOps AI-Native Workflow Migration Platform | Version 2.0 | October 2025
+  </text>
+  <text x="600" y="1380" text-anchor="middle" style="font-family: Arial; font-size: 12px; fill: #718096;">
+    Foundation for Level 4 Autonomous Migration with &lt;5% Human Intervention
+  </text>
+  <text x="600" y="1400" text-anchor="middle" style="font-family: Arial; font-size: 10px; fill: #a0aec0;">
+    3 Patterns: Refactor • MicroSplit • Lift (CSE Optimization) • Prefilter excludes non-coalesceable workflows
+  </text>
+</svg>

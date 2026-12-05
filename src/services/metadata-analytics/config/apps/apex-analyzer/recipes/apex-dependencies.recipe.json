@@ -1,0 +1,167 @@
+{
+  "id": "apex-dependencies",
+  "name": "Apex Class Dependencies",
+  "description": "Analyze class dependency graph - what calls what",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["className", "depth"],
+    "defaults": {
+      "depth": 2
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getAllClassCalls",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' AND CONTAINS(e._from, 'apex_classes') LET fromClass = DOCUMENT(e._from) LET toDoc = DOCUMENT(e._to) FILTER toDoc != null AND fromClass.name != null AND NOT LIKE(fromClass.name, '%Test%', true) RETURN { caller: fromClass.name, callee: toDoc.name || LAST(SPLIT(e._to, '/')), calleeType: SPLIT(e._to, '/')[0] }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:all-calls:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getTopCallers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' AND CONTAINS(e._from, 'apex_classes') LET classDoc = DOCUMENT(e._from) FILTER classDoc.name != null AND NOT LIKE(classDoc.name, '%Test%', true) AND NOT LIKE(classDoc.name, '%_Test', true) COLLECT className = classDoc.name WITH COUNT INTO callCount SORT callCount DESC LIMIT 20 RETURN { class: className, outgoingCalls: callCount }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:top-callers:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getMostCalled",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' AND CONTAINS(e._from, 'apex_classes') AND CONTAINS(e._to, 'apex_classes') LET classDoc = DOCUMENT(e._to) FILTER classDoc.name != null AND NOT LIKE(classDoc.name, '%Test%', true) AND NOT LIKE(classDoc.name, '%_Test', true) COLLECT className = classDoc.name WITH COUNT INTO callCount SORT callCount DESC LIMIT 20 RETURN { class: className, incomingCalls: callCount }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:most-called:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getCircularDeps",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e1 IN org_@orgId_edges FILTER e1.edgeType == 'REFERENCES' AND CONTAINS(e1._from, 'apex_classes') AND CONTAINS(e1._to, 'apex_classes') FOR e2 IN org_@orgId_edges FILTER e2.edgeType == 'REFERENCES' AND e2._from == e1._to AND e2._to == e1._from LET classA = DOCUMENT(e1._from) LET classB = DOCUMENT(e1._to) FILTER classA.name != null AND classB.name != null AND NOT LIKE(classA.name, '%Test%', true) AND NOT LIKE(classB.name, '%Test%', true) RETURN DISTINCT { classA: classA.name, classB: classB.name }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "apex:circular:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "analyzeDependencies",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ApexDependencySchema",
+        "data": {
+          "allCalls": "$getAllClassCalls",
+          "topCallers": "$getTopCallers",
+          "mostCalled": "$getMostCalled",
+          "circularDeps": "$getCircularDeps"
+        },
+        "systemPrompt": "Be CONCISE. ONLY reference actual class names from input. Provide: 1) Top 3 hub classes from mostCalled, 2) Circular deps (or 'none'), 3) Top 3 high-coupling from topCallers. Keep under 400 words.",
+        "temperature": 0.1,
+        "maxTokens": 1200
+      },
+      "dependsOn": ["getAllClassCalls", "getTopCallers", "getMostCalled", "getCircularDeps"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalDependencies": "$getAllClassCalls.length",
+        "circularDependencies": "$getCircularDeps.length",
+        "hubClasses": "$getMostCalled.slice(0, 5)"
+      },
+      "graph": {
+        "nodes": "$getTopCallers.concat($getMostCalled)",
+        "edges": "$getAllClassCalls"
+      },
+      "topCallers": "$getTopCallers",
+      "mostCalled": "$getMostCalled",
+      "circularDependencies": "$getCircularDeps",
+      "analysis": "$analyzeDependencies"
+    },
+    "uiConfig": {
+      "primaryView": "apex-dependencies",
+      "title": "Apex Class Dependencies",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Dependency Summary",
+          "items": [
+            { "label": "Total Dependencies", "value": "$getAllClassCalls.length", "icon": "diagram-3" },
+            { "label": "Circular Dependencies", "value": "$getCircularDeps.length", "icon": "arrow-repeat", "severity": "$getCircularDeps.length > 0 ? 'danger' : 'success'" }
+          ]
+        },
+        {
+          "type": "dependency-graph",
+          "title": "Class Call Graph",
+          "data": {
+            "nodes": "$getTopCallers",
+            "edges": "$getAllClassCalls"
+          }
+        },
+        {
+          "type": "two-column",
+          "title": "Dependency Analysis",
+          "left": {
+            "type": "data-table",
+            "title": "Top Callers (High Coupling)",
+            "data": "$getTopCallers",
+            "columns": [
+              { "field": "class", "label": "Class" },
+              { "field": "outgoingCalls", "label": "Outgoing Calls" }
+            ]
+          },
+          "right": {
+            "type": "data-table",
+            "title": "Most Called (Hub Classes)",
+            "data": "$getMostCalled",
+            "columns": [
+              { "field": "class", "label": "Class" },
+              { "field": "incomingCalls", "label": "Incoming Calls" }
+            ]
+          }
+        },
+        {
+          "type": "alert-list",
+          "title": "Circular Dependencies",
+          "data": "$getCircularDeps",
+          "severity": "danger",
+          "emptyMessage": "No circular dependencies found"
+        },
+        {
+          "type": "analysis-card",
+          "title": "Architecture Analysis",
+          "data": "$analyzeDependencies"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "analyze:apex-class", "label": "Analyze specific class", "params": {} },
+      { "intent": "analyze:apex-risks", "label": "Find code quality issues", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

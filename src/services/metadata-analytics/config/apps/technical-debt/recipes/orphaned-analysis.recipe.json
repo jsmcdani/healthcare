@@ -1,0 +1,142 @@
+{
+  "id": "orphaned-analysis",
+  "name": "Orphaned Components Analysis",
+  "description": "Find unused fields, classes, and components that can be safely removed",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["maxResults", "componentTypes"],
+    "defaults": {
+      "maxResults": 100,
+      "componentTypes": ["fields", "classes", "flows", "validationRules"]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.inboundRefCount == 0 FILTER f.objectName NOT LIKE '%ChangeEvent' FILTER f.objectName NOT LIKE '%History' FILTER f.objectName NOT LIKE '%Share' SORT f.lastModifiedDate ASC LIMIT @maxResults RETURN { component: CONCAT(f.objectName, '.', f.name), type: 'CustomField', fieldType: f.type, lastModified: f.lastModifiedDate, createdDate: f.createdDate, precomputed: true }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:orphaned-fields:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getOrphanedClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes LET refs = LENGTH(FOR e IN org_@orgId_edges FILTER e._to == c._id OR e._from == c._id RETURN e) FILTER refs == 0 AND c.status != 'Deleted' SORT c.lastModifiedDate ASC LIMIT @maxResults RETURN { component: c.name, type: 'ApexClass', apiVersion: c.apiVersion, lastModified: c.lastModifiedDate }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:orphaned-classes:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getInactiveFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.status == 'Obsolete' OR f.status == 'Draft' SORT f.lastModifiedDate ASC LIMIT @maxResults RETURN { component: f.name || f.fullName, type: 'Flow', status: f.status, processType: f.processType, lastModified: f.lastModifiedDate }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:inactive-flows:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getInactiveValidationRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules FILTER v.active == false SORT v.lastModifiedDate ASC LIMIT @maxResults RETURN { component: v.fullName, type: 'ValidationRule', active: false, lastModified: v.lastModifiedDate }",
+        "bindVars": { "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:inactive-vr:$orgId",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "analyzeOrphaned",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "OrphanedAnalysisSchema",
+        "data": {
+          "orphanedFields": "$getOrphanedFields",
+          "orphanedClasses": "$getOrphanedClasses",
+          "inactiveFlows": "$getInactiveFlows",
+          "inactiveValidationRules": "$getInactiveValidationRules"
+        },
+        "systemPrompt": "You are a Salesforce cleanup specialist. Analyze orphaned components and categorize them: 1) Safe to delete immediately, 2) Review with business first, 3) Archive but don't delete. Consider data loss implications for fields with data.",
+        "temperature": 0.2,
+        "maxTokens": 3000
+      },
+      "dependsOn": ["getOrphanedFields", "getOrphanedClasses", "getInactiveFlows", "getInactiveValidationRules"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalOrphaned": "$analyzeOrphaned.totalCount",
+        "safeToDelete": "$analyzeOrphaned.safeToDeleteCount",
+        "needsReview": "$analyzeOrphaned.needsReviewCount"
+      },
+      "orphanedFields": "$getOrphanedFields",
+      "orphanedClasses": "$getOrphanedClasses",
+      "inactiveFlows": "$getInactiveFlows",
+      "inactiveValidationRules": "$getInactiveValidationRules",
+      "categorized": "$analyzeOrphaned.categorized",
+      "cleanupPlan": "$analyzeOrphaned.cleanupPlan"
+    },
+    "uiConfig": {
+      "primaryView": "orphaned-analysis",
+      "title": "Orphaned Components",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "Total Orphaned", "value": "$analyzeOrphaned.totalCount", "icon": "trash" },
+            { "label": "Safe to Delete", "value": "$analyzeOrphaned.safeToDeleteCount", "icon": "check-circle", "severity": "success" },
+            { "label": "Needs Review", "value": "$analyzeOrphaned.needsReviewCount", "icon": "question-circle", "severity": "warning" }
+          ]
+        },
+        {
+          "type": "tabbed-tables",
+          "title": "Orphaned by Type",
+          "tabs": [
+            { "label": "Fields", "data": "$getOrphanedFields" },
+            { "label": "Apex Classes", "data": "$getOrphanedClasses" },
+            { "label": "Flows", "data": "$getInactiveFlows" },
+            { "label": "Validation Rules", "data": "$getInactiveValidationRules" }
+          ]
+        },
+        {
+          "type": "action-checklist",
+          "title": "Cleanup Plan",
+          "data": "$analyzeOrphaned.cleanupPlan"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:quick-wins", "label": "View quick wins", "params": {} },
+      { "intent": "td:sprawl", "label": "Check field sprawl", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

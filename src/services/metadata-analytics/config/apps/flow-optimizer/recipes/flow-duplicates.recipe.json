@@ -1,0 +1,33 @@
+{
+  "id": "flow-duplicates",
+  "name": "Duplicate Logic Detection",
+  "description": "Find flows with identical decision conditions, record updates, or action calls",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": []
+  },
+
+  "steps": [
+    {
+      "id": "findDuplicates",
+      "step": "flowOptimizer.duplicateLogic",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlowsAnalyzed": "$findDuplicates.totalFlowsAnalyzed",
+      "duplicateGroups": "$findDuplicates.duplicateGroups",
+      "affectedFlows": "$findDuplicates.affectedFlows",
+      "duplicates": "$findDuplicates.duplicates"
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

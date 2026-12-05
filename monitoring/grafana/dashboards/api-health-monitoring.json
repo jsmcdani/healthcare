@@ -1,0 +1,246 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "servient-api-health",
+    "title": "🚨 Servient API Health Monitoring",
+    "tags": ["servient", "api", "health", "monitoring", "alerts"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "🎯 Real-Time System Health Status",
+        "type": "text",
+        "gridPos": {"h": 3, "w": 24, "x": 0, "y": 0},
+        "options": {
+          "content": "# 🚨 **Servient System Health Monitoring Center**\n\n**Live monitoring of all critical system components with real-time health status**\n\n🟢 **System Status** • 📊 **Performance Metrics** • ⚡ **Infrastructure Health** • 🤖 **Service Monitoring** • 📈 **Resource Usage**",
+          "mode": "markdown"
+        }
+      },
+      {
+        "id": 2,
+        "title": "🚨 Critical System Components Status",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 3},
+        "targets": [
+          {
+            "expr": "up{job=\"prometheus\"}",
+            "refId": "A",
+            "legendFormat": "🏠 Monitoring System"
+          },
+          {
+            "expr": "up{job=\"arangodb\"}",
+            "refId": "B",
+            "legendFormat": "🗄️ Database"
+          },
+          {
+            "expr": "up{job=\"redis\"}",
+            "refId": "C",
+            "legendFormat": "⚡ Cache"
+          },
+          {
+            "expr": "up{job=\"node\"}",
+            "refId": "D",
+            "legendFormat": "💻 System Metrics"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"options": {"0": {"text": "🔴 DOWN", "color": "red"}}, "type": "value"},
+              {"options": {"1": {"text": "🟢 UP", "color": "green"}}, "type": "value"}
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "orientation": "horizontal",
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          },
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 3,
+        "title": "📊 System Performance Metrics",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 9},
+        "targets": [
+          {
+            "expr": "node_load1",
+            "refId": "A",
+            "legendFormat": "System Load"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": 0},
+                {"color": "yellow", "value": 1},
+                {"color": "red", "value": 2}
+              ]
+            }
+          }
+        },
+        "options": {
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          },
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom"
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "🚨 Live System Status",
+        "type": "alertlist",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 9},
+        "options": {
+          "showOptions": "current",
+          "maxItems": 15,
+          "sortOrder": "1",
+          "dashboardAlerts": false,
+          "alertName": "",
+          "dashboardTitle": "",
+          "tags": [],
+          "stateFilter": {
+            "firing": true,
+            "pending": true,
+            "inactive": false,
+            "normal": false
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "⚡ Infrastructure Health",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 8, "x": 0, "y": 17},
+        "targets": [
+          {
+            "expr": "up{job=\"loki\"}",
+            "refId": "A",
+            "legendFormat": "📝 Log System"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"options": {"0": {"text": "DOWN", "color": "red"}}, "type": "value"},
+              {"options": {"1": {"text": "UP", "color": "green"}}, "type": "value"}
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "orientation": "auto",
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          },
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 6,
+        "title": "💾 Resource Usage",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 8, "x": 8, "y": 17},
+        "targets": [
+          {
+            "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+            "refId": "A",
+            "legendFormat": "Memory Usage %"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": 0},
+                {"color": "yellow", "value": 70},
+                {"color": "red", "value": 90}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "area",
+          "orientation": "auto",
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          },
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 7,
+        "title": "📈 System Summary",
+        "type": "table",
+        "gridPos": {"h": 6, "w": 8, "x": 16, "y": 17},
+        "targets": [
+          {
+            "expr": "up",
+            "refId": "A",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "displayMode": "color-background"
+            }
+          }
+        },
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true,
+                "__name__": true
+              },
+              "renameByName": {
+                "job": "Service",
+                "instance": "Instance",
+                "Value": "Status (1=UP, 0=DOWN)"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "time": {"from": "now-15m", "to": "now"},
+    "refresh": "10s",
+    "schemaVersion": 27,
+    "version": 1,
+    "editable": true
+  },
+  "overwrite": true,
+  "message": "Fixed API Health Monitoring Dashboard with working metrics"
+}

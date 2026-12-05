@@ -1,0 +1,79 @@
+{
+  "id": "trigger-order",
+  "name": "Trigger Execution Order",
+  "description": "Show execution order for record-triggered flows on the same object",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "objectName"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "analyzeTriggerOrder",
+      "step": "flowAnalyzer/triggerOrder",
+      "params": {
+        "orgId": "$orgId",
+        "objectName": "$objectName"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectName": "$analyzeTriggerOrder.objectName",
+      "totalFlows": "$analyzeTriggerOrder.totalFlows",
+      "summary": "$analyzeTriggerOrder.summary",
+      "executionOrder": "$analyzeTriggerOrder.executionOrder",
+      "potentialIssues": "$analyzeTriggerOrder.potentialIssues",
+      "recommendations": "$analyzeTriggerOrder.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "trigger-order",
+      "title": "Trigger Execution Order",
+      "sections": [
+        {
+          "type": "header",
+          "title": "Execution Order: ${objectName}"
+        },
+        {
+          "type": "stats-grid",
+          "data": "$analyzeTriggerOrder.summary",
+          "title": "Flow Counts by Trigger Type",
+          "items": [
+            { "label": "Total Flows", "value": "$analyzeTriggerOrder.totalFlows" },
+            { "label": "Before-Save", "value": "$analyzeTriggerOrder.summary.beforeSave" },
+            { "label": "After-Save", "value": "$analyzeTriggerOrder.summary.afterSave" },
+            { "label": "Potential Issues", "value": "$analyzeTriggerOrder.potentialIssues.length" }
+          ]
+        },
+        {
+          "type": "table",
+          "data": "$analyzeTriggerOrder.executionOrder",
+          "title": "Execution Sequence",
+          "columns": ["order", "fullName", "label", "phase", "hasCondition"]
+        },
+        {
+          "type": "list",
+          "data": "$analyzeTriggerOrder.potentialIssues",
+          "title": "Potential Issues"
+        },
+        {
+          "type": "list",
+          "data": "$analyzeTriggerOrder.recommendations",
+          "title": "Recommendations",
+          "itemTemplate": "${text}"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:by-object", "label": "View all flows by object" },
+      { "intent": "flow:coalesce", "label": "Analyze coalesce opportunities" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

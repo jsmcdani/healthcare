@@ -1,0 +1,149 @@
+# === Version Control ===
+.git
+.gitignore
+.gitattributes
+.gitmodules
+
+# === Documentation ===
+README.md
+readme.md
+CHANGELOG.md
+LICENSE
+CONTRIBUTING.md
+docs/
+*.md
+
+# === Environment & Secrets ===
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# === Development Dependencies ===
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn
+
+# === Development Tools ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === Testing ===
+test/
+tests/
+__tests__/
+*.test.js
+*.spec.js
+coverage/
+.nyc_output/
+jest.config.js
+.jest/
+
+# === Build Tools ===
+.eslintrc.*
+.prettierrc.*
+.editorconfig
+.stylelintrc.*
+webpack.config.js
+rollup.config.js
+vite.config.js
+babel.config.js
+.babelrc
+
+# === CI/CD ===
+.github/
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+Jenkinsfile
+azure-pipelines.yml
+
+# === Docker ===
+Dockerfile.*
+!Dockerfile
+docker-compose.*
+.dockerignore
+
+# === Logs ===
+logs/
+*.log
+
+# === Cache & Temporary ===
+.cache/
+tmp/
+temp/
+.tmp/
+.temp/
+
+# === OS Files ===
+.DS_Store
+Thumbs.db
+.Spotlight-V100
+.Trashes
+
+# === Database (Development) ===
+*.sqlite
+*.sqlite3
+*.db
+dump.rdb
+
+# === Backup Files ===
+*.bak
+*.backup
+*.old
+
+# === Development Databases ===
+data/
+db/
+database/
+
+# === Local Configuration ===
+.env.local
+.env.development
+.env.test
+config/local.js
+config/development.js
+
+# === Editor Temporary ===
+*.tmp
+*.temp
+*~
+
+# === Application Specific ===
+uploads/
+downloads/
+export/
+import/
+
+# === Scripts (potentially unsafe) ===
+scripts/dev/
+scripts/test/
+dev/
+development/
+
+# === Example Files ===
+example/
+examples/
+sample/
+samples/
+demo/
+demos/
+
+# === Source Maps (production) ===
+*.map
+
+# === Profiling ===
+*.cpuprofile
+*.heapprofile

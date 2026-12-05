@@ -1,0 +1,345 @@
+name: Infrastructure Security Management
+
+on:
+  schedule:
+    # Run security audit daily at 2 AM UTC
+    - cron: '0 2 * * *'
+    # Rotate secrets monthly (1st of month at 3 AM UTC)
+    - cron: '0 3 1 * *'
+
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Security action to perform'
+        required: true
+        type: choice
+        options:
+          - 'security-audit'
+          - 'rotate-secrets'
+          - 'emergency-rotation'
+          - 'infrastructure-health'
+
+      reason:
+        description: 'Reason for manual trigger'
+        required: false
+        type: string
+        default: 'Manual security operation'
+
+env:
+  GCP_PROJECT: servops
+  GCP_ZONE: us-central1-a
+  VM_NAME: mcp-servops-vm1
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    if: github.event.schedule == '0 2 * * *' || github.event.inputs.action == 'security-audit'
+
+    outputs:
+      security_status: ${{ steps.audit.outputs.status }}
+      rotation_needed: ${{ steps.audit.outputs.rotation_needed }}
+      critical_findings: ${{ steps.audit.outputs.critical_findings }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Comprehensive Security Audit
+        id: audit
+        run: |
+          echo "🔍 Running comprehensive security audit..."
+
+          # Check for hardcoded secrets in codebase
+          HARDCODED_SECRETS=0
+          if grep -r -E "(sk-[a-zA-Z0-9]{32,}|[0-9a-fA-F]{32,})" src/ --exclude-dir=node_modules 2>/dev/null; then
+            HARDCODED_SECRETS=1
+          fi
+
+          # Check production environment security
+          PROD_SECURITY_SCORE=0
+
+          # Test credential age (mock - in real system, check secret creation dates)
+          CREDENTIALS_AGE_DAYS=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "
+            if [ -f /opt/mcp/.env ]; then
+              stat -c %Y /opt/mcp/.env
+            else
+              echo 0
+            fi
+          " 2>/dev/null || echo "0")
+
+          CURRENT_TIME=$(date +%s)
+          AGE_DAYS=$(( (CURRENT_TIME - CREDENTIALS_AGE_DAYS) / 86400 ))
+
+          echo "Credentials age: $AGE_DAYS days"
+
+          # Determine if rotation is needed
+          ROTATION_NEEDED=false
+          if [ $AGE_DAYS -gt 90 ] || [ $HARDCODED_SECRETS -eq 1 ]; then
+            ROTATION_NEEDED=true
+          fi
+
+          # Security score calculation
+          if [ $HARDCODED_SECRETS -eq 0 ]; then
+            PROD_SECURITY_SCORE=$((PROD_SECURITY_SCORE + 40))
+          fi
+
+          if [ $AGE_DAYS -lt 90 ]; then
+            PROD_SECURITY_SCORE=$((PROD_SECURITY_SCORE + 30))
+          fi
+
+          # Test application security headers
+          SECURITY_HEADERS=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "
+            curl -I -s http://localhost:3001/health | grep -E '(X-Frame-Options|X-Content-Type-Options|Strict-Transport-Security)' | wc -l
+          " 2>/dev/null || echo "0")
+
+          if [ "$SECURITY_HEADERS" -gt 2 ]; then
+            PROD_SECURITY_SCORE=$((PROD_SECURITY_SCORE + 20))
+          fi
+
+          # Test rate limiting
+          RATE_LIMIT_ACTIVE=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "
+            curl -s http://localhost:3001/health | grep -o 'rate.*limit' || echo 'inactive'
+          " 2>/dev/null || echo "inactive")
+
+          if [ "$RATE_LIMIT_ACTIVE" != "inactive" ]; then
+            PROD_SECURITY_SCORE=$((PROD_SECURITY_SCORE + 10))
+          fi
+
+          # Generate audit report
+          cat > security-audit-report.json << EOF
+          {
+            "timestamp": "$(date -u +"%Y-%m-%d %H:%M:%S UTC")",
+            "securityScore": $PROD_SECURITY_SCORE,
+            "maxScore": 100,
+            "credentialsAgeDays": $AGE_DAYS,
+            "hardcodedSecrets": $HARDCODED_SECRETS,
+            "securityHeaders": $SECURITY_HEADERS,
+            "rateLimitActive": "$RATE_LIMIT_ACTIVE",
+            "rotationNeeded": $ROTATION_NEEDED,
+            "recommendations": [
+              $([ $HARDCODED_SECRETS -eq 1 ] && echo '"Remove hardcoded secrets from codebase",')
+              $([ $AGE_DAYS -gt 90 ] && echo '"Rotate API credentials (age: '$AGE_DAYS' days)",')
+              $([ "$SECURITY_HEADERS" -lt 3 ] && echo '"Implement security headers",')
+              $([ "$RATE_LIMIT_ACTIVE" = "inactive" ] && echo '"Enable rate limiting",' || true)
+              "Regular security monitoring"
+            ]
+          }
+          EOF
+
+          # Set outputs
+          if [ $PROD_SECURITY_SCORE -ge 80 ]; then
+            echo "status=SECURE" >> $GITHUB_OUTPUT
+          elif [ $PROD_SECURITY_SCORE -ge 60 ]; then
+            echo "status=WARNING" >> $GITHUB_OUTPUT
+          else
+            echo "status=CRITICAL" >> $GITHUB_OUTPUT
+          fi
+
+          echo "rotation_needed=$ROTATION_NEEDED" >> $GITHUB_OUTPUT
+          echo "critical_findings=$HARDCODED_SECRETS" >> $GITHUB_OUTPUT
+
+          echo "Security audit completed. Score: $PROD_SECURITY_SCORE/100"
+
+      - name: Upload Security Report
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-audit-report-${{ github.run_number }}
+          path: security-audit-report.json
+          retention-days: 30
+
+  credential-rotation:
+    runs-on: ubuntu-latest
+    needs: security-audit
+    if: |
+      always() && (
+        github.event.schedule == '0 3 1 * *' ||
+        github.event.inputs.action == 'rotate-secrets' ||
+        github.event.inputs.action == 'emergency-rotation' ||
+        needs.security-audit.outputs.rotation_needed == 'true'
+      )
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Generate New Secure Credentials
+        id: generate
+        run: |
+          echo "🔄 Generating new secure credentials..."
+
+          # Generate cryptographically secure secrets
+          JWT_SECRET=$(openssl rand -base64 64 | tr -d '\n')
+          API_SECRET=$(openssl rand -hex 32)
+          SESSION_SECRET=$(openssl rand -base64 48 | tr -d '\n')
+          DB_PASSWORD=$(openssl rand -base64 32 | tr -d "=+/" | cut -c1-24)
+          REDIS_PASSWORD=$(openssl rand -base64 32 | tr -d "=+/" | cut -c1-24)
+          ENCRYPTION_KEY=$(openssl rand -hex 32)
+          WEBHOOK_SECRET=$(openssl rand -base64 32 | tr -d '\n')
+
+          # Create secure environment configuration
+          cat > secure_production.env << EOF
+          # SERVOPS PRODUCTION ENVIRONMENT - AUTO-GENERATED
+          # Generated: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+          # Rotation ID: ${{ github.run_number }}
+
+          # Database Configuration
+          ARANGODB_URL=http://localhost:8529
+          ARANGODB_DATABASE=servient_prod
+          ARANGODB_USERNAME=root
+          ARANGODB_PASSWORD=${DB_PASSWORD}
+
+          # Cache Configuration
+          REDIS_URL=redis://localhost:6379
+          REDIS_PASSWORD=${REDIS_PASSWORD}
+
+          # Application Security (AUTO-GENERATED)
+          NODE_ENV=production
+          JWT_SECRET=${JWT_SECRET}
+          API_SECRET=${API_SECRET}
+          SESSION_SECRET=${SESSION_SECRET}
+          ENCRYPTION_KEY=${ENCRYPTION_KEY}
+          WEBHOOK_SECRET=${WEBHOOK_SECRET}
+
+          # Application Configuration
+          PORT=3001
+          CORS_ORIGIN=https://34.9.178.69
+          LOG_LEVEL=info
+          RATE_LIMIT_WINDOW_MS=900000
+          RATE_LIMIT_MAX_REQUESTS=100
+
+          # External API Keys (from GitHub Secrets)
+          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY_PROD }}
+          ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY_PROD }}
+          SALESFORCE_CLIENT_ID=${{ secrets.SALESFORCE_CLIENT_ID_PROD }}
+          SALESFORCE_CLIENT_SECRET=${{ secrets.SALESFORCE_CLIENT_SECRET_PROD }}
+
+          # MuleSoft Configuration (from GitHub Secrets)
+          MULESOFT_USERNAME=${{ secrets.MULESOFT_USERNAME }}
+          MULESOFT_PASSWORD=${{ secrets.MULESOFT_PASSWORD }}
+          MULESOFT_CLIENT_ID=${{ secrets.MULESOFT_CLIENT_ID }}
+          MULESOFT_CLIENT_SECRET=${{ secrets.MULESOFT_CLIENT_SECRET }}
+          MULESOFT_ORG_ID=${{ secrets.MULESOFT_ORG_ID }}
+          MULESOFT_ENV_ID=${{ secrets.MULESOFT_ENV_ID }}
+
+          # Security Configuration
+          SECURITY_HEADERS_ENABLED=true
+          HSTS_MAX_AGE=31536000
+          RATE_LIMIT_ENABLED=true
+          AUDIT_LOGGING=true
+          EOF
+
+          echo "✅ Secure credentials generated"
+
+      - name: Deploy to Production
+        run: |
+          echo "🚀 Deploying new credentials to production..."
+
+          # Copy secure environment to production
+          gcloud compute scp secure_production.env ubuntu@$VM_NAME:/tmp/secure.env --zone=$GCP_ZONE
+
+          # Deploy with zero-downtime rotation
+          gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE << 'EOF'
+          set -e
+
+          echo "🔄 Starting credential rotation..."
+
+          # Backup current environment
+          if [ -f /opt/mcp/.env ]; then
+            sudo cp /opt/mcp/.env /opt/mcp/.env.backup.$(date +%Y%m%d_%H%M%S)
+          fi
+
+          # Deploy new environment
+          sudo cp /tmp/secure.env /opt/mcp/.env
+          sudo chown root:docker /opt/mcp/.env
+          sudo chmod 640 /opt/mcp/.env
+          rm /tmp/secure.env
+
+          # Graceful application restart
+          cd /opt/mcp
+          sudo docker-compose restart mcp-app
+
+          # Wait and verify
+          sleep 30
+          if curl -f -s http://localhost:3001/health > /dev/null; then
+            echo "✅ Credential rotation successful"
+          else
+            echo "❌ Health check failed after rotation"
+            exit 1
+          fi
+          EOF
+
+          echo "✅ Production credential rotation completed"
+
+      - name: Rotation Summary
+        run: |
+          echo "## 🔄 Credential Rotation Completed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+          echo "**Rotation ID**: ${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Trigger**: ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Reason**: ${{ github.event.inputs.reason || 'Scheduled rotation' }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Rotated Credentials" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ JWT Secret (88 characters)" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ API Secret (64 characters)" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Session Secret (64 characters)" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Database Password (24 characters)" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Redis Password (24 characters)" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Encryption Key (32 bytes)" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Webhook Secret (32 bytes)" >> $GITHUB_STEP_SUMMARY
+
+  infrastructure-health:
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'infrastructure-health' || github.event.schedule == '0 2 * * *'
+
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Infrastructure Health Check
+        run: |
+          echo "🏥 Running infrastructure health check..."
+
+          # VM Health
+          VM_STATUS=$(gcloud compute instances describe $VM_NAME --zone=$GCP_ZONE --format="value(status)" || echo "UNKNOWN")
+
+          # Application Health
+          APP_HEALTH=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s http://localhost:3001/health" || echo "UNHEALTHY")
+
+          # Container Health
+          CONTAINER_STATUS=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "cd /opt/mcp && sudo docker-compose ps --format table" || echo "UNKNOWN")
+
+          # Disk Usage
+          DISK_USAGE=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "df -h /opt | tail -1 | awk '{print \$5}'" || echo "UNKNOWN")
+
+          echo "## 🏥 Infrastructure Health Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**VM Status**: $VM_STATUS" >> $GITHUB_STEP_SUMMARY
+          echo "**Application Health**: $(echo $APP_HEALTH | grep -o 'healthy' || echo 'UNHEALTHY')" >> $GITHUB_STEP_SUMMARY
+          echo "**Disk Usage**: $DISK_USAGE" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Container Status" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "$CONTAINER_STATUS" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

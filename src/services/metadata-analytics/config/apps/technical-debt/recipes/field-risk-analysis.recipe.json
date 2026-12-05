@@ -1,0 +1,115 @@
+{
+  "id": "field-risk-analysis",
+  "name": "Field Sprawl Analysis",
+  "description": "Identify objects with excessive custom fields approaching governor limits",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["threshold", "maxResults"],
+    "defaults": {
+      "threshold": 100,
+      "maxResults": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getObjectFieldCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR obj IN org_@orgId_objects LET allFields = LENGTH(obj.fields || []) LET customFields = LENGTH(FOR f IN (obj.fields || []) FILTER CONTAINS(f.name, '__c') RETURN f) FILTER allFields >= @threshold SORT allFields DESC LIMIT @maxResults RETURN { object: obj.name, label: obj.label, totalFields: allFields, customFields: customFields, standardFields: allFields - customFields, percentCustom: ROUND(customFields * 100 / allFields), governorLimit: 800, percentOfLimit: ROUND(allFields * 100 / 800) }",
+        "bindVars": { "threshold": "$threshold", "maxResults": "$maxResults" }
+      },
+      "cache": {
+        "key": "td:field-sprawl:$orgId:$threshold",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getFieldUsageStats",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR obj IN org_@orgId_objects LET fields = obj.fields || [] LET unusedCount = LENGTH(FOR f IN fields LET refs = LENGTH(FOR e IN org_@orgId_edges FILTER e._to == f._id OR e._from == f._id RETURN e) FILTER refs == 0 RETURN f) RETURN { object: obj.name, totalFields: LENGTH(fields), unusedFields: unusedCount, usageRate: LENGTH(fields) > 0 ? ROUND((LENGTH(fields) - unusedCount) * 100 / LENGTH(fields)) : 100 }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:field-usage:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "analyzeFieldRisk",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "FieldRiskSchema",
+        "data": {
+          "objectFieldCounts": "$getObjectFieldCounts",
+          "fieldUsageStats": "$getFieldUsageStats"
+        },
+        "systemPrompt": "You are a Salesforce data architect. Analyze field sprawl across objects. Identify objects at risk of hitting governor limits (800 fields). Recommend which fields to archive, consolidate, or delete. Prioritize by risk level.",
+        "temperature": 0.2,
+        "maxTokens": 3000
+      },
+      "dependsOn": ["getObjectFieldCounts", "getFieldUsageStats"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "objectsAtRisk": "$getObjectFieldCounts.length",
+        "highestFieldCount": "$getObjectFieldCounts[0].totalFields",
+        "averageCustomFields": "$analyzeFieldRisk.averageCustomFields"
+      },
+      "objects": "$getObjectFieldCounts",
+      "usageStats": "$getFieldUsageStats",
+      "riskAssessment": "$analyzeFieldRisk.riskAssessment",
+      "recommendations": "$analyzeFieldRisk.recommendations"
+    },
+    "uiConfig": {
+      "primaryView": "field-sprawl",
+      "title": "Field Sprawl Analysis",
+      "sections": [
+        {
+          "type": "alert",
+          "severity": "warning",
+          "message": "Salesforce allows 800 custom fields per object. Objects approaching this limit need attention."
+        },
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "Objects at Risk", "value": "$getObjectFieldCounts.length", "icon": "exclamation-triangle" },
+            { "label": "Highest Count", "value": "$getObjectFieldCounts[0].totalFields", "icon": "sort-numeric-down" }
+          ]
+        },
+        {
+          "type": "data-table",
+          "title": "Objects by Field Count",
+          "data": "$getObjectFieldCounts",
+          "columns": [
+            { "field": "object", "label": "Object" },
+            { "field": "totalFields", "label": "Total Fields" },
+            { "field": "customFields", "label": "Custom" },
+            { "field": "percentOfLimit", "label": "% of Limit", "format": "progress" }
+          ]
+        },
+        {
+          "type": "recommendation-cards",
+          "title": "Recommendations",
+          "data": "$analyzeFieldRisk.recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:orphaned", "label": "Find unused fields", "params": {} },
+      { "intent": "td:summary", "label": "View debt summary", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

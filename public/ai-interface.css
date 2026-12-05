@@ -1,0 +1,266 @@
+/* AI Interface Styles - Matching LWC Design */
+
+.service-selection-panel {
+    border: 2px solid #0d6efd;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+}
+
+.start-button {
+    min-width: 120px;
+    font-weight: 600;
+}
+
+.workflow-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid #e0e5ee;
+}
+
+.timeline-steps {
+    position: relative;
+}
+
+.timeline-step {
+    display: flex;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.timeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 40px;
+    bottom: -24px;
+    width: 2px;
+    background: #e0e5ee;
+}
+
+.step-indicator {
+    flex-shrink: 0;
+    margin-right: 1rem;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-icon {
+    font-size: 1.2rem;
+}
+
+.step-icon.complete {
+    color: #198754;
+}
+
+.step-icon.in-progress {
+    color: #fd7e14;
+}
+
+.step-icon.waiting {
+    color: #6c757d;
+}
+
+.step-icon.failed {
+    color: #dc3545;
+}
+
+.spinning {
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.step-content {
+    flex: 1;
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid #e0e5ee;
+}
+
+.step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+}
+
+.step-title {
+    margin: 0;
+    color: #0d6efd;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.step-description {
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.business-context {
+    background: #e3f2fd;
+    padding: 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    border-left: 3px solid #0d6efd;
+}
+
+.step-timing {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #6c757d;
+    font-size: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.step-metrics {
+    background: #f0f8ff;
+    padding: 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.5rem;
+}
+
+.metric-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.metric-label {
+    color: #6c757d;
+}
+
+.metric-value {
+    font-weight: 500;
+    color: #0d6efd;
+}
+
+.no-workflow-state {
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+
+/* Status badges */
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.status-badge.success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-badge.warning {
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+.status-badge.info {
+    background-color: #d1ecf1;
+    color: #055160;
+}
+
+.status-badge.danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Processing state */
+.processing .start-button {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.processing .form-select {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .step-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .metric-item {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+}
+
+/* Service Calls Timeline Styling */
+.step-service-calls {
+    margin-top: 12px;
+    padding: 12px;
+    background-color: #f8f9ff;
+    border: 1px solid #e7ecf7;
+    border-radius: 8px;
+}
+
+.service-calls-header {
+    font-size: 0.9rem;
+    color: #495057;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.service-call-item {
+    margin-bottom: 8px;
+    padding: 8px;
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+}
+
+.service-call-info .service-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #212529;
+    margin-bottom: 4px;
+}
+
+.cache-details {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cache-strategy-badge {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+}
+
+.cache-meta {
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+.cache-meta::before {
+    content: "•";
+    margin: 0 4px;
+    color: #adb5bd;
+}
+
+/* Cache strategy badge icons */
+.cache-strategy-badge i {
+    margin-right: 3px;
+}

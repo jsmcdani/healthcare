@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # Test local production build before pushing to Docker Hub
+  servient:
+    image: jsmcdani/servient-platform:v2.3.1
+    ports:
+      - "3002:3001"  # Use 3002 to avoid conflict with dev server
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - ARANGO_URL=http://host.docker.internal:8529
+      - ARANGO_USERNAME=root
+      - ARANGO_PASSWORD=servient123
+      - ARANGO_DATABASE=servient
+      - REDIS_URL=redis://host.docker.internal:6379
+      - REDIS_PASSWORD=
+      - JWT_SECRET=test-jwt-secret-for-local-production-testing
+      - API_SECRET=${API_SECRET}
+      - SESSION_SECRET=test-session-secret-for-local-production-testing
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - SALESFORCE_OAUTH_CREDENTIALS=${SALESFORCE_OAUTH_CREDENTIALS}
+      - CONTAINER_INIT=true
+      - ADMIN_EMAIL=admin@servient.local
+      - ADMIN_PASSWORD=admin123!
+    networks:
+      - servient-network
+    restart: unless-stopped
+
+networks:
+  servient-network:
+    driver: bridge

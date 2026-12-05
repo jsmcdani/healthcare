@@ -1,0 +1,88 @@
+{
+  "id": "blast-radius",
+  "name": "Blast Radius Analysis",
+  "description": "Calculate what would be affected by changing or deleting a field/object",
+  "version": "1.1.0",
+
+  "input": {
+    "required": ["orgId", "target"],
+    "optional": ["maxDepth"],
+    "defaults": {
+      "maxDepth": 3
+    }
+  },
+
+  "steps": [
+    {
+      "id": "analyzeImpact",
+      "step": "analysis.impactAnalysis",
+      "params": {
+        "orgId": "$orgId",
+        "targetType": "field",
+        "targetName": "$target"
+      }
+    },
+    {
+      "id": "searchRelated",
+      "step": "analysis.search",
+      "params": {
+        "orgId": "$orgId",
+        "searchTerm": "$target",
+        "metadataTypes": ["workflow_rules", "profiles", "permission_sets"],
+        "limit": 50
+      },
+      "parallel": true
+    },
+    {
+      "id": "getObjectAutomation",
+      "step": "analysis.objectAutomation",
+      "params": {
+        "orgId": "$orgId",
+        "objectName": "$target"
+      },
+      "parallel": true
+    }
+  ],
+
+  "output": {
+    "data": {
+      "target": "$target",
+      "riskLevel": "$analyzeImpact.riskLevel",
+      "affectedComponents": "$analyzeImpact.affectedComponents",
+      "directDependencies": "$analyzeImpact.directDependencies",
+      "indirectDependencies": "$analyzeImpact.indirectDependencies",
+      "relatedMetadata": "$searchRelated.results",
+      "automation": "$getObjectAutomation",
+      "recommendation": "Review all direct impacts before making changes"
+    },
+    "uiConfig": {
+      "primaryView": "blast-radius",
+      "title": "Blast Radius: $target",
+      "sections": [
+        {
+          "type": "alert",
+          "data": "$analyzeImpact.riskLevel",
+          "title": "Risk Level"
+        },
+        {
+          "type": "counter",
+          "data": "$analyzeImpact.affectedComponents",
+          "title": "Total Affected"
+        },
+        {
+          "type": "list",
+          "data": "$analyzeImpact.directDependencies",
+          "title": "Direct Dependencies"
+        },
+        {
+          "type": "list",
+          "data": "$searchRelated.results",
+          "title": "Related Metadata"
+        }
+      ]
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 900
+}

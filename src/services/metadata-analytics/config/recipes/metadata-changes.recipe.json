@@ -1,0 +1,117 @@
+{
+  "id": "metadata-changes",
+  "name": "Metadata Change Analysis",
+  "description": "Show recent metadata changes and drift detection",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["since", "hoursAgo", "limit"],
+    "defaults": {
+      "since": "168h",
+      "hoursAgo": 168,
+      "limit": 100
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getRecentChanges",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET cutoffTime = DATE_ISO8601(DATE_SUBTRACT(DATE_NOW(), @hoursAgo, 'hours')) FOR change IN MetadataChange FILTER change.orgId == @orgId AND change.detectedAt >= cutoffTime SORT change.detectedAt DESC LIMIT @limit RETURN change",
+        "bindVars": {
+          "orgId": "$orgId",
+          "limit": "$limit",
+          "hoursAgo": "$hoursAgo"
+        }
+      }
+    },
+    {
+      "id": "categorizeChanges",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getRecentChanges",
+        "groupBy": "changeType",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getRecentChanges"]
+    },
+    {
+      "id": "getHighRiskChanges",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getRecentChanges",
+        "conditions": {
+          "or": [
+            { "field": "changeType", "op": "eq", "value": "delete" },
+            { "field": "impactScore", "op": "gte", "value": 7 }
+          ]
+        }
+      },
+      "dependsOn": ["getRecentChanges"]
+    },
+    {
+      "id": "groupByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getRecentChanges",
+        "groupBy": "objectName",
+        "metrics": {
+          "changeCount": "count"
+        }
+      },
+      "dependsOn": ["getRecentChanges"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalChanges": "$getRecentChanges.length",
+      "changesByType": "$categorizeChanges",
+      "changesByObject": "$groupByObject",
+      "highRiskChanges": "$getHighRiskChanges",
+      "recentChanges": "$getRecentChanges"
+    },
+    "uiConfig": {
+      "primaryView": "changes-dashboard",
+      "title": "Metadata Changes",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getRecentChanges.length",
+          "title": "Total Changes"
+        },
+        {
+          "type": "chart",
+          "chartType": "pie",
+          "data": "$categorizeChanges",
+          "title": "Changes by Type"
+        },
+        {
+          "type": "alert",
+          "data": "$getHighRiskChanges",
+          "title": "High Risk Changes",
+          "condition": "$getHighRiskChanges.length > 0"
+        },
+        {
+          "type": "table",
+          "data": "$getRecentChanges",
+          "title": "Recent Changes",
+          "columns": ["objectName", "changeType", "detectedAt", "changedBy"]
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:blast-radius",
+        "label": "Check impact of a change"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

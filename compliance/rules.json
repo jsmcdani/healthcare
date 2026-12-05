@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "react.session.required",
+      "severity": "error",
+      "scope": "runtime",
+      "matcher": "session.active",
+      "message": "Tool execution requires an active ReAct session context."
+    },
+    {
+      "id": "react.action.schema",
+      "severity": "error",
+      "scope": "runtime",
+      "matcher": "action.schema.valid",
+      "message": "ActionContract must validate before tool execution."
+    },
+    {
+      "id": "react.observation.schema",
+      "severity": "error",
+      "scope": "runtime",
+      "matcher": "observation.schema.valid",
+      "message": "ObservationContract must validate after tool execution."
+    },
+    {
+      "id": "react.recipe.step.allowlist",
+      "severity": "error",
+      "scope": "runtime",
+      "matcher": "step.tool.allowlist",
+      "message": "Tool calls must be allowlisted by the active step."
+    },
+    {
+      "id": "react.recipe.branching",
+      "severity": "error",
+      "scope": "runtime",
+      "matcher": "recipe.branch.allowed",
+      "message": "Branching must follow declared recipe conditions only."
+    },
+    {
+      "id": "react.step.io.contract",
+      "severity": "error",
+      "scope": "static",
+      "matcher": "step.io.compatible",
+      "message": "Step output contract must satisfy the next step input contract."
+    },
+    {
+      "id": "react.steps.registry.complete",
+      "severity": "error",
+      "scope": "static",
+      "matcher": "steps.registry.complete",
+      "message": "All steps must be registered with input/output contracts and tool allowlists."
+    },
+    {
+      "id": "react.recipes.registry.complete",
+      "severity": "error",
+      "scope": "static",
+      "matcher": "recipes.registry.complete",
+      "message": "All recipes must reference existing steps and declared branches."
+    },
+    {
+      "id": "react.motifs.registry.complete",
+      "severity": "error",
+      "scope": "static",
+      "matcher": "motifs.registry.complete",
+      "message": "All motifs must map to intents, recipes, and tool allowlists."
+    },
+    {
+      "id": "react.observability.required",
+      "severity": "error",
+      "scope": "runtime",
+      "matcher": "audit.records.present",
+      "message": "Reason/Action/Observation/StateDelta records are required per loop."
+    }
+  ]
+}

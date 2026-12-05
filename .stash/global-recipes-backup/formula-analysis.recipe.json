@@ -1,0 +1,194 @@
+{
+  "id": "formula-analysis",
+  "name": "Formula Field Analysis",
+  "description": "Analyze complex formula fields and dependency chains - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["minDepth", "limit"],
+    "defaults": {
+      "minDepth": 2,
+      "limit": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "formula:analysis:$orgId:$minDepth",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getFormulaChains",
+      "step": "haven/formulaChains",
+      "params": {
+        "orgId": "$orgId",
+        "minDepth": "$minDepth"
+      }
+    },
+    {
+      "id": "getFormulaFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_metadata_fields FILTER f.type == 'Formula' OR f.calculated == true LIMIT @limit RETURN { name: f.name, object: f.objectName, type: f.type, formulaLength: LENGTH(f.formula || ''), referencedFields: f.referencedFields || [] }",
+        "bindVars": {
+          "limit": "$limit"
+        }
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getFormulaFields",
+        "metrics": {
+          "totalFormulas": "count",
+          "avgFormulaLength": "avg:formulaLength",
+          "maxFormulaLength": "max:formulaLength"
+        }
+      },
+      "dependsOn": ["getFormulaFields"]
+    },
+    {
+      "id": "aggregateByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getFormulaFields",
+        "groupBy": "object",
+        "metrics": {
+          "formulaCount": "count",
+          "avgLength": "avg:formulaLength"
+        }
+      },
+      "dependsOn": ["getFormulaFields"]
+    },
+    {
+      "id": "calculateRisk",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getFormulaChains.maxDepth", "weight": 0.4, "max": 10 },
+          { "value": "$calculateStats.maxFormulaLength", "weight": 0.3, "max": 5000 },
+          { "value": "$getFormulaChains.chains.length", "weight": 0.3, "max": 20 }
+        ]
+      },
+      "dependsOn": ["getFormulaChains", "calculateStats"]
+    },
+    {
+      "id": "getTopObjects",
+      "step": "compute/top",
+      "params": {
+        "data": "$aggregateByObject",
+        "n": 10,
+        "by": "formulaCount"
+      },
+      "dependsOn": ["aggregateByObject"]
+    },
+    {
+      "id": "formatFormulaTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getFormulaFields",
+        "columns": [
+          { "field": "object", "header": "Object", "width": 120 },
+          { "field": "name", "header": "Field Name", "width": 180 },
+          { "field": "formulaLength", "header": "Length", "width": 70 }
+        ]
+      },
+      "dependsOn": ["getFormulaFields"]
+    },
+    {
+      "id": "formatChainTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getFormulaChains.chains",
+        "columns": [
+          { "field": "startField", "header": "Starting Field", "width": 180 },
+          { "field": "depth", "header": "Chain Depth", "width": 80 },
+          { "field": "endField", "header": "Terminal Field", "width": 180 }
+        ]
+      },
+      "dependsOn": ["getFormulaChains"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "formula:analysis:$orgId:$minDepth",
+        "value": {
+          "stats": "$calculateStats",
+          "riskScore": "$calculateRisk",
+          "chains": "$getFormulaChains",
+          "byObject": "$aggregateByObject",
+          "topObjects": "$getTopObjects",
+          "formulas": "$formatFormulaTable",
+          "chainTable": "$formatChainTable"
+        },
+        "ttl": 3600
+      },
+      "dependsOn": ["calculateStats", "calculateRisk", "getFormulaChains", "aggregateByObject", "getTopObjects", "formatFormulaTable", "formatChainTable"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "stats": "$calculateStats",
+      "riskScore": "$calculateRisk",
+      "chains": "$getFormulaChains",
+      "byObject": "$aggregateByObject",
+      "topObjects": "$getTopObjects",
+      "formulas": "$formatFormulaTable",
+      "chainTable": "$formatChainTable"
+    },
+    "uiConfig": {
+      "primaryView": "detailed",
+      "title": "Formula Field Analysis",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$calculateRisk",
+          "title": "Formula Complexity Risk"
+        },
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Statistics"
+        },
+        {
+          "type": "cards",
+          "data": "$getTopObjects",
+          "title": "Objects with Most Formulas"
+        },
+        {
+          "type": "table",
+          "data": "$formatChainTable",
+          "title": "Deep Formula Chains"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "condition": "$calculateRisk.score > 50",
+        "intent": "impact:change",
+        "label": "Analyze formula refactoring impact"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

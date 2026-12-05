@@ -1,0 +1,45 @@
+{
+  "id": "isv-show-help",
+  "name": "ISV Platform Help",
+  "description": "Show help for the ISV Developer Platform",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "formatHelp",
+      "step": "format/markdown",
+      "params": {
+        "template": "# ISV Developer Platform Help\n\n## Commands\n\n| Command | Description |\n|---------|-------------|\n| `/start` | Start creating a new app |\n| `/continue` | Resume an in-progress app |\n| `/apps` | List your apps |\n| `/test` | Test your app in sandbox |\n| `/deploy` | Deploy your app |\n| `/validate` | Check app for errors |\n| `/status` | View current progress |\n| `/versions` | View app version history |\n\n## The 5-Step Guide\n\n1. **Domain Definition** - Describe what your app does\n2. **Data Scope** - What data entities it works with\n3. **User Questions** - What users can ask\n4. **Outputs & Views** - What results look like\n5. **Validate & Deploy** - Test and publish\n\n## Tips\n\n- **Be descriptive** - More detail helps AI generate better artifacts\n- **Use examples** - Reference the provided examples\n- **Test often** - Use sandbox to verify before deploying\n- **Iterate** - You can always go back and refine\n\n## Need Help?\n\nAsk natural language questions like:\n- \"How do I add a new question?\"\n- \"Show me an example output\"\n- \"What data types can I use?\""
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "message": "$formatHelp"
+    },
+    "uiConfig": {
+      "primaryView": "help",
+      "title": "ISV Platform Help",
+      "sections": [
+        {
+          "type": "markdown",
+          "content": "$formatHelp"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:start", "label": "Start new app" },
+      { "intent": "isv:list-apps", "label": "View my apps" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 86400
+}

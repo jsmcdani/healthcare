@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Debt Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; }
+        .card { border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: visible !important; }
+        .card-header { background: white; border-bottom: 1px solid #eee; }
+        .stat-card { text-align: center; padding: 1.5rem; overflow: visible !important; }
+        .stat-card h2 { font-size: 2.5rem; font-weight: 700; margin: 0; }
+        .stat-card p { color: #6c757d; margin: 0; }
+        .risk-critical { color: #dc3545; }
+        .risk-high { color: #fd7e14; }
+        .risk-medium { color: #ffc107; }
+        .risk-low { color: #28a745; }
+        .badge-custom { background: #6c757d; }
+        .badge-standard { background: #17a2b8; }
+        .ai-advice { background: #f0f7ff; border-left: 4px solid #0d6efd; padding: 1rem; margin-top: 0.5rem; border-radius: 4px; }
+        .table th { font-weight: 600; background: #f8f9fa; }
+        .loading { text-align: center; padding: 3rem; color: #6c757d; }
+        .taxonomy-badge { font-size: 0.7rem; padding: 2px 6px; margin-left: 8px; }
+
+        /* Context-Sensitive Tooltips */
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .info-tooltip .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            background: #e9ecef;
+            color: #6c757d;
+            border-radius: 50%;
+            cursor: help;
+            transition: all 0.2s;
+        }
+        .info-tooltip:hover .tooltip-icon {
+            background: #0d6efd;
+            color: white;
+        }
+        .info-tooltip .tooltip-content {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            padding: 12px 14px;
+            background: #1a1a2e;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+        .info-tooltip .tooltip-content::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #1a1a2e;
+        }
+        .info-tooltip:hover .tooltip-content {
+            opacity: 1;
+            visibility: visible;
+        }
+        .info-tooltip .tooltip-content strong {
+            color: #64b5f6;
+        }
+        .info-tooltip .tooltip-content .tooltip-example {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-style: italic;
+            color: #adb5bd;
+            display: block;
+        }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-graph-up-arrow"></i> Technical Debt Analysis
+            </span>
+            <div class="d-flex">
+                <span class="text-white me-3" id="orgInfo"></span>
+                <a href="/technical-debt-dashboard.html" class="btn btn-outline-info btn-sm me-2">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <button class="btn btn-outline-light btn-sm" onclick="window.location.href='/'">
+                    <i class="bi bi-house"></i> Home
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+
+        <!-- Stats Cards -->
+        <div class="row mb-4" id="statsRow">
+            <div class="col-md-2 mb-3">
+                <div class="card stat-card">
+                    <i class="bi bi-gear text-primary" style="font-size: 1.5rem;"></i>
+                    <h2 id="automationCount">--</h2>
+                    <p>
+                        Automation Complexity
+                        <span class="info-tooltip">
+                            <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                            <span class="tooltip-content">
+                                <strong>Flow structural complexity</strong> measured by element count, decision branches, and loop depth.<br><br>
+                                High counts indicate flows that may be difficult to maintain or debug.
+                                <span class="tooltip-example">Example: A flow with 50+ elements and 10 decisions.</span>
+                            </span>
+                        </span>
+                    </p>
+                    <small class="text-muted">Flow intrinsic metrics</small>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3">
+                <div class="card stat-card">
+                    <i class="bi bi-diagram-3 text-warning" style="font-size: 1.5rem;"></i>
+                    <h2 id="couplingCount">--</h2>
+                    <p>
+                        Schema Coupling
+                        <span class="info-tooltip">
+                            <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                            <span class="tooltip-content">
+                                <strong>Fields with high blast radius</strong> - many inbound references from flows, Apex, reports, and validations.<br><br>
+                                Changes to highly-coupled fields ripple across many components.
+                                <span class="tooltip-example">Example: Account.Status__c referenced by 200+ automations.</span>
+                            </span>
+                        </span>
+                    </p>
+                    <small class="text-muted">Field blast radius</small>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3">
+                <div class="card stat-card">
+                    <i class="bi bi-calculator text-info" style="font-size: 1.5rem;"></i>
+                    <h2 id="declarativeCount">--</h2>
+                    <p>
+                        Formula Complexity
+                        <span class="info-tooltip">
+                            <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                            <span class="tooltip-content">
+                                <strong>Complex formula fields</strong> with long expressions, deep nesting, or many function calls.<br><br>
+                                Overly complex formulas are hard to debug and may hit governor limits.
+                                <span class="tooltip-example">Example: A formula with 15 nested IF statements and 2000+ characters.</span>
+                            </span>
+                        </span>
+                    </p>
+                    <small class="text-muted">Expression metrics</small>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3">
+                <div class="card stat-card">
+                    <i class="bi bi-check-circle text-secondary" style="font-size: 1.5rem;"></i>
+                    <h2 id="validationCount">--</h2>
+                    <p>
+                        Validation Complexity
+                        <span class="info-tooltip">
+                            <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                            <span class="tooltip-content">
+                                <strong>Complex validation rules</strong> with lengthy error conditions and multiple field checks.<br><br>
+                                Complex validations can be confusing for users and hard to maintain.
+                                <span class="tooltip-example">Example: A validation checking 10+ fields with nested AND/OR logic.</span>
+                            </span>
+                        </span>
+                    </p>
+                    <small class="text-muted">Rule expression</small>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3">
+                <div class="card stat-card">
+                    <i class="bi bi-table text-danger" style="font-size: 1.5rem;"></i>
+                    <h2 id="sprawlCount">--</h2>
+                    <p>
+                        Field Sprawl
+                        <span class="info-tooltip">
+                            <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                            <span class="tooltip-content">
+                                <strong>Objects with 100+ custom fields</strong> indicating potential over-customization.<br><br>
+                                Field sprawl makes objects harder to understand and slows page loads.
+                                <span class="tooltip-example">Example: Account object with 150 custom fields.</span>
+                            </span>
+                        </span>
+                    </p>
+                    <small class="text-muted">100+ fields</small>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3">
+                <div class="card stat-card">
+                    <i class="bi bi-trash text-muted" style="font-size: 1.5rem;"></i>
+                    <h2 id="orphanedCount">--</h2>
+                    <p>
+                        Orphaned Fields
+                        <span class="info-tooltip">
+                            <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                            <span class="tooltip-content">
+                                <strong>Custom fields with zero automation references</strong> - not used in any flow, Apex, report, or validation.<br><br>
+                                Candidates for cleanup after verifying no layout/manual usage.
+                                <span class="tooltip-example">Example: Legacy__c field created 3 years ago, never referenced.</span>
+                            </span>
+                        </span>
+                    </p>
+                    <small class="text-muted">Zero references</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- A) Automation Complexity -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-gear"></i> A) Automation Complexity
+                            <span class="badge bg-primary taxonomy-badge">INTRINSIC METRICS</span>
+                        </h5>
+                        <span class="badge bg-primary" id="automationBadge">0</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-info-circle"></i> Flow/Apex structural complexity. Metrics: element count, decision branching, loops.
+                            <strong>Rule: If editing the automation alone cannot reduce the score, it's not automation complexity.</strong>
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Flow Name</th>
+                                        <th>Type</th>
+                                        <th>Elements</th>
+                                        <th>Decisions</th>
+                                        <th>Loops</th>
+                                        <th>Score</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="automationTable">
+                                    <tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- B) Schema Coupling / Blast Radius -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-warning">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-diagram-3"></i> B) Schema Coupling / Blast Radius
+                            <span class="badge bg-warning text-dark taxonomy-badge">GRAPH METRICS</span>
+                        </h5>
+                        <span class="badge bg-warning text-dark" id="couplingBadge">0</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-info-circle"></i> Field change risk based on inbound references.
+                            <strong>This is NOT complexity - it's coupling. High refs = dangerous to change.</strong>
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Field</th>
+                                        <th>Type</th>
+                                        <th>Dependencies</th>
+                                        <th>Change Risk</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="couplingTable">
+                                    <tr><td colspan="5" class="text-center text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- C) Declarative Logic Complexity -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-info">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-calculator"></i> C) Declarative Logic Complexity (Formulas)
+                            <span class="badge bg-info taxonomy-badge">EXPRESSION METRICS</span>
+                        </h5>
+                        <span class="badge bg-info" id="declarativeBadge">0</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-info-circle"></i> Formula expression complexity derived from the expression text.
+                            <strong>Rule: If editing the formula text cannot reduce the score, it's not formula complexity.</strong>
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Formula Field</th>
+                                        <th>Expression Length</th>
+                                        <th>Nesting Depth</th>
+                                        <th>Risk</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="declarativeTable">
+                                    <tr><td colspan="5" class="text-center text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validation Complexity -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-check-circle"></i> Validation Rule Complexity
+                            <span class="badge bg-secondary taxonomy-badge">EXPRESSION METRICS</span>
+                        </h5>
+                        <span class="badge bg-secondary" id="validationBadge">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Validation Rule</th>
+                                        <th>Object</th>
+                                        <th>Expression Length</th>
+                                        <th>Nesting</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="validationTable">
+                                    <tr><td colspan="5" class="text-center text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Field Sprawl & Orphaned (smaller) -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-table"></i> Field Sprawl (100+ fields)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead><tr><th>Object</th><th>Field Count</th></tr></thead>
+                                <tbody id="sprawlTable">
+                                    <tr><td colspan="2" class="text-center text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-trash"></i> Orphaned Fields (zero refs)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead><tr><th>Field</th><th>Object</th></tr></thead>
+                                <tbody id="orphanedTable">
+                                    <tr><td colspan="2" class="text-center text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Advice Modal -->
+    <div class="modal fade" id="aiAdviceModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-robot"></i> AI Advice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="aiAdviceContent">
+                    <div class="text-center"><div class="spinner-border"></div><p>Generating advice...</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const ORG_ID = '00Dcf000002TDjzEAG';
+        const SUMMARY_CACHE_KEY = `td-summary:${ORG_ID}`;
+        const SUMMARY_CACHE_TTL = 10 * 60 * 1000; // 10 minutes in ms
+        let adviceModal;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            adviceModal = new bootstrap.Modal(document.getElementById('aiAdviceModal'));
+            // Show org info
+            const orgInfoEl = document.getElementById('orgInfo');
+            if (orgInfoEl) orgInfoEl.textContent = `Org: ${ORG_ID}`;
+            loadData();
+        });
+
+        function getCachedSummary() {
+            try {
+                const cached = localStorage.getItem(SUMMARY_CACHE_KEY);
+                if (!cached) return null;
+
+                const { data, timestamp } = JSON.parse(cached);
+                if (Date.now() - timestamp > SUMMARY_CACHE_TTL) {
+                    localStorage.removeItem(SUMMARY_CACHE_KEY);
+                    return null;
+                }
+                return data;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setCachedSummary(data) {
+            try {
+                localStorage.setItem(SUMMARY_CACHE_KEY, JSON.stringify({
+                    data,
+                    timestamp: Date.now()
+                }));
+            } catch (e) {
+                console.warn('Failed to cache summary:', e);
+            }
+        }
+
+        function renderSummaryData(cats, fromCache = false) {
+            // Update counts
+            document.getElementById('automationCount').textContent = cats.automationComplexity?.count || 0;
+            document.getElementById('couplingCount').textContent = cats.schemaCoupling?.count || 0;
+            document.getElementById('declarativeCount').textContent = cats.declarativeComplexity?.count || 0;
+            document.getElementById('validationCount').textContent = cats.validationComplexity?.count || 0;
+            document.getElementById('sprawlCount').textContent = cats.fieldSprawl?.count || 0;
+            document.getElementById('orphanedCount').textContent = cats.orphanedFields?.count || 0;
+
+            // Update badges
+            document.getElementById('automationBadge').textContent = cats.automationComplexity?.count || 0;
+            document.getElementById('couplingBadge').textContent = cats.schemaCoupling?.count || 0;
+            document.getElementById('declarativeBadge').textContent = cats.declarativeComplexity?.count || 0;
+            document.getElementById('validationBadge').textContent = cats.validationComplexity?.count || 0;
+
+            // Populate tables
+            populateAutomationTable(cats.automationComplexity?.items || []);
+            populateCouplingTable(cats.schemaCoupling?.items || []);
+            populateDeclarativeTable(cats.declarativeComplexity?.items || []);
+            populateValidationTable(cats.validationComplexity?.items || []);
+            populateSprawlTable(cats.fieldSprawl?.items || []);
+            populateOrphanedTable(cats.orphanedFields?.items || []);
+
+            if (fromCache) {
+                console.log('Rendered from cache, fetching fresh data in background...');
+            }
+        }
+
+        async function loadData() {
+            // Try cache first for instant render
+            const cached = getCachedSummary();
+            if (cached) {
+                console.log('Loading from cache...');
+                renderSummaryData(cached, true);
+            }
+
+            // Always fetch fresh data (background refresh if cached)
+            try {
+                const response = await fetch(`/api/technical-debt/summary`, {
+                    headers: { 'x-org-id': ORG_ID }
+                });
+                const result = await response.json();
+
+                if (!result.success) throw new Error(result.error?.message || 'Failed to load');
+
+                const cats = result.data.categories || {};
+
+                // Cache the fresh data
+                setCachedSummary(cats);
+
+                // Render if not already rendered from cache, or if data changed
+                if (!cached) {
+                    renderSummaryData(cats, false);
+                } else {
+                    // Check if data changed (simple count comparison)
+                    const cachedTotal = (cached.automationComplexity?.count || 0) + (cached.schemaCoupling?.count || 0);
+                    const freshTotal = (cats.automationComplexity?.count || 0) + (cats.schemaCoupling?.count || 0);
+                    if (cachedTotal !== freshTotal) {
+                        console.log('Data changed, updating view...');
+                        renderSummaryData(cats, false);
+                    }
+                }
+
+            } catch (err) {
+                console.error('Load error:', err);
+                alert('Failed to load: ' + err.message);
+            }
+        }
+
+        function populateAutomationTable(items) {
+            const tbody = document.getElementById('automationTable');
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-success">No complex flows found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = items.slice(0, 25).map((item, idx) => `
+                <tr>
+                    <td><code>${item.component}</code></td>
+                    <td><span class="badge bg-secondary">${item.processType || 'Flow'}</span></td>
+                    <td>${item.elementCount || 0}</td>
+                    <td>${item.decisionCount || 0}</td>
+                    <td>${item.loopCount || 0}</td>
+                    <td><span class="badge ${item.riskScore >= 8 ? 'bg-danger' : item.riskScore >= 6 ? 'bg-warning' : 'bg-info'}">${item.complexityScore || item.riskScore}</span></td>
+                    <td><button class="btn btn-sm btn-outline-primary" onclick="getAdvice('${item.component}', 'automationComplexity', ${JSON.stringify(item).replace(/"/g, '&quot;')})"><i class="bi bi-robot"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function populateCouplingTable(items) {
+            const tbody = document.getElementById('couplingTable');
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-success">No high-coupling fields found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = items.slice(0, 25).map((item, idx) => `
+                <tr>
+                    <td><code>${item.component}</code></td>
+                    <td><span class="badge ${item.isCustom ? 'bg-primary' : 'bg-info'}">${item.isCustom ? 'Custom' : 'Standard'}</span></td>
+                    <td><strong>${item.inboundRefs}</strong></td>
+                    <td><span class="badge ${item.changeRisk === 'critical' ? 'bg-danger' : item.changeRisk === 'high' ? 'bg-warning' : 'bg-info'}">${item.changeRisk}</span></td>
+                    <td><button class="btn btn-sm btn-outline-warning" onclick="getAdvice('${item.component}', 'schemaCoupling', ${JSON.stringify(item).replace(/"/g, '&quot;')})"><i class="bi bi-robot"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function populateDeclarativeTable(items) {
+            const tbody = document.getElementById('declarativeTable');
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-success">No complex formulas found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = items.slice(0, 25).map((item, idx) => `
+                <tr>
+                    <td><code>${item.component}</code></td>
+                    <td>${item.expressionLength} chars</td>
+                    <td>${item.nestingDepth || 0} levels</td>
+                    <td><span class="badge ${item.riskScore >= 8 ? 'bg-danger' : item.riskScore >= 6 ? 'bg-warning' : 'bg-info'}">${item.riskScore}</span></td>
+                    <td><button class="btn btn-sm btn-outline-info" onclick="getAdvice('${item.component}', 'declarativeComplexity', ${JSON.stringify(item).replace(/"/g, '&quot;')})"><i class="bi bi-robot"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function populateValidationTable(items) {
+            const tbody = document.getElementById('validationTable');
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-success">No complex validation rules found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = items.slice(0, 15).map((item, idx) => `
+                <tr>
+                    <td><code>${item.component}</code></td>
+                    <td>${item.objectName || '-'}</td>
+                    <td>${item.expressionLength} chars</td>
+                    <td>${item.nestingDepth || 0}</td>
+                    <td><button class="btn btn-sm btn-outline-secondary" onclick="getAdvice('${item.component}', 'validationComplexity', ${JSON.stringify(item).replace(/"/g, '&quot;')})"><i class="bi bi-robot"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function populateSprawlTable(items) {
+            const tbody = document.getElementById('sprawlTable');
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="2" class="text-center text-success">No field sprawl</td></tr>';
+                return;
+            }
+            tbody.innerHTML = items.slice(0, 10).map(item => `
+                <tr><td>${item.object}</td><td><strong>${item.fieldCount}</strong></td></tr>
+            `).join('');
+        }
+
+        function populateOrphanedTable(items) {
+            const tbody = document.getElementById('orphanedTable');
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="2" class="text-center text-success">No orphaned fields</td></tr>';
+                return;
+            }
+            tbody.innerHTML = items.slice(0, 10).map(item => `
+                <tr><td><code>${item.component}</code></td><td>${item.parentObject}</td></tr>
+            `).join('');
+        }
+
+        // AI Advice cache (localStorage with 24hr TTL)
+        // Version bumped when AI prompts/schema change to invalidate stale cache
+        const ADVICE_CACHE_VERSION = 2;
+        const ADVICE_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours in ms
+
+        function getAdviceCacheKey(component, category) {
+            return `td-advice:v${ADVICE_CACHE_VERSION}:${ORG_ID}:${category}:${component}`;
+        }
+
+        function getCachedAdvice(component, category) {
+            try {
+                const key = getAdviceCacheKey(component, category);
+                const cached = localStorage.getItem(key);
+                if (!cached) return null;
+
+                const { advice, timestamp } = JSON.parse(cached);
+                if (Date.now() - timestamp > ADVICE_CACHE_TTL) {
+                    localStorage.removeItem(key);
+                    return null;
+                }
+                return advice;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setCachedAdvice(component, category, advice) {
+            try {
+                const key = getAdviceCacheKey(component, category);
+                localStorage.setItem(key, JSON.stringify({
+                    advice,
+                    timestamp: Date.now()
+                }));
+            } catch (e) {
+                console.warn('Failed to cache advice:', e);
+            }
+        }
+
+        async function getAdvice(component, category, details) {
+            const content = document.getElementById('aiAdviceContent');
+            adviceModal.show();
+
+            // Check cache first
+            const cached = getCachedAdvice(component, category);
+            if (cached) {
+                content.innerHTML = `
+                    <div class="mb-3">
+                        <strong>Component:</strong> <code>${component}</code><br>
+                        <strong>Category:</strong> <span class="badge bg-secondary">${category}</span>
+                        <span class="badge bg-success ms-2"><i class="bi bi-lightning"></i> Cached</span>
+                    </div>
+                    <div class="ai-advice">${marked ? marked.parse(cached) : cached.replace(/\n/g, '<br>')}</div>
+                `;
+                return;
+            }
+
+            content.innerHTML = '<div class="text-center"><div class="spinner-border"></div><p>Generating AI advice...</p></div>';
+
+            try {
+                const response = await fetch('/api/technical-debt/ai-advice', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-org-id': ORG_ID },
+                    body: JSON.stringify({ component, category, details })
+                });
+                const result = await response.json();
+
+                if (result.success && result.advice) {
+                    // Cache the result
+                    setCachedAdvice(component, category, result.advice);
+
+                    content.innerHTML = `
+                        <div class="mb-3">
+                            <strong>Component:</strong> <code>${component}</code><br>
+                            <strong>Category:</strong> <span class="badge bg-secondary">${category}</span>
+                        </div>
+                        <div class="ai-advice">${marked ? marked.parse(result.advice) : result.advice.replace(/\n/g, '<br>')}</div>
+                    `;
+                } else {
+                    content.innerHTML = `<div class="alert alert-danger">Failed: ${result.error?.message || 'Unknown error'}</div>`;
+                }
+            } catch (err) {
+                content.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</body>
+</html>

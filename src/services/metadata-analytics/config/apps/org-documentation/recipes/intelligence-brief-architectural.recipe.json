@@ -1,0 +1,263 @@
+{
+  "id": "intelligence-brief-architectural",
+  "name": "Architectural Intelligence Brief",
+  "description": "Generates a Metalligent architectural intelligence document - architect-first artifact that provides one-to-one increase in architectural understanding. NOT a report, NOT documentation.",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["anchorSnapshotId", "temporalWindows", "intentContext", "outputMode"],
+    "defaults": {
+      "temporalWindows": [30, 60, 90],
+      "outputMode": "intelligence"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "anchorSnapshot",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN { snapshotId: 'current', timestamp: DATE_ISO8601(DATE_NOW()), orgId: @orgId }",
+        "bindVars": { "orgId": "$orgId" }
+      }
+    },
+
+    {
+      "id": "behaviorSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-behavior",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "governanceSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-governance",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "driftSignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-drift",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+    {
+      "id": "fragilitySignals",
+      "step": "recipe/execute",
+      "params": {
+        "recipeId": "signal-fragility",
+        "input": { "orgId": "$orgId", "temporalWindows": "$temporalWindows" }
+      },
+      "parallel": true
+    },
+
+    {
+      "id": "constructThemes",
+      "step": "compute/themeConstruct",
+      "params": {
+        "signals": ["$behaviorSignals", "$governanceSignals", "$driftSignals", "$fragilitySignals"],
+        "salienceThreshold": 0.3
+      },
+      "dependsOn": ["behaviorSignals", "governanceSignals", "driftSignals", "fragilitySignals"]
+    },
+
+    {
+      "id": "interpretSummary",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ArchitecturalSummarySchema",
+        "data": {
+          "themes": "$constructThemes.themes",
+          "facts": "$constructThemes.facts",
+          "signalCounts": "$constructThemes.signalCounts"
+        },
+        "systemPrompt": "You are an architect-level analyst generating Section 1: Architectural Intelligence Summary. You are interpreting signals to provide rapid system orientation.\n\nAI BOUNDARY RULES (MANDATORY):\n- You may SYNTHESIZE patterns and group findings into themes\n- You may PRIORITIZE findings by severity, centrality, and drift velocity\n- You may CLASSIFY posture (stable/fragile/improving/transitional/mature)\n- You may NOT create facts or estimate missing data\n- You may NOT provide tactical steps or UI instructions\n- You may NOT include generic best practices or motivational content\n\nEvery observation must include:\n1. BASIS: What signals support this?\n2. TEMPORAL QUALIFIER: recent/persistent/improving/accelerating/stable\n3. CONFIDENCE: high/medium/exploratory\n\nProvide: systemPosture (single sentence overall assessment), keyObservations (3-5 architectural observations), materialChanges (significant changes in temporal windows).",
+        "temperature": 0.3,
+        "maxTokens": 2000
+      },
+      "dependsOn": ["constructThemes"]
+    },
+
+    {
+      "id": "interpretBehavior",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "BehaviorOverviewSchema",
+        "data": {
+          "behaviorThemes": "$constructThemes.themes.behavior",
+          "behaviorSignals": "$behaviorSignals",
+          "facts": "$constructThemes.facts"
+        },
+        "systemPrompt": "You are generating Section 2: System Behavior Overview. Explain how the system actually behaves based on execution patterns, coupling, and stability signals.\n\nAI BOUNDARY RULES:\n- Explain patterns, do not enumerate inventories\n- Add temporal annotation to observations\n- Describe coupling themes, not individual field counts\n- You may NOT prescribe what to change\n\nProvide: entryPointPatterns (how execution enters the system), couplingThemes (coupling and amplification themes), stabilityClassification (stable vs volatile areas).",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "behaviorSignals"]
+    },
+
+    {
+      "id": "interpretGovernance",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "GovernancePostureSchema",
+        "data": {
+          "governanceThemes": "$constructThemes.themes.governance",
+          "governanceSignals": "$governanceSignals",
+          "facts": "$constructThemes.facts"
+        },
+        "systemPrompt": "You are generating Section 3: Governance & Control Posture. Assess the governability of the system based on permission, ownership, and control signals.\n\nAI BOUNDARY RULES:\n- Provide interpretive summary only, NOT security prescriptions\n- Describe themes, do not enumerate every profile/permission\n- Focus on control GAPS described thematically, not individually\n- You may NOT provide step-by-step security fixes\n\nProvide: permissionThemes (permission and access themes), ownershipIssues (ownership clarity issues), controlGaps (control gaps described thematically).",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "governanceSignals"]
+    },
+
+    {
+      "id": "interpretDrift",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "DriftIntelligenceSchema",
+        "data": {
+          "driftThemes": "$constructThemes.themes.drift",
+          "driftSignals": "$driftSignals",
+          "facts": "$constructThemes.facts"
+        },
+        "systemPrompt": "You are generating Section 4: Change & Drift Intelligence. Distinguish healthy evolution from silent erosion based on change velocity and drift patterns.\n\nAI BOUNDARY RULES:\n- Classify drift: recent (<30d), persistent (30-90d), accelerating (trending worse)\n- Provide intent-aware interpretation of what drift means\n- Qualify urgency: immediate, near-term, or monitor\n- You may NOT prescribe migration steps\n\nProvide: driftCategories (categorized drift areas with intent interpretation), overallDriftAssessment (trajectory: improving/stable/degrading with confidence and basis).",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "driftSignals"]
+    },
+
+    {
+      "id": "interpretFragility",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "FragilityAssessmentSchema",
+        "data": {
+          "fragilityThemes": "$constructThemes.themes.fragility",
+          "fragilitySignals": "$fragilitySignals",
+          "facts": "$constructThemes.facts"
+        },
+        "systemPrompt": "You are generating Section 5: Risk & Fragility Assessment. Provide architectural failure analysis with explicit uncertainty where applicable.\n\nAI BOUNDARY RULES:\n- Distinguish structural risk (design flaws) vs event risk (change-triggered)\n- Identify high-centrality fragility areas with potential failure modes\n- Note observability blind spots (areas lacking visibility)\n- EXPLICITLY state uncertainties - what we don't know\n- You may NOT provide remediation steps\n\nProvide: riskThemes (structural vs event risk themes), fragilityAreas (high-centrality areas with potential failure modes), blindSpots (observability gaps), uncertainties (explicit unknowns).",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes", "fragilitySignals"]
+    },
+
+    {
+      "id": "interpretOpportunities",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "OpportunityThemesSchema",
+        "data": {
+          "opportunityThemes": "$constructThemes.themes.opportunity",
+          "allThemes": "$constructThemes.themes",
+          "facts": "$constructThemes.facts"
+        },
+        "systemPrompt": "You are generating Section 6: Opportunity & Recommendation Themes. Guide architectural THINKING, not execution.\n\nAI BOUNDARY RULES (CRITICAL):\n- Provide ADVISORY FRAMING only, NO TACTICS\n- Recommend TYPES of action: consolidate, defer, monitor\n- Tag confidence: high/medium/exploratory\n- You may NOT provide step-by-step implementation\n- You may NOT provide UI instructions\n- You may NOT provide configuration guidance\n\nProvide: consolidateThemes (areas of consolidation opportunity with rationale), deferThemes (things to defer with reason), doNotTouchThemes (things to leave alone with reason).",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["constructThemes"]
+    },
+
+    {
+      "id": "assembleDocument",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "anchorSnapshot": "$anchorSnapshot[0]",
+          "temporalWindows": "$temporalWindows",
+          "sections": {
+            "summary": "$interpretSummary",
+            "behavior": "$interpretBehavior",
+            "governance": "$interpretGovernance",
+            "drift": "$interpretDrift",
+            "fragility": "$interpretFragility",
+            "opportunities": "$interpretOpportunities"
+          },
+          "facts": "$constructThemes.facts",
+          "evidenceReferences": "$constructThemes.evidenceRefs",
+          "signalCounts": "$constructThemes.signalCounts",
+          "generatedAt": "{{NOW}}"
+        }
+      },
+      "dependsOn": ["anchorSnapshot", "interpretSummary", "interpretBehavior", "interpretGovernance", "interpretDrift", "interpretFragility", "interpretOpportunities"]
+    }
+  ],
+
+  "output": {
+    "data": "$assembleDocument",
+    "uiConfig": {
+      "primaryView": "intelligence-document",
+      "title": "Architectural Intelligence Brief",
+      "sections": [
+        {
+          "type": "posture-banner",
+          "title": "System Posture",
+          "data": "$interpretSummary.systemPosture"
+        },
+        {
+          "type": "observations-list",
+          "title": "Key Observations",
+          "data": "$interpretSummary.keyObservations"
+        },
+        {
+          "type": "themed-section",
+          "title": "System Behavior",
+          "data": "$interpretBehavior",
+          "sectionId": "behavior"
+        },
+        {
+          "type": "themed-section",
+          "title": "Governance Posture",
+          "data": "$interpretGovernance",
+          "sectionId": "governance"
+        },
+        {
+          "type": "themed-section",
+          "title": "Change & Drift Intelligence",
+          "data": "$interpretDrift",
+          "sectionId": "drift"
+        },
+        {
+          "type": "themed-section",
+          "title": "Risk & Fragility",
+          "data": "$interpretFragility",
+          "sectionId": "fragility"
+        },
+        {
+          "type": "opportunity-themes",
+          "title": "Opportunity Themes",
+          "data": "$interpretOpportunities",
+          "sectionId": "opportunities"
+        },
+        {
+          "type": "evidence-panel",
+          "title": "Evidence References",
+          "data": "$constructThemes.evidenceRefs",
+          "collapsible": true
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:summary", "label": "View technical debt details", "params": {} },
+      { "intent": "td:blast-radius", "label": "Analyze specific component", "params": {} },
+      { "intent": "doc:generate", "label": "Export full documentation", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

@@ -1,0 +1,200 @@
+{
+  "id": "apex-class-analysis",
+  "name": "Apex Class Deep Analysis",
+  "description": "Deep LLM-powered analysis of a specific Apex class",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId", "className"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getClassDetails",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes FILTER c.name == @className RETURN c",
+        "bindVars": { "className": "$className" }
+      },
+      "cache": {
+        "key": "apex:class:$orgId:$className",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getClassCalls",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' LET fromDoc = DOCUMENT(e._from) FILTER fromDoc.name == @className LET toDoc = DOCUMENT(e._to) RETURN { target: toDoc.name || LAST(SPLIT(e._to, '/')), targetType: SPLIT(e._to, '/')[0] }",
+        "bindVars": { "className": "$className" }
+      },
+      "cache": {
+        "key": "apex:class-calls:$orgId:$className",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getCalledBy",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' LET toDoc = DOCUMENT(e._to) FILTER toDoc.name == @className LET fromDoc = DOCUMENT(e._from) RETURN { caller: fromDoc.name || LAST(SPLIT(e._from, '/')), callerType: SPLIT(e._from, '/')[0] }",
+        "bindVars": { "className": "$className" }
+      },
+      "cache": {
+        "key": "apex:called-by:$orgId:$className",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getFieldUsage",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges FILTER e.edgeType == 'REFERENCES' AND CONTAINS(e._to, '_fields/') LET fromDoc = DOCUMENT(e._from) FILTER fromDoc.name == @className LET toDoc = DOCUMENT(e._to) RETURN { field: CONCAT(toDoc.objectName || 'Unknown', '.', toDoc.name || LAST(SPLIT(e._to, '/'))), objectName: toDoc.objectName, fieldName: toDoc.name, operation: 'ACCESS' }",
+        "bindVars": { "className": "$className" }
+      },
+      "cache": {
+        "key": "apex:field-usage:$orgId:$className",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getDataContext",
+      "step": "data/context",
+      "params": {
+        "objectName": "$className",
+        "referencedObjects": "$getClassDetails[0].referencedObjects",
+        "deriveFromReferencedObjects": true
+      },
+      "cache": {
+        "key": "data_context:$orgId:$className",
+        "ttl": 14400
+      },
+      "dependsOn": ["getClassDetails"],
+      "onError": "default",
+      "defaultValue": {
+        "available": false,
+        "reason": "Could not derive object context from field usage"
+      }
+    },
+    {
+      "id": "analyzeClass",
+      "step": "llm/analyze",
+      "params": {
+        "service": "ApexAnalyzerService",
+        "action": "analyze-apex-class",
+        "schema": "ApexClassAnalysisSchema",
+        "data": {
+          "className": "$className",
+          "classDetails": "$getClassDetails",
+          "callsOut": "$getClassCalls",
+          "calledBy": "$getCalledBy",
+          "fieldUsage": "$getFieldUsage",
+          "dataContext": "$getDataContext"
+        },
+        "temperature": 0.2,
+        "maxTokens": 4000
+      },
+      "cache": {
+        "key": "apex-class-analysis:$orgId:$className",
+        "ttl": 600
+      },
+      "dependsOn": [
+        "getClassDetails",
+        "getClassCalls",
+        "getCalledBy",
+        "getFieldUsage",
+        "getDataContext"
+      ]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "className": "$className",
+      "details": "$getClassDetails[0]",
+      "dependencies": {
+        "callsOut": "$getClassCalls",
+        "calledBy": "$getCalledBy"
+      },
+      "fieldUsage": "$getFieldUsage",
+      "analysis": "$analyzeClass"
+    },
+    "uiConfig": {
+      "primaryView": "apex-class-analysis",
+      "title": "Class Analysis: ${className}",
+      "sections": [
+        {
+          "type": "class-header",
+          "title": "${className}",
+          "data": "$getClassDetails[0]"
+        },
+        {
+          "type": "stats-grid",
+          "title": "Metrics",
+          "items": [
+            {
+              "label": "Calls Out",
+              "value": "$getClassCalls.length",
+              "icon": "arrow-right"
+            },
+            {
+              "label": "Called By",
+              "value": "$getCalledBy.length",
+              "icon": "arrow-left"
+            },
+            {
+              "label": "Fields Used",
+              "value": "$getFieldUsage.length",
+              "icon": "database"
+            },
+            {
+              "label": "API Version",
+              "value": "$getClassDetails[0].apiVersion",
+              "icon": "code"
+            }
+          ]
+        },
+        {
+          "type": "analysis-card",
+          "title": "Analysis",
+          "data": "$analyzeClass"
+        },
+        {
+          "type": "two-column",
+          "left": {
+            "type": "list",
+            "title": "Calls Out To",
+            "data": "$getClassCalls"
+          },
+          "right": {
+            "type": "list",
+            "title": "Called By",
+            "data": "$getCalledBy"
+          }
+        },
+        {
+          "type": "field-usage-table",
+          "title": "Field Usage",
+          "data": "$getFieldUsage"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "cmd:apex-dependencies",
+        "label": "View full dependency graph",
+        "params": {}
+      },
+      {
+        "intent": "analyze:apex-risks",
+        "label": "Check for code quality issues",
+        "params": {}
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,214 @@
+{
+  "id": "security-fix",
+  "name": "Security Hardening Plan",
+  "description": "Identify over-permissioned profiles and generate step-by-step security hardening plan",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["focusProfile"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getProfiles",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles RETURN { name: p.Name, userLicense: p.UserLicense, custom: p.Custom, userCount: p.UserCount }",
+        "bindVars": {}
+      },
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getFieldPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions FILTER fp.permissionsEdit == true COLLECT profile = fp.parentName WITH COUNT INTO editCount SORT editCount DESC LIMIT 20 RETURN { profile: profile, editableFieldCount: editCount }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getSensitiveFieldAccess",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions FILTER fp.permissionsEdit == true AND (CONTAINS(LOWER(fp.field), 'ssn') OR CONTAINS(LOWER(fp.field), 'salary') OR CONTAINS(LOWER(fp.field), 'credit') OR CONTAINS(LOWER(fp.field), 'password') OR CONTAINS(LOWER(fp.field), 'secret') OR CONTAINS(LOWER(fp.field), 'bank') OR CONTAINS(LOWER(fp.field), 'account_number')) RETURN { profile: fp.parentName, field: fp.field, type: 'sensitive_field_edit' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getObjectPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR op IN org_@orgId_object_permissions FILTER op.permissionsModifyAllRecords == true OR op.permissionsViewAllRecords == true RETURN { profile: op.parentName, object: op.SobjectType, modifyAll: op.permissionsModifyAllRecords, viewAll: op.permissionsViewAllRecords, type: 'broad_object_access' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "aggregateBySensitivity",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getSensitiveFieldAccess",
+        "groupBy": "profile",
+        "metrics": { "count": "count" }
+      },
+      "dependsOn": ["getSensitiveFieldAccess"]
+    },
+
+    {
+      "id": "calculateSecurityRisk",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getSensitiveFieldAccess.length", "weight": 0.4, "max": 50 },
+          { "value": "$getObjectPermissions.length", "weight": 0.35, "max": 100 },
+          { "value": "$getFieldPermissions[0].editableFieldCount", "weight": 0.25, "max": 5000 }
+        ]
+      },
+      "dependsOn": ["getSensitiveFieldAccess", "getObjectPermissions", "getFieldPermissions"]
+    },
+
+    {
+      "id": "generateHardeningPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "profiles": "$getProfiles",
+          "fieldPermissionsByProfile": "$getFieldPermissions",
+          "sensitiveFieldAccess": "$getSensitiveFieldAccess",
+          "broadObjectAccess": "$getObjectPermissions",
+          "sensitiveByProfile": "$aggregateBySensitivity",
+          "securityRisk": "$calculateSecurityRisk"
+        },
+        "context": "You are a Salesforce security architect creating a PERMISSION HARDENING PLAN. Based on the data:\n\n## PRIORITIZATION:\n- **CRITICAL**: Profiles with sensitive field edit access (SSN, salary, credit, etc.)\n- **HIGH**: Profiles with ModifyAll/ViewAll on key objects\n- **MEDIUM**: Profiles with excessive field edit counts (>1000 fields)\n- **LOW**: Minor permission cleanup\n\n## FOR EACH FINDING:\n1. **Severity**: CRITICAL/HIGH/MEDIUM/LOW\n2. **Profile**: Specific profile name\n3. **Issue**: What's wrong (be specific - field names, objects)\n4. **Business Risk**: What could happen if exploited\n5. **Remediation Steps**: Exact steps to fix\n6. **Effort**: Time estimate\n7. **Rollback**: How to undo if needed\n\n## OUTPUT:\nCreate prioritized list starting with CRITICAL items. Be specific with profile and field names from the data.\n\nFocus on:\n- Removing sensitive field edit where not needed\n- Replacing ModifyAll/ViewAll with sharing rules\n- Creating permission sets for exceptions",
+        "maxRecommendations": 15
+      },
+      "dependsOn": ["calculateSecurityRisk"]
+    },
+
+    {
+      "id": "generateDetailedFixes",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "hardeningPlan": "$generateHardeningPlan",
+          "sensitiveFieldAccess": "$getSensitiveFieldAccess",
+          "broadObjectAccess": "$getObjectPermissions"
+        },
+        "question": "For each CRITICAL and HIGH severity finding, provide DETAILED FIX STEPS:\n\n## CRITICAL FIX 1: [Finding Name]\n\n### Current State\n- Profile: [name]\n- Permission: [what they have]\n- Risk: [business impact]\n\n### Fix Steps (Salesforce Setup Navigation)\n1. Go to: Setup > Users > Profiles > [Profile Name]\n2. Click: [specific section]\n3. Find: [specific field/object]\n4. Change: [from] → [to]\n5. Verify: [how to confirm]\n\n### Test After Fix\n- [ ] User can still: [legitimate action]\n- [ ] User cannot: [removed capability]\n- [ ] No errors in: [what to check]\n\n### Rollback If Needed\n1. [Step to undo]\n\nRepeat for each CRITICAL and HIGH item. Include exact Salesforce navigation paths."
+      },
+      "dependsOn": ["generateHardeningPlan"]
+    },
+
+    {
+      "id": "generatePermissionSetStrategy",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "hardeningPlan": "$generateHardeningPlan",
+          "profiles": "$getProfiles",
+          "fieldPermissions": "$getFieldPermissions"
+        },
+        "question": "Create a PERMISSION SET STRATEGY to replace broad profile permissions:\n\n## PERMISSION SET MIGRATION PLAN\n\n### Current Problem\n- Profiles with broad access: [list]\n- Why this is risky: [explanation]\n\n### New Permission Set Design\n\n| Permission Set Name | Purpose | Users Who Need It | Permissions to Include |\n|---------------------|---------|-------------------|------------------------|\n| PS_SensitiveData_View | View sensitive fields | Finance team | [list fields] |\n| PS_BulkData_Modify | Bulk operations | Data admins | ModifyAll on [objects] |\n\n### Migration Steps\n1. Create permission sets (provide names)\n2. Assign to users who legitimately need access\n3. Remove permissions from profiles\n4. Validate user access still works\n\n### Benefits\n- Reduced attack surface\n- Auditable access grants\n- Easier compliance reporting\n\nBe specific with permission set names and which permissions to move."
+      },
+      "dependsOn": ["generateHardeningPlan"]
+    },
+
+    {
+      "id": "generateValidationChecklist",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "hardeningPlan": "$generateHardeningPlan",
+          "detailedFixes": "$generateDetailedFixes"
+        },
+        "question": "Create a VALIDATION CHECKLIST to verify security changes didn't break anything:\n\n## POST-HARDENING VALIDATION\n\n### Access Testing (per affected profile)\n\n| Profile | Test User | Test Action | Expected Result | Pass/Fail |\n|---------|-----------|-------------|-----------------|----------|\n\n### Critical Business Processes\n- [ ] Process 1: [name] - Steps to test\n- [ ] Process 2: [name] - Steps to test\n\n### Integration Points\n- [ ] API access still works for: [integrations]\n- [ ] Reports still run for: [key reports]\n\n### Monitoring Setup\n- Enable login tracking for: [profiles]\n- Alert on: [suspicious activity]\n- Review in 24 hours: [what to check]\n\n### Sign-Off\n- [ ] Security team approved\n- [ ] Business owner confirmed access\n- [ ] Documentation updated\n\nMake this a printable checklist for the security team."
+      },
+      "dependsOn": ["generateDetailedFixes"]
+    },
+
+    {
+      "id": "generateComplianceReport",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "riskScore": "$calculateSecurityRisk",
+          "hardeningPlan": "$generateHardeningPlan",
+          "sensitiveFieldAccess": "$getSensitiveFieldAccess.length",
+          "broadObjectAccess": "$getObjectPermissions.length"
+        },
+        "question": "Generate a COMPLIANCE-READY SECURITY REPORT:\n\n## SECURITY POSTURE ASSESSMENT\n\n### Executive Summary\n[2-3 sentences on current state and risk level]\n\n### Findings Summary\n| Severity | Count | Category | Status |\n|----------|-------|----------|--------|\n| CRITICAL | X | Sensitive data access | Remediation planned |\n| HIGH | X | Broad permissions | Remediation planned |\n\n### Risk Metrics\n- Overall Risk Score: X/100\n- Sensitive Data Exposure: X fields\n- Over-Permissioned Profiles: X\n\n### Remediation Timeline\n- Week 1: CRITICAL fixes\n- Week 2: HIGH fixes\n- Week 3: Validation & documentation\n\n### Compliance Mapping\n- SOC 2 (CC6.1): [status]\n- HIPAA: [status if applicable]\n- GDPR: [status if applicable]\n\nFormat for attachment to audit documentation."
+      },
+      "dependsOn": ["generateHardeningPlan"]
+    },
+
+    {
+      "id": "generateSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "profileCount": "$getProfiles.length",
+          "sensitiveAccessCount": "$getSensitiveFieldAccess.length",
+          "broadAccessCount": "$getObjectPermissions.length",
+          "riskScore": "$calculateSecurityRisk",
+          "hardeningPlan": "$generateHardeningPlan"
+        },
+        "question": "Generate a 4-sentence security posture summary. Include: risk rating (Critical/High/Medium/Low), biggest concern with specific profile/field names, immediate action needed, and estimated time to remediate. Be direct - this is for a security review."
+      },
+      "dependsOn": ["calculateSecurityRisk", "generateHardeningPlan"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateSummary",
+      "riskScore": "$calculateSecurityRisk",
+      "findings": {
+        "sensitiveFieldAccess": "$getSensitiveFieldAccess",
+        "broadObjectAccess": "$getObjectPermissions",
+        "topPermissionProfiles": "$getFieldPermissions"
+      },
+      "hardeningPlan": "$generateHardeningPlan",
+      "remediation": {
+        "detailedFixes": "$generateDetailedFixes",
+        "permissionSetStrategy": "$generatePermissionSetStrategy",
+        "validationChecklist": "$generateValidationChecklist",
+        "complianceReport": "$generateComplianceReport"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "security-fix",
+      "title": "Security Hardening Plan",
+      "sections": [
+        { "id": "summary", "title": "Security Summary", "field": "summary" },
+        { "id": "plan", "title": "Hardening Plan", "field": "hardeningPlan" },
+        { "id": "fixes", "title": "Detailed Fix Steps", "field": "remediation.detailedFixes" },
+        { "id": "permsets", "title": "Permission Set Strategy", "field": "remediation.permissionSetStrategy" },
+        { "id": "validation", "title": "Validation Checklist", "field": "remediation.validationChecklist" },
+        { "id": "compliance", "title": "Compliance Report", "field": "remediation.complianceReport" }
+      ]
+    },
+    "suggestions": [
+      { "intent": "analyze:hypothesis", "label": "Check impact of permission change" },
+      { "intent": "cmd:profiles", "label": "View all profiles" },
+      { "intent": "cmd:action-plan", "label": "Full action plan" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

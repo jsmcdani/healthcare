@@ -1,0 +1,294 @@
+#%RAML 1.0
+title: Salesforce System API
+version: v1
+baseUri: https://{environment}.api.company.com/{version}
+mediaType: application/json
+protocols: [HTTPS]
+
+baseUriParameters:
+  environment:
+    enum: [dev, qa, prod]
+    default: dev
+
+securitySchemes:
+  oauth_2_0:
+    description: Salesforce OAuth 2.0 authentication
+    type: OAuth 2.0
+    describedBy:
+      headers:
+        Authorization:
+          description: Bearer token
+          type: string
+    settings:
+      authorizationUri: https://login.salesforce.com/services/oauth2/authorize
+      accessTokenUri: https://login.salesforce.com/services/oauth2/token
+      authorizationGrants: [authorization_code, password, client_credentials]
+      scopes:
+        - "api"
+        - "refresh_token"
+        - "offline_access"
+
+securedBy: [oauth_2_0]
+
+traits:
+  pageable:
+    queryParameters:
+      limit:
+        type: integer
+        default: 100
+        maximum: 2000
+      offset:
+        type: integer
+        default: 0
+
+  sortable:
+    queryParameters:
+      orderBy:
+        type: string
+        description: Field to sort by
+      sortOrder:
+        enum: [ASC, DESC]
+        default: ASC
+
+  searchable:
+    queryParameters:
+      q:
+        type: string
+        description: Search query
+
+  trackable:
+    headers:
+      X-Request-Id:
+        type: string
+        required: false
+      X-Correlation-Id:
+        type: string
+        required: false
+
+resourceTypes:
+  collection:
+    get:
+      is: [pageable, sortable, searchable, trackable]
+    post:
+      is: [trackable]
+
+  member:
+    get:
+      is: [trackable]
+    patch:
+      is: [trackable]
+    delete:
+      is: [trackable]
+
+types:
+  SalesforceObject:
+    properties:
+      Id?: string
+      CreatedDate?: datetime
+      LastModifiedDate?: datetime
+      SystemModstamp?: datetime
+      IsDeleted?: boolean
+
+  Account:
+    type: SalesforceObject
+    properties:
+      Name: string
+      Type?: string
+      Industry?: string
+      AnnualRevenue?: number
+      NumberOfEmployees?: integer
+      BillingAddress?: Address
+      ShippingAddress?: Address
+      Phone?: string
+      Website?: string
+      Description?: string
+
+  Contact:
+    type: SalesforceObject
+    properties:
+      FirstName: string
+      LastName: string
+      Email?: string
+      Phone?: string
+      AccountId?: string
+      Title?: string
+      Department?: string
+      MobilePhone?: string
+      MailingAddress?: Address
+
+  Address:
+    properties:
+      street?: string
+      city?: string
+      state?: string
+      postalCode?: string
+      country?: string
+
+  Error:
+    properties:
+      code: string
+      message: string
+      detail?: string
+
+/accounts:
+  displayName: Accounts
+  description: System API for Salesforce Account operations
+  type: collection
+
+  get:
+    description: Retrieve accounts
+    queryParameters:
+      fields:
+        type: string
+        description: Comma-separated list of fields to return
+      where:
+        type: string
+        description: SOQL WHERE clause
+    responses:
+      200:
+        body:
+          application/json:
+            type: Account[]
+
+  post:
+    description: Create new account
+    body:
+      application/json:
+        type: Account
+    responses:
+      201:
+        headers:
+          Location:
+            description: URI of created resource
+        body:
+          application/json:
+            properties:
+              id: string
+              success: boolean
+
+  /{id}:
+    uriParameters:
+      id:
+        type: string
+        pattern: "[a-zA-Z0-9]{15,18}"
+        description: Salesforce Account ID
+    type: member
+
+    get:
+      description: Retrieve account by ID
+      responses:
+        200:
+          body:
+            application/json:
+              type: Account
+        404:
+          body:
+            application/json:
+              type: Error
+
+    patch:
+      description: Update account
+      body:
+        application/json:
+          type: Account
+      responses:
+        200:
+          body:
+            application/json:
+              properties:
+                success: boolean
+
+    delete:
+      description: Delete account
+      responses:
+        204:
+          description: Successfully deleted
+
+/contacts:
+  displayName: Contacts
+  description: System API for Salesforce Contact operations
+  type: collection
+
+  get:
+    description: Retrieve contacts
+    queryParameters:
+      fields:
+        type: string
+        description: Comma-separated list of fields to return
+      where:
+        type: string
+        description: SOQL WHERE clause
+    responses:
+      200:
+        body:
+          application/json:
+            type: Contact[]
+
+  post:
+    description: Create new contact
+    body:
+      application/json:
+        type: Contact
+    responses:
+      201:
+        headers:
+          Location:
+            description: URI of created resource
+        body:
+          application/json:
+            properties:
+              id: string
+              success: boolean
+
+  /{id}:
+    uriParameters:
+      id:
+        type: string
+        pattern: "[a-zA-Z0-9]{15,18}"
+        description: Salesforce Contact ID
+    type: member
+
+    get:
+      description: Retrieve contact by ID
+      responses:
+        200:
+          body:
+            application/json:
+              type: Contact
+        404:
+          body:
+            application/json:
+              type: Error
+
+    patch:
+      description: Update contact
+      body:
+        application/json:
+          type: Contact
+      responses:
+        200:
+          body:
+            application/json:
+              properties:
+                success: boolean
+
+    delete:
+      description: Delete contact
+      responses:
+        204:
+          description: Successfully deleted
+
+/health:
+  displayName: Health Check
+  description: API health status endpoint
+
+  get:
+    description: Check API health status
+    responses:
+      200:
+        body:
+          application/json:
+            properties:
+              status: string
+              timestamp: datetime
+              version: string

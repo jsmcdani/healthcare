@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="1400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1600" height="1400" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text x="800" y="30" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#1a202c">
+    Servient Platform - Universal Business Automation Architecture
+  </text>
+
+  <!-- API Gateway Layer (Top) -->
+  <rect x="50" y="60" width="1500" height="80" fill="#fed7d7" stroke="#e53e3e" stroke-width="3" rx="10"/>
+  <text x="800" y="85" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a202c">
+    API Gateway Layer
+  </text>
+  <text x="800" y="105" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2d3748">
+    JWT Auth • Rate Limiting • CORS • Input Validation • Multi-Org Security • Error Handling
+  </text>
+  <text x="800" y="125" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2d3748">
+    routes.js - ALL API endpoints flow through this gateway
+  </text>
+
+  <!-- ServientOrchestrator - Central Hub -->
+  <rect x="650" y="170" width="300" height="80" fill="#e6f3ff" stroke="#3182ce" stroke-width="3" rx="10"/>
+  <text x="800" y="195" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    ServientOrchestrator
+  </text>
+  <text x="800" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2d3748">
+    Central Coordination Hub
+  </text>
+  <text x="800" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2d3748">
+    MCP Framework + Service Registry
+  </text>
+
+  <!-- Two Orchestration Layers -->
+
+  <!-- Agent Orchestration -->
+  <rect x="100" y="280" width="600" height="120" fill="#fff5f5" stroke="#e53e3e" stroke-width="2" rx="8"/>
+  <text x="400" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    Agent Orchestration Layer
+  </text>
+  <text x="400" y="325" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2d3748">
+    Meta Agent Router + Workflow State Manager
+  </text>
+
+  <rect x="120" y="340" width="120" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="180" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Meta Agent</text>
+  <text x="180" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Router</text>
+
+  <rect x="250" y="340" width="120" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="310" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Workflow State</text>
+  <text x="310" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Manager</text>
+
+  <rect x="380" y="340" width="120" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="440" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Debug Log</text>
+  <text x="440" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Agent</text>
+
+  <rect x="510" y="340" width="120" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="570" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Apex/Flow/Deploy</text>
+  <text x="570" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Agents</text>
+
+  <!-- Business Service Orchestration -->
+  <rect x="900" y="280" width="600" height="120" fill="#f0fff4" stroke="#38a169" stroke-width="2" rx="8"/>
+  <text x="1200" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    Business Service Orchestration Layer
+  </text>
+  <text x="1200" y="325" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2d3748">
+    Workflow Orchestration Service + Business Service Registry
+  </text>
+
+  <rect x="920" y="340" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="980" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Workflow</text>
+  <text x="980" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Orchestration</text>
+
+  <rect x="1050" y="340" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="1110" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Business Service</text>
+  <text x="1110" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Registry</text>
+
+  <rect x="1180" y="340" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="1240" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Enhanced</text>
+  <text x="1240" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Transform</text>
+
+  <rect x="1310" y="340" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="1370" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Coalesce</text>
+  <text x="1370" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Transform</text>
+
+  <!-- AI Intelligence Layer -->
+  <rect x="50" y="430" width="1500" height="120" fill="#fef5e7" stroke="#d69e2e" stroke-width="2" rx="8"/>
+  <text x="800" y="455" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    AI Intelligence Layer - Why This is Critical
+  </text>
+
+  <rect x="70" y="470" width="180" height="70" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="160" y="490" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">LLM Service</text>
+  <text x="160" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">OpenAI GPT-4</text>
+  <text x="160" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Claude Sonnet</text>
+  <text x="160" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">MCP Coordination</text>
+
+  <rect x="270" y="470" width="180" height="70" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="360" y="490" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Prompt Service</text>
+  <text x="360" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Template Engine</text>
+  <text x="360" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Context Injection</text>
+  <text x="360" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Function Chaining</text>
+
+  <rect x="470" y="470" width="180" height="70" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="560" y="490" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Context Intelligence</text>
+  <text x="560" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Session Correlation</text>
+  <text x="560" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Workflow State</text>
+  <text x="560" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">User Context</text>
+
+  <rect x="670" y="470" width="180" height="70" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="760" y="490" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Intelligent Cache</text>
+  <text x="760" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Predictive Caching</text>
+  <text x="760" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Context-Aware</text>
+  <text x="760" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">83% Hit Ratio</text>
+
+  <rect x="870" y="470" width="180" height="70" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="960" y="490" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Prompt Validation</text>
+  <text x="960" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Contract Validator</text>
+  <text x="960" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Execution Tracker</text>
+  <text x="960" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Quality Gates</text>
+
+  <rect x="1070" y="470" width="180" height="70" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="1160" y="490" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Enhanced Prompt</text>
+  <text x="1160" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Template System</text>
+  <text x="1160" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Dynamic Context</text>
+  <text x="1160" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Chain Execution</text>
+
+  <rect x="1270" y="470" width="180" height="70" fill="#ffffff" stroke="#d69e2e" stroke-width="1" rx="5"/>
+  <text x="1360" y="490" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Prompt Testing</text>
+  <text x="1360" y="505" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Chain Testing</text>
+  <text x="1360" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Compression</text>
+  <text x="1360" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Scrubber Service</text>
+
+  <!-- Core Business Services Layer -->
+  <rect x="50" y="570" width="1500" height="160" fill="#f0fff4" stroke="#38a169" stroke-width="2" rx="8"/>
+  <text x="800" y="595" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    Core Business Services - Universal Platform Components
+  </text>
+
+  <!-- Row 1 -->
+  <rect x="70" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="130" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">MuleSoft</text>
+  <text x="130" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Discovery</text>
+
+  <rect x="200" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="260" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Label Mismatch</text>
+  <text x="260" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Analysis</text>
+
+  <rect x="330" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="390" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">RAML</text>
+  <text x="390" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Generation</text>
+
+  <rect x="460" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="520" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Flow</text>
+  <text x="520" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Deployment</text>
+
+  <rect x="590" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="650" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Workflow</text>
+  <text x="650" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Discovery</text>
+
+  <rect x="720" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="780" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Flow</text>
+  <text x="780" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Persistence</text>
+
+  <rect x="850" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="910" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Business</text>
+  <text x="910" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Intelligence</text>
+
+  <rect x="980" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="1040" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Object</text>
+  <text x="1040" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Transform</text>
+
+  <rect x="1110" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="1170" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Workflow</text>
+  <text x="1170" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Prefilter</text>
+
+  <rect x="1240" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="1300" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">AI Document</text>
+  <text x="1300" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Analysis</text>
+
+  <rect x="1370" y="610" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="1430" y="630" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Configuration</text>
+  <text x="1430" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service</text>
+
+  <!-- Row 2 -->
+  <rect x="70" y="670" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="130" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Approval</text>
+  <text x="130" y="705" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service</text>
+
+  <rect x="200" y="670" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="260" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">GitHub</text>
+  <text x="260" y="705" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Integration</text>
+
+  <rect x="330" y="670" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="390" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Workflow Conv.</text>
+  <text x="390" y="705" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Analytics</text>
+
+  <rect x="460" y="670" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="520" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Web Search</text>
+  <text x="520" y="705" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service</text>
+
+  <rect x="590" y="670" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="650" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Log Ingestion</text>
+  <text x="650" y="705" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">and Triage</text>
+
+  <rect x="720" y="670" width="120" height="50" fill="#ffffff" stroke="#38a169" stroke-width="1" rx="4"/>
+  <text x="780" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Performance</text>
+  <text x="780" y="705" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Monitoring</text>
+
+  <!-- Data & Metadata Layer -->
+  <rect x="50" y="750" width="750" height="100" fill="#edf2f7" stroke="#718096" stroke-width="2" rx="8"/>
+  <text x="425" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    Data and Metadata Services
+  </text>
+
+  <rect x="70" y="790" width="140" height="50" fill="#ffffff" stroke="#718096" stroke-width="1" rx="4"/>
+  <text x="140" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Metadata</text>
+  <text x="140" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service</text>
+
+  <rect x="220" y="790" width="140" height="50" fill="#ffffff" stroke="#718096" stroke-width="1" rx="4"/>
+  <text x="290" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Metadata</text>
+  <text x="290" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Ingestion</text>
+
+  <rect x="370" y="790" width="140" height="50" fill="#ffffff" stroke="#718096" stroke-width="1" rx="4"/>
+  <text x="440" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Metadata</text>
+  <text x="440" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Inspection</text>
+
+  <rect x="520" y="790" width="140" height="50" fill="#ffffff" stroke="#718096" stroke-width="1" rx="4"/>
+  <text x="590" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Record</text>
+  <text x="590" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Operations</text>
+
+  <rect x="670" y="790" width="120" height="50" fill="#ffffff" stroke="#718096" stroke-width="1" rx="4"/>
+  <text x="730" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Metadata Graph</text>
+  <text x="730" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service</text>
+
+  <!-- Infrastructure Services -->
+  <rect x="820" y="750" width="730" height="100" fill="#fed7d7" stroke="#e53e3e" stroke-width="2" rx="8"/>
+  <text x="1185" y="775" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    Infrastructure and Platform Services
+  </text>
+
+  <rect x="840" y="790" width="140" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="910" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service Mesh</text>
+  <text x="910" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Gateway</text>
+
+  <rect x="990" y="790" width="140" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="1060" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service</text>
+  <text x="1060" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Registry</text>
+
+  <rect x="1140" y="790" width="140" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="1210" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Organization</text>
+  <text x="1210" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Registry</text>
+
+  <rect x="1290" y="790" width="140" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="1360" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Session</text>
+  <text x="1360" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Manager</text>
+
+  <rect x="1440" y="790" width="100" height="50" fill="#ffffff" stroke="#e53e3e" stroke-width="1" rx="4"/>
+  <text x="1490" y="810" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Validation</text>
+  <text x="1490" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Service</text>
+
+  <!-- Data Persistence Layer -->
+  <rect x="50" y="870" width="750" height="100" fill="#e6fffa" stroke="#319795" stroke-width="2" rx="8"/>
+  <text x="425" y="895" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    Data Persistence Layer
+  </text>
+
+  <rect x="70" y="910" width="200" height="50" fill="#ffffff" stroke="#319795" stroke-width="1" rx="4"/>
+  <text x="170" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">ArangoDB Graph Database</text>
+  <text x="170" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Multi-org: org_orgId_type</text>
+
+  <rect x="280" y="910" width="200" height="50" fill="#ffffff" stroke="#319795" stroke-width="1" rx="4"/>
+  <text x="380" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Redis 4-Layer Cache</text>
+  <text x="380" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">83% Hit Ratio</text>
+
+  <rect x="490" y="910" width="200" height="50" fill="#ffffff" stroke="#319795" stroke-width="1" rx="4"/>
+  <text x="590" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#2d3748">Platform Cache Ingestion</text>
+  <text x="590" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">TTL Management</text>
+
+  <!-- External Integrations -->
+  <rect x="820" y="870" width="730" height="100" fill="#fffaf0" stroke="#dd6b20" stroke-width="2" rx="8"/>
+  <text x="1185" y="895" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1a202c">
+    External Integrations
+  </text>
+
+  <rect x="840" y="910" width="140" height="50" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="910" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Salesforce</text>
+  <text x="910" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">API Orchestrator</text>
+
+  <rect x="990" y="910" width="140" height="50" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="1060" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">MuleSoft</text>
+  <text x="1060" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Anypoint</text>
+
+  <rect x="1140" y="910" width="140" height="50" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="1210" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">OpenAI/Claude</text>
+  <text x="1210" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">LLM APIs</text>
+
+  <rect x="1290" y="910" width="140" height="50" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="1360" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">GitHub</text>
+  <text x="1360" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#4a5568">Version Control</text>
+
+  <rect x="1440" y="910" width="100" height="50" fill="#ffffff" stroke="#dd6b20" stroke-width="1" rx="4"/>
+  <text x="1490" y="930" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">MCP</text>
+  <text x="1490" y="945" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2d3748">Pool</text>
+
+  <!-- Why This Architecture is Critical -->
+  <rect x="50" y="990" width="1500" height="160" fill="#f7fafc" stroke="#4a5568" stroke-width="2" rx="8"/>
+  <text x="800" y="1015" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a202c">
+    Why This Architecture is Critical to the Platform
+  </text>
+
+  <text x="70" y="1045" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2d3748">🎯 Two-Layer Orchestration Pattern:</text>
+  <text x="70" y="1065" font-family="Arial, sans-serif" font-size="12" fill="#4a5568">• Agent Orchestration: Meta Agent Router manages domain-specific agents (Debug, Apex, Flow, Deploy)</text>
+  <text x="70" y="1080" font-family="Arial, sans-serif" font-size="12" fill="#4a5568">• Business Service Orchestration: Workflow Orchestration Service coordinates business logic services</text>
+  <text x="70" y="1095" font-family="Arial, sans-serif" font-size="12" fill="#4a5568">• ServientOrchestrator acts as central hub coordinating both orchestration layers</text>
+
+  <text x="70" y="1120" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2d3748">🚪 API Gateway Critical Role:</text>
+  <text x="70" y="1140" font-family="Arial, sans-serif" font-size="12" fill="#4a5568">• ALL requests flow through routes.js gateway with JWT auth, rate limiting, CORS, validation</text>
+  <text x="800" y="1140" font-family="Arial, sans-serif" font-size="12" fill="#4a5568">• Multi-org security isolation ensures enterprise-grade data protection</text>
+
+  <!-- Connection lines -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#4a5568"/>
+    </marker>
+  </defs>
+
+  <!-- API Gateway to Orchestrator -->
+  <line x1="800" y1="140" x2="800" y2="170" stroke="#e53e3e" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <!-- Orchestrator to both orchestration layers -->
+  <line x1="750" y1="250" x2="400" y2="280" stroke="#3182ce" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="850" y1="250" x2="1200" y2="280" stroke="#3182ce" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Orchestration layers to AI Intelligence -->
+  <line x1="400" y1="400" x2="400" y2="430" stroke="#e53e3e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1200" y1="400" x2="1200" y2="430" stroke="#38a169" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- AI to Business Services -->
+  <line x1="800" y1="550" x2="800" y2="570" stroke="#d69e2e" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Business Services to Data layers -->
+  <line x1="400" y1="730" x2="400" y2="750" stroke="#38a169" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1200" y1="730" x2="1200" y2="750" stroke="#38a169" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Data layers to persistence -->
+  <line x1="400" y1="850" x2="400" y2="870" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1200" y1="850" x2="1200" y2="870" stroke="#e53e3e" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

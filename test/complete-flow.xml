@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Complete test Flow that updates Account fields when specific conditions are met</description>
+    <environments>Default</environments>
+    <interviewLabel>Account Auto Update Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Account Auto Update Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    
+    <!-- Decision element to check if Account meets criteria -->
+    <decisions>
+        <name>Check_Account_Type</name>
+        <label>Check Account Type</label>
+        <locationX>182</locationX>
+        <locationY>335</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Is_Customer_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Customer</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Customer_Account</targetReference>
+            </connector>
+            <label>Is Customer Account</label>
+        </rules>
+        <rules>
+            <name>Is_Prospect_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Prospect</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Prospect_Account</targetReference>
+            </connector>
+            <label>Is Prospect Account</label>
+        </rules>
+    </decisions>
+    
+    <!-- Formula to create timestamp -->
+    <formulas>
+        <name>TimestampFormula</name>
+        <dataType>String</dataType>
+        <expression>TEXT(NOW())</expression>
+    </formulas>
+    
+    <!-- Record Update for Customer Accounts -->
+    <recordUpdates>
+        <name>Update_Customer_Account</name>
+        <label>Update Customer Account</label>
+        <locationX>50</locationX>
+        <locationY>455</locationY>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>CustomerDescriptionFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CustomerPriority__c</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    
+    <!-- Record Update for Prospect Accounts -->
+    <recordUpdates>
+        <name>Update_Prospect_Account</name>
+        <label>Update Prospect Account</label>
+        <locationX>314</locationX>
+        <locationY>455</locationY>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>ProspectDescriptionFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Rating</field>
+            <value>
+                <stringValue>Warm</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    
+    <!-- Formula for Customer Description -->
+    <formulas>
+        <name>CustomerDescriptionFormula</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    ISBLANK({!$Record.Description}), 
+    &quot;Customer account processed on &quot; &amp; TEXT(NOW()),
+    {!$Record.Description} &amp; &quot; | Updated on &quot; &amp; TEXT(NOW())
+)</expression>
+    </formulas>
+    
+    <!-- Formula for Prospect Description -->
+    <formulas>
+        <name>ProspectDescriptionFormula</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    ISBLANK({!$Record.Description}), 
+    &quot;Prospect account identified on &quot; &amp; TEXT(NOW()),
+    {!$Record.Description} &amp; &quot; | Prospect updated on &quot; &amp; TEXT(NOW())
+)</expression>
+    </formulas>
+    
+    <!-- Start element - triggers on create or update -->
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Account_Type</targetReference>
+        </connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Account</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    
+    <status>Draft</status>
+</Flow>

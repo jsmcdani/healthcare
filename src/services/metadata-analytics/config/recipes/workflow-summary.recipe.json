@@ -1,0 +1,148 @@
+{
+  "id": "workflow-summary",
+  "name": "Workflow Rules Summary",
+  "description": "Summary of workflow rules in the org",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["objectFilter", "activeOnly"],
+    "defaults": {
+      "activeOnly": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "workflows:summary:$orgId:$activeOnly",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules RETURN w",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "aggregateByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getWorkflows",
+        "groupBy": "objectName",
+        "metrics": {
+          "count": "count",
+          "activeCount": "countWhere:active"
+        }
+      },
+      "dependsOn": ["getWorkflows"]
+    },
+    {
+      "id": "aggregateByActionType",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getWorkflows",
+        "groupBy": "actionType",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getWorkflows"],
+      "parallel": true
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getWorkflows",
+        "metrics": {
+          "totalWorkflows": "count",
+          "activeWorkflows": "countWhere:active",
+          "uniqueObjects": "countDistinct:objectName"
+        }
+      },
+      "dependsOn": ["getWorkflows"]
+    },
+    {
+      "id": "formatTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getWorkflows",
+        "columns": [
+          { "field": "name", "header": "Name", "width": 200 },
+          { "field": "objectName", "header": "Object", "width": 120 },
+          { "field": "active", "header": "Active", "width": 60 },
+          { "field": "actionType", "header": "Action Type", "width": 100 },
+          { "field": "lastModifiedDate", "header": "Modified", "width": 100 }
+        ]
+      },
+      "dependsOn": ["getWorkflows"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "workflows:summary:$orgId:$activeOnly",
+        "value": {
+          "stats": "$calculateStats",
+          "byObject": "$aggregateByObject",
+          "byAction": "$aggregateByActionType",
+          "workflows": "$formatTable"
+        },
+        "ttl": 3600
+      },
+      "dependsOn": ["calculateStats", "aggregateByObject", "aggregateByActionType", "formatTable"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "stats": "$calculateStats",
+      "byObject": "$aggregateByObject",
+      "byAction": "$aggregateByActionType",
+      "workflows": "$formatTable"
+    },
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Workflow Rules Summary",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Overview"
+        },
+        {
+          "type": "cards",
+          "data": "$aggregateByObject",
+          "title": "By Object"
+        },
+        {
+          "type": "table",
+          "data": "$formatTable",
+          "title": "Workflows"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "impact:change",
+        "label": "Analyze workflow impact"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

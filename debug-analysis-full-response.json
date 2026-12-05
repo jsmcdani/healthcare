@@ -1,0 +1,202 @@
+{
+  "success": true,
+  "data": {
+    "success": true,
+    "data": {
+      "analysis": {
+        "analysisMetadata": {
+          "totalWorkflows": 5,
+          "objectsAnalyzed": [
+            "Lead"
+          ],
+          "analysisTimestamp": "2023-04-18T12:00:00Z",
+          "analysisDuration": "1.8 seconds"
+        },
+        "patternAnalysis": {
+          "actionTypeAnalysis": {
+            "fieldUpdateWorkflows": {
+              "count": 3,
+              "objects": [
+                "Lead"
+              ],
+              "commonPatterns": [
+                "Status updates",
+                "Field synchronization"
+              ]
+            },
+            "emailAlertWorkflows": {
+              "count": 0,
+              "objects": [],
+              "commonPatterns": []
+            },
+            "taskCreationWorkflows": {
+              "count": 2,
+              "objects": [
+                "Lead"
+              ],
+              "commonPatterns": [
+                "Follow-ups",
+                "Reminders"
+              ]
+            },
+            "mixedActionWorkflows": {
+              "count": 0,
+              "objects": [],
+              "separationRecommendations": []
+            }
+          },
+          "businessLogicPatterns": [
+            {
+              "pattern": "Lead Interest Status Synchronization",
+              "frequency": 3,
+              "objects": [
+                "Lead"
+              ],
+              "description": "Updates the Lead Interest field to a hidden value based on specific interest values"
+            },
+            {
+              "pattern": "Lead Follow-up Reminders",
+              "frequency": 2,
+              "objects": [
+                "Lead"
+              ],
+              "description": "Creates tasks to follow up on leads that have been unread for a certain period of time"
+            }
+          ]
+        },
+        "consolidationRecommendations": {
+          "highPriorityGroups": [
+            {
+              "groupName": "Lead Interest Status Synchronization",
+              "currentWorkflows": 3,
+              "recommendedFlows": 1,
+              "objects": [
+                "Lead"
+              ],
+              "actionTypes": [
+                "FieldUpdate"
+              ],
+              "estimatedEffort": "Low",
+              "businessImpact": "Medium",
+              "technicalRisk": "Low",
+              "consolidationStrategy": "Merge all Lead Interest field update workflows into a single decision-based Flow for optimal DML performance",
+              "performanceBenefit": "Separate field updates from other actions for better governor limit management",
+              "workflowsToCoalesce": [
+                {
+                  "workflowId": "01Q60000000CGUQEA4",
+                  "name": "\"Lead Interest\" to \"Lead Interest (hidden)\""
+                },
+                {
+                  "workflowId": "01Q60000000RYKmEAO",
+                  "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" Air"
+                },
+                {
+                  "workflowId": "01Q4X0000016eoQUAQ",
+                  "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" In Home"
+                }
+              ]
+            },
+            {
+              "groupName": "Lead Follow-up Reminders",
+              "currentWorkflows": 2,
+              "recommendedFlows": 1,
+              "objects": [
+                "Lead"
+              ],
+              "actionTypes": [
+                "Task"
+              ],
+              "estimatedEffort": "Low",
+              "businessImpact": "Medium",
+              "technicalRisk": "Low",
+              "consolidationStrategy": "Merge all Lead follow-up task creation workflows into a single Flow for optimal task assignment management",
+              "performanceBenefit": "Centralize task creation logic for better maintainability and visibility",
+              "workflowsToCoalesce": [
+                {
+                  "workflowId": "01Q60000000CJuqEAG",
+                  "name": "24 Hour Lead Task Notification"
+                },
+                {
+                  "workflowId": "01Q60000000CJuvEAG",
+                  "name": "48 Hour Lead Notification - East"
+                }
+              ]
+            }
+          ],
+          "mediumPriorityGroups": [],
+          "lowPriorityGroups": []
+        }
+      },
+      "metadata": {
+        "totalWorkflows": 5,
+        "objectsAnalyzed": [
+          "Lead"
+        ],
+        "timestamp": "2025-09-21T14:51:42.502Z",
+        "source": "AI_POWERED_ANALYSIS"
+      },
+      "recommendations": [
+        {
+          "groupName": "Lead Interest Status Synchronization",
+          "currentWorkflows": 3,
+          "recommendedFlows": 1,
+          "objects": [
+            "Lead"
+          ],
+          "actionTypes": [
+            "FieldUpdate"
+          ],
+          "estimatedEffort": "Low",
+          "businessImpact": "Medium",
+          "technicalRisk": "Low",
+          "consolidationStrategy": "Merge all Lead Interest field update workflows into a single decision-based Flow for optimal DML performance",
+          "performanceBenefit": "Separate field updates from other actions for better governor limit management",
+          "workflowsToCoalesce": [
+            {
+              "workflowId": "01Q60000000CGUQEA4",
+              "name": "\"Lead Interest\" to \"Lead Interest (hidden)\""
+            },
+            {
+              "workflowId": "01Q60000000RYKmEAO",
+              "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" Air"
+            },
+            {
+              "workflowId": "01Q4X0000016eoQUAQ",
+              "name": "\"Lead Interest\" to \"Lead Interest (hidden)\" In Home"
+            }
+          ]
+        },
+        {
+          "groupName": "Lead Follow-up Reminders",
+          "currentWorkflows": 2,
+          "recommendedFlows": 1,
+          "objects": [
+            "Lead"
+          ],
+          "actionTypes": [
+            "Task"
+          ],
+          "estimatedEffort": "Low",
+          "businessImpact": "Medium",
+          "technicalRisk": "Low",
+          "consolidationStrategy": "Merge all Lead follow-up task creation workflows into a single Flow for optimal task assignment management",
+          "performanceBenefit": "Centralize task creation logic for better maintainability and visibility",
+          "workflowsToCoalesce": [
+            {
+              "workflowId": "01Q60000000CJuqEAG",
+              "name": "24 Hour Lead Task Notification"
+            },
+            {
+              "workflowId": "01Q60000000CJuvEAG",
+              "name": "48 Hour Lead Notification - East"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requestId": "req_1758466286733_60ca5ff8",
+  "duration": 15768,
+  "cached": false,
+  "timestamp": "2025-09-21T14:51:42.503Z"
+}

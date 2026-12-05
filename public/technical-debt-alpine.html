@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Debt - Alpine.js Refactor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <!-- Alpine Component - Everything is self-contained -->
+        <div x-data="technicalDebtApp()" x-init="init()">
+
+            <!-- Haven Layer Status -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-info d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <div>
+                            <strong>Haven Layer Analytics:</strong> Zero-latency analysis powered by pre-computed metadata graph
+                            <span x-html="havenStatusBadge" class="ms-2"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <button
+                        @click="analyze()"
+                        class="btn btn-primary btn-lg"
+                        :disabled="loading">
+                        <i class="bi bi-activity"></i>
+                        <span x-text="loading ? 'Analyzing...' : 'Analyze Technical Debt'"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div x-show="loading" class="row mb-4">
+                <div class="col-12 text-center">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2">Analyzing technical debt...</p>
+                </div>
+            </div>
+
+            <!-- Debt Score Summary Cards -->
+            <div x-show="!loading && hasData" class="row mb-4">
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted">Overall Score</h6>
+                            <h2 class="text-primary" x-text="overallScore"></h2>
+                            <small class="text-muted">0-100 scale</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted">Brittle</h6>
+                            <h2 class="text-danger" x-text="data.brittle.length"></h2>
+                            <small class="text-muted">high risk</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted">Field Sprawl</h6>
+                            <h2 class="text-danger" x-text="data.fieldSprawl.length"></h2>
+                            <small class="text-muted">100+ fields</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted">Orphaned</h6>
+                            <h2 class="text-warning" x-text="data.orphaned.length"></h2>
+                            <small class="text-muted">dead code?</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted">Complex</h6>
+                            <h2 class="text-warning" x-text="data.complexFormulas.length"></h2>
+                            <small class="text-muted">formulas</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted">Coupling</h6>
+                            <h2 class="text-warning" x-text="data.highCoupling.length"></h2>
+                            <small class="text-muted">high refs</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brittle Components Table -->
+            <div x-show="!loading && data.brittle.length > 0" class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-danger">
+                        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-exclamation-octagon-fill"></i> Brittle Components (CRITICAL)
+                            </h5>
+                            <span class="badge bg-light text-danger" x-text="data.brittle.length"></span>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-info-circle"></i> High coupling + complexity = highest risk
+                            </p>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Component</th>
+                                            <th>Dependencies</th>
+                                            <th>Depth</th>
+                                            <th>Total Deps</th>
+                                            <th>Risk</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(item, index) in data.brittle" :key="index">
+                                            <tr>
+                                                <td><code class="text-danger" x-text="item.component"></code></td>
+                                                <td><span class="badge bg-danger" x-text="item.inboundCount"></span></td>
+                                                <td><span class="badge bg-danger" x-text="item.dependencyDepth"></span></td>
+                                                <td x-text="item.totalDependencies"></td>
+                                                <td><span class="badge bg-danger" x-text="item.riskScore"></span></td>
+                                                <td>
+                                                    <button
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        @click="showAIRecommendations(item, 'brittle-component')">
+                                                        <i class="bi bi-robot"></i> AI Advice
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complex Formulas Table -->
+            <div x-show="!loading && data.complexFormulas.length > 0" class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-calculator"></i> Complex Formula Fields</h5>
+                            <span class="badge bg-warning" x-text="data.complexFormulas.length"></span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Field</th>
+                                            <th>Dependency Depth</th>
+                                            <th>Total Dependencies</th>
+                                            <th>Risk Score</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(item, index) in data.complexFormulas" :key="index">
+                                            <tr>
+                                                <td><code x-text="item.component"></code></td>
+                                                <td><span class="badge"
+                                                    :class="item.dependencyDepth >= 7 ? 'bg-danger' : 'bg-warning'"
+                                                    x-text="item.dependencyDepth"></span></td>
+                                                <td x-text="item.totalDependencies"></td>
+                                                <td><span class="badge"
+                                                    :class="getRiskClass(item.riskScore)"
+                                                    x-text="item.riskScore?.toFixed(1)"></span></td>
+                                                <td>
+                                                    <button
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        @click="showAIRecommendations(item, 'complex-formula')">
+                                                        <i class="bi bi-robot"></i> AI Advice
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Coupling Table -->
+            <div x-show="!loading && data.highCoupling.length > 0" class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-diagram-3"></i> High Coupling Components</h5>
+                            <span class="badge bg-warning" x-text="data.highCoupling.length"></span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Component</th>
+                                            <th>Dependencies</th>
+                                            <th>Risk Score</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(item, index) in data.highCoupling.slice(0, 20)" :key="index">
+                                            <tr>
+                                                <td><code x-text="item.component"></code></td>
+                                                <td x-text="item.inboundCount"></td>
+                                                <td><span class="badge"
+                                                    :class="getRiskClass(item.riskScore)"
+                                                    x-text="item.riskScore?.toFixed(1)"></span></td>
+                                                <td>
+                                                    <button
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        @click="showAIRecommendations(item, 'high-coupling')">
+                                                        <i class="bi bi-robot"></i> AI Advice
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AI Recommendations Modal (Bootstrap) -->
+    <div class="modal fade" id="aiRecommendationsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content" x-data="aiModalData">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-robot"></i> AI-Powered Recommendations</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Loading State -->
+                    <div x-show="loading" class="text-center py-5">
+                        <div class="spinner-border text-primary"></div>
+                        <p class="mt-3">Analyzing and generating recommendations...</p>
+                    </div>
+
+                    <!-- Error State -->
+                    <div x-show="error" class="alert alert-danger">
+                        <h6><i class="bi bi-exclamation-triangle"></i> Error</h6>
+                        <p x-text="errorMessage"></p>
+                    </div>
+
+                    <!-- Content -->
+                    <div x-show="!loading && !error && recommendations">
+                        <!-- Component Info -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Component Details</h6>
+                                <p><strong>Component:</strong> <code x-text="recommendations?.debtItem?.component"></code></p>
+                                <p><strong>Category:</strong> <span class="badge bg-secondary" x-text="recommendations?.debtItem?.category"></span></p>
+                                <p><strong>Severity:</strong> <span class="badge"
+                                    :class="getSeverityClass(recommendations?.debtItem?.severity)"
+                                    x-text="recommendations?.debtItem?.severity?.toUpperCase()"></span></p>
+                            </div>
+                        </div>
+
+                        <!-- Root Cause -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-search"></i> Root Cause Analysis</h6>
+                            </div>
+                            <div class="card-body">
+                                <p x-text="recommendations?.rootCause"></p>
+                            </div>
+                        </div>
+
+                        <!-- Risk Assessment -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-shield-exclamation"></i> Risk Assessment</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <p><strong>Change Risk:</strong><br>
+                                        <span class="badge"
+                                            :class="getRiskBadgeClass(recommendations?.riskAssessment?.changeRisk)"
+                                            x-text="recommendations?.riskAssessment?.changeRisk?.toUpperCase()"></span></p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p><strong>Impact Radius:</strong><br>
+                                        <span x-text="recommendations?.riskAssessment?.impactRadius"></span> components</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p><strong>Estimated Effort:</strong><br>
+                                        <span x-text="recommendations?.riskAssessment?.estimatedEffort"></span></p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p><strong>Testing Complexity:</strong><br>
+                                        <span class="badge"
+                                            :class="recommendations?.riskAssessment?.testingComplexity === 'high' ? 'bg-warning' : 'bg-info'"
+                                            x-text="recommendations?.riskAssessment?.testingComplexity?.toUpperCase()"></span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Wins -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="bi bi-lightning"></i> Quick Wins</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul>
+                                    <template x-for="win in recommendations?.quickWins" :key="win">
+                                        <li x-text="win"></li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Implementation Steps -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-list-check"></i> Implementation Steps</h6>
+                            </div>
+                            <div class="card-body">
+                                <template x-for="(step, index) in recommendations?.steps" :key="index">
+                                    <div class="card mb-2">
+                                        <div class="card-header bg-light d-flex justify-content-between">
+                                            <strong>Step <span x-text="step.order"></span>: <span x-text="step.title"></span></strong>
+                                            <span class="badge"
+                                                :class="step.risk === 'high' ? 'bg-danger' : step.risk === 'medium' ? 'bg-warning' : 'bg-success'"
+                                                x-text="step.risk + ' risk'"></span>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Type:</strong> <span class="badge bg-primary" x-text="step.type"></span></p>
+                                            <p><strong>Description:</strong> <span x-text="step.description"></span></p>
+                                            <template x-if="step.specificActions && step.specificActions.length > 0">
+                                                <div>
+                                                    <p><strong>Actions:</strong></p>
+                                                    <ul>
+                                                        <template x-for="action in step.specificActions" :key="action">
+                                                            <li x-text="action"></li>
+                                                        </template>
+                                                    </ul>
+                                                </div>
+                                            </template>
+                                            <template x-if="step.codeExample">
+                                                <div>
+                                                    <p><strong>Code Example:</strong></p>
+                                                    <pre class="bg-light p-2 rounded"><code x-text="step.codeExample"></code></pre>
+                                                </div>
+                                            </template>
+                                            <p class="mb-0 text-muted small"><strong>Estimated Effort:</strong> <span x-text="step.effort"></span></p>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Long-Term Strategy -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-compass"></i> Long-Term Strategy</h6>
+                            </div>
+                            <div class="card-body">
+                                <p x-text="recommendations?.longTermStrategy"></p>
+                            </div>
+                        </div>
+
+                        <!-- Estimated Impact -->
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-graph-up"></i> Estimated Impact</h6>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Performance:</strong> <span x-text="recommendations?.estimatedImpact?.performanceImprovement"></span></p>
+                                <p><strong>Maintainability:</strong> <span x-text="recommendations?.estimatedImpact?.maintainabilityGain"></span></p>
+                                <p class="mb-0"><strong>Risk Reduction:</strong> <span x-text="recommendations?.estimatedImpact?.riskReduction"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const ORG_ID = window.REAL_ORG_ID; // Fetched dynamically from real org
+
+        // Alpine Component - Technical Debt App
+        function technicalDebtApp() {
+            return {
+                // State
+                loading: false,
+                havenAvailable: false,
+                data: {
+                    brittle: [],
+                    fieldSprawl: [],
+                    orphaned: [],
+                    complexFormulas: [],
+                    highCoupling: [],
+                    circularDeps: null
+                },
+
+                // Computed
+                get hasData() {
+                    return this.data.brittle.length > 0 ||
+                           this.data.complexFormulas.length > 0 ||
+                           this.data.highCoupling.length > 0;
+                },
+
+                get havenStatusBadge() {
+                    return this.havenAvailable
+                        ? '<span class="badge bg-success">✓ Haven Layer Available</span>'
+                        : '<span class="badge bg-warning">⚠ Haven Layer Not Available</span>';
+                },
+
+                get overallScore() {
+                    const { brittle, fieldSprawl, orphaned, complexFormulas, highCoupling, circularDeps } = this.data;
+                    let score = 0;
+
+                    if (brittle.length) score += Math.min(20, brittle.length * 20);
+                    if (fieldSprawl.length) score += Math.min(15, (fieldSprawl.length / 10) * 15);
+                    if (complexFormulas.length) score += Math.min(20, (complexFormulas.length / 100) * 20);
+                    if (highCoupling.length) score += Math.min(15, (highCoupling.length / 50) * 15);
+                    if (orphaned.length) score += Math.min(10, (orphaned.length / 100) * 10);
+                    if (circularDeps?.totalCycles) score += Math.min(20, circularDeps.totalCycles * 10);
+
+                    return Math.round(score);
+                },
+
+                // Methods
+                async init() {
+                    await this.checkHavenStatus();
+                },
+
+                async checkHavenStatus() {
+                    try {
+                        const response = await fetch('/api/technical-debt/haven-status');
+                        const result = await response.json();
+                        this.havenAvailable = result.data.havenLayerAvailable;
+                    } catch (error) {
+                        console.error('Failed to check Haven status:', error);
+                        this.havenAvailable = false;
+                    }
+                },
+
+                async analyze() {
+                    this.loading = true;
+
+                    try {
+                        const headers = { 'X-Org-Id': ORG_ID };
+
+                        // Fetch all data in parallel
+                        const [brittleResp, fieldSprawlResp, orphanedResp, complexFormulasResp, highCouplingResp, circularDepsResp] =
+                            await Promise.all([
+                                fetch('/api/technical-debt/brittle-components', { headers }),
+                                fetch('/api/technical-debt/field-sprawl', { headers }),
+                                fetch('/api/technical-debt/orphaned-fields?maxResults=50', { headers }),
+                                fetch('/api/technical-debt/complex-formulas?minComplexity=3', { headers }),
+                                fetch('/api/technical-debt/high-coupling?threshold=10', { headers }),
+                                fetch('/api/technical-debt/circular-dependencies', { headers })
+                            ]);
+
+                        const [brittle, fieldSprawl, orphaned, complexFormulas, highCoupling, circularDeps] =
+                            await Promise.all([
+                                brittleResp.json(),
+                                fieldSprawlResp.json(),
+                                orphanedResp.json(),
+                                complexFormulasResp.json(),
+                                highCouplingResp.json(),
+                                circularDepsResp.json()
+                            ]);
+
+                        // Update state - Alpine automatically updates DOM
+                        this.data = {
+                            brittle: brittle.data || [],
+                            fieldSprawl: fieldSprawl.data || [],
+                            orphaned: orphaned.data || [],
+                            complexFormulas: complexFormulas.data || [],
+                            highCoupling: highCoupling.data || [],
+                            circularDeps: circularDeps.data
+                        };
+
+                    } catch (error) {
+                        console.error('Technical debt analysis failed:', error);
+                        alert('Failed to analyze technical debt. Check console for details.');
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async showAIRecommendations(item, category) {
+                    // Prepare debt item for API
+                    const debtItem = {
+                        component: item.component,
+                        category: category,
+                        componentType: item.componentType || 'field',
+                        severity: item.riskScore >= 8 ? 'critical' : item.riskScore >= 5 ? 'high' : 'medium',
+                        priority: 1,
+                        description: this.getDescription(item, category),
+                        metrics: {
+                            inboundCount: item.inboundCount,
+                            dependencyDepth: item.dependencyDepth,
+                            totalDependencies: item.totalDependencies,
+                            riskScore: item.riskScore
+                        },
+                        impact: `Changes to this component affect ${item.totalDependencies || item.inboundCount} dependencies`,
+                        recommendation: this.getBasicRecommendation(category)
+                    };
+
+                    // Get AI modal instance and show it
+                    const modalEl = document.getElementById('aiRecommendationsModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+
+                    // Access the modal's Alpine data and trigger AI analysis
+                    Alpine.store('aiModal', { debtItem, modal });
+                    modal.show();
+
+                    // Trigger the modal's loadRecommendations method
+                    window.dispatchEvent(new CustomEvent('load-ai-recommendations', { detail: debtItem }));
+                },
+
+                getDescription(item, category) {
+                    if (category === 'brittle-component') {
+                        return `High coupling (${item.inboundCount} refs) + complexity (depth ${item.dependencyDepth})`;
+                    } else if (category === 'complex-formula') {
+                        return `Deep formula dependency chain (${item.dependencyDepth} levels)`;
+                    } else if (category === 'high-coupling') {
+                        return `High inbound references (${item.inboundCount} components depend on this)`;
+                    }
+                    return 'Technical debt item requiring attention';
+                },
+
+                getBasicRecommendation(category) {
+                    const recommendations = {
+                        'brittle-component': 'Reduce coupling and break down complexity',
+                        'complex-formula': 'Break into intermediate fields or migrate to Flow/Apex',
+                        'high-coupling': 'Reduce dependencies or add comprehensive test coverage'
+                    };
+                    return recommendations[category] || 'Review and refactor';
+                },
+
+                getRiskClass(score) {
+                    if (score >= 8) return 'bg-danger';
+                    if (score >= 5) return 'bg-warning';
+                    return 'bg-info';
+                }
+            }
+        }
+
+        // Alpine Data for AI Modal (separate scope)
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('aiModalData', () => ({
+                loading: false,
+                error: false,
+                errorMessage: '',
+                recommendations: null,
+
+                init() {
+                    // Listen for load event
+                    window.addEventListener('load-ai-recommendations', (e) => {
+                        this.loadRecommendations(e.detail);
+                    });
+                },
+
+                async loadRecommendations(debtItem) {
+                    this.loading = true;
+                    this.error = false;
+                    this.recommendations = null;
+
+                    try {
+                        const response = await fetch('/api/technical-debt/recommend', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Org-Id': ORG_ID
+                            },
+                            body: JSON.stringify(debtItem)
+                        });
+
+                        const result = await response.json();
+
+                        if (!result.success) {
+                            throw new Error(result.error || 'Failed to get AI recommendations');
+                        }
+
+                        this.recommendations = result.data;
+
+                    } catch (error) {
+                        console.error('Failed to get AI recommendations:', error);
+                        this.error = true;
+                        this.errorMessage = error.message;
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                getSeverityClass(severity) {
+                    if (severity === 'critical') return 'bg-danger';
+                    if (severity === 'high') return 'bg-warning';
+                    return 'bg-secondary';
+                },
+
+                getRiskBadgeClass(risk) {
+                    if (risk === 'critical') return 'bg-danger';
+                    if (risk === 'high') return 'bg-warning';
+                    return 'bg-info';
+                }
+            }));
+        });
+    </script>
+</body>
+</html>

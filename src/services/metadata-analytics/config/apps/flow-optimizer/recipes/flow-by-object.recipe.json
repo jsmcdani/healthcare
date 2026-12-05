@@ -1,0 +1,64 @@
+{
+  "id": "flow-by-object",
+  "name": "Flows By Object",
+  "description": "Record-triggered flows grouped by their trigger object using FlowOptimizerService",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getByObject",
+      "step": "flowOptimizer/byObject",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlows": "$getByObject.totalFlows",
+      "objectCount": "$getByObject.objectCount",
+      "objects": "$getByObject.objects"
+    },
+    "uiConfig": {
+      "primaryView": "flow-by-object",
+      "title": "Flows by Object",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getByObject.objectCount",
+          "title": "Objects with Flows"
+        },
+        {
+          "type": "counter",
+          "data": "$getByObject.totalFlows",
+          "title": "Total Flows"
+        },
+        {
+          "type": "accordion",
+          "data": "$getByObject.objects",
+          "title": "Flows by Trigger Object",
+          "groupBy": "object",
+          "itemTemplate": {
+            "title": "${object} (${totalFlows} flows)",
+            "badge": "Before: ${beforeSave.length}, After: ${afterSave.length}",
+            "highlight": "${coalesceOpportunity}"
+          }
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:coalesce", "label": "Coalesce flows" },
+      { "intent": "flow:optimize", "label": "Optimize" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package Discovery & Impact Analysis - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .stat-card {
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .package-card {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .package-card:hover {
+            border-color: #0d6efd !important;
+            background-color: #f8f9fa;
+        }
+        .badge-managed {
+            background-color: #dc3545;
+        }
+        .badge-hidden {
+            background-color: #fd7e14;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-box-seam"></i> Package Discovery & Impact Analysis
+            </span>
+            <div class="d-flex">
+                <span class="text-white me-3" id="orgInfo"></span>
+                <button class="btn btn-outline-light btn-sm" onclick="window.location.href='/'">
+                    <i class="bi bi-house"></i> Home
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-2">Total Packages</h6>
+                                <h2 class="mb-0" id="totalPackages">0</h2>
+                            </div>
+                            <i class="bi bi-box-seam text-primary" style="font-size: 2rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-2">Package Fields</h6>
+                                <h2 class="mb-0" id="totalFields">0</h2>
+                            </div>
+                            <i class="bi bi-grid text-success" style="font-size: 2rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-2">Package Objects</h6>
+                                <h2 class="mb-0" id="totalObjects">0</h2>
+                            </div>
+                            <i class="bi bi-diagram-3 text-info" style="font-size: 2rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-2">Hidden Code</h6>
+                                <h2 class="mb-0" id="hiddenPackages">0</h2>
+                            </div>
+                            <i class="bi bi-eye-slash text-warning" style="font-size: 2rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="card">
+            <div class="card-body">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="packages-tab" data-bs-toggle="tab" data-bs-target="#packages" type="button">
+                            <i class="bi bi-box-seam"></i> Installed Packages
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="impact-tab" data-bs-toggle="tab" data-bs-target="#impact" type="button">
+                            <i class="bi bi-lightning"></i> Impact Analysis
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="mainTabContent">
+                    <!-- Packages Tab -->
+                    <div class="tab-pane fade show active" id="packages" role="tabpanel">
+                        <!-- Discovery Status -->
+                        <div class="alert alert-info d-flex justify-content-between align-items-center" id="discoveryStatus" style="display: none;">
+                            <div>
+                                <strong>No package data found.</strong> Click "Discover Packages" to scan your org for installed managed packages.
+                            </div>
+                            <button class="btn btn-primary" onclick="discoverPackages()">
+                                <i class="bi bi-search"></i> Discover Packages
+                            </button>
+                        </div>
+
+                        <!-- Search Box -->
+                        <div class="mb-3" id="searchBox" style="display: none;">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="packageSearch" placeholder="Search packages by name or namespace..." onkeyup="filterPackages()">
+                            </div>
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div class="text-center py-5" id="loadingSpinner">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-3">Loading packages...</p>
+                        </div>
+
+                        <!-- Packages Grid -->
+                        <div class="row g-3" id="packagesGrid"></div>
+
+                        <!-- Empty State -->
+                        <div class="text-center py-5" id="emptyState" style="display: none;">
+                            <i class="bi bi-search" style="font-size: 4rem; opacity: 0.3;"></i>
+                            <h3 class="mt-3">No packages match your search</h3>
+                            <p class="text-muted">Try different keywords</p>
+                        </div>
+                    </div>
+
+                    <!-- Impact Analysis Tab -->
+                    <div class="tab-pane fade" id="impact" role="tabpanel">
+                        <div class="mb-3">
+                            <label for="fieldInput" class="form-label">Field API Name</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="fieldInput" placeholder="e.g., Account.maps__Territory__c">
+                                <button class="btn btn-primary" onclick="analyzeFieldImpact()">
+                                    <i class="bi bi-lightning"></i> Analyze Impact
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Impact Results -->
+                        <div id="impactResults"></div>
+
+                        <!-- Empty State -->
+                        <div class="text-center py-5" id="impactEmpty">
+                            <i class="bi bi-bullseye" style="font-size: 4rem; opacity: 0.3;"></i>
+                            <h3 class="mt-3">Field Impact Analysis</h3>
+                            <p class="text-muted">Enter a field API name above to analyze where it's used in your org</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Package Details Modal -->
+    <div class="modal fade" id="packageDetailsModal" tabindex="-1" aria-labelledby="packageDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="packageDetailsModalLabel">Package Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="packageDetailsContent">
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentOrgId = null;
+        let allPackages = [];
+        let summary = {};
+
+        // Get org ID from registry - respects URL params and sessionStorage
+        async function loadOrgFromRegistry() {
+            const response = await fetch('/api/org/context');
+            const data = await response.json();
+            if (data.success && data.data?.orgId) {
+                const allOrgs = (data.data.allOrgs || []).filter(o =>
+                    typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                );
+
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlOrgId = urlParams.get('orgId');
+                const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                currentOrgId = data.data.orgId;
+
+                if (urlOrgId && allOrgs.find(o => o.orgId === urlOrgId)) {
+                    currentOrgId = urlOrgId;
+                    sessionStorage.setItem('selectedOrgId', urlOrgId);
+                } else if (savedOrgId && allOrgs.find(o => o.orgId === savedOrgId)) {
+                    currentOrgId = savedOrgId;
+                }
+
+                return currentOrgId;
+            }
+            throw new Error('No org found in registry');
+        }
+
+        function getOrgId() {
+            return currentOrgId;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                await loadOrgFromRegistry();
+                await loadSummary();  // Load summary first
+                await loadPackages(); // Then load and render packages
+            } catch (error) {
+                console.error('Failed to load org:', error);
+                alert('Failed to load org from registry');
+            }
+        });
+
+        async function loadPackages() {
+            try {
+                const response = await fetch(`/api/packages/${getOrgId()}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    allPackages = data.packages || [];
+                    renderPackages(allPackages);
+
+                    if (allPackages.length > 0) {
+                        document.getElementById('searchBox').style.display = 'block';
+                        document.getElementById('discoveryStatus').style.display = 'none';
+                    } else {
+                        document.getElementById('discoveryStatus').style.display = 'flex';
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load packages:', error);
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        }
+
+        async function loadSummary() {
+            try {
+                const response = await fetch(`/api/packages/${getOrgId()}/summary`);
+                const data = await response.json();
+
+                if (data.success) {
+                    summary = data.summary;
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('Failed to load summary:', error);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalPackages').textContent = summary.totalPackages || 0;
+            document.getElementById('totalFields').textContent = summary.totalPackageFields || 0;
+            document.getElementById('totalObjects').textContent = summary.totalPackageObjects || 0;
+
+            const hiddenCount = allPackages.filter(p => p.codeVisibility === 'Hidden').length;
+            document.getElementById('hiddenPackages').textContent = hiddenCount;
+        }
+
+        function renderPackages(packages) {
+            const grid = document.getElementById('packagesGrid');
+
+            if (packages.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                grid.innerHTML = '';
+                return;
+            }
+
+            document.getElementById('emptyState').style.display = 'none';
+
+            grid.innerHTML = packages.map(pkg => {
+                const fieldCount = getPackageFieldCount(pkg.namespace);
+                const objectCount = getPackageObjectCount(pkg.namespace);
+
+                return `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card package-card border" onclick="showPackageDetails('${pkg.namespace}')">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="card-title mb-1">${pkg.packageName}</h5>
+                                        <code class="text-primary">${pkg.namespace}</code>
+                                    </div>
+                                    <span class="badge bg-secondary">${pkg.versionString}</span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <span class="badge badge-managed me-1">Managed</span>
+                                    ${pkg.codeVisibility === 'Hidden' ? '<span class="badge badge-hidden">Hidden Code</span>' : ''}
+                                </div>
+
+                                <div class="d-flex justify-content-between text-muted small">
+                                    <span><strong>${fieldCount}</strong> fields</span>
+                                    <span><strong>${objectCount}</strong> objects</span>
+                                    <span><strong>${pkg.releaseState}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterPackages() {
+            const query = document.getElementById('packageSearch').value.toLowerCase();
+
+            const filtered = allPackages.filter(pkg =>
+                pkg.packageName.toLowerCase().includes(query) ||
+                pkg.namespace.toLowerCase().includes(query)
+            );
+
+            renderPackages(filtered);
+        }
+
+        function getPackageFieldCount(namespace) {
+            const pkg = summary.fieldsByPackage?.find(p => p.namespace === namespace);
+            return pkg?.fieldCount || 0;
+        }
+
+        function getPackageObjectCount(namespace) {
+            const pkg = summary.objectsByPackage?.find(p => p.namespace === namespace);
+            return pkg?.objectCount || 0;
+        }
+
+        async function discoverPackages() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Discovering...';
+
+            try {
+                const response = await fetch(`/api/packages/discover/${getOrgId()}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    await loadPackages();
+                    await loadSummary();
+                }
+            } catch (error) {
+                console.error('Discovery failed:', error);
+                alert('Discovery failed. Check console for details.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-search"></i> Discover Packages';
+            }
+        }
+
+        async function analyzeFieldImpact() {
+            const fieldInput = document.getElementById('fieldInput').value.trim();
+            if (!fieldInput) {
+                alert('Please enter a field API name');
+                return;
+            }
+
+            const resultsDiv = document.getElementById('impactResults');
+            const emptyDiv = document.getElementById('impactEmpty');
+
+            resultsDiv.innerHTML = '<div class="text-center py-3"><div class="spinner-border"></div></div>';
+            emptyDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/impact/field/${encodeURIComponent(fieldInput)}?orgId=${getOrgId()}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const impact = data.impact;
+
+                    resultsDiv.innerHTML = `
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h4 class="mb-0"><code>${impact.field}</code></h4>
+                                    ${impact.isPackageField ? '<span class="badge badge-managed">Package Field</span>' : ''}
+                                </div>
+
+                                ${impact.packageContext?.warning ? `
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                        <strong>Hidden Managed Package Warning</strong>
+                                        <p class="mb-0 mt-2">${impact.packageContext.warning}</p>
+                                    </div>
+                                ` : ''}
+
+                                <h5 class="mt-4 mb-3">Usage in Custom Code</h5>
+                                <ul class="list-group">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Apex Classes
+                                        <span class="badge bg-primary">${impact.usageCount?.apex || 0}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Flows
+                                        <span class="badge bg-primary">${impact.usageCount?.flows || 0}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Validation Rules
+                                        <span class="badge bg-primary">${impact.usageCount?.validationRules || 0}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Workflows
+                                        <span class="badge bg-primary">${impact.usageCount?.workflows || 0}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Impact analysis failed:', error);
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        Impact analysis failed. Check console for details.
+                    </div>
+                `;
+            }
+        }
+
+        // Allow Enter key to trigger impact analysis
+        document.getElementById('fieldInput')?.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                analyzeFieldImpact();
+            }
+        });
+
+        // Show package details in modal
+        async function showPackageDetails(namespace) {
+            // Get package info
+            const pkg = allPackages.find(p => p.namespace === namespace);
+            if (!pkg) {
+                console.error('Package not found:', namespace);
+                return;
+            }
+
+            // Open modal with loading state
+            const modal = new bootstrap.Modal(document.getElementById('packageDetailsModal'));
+            document.getElementById('packageDetailsModalLabel').textContent = pkg.packageName;
+            document.getElementById('packageDetailsContent').innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3">Loading package details...</p>
+                </div>
+            `;
+            modal.show();
+
+            try {
+                // Fetch package fields and objects in parallel
+                const [fieldsResponse, objectsResponse] = await Promise.all([
+                    fetch(`/api/packages/${getOrgId()}/${namespace}/fields`),
+                    fetch(`/api/packages/${getOrgId()}/${namespace}/objects`)
+                ]);
+
+                const fieldsData = await fieldsResponse.json();
+                const objectsData = await objectsResponse.json();
+
+                const fields = fieldsData.fields || [];
+                const objects = objectsData.objects || [];
+
+                // Render package details
+                document.getElementById('packageDetailsContent').innerHTML = `
+                    <!-- Package Info -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-3">Package Information</h6>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th width="40%">Package Name:</th>
+                                            <td>${pkg.packageName}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Namespace:</th>
+                                            <td><code>${pkg.namespace}</code></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Version:</th>
+                                            <td>${pkg.versionString}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Release State:</th>
+                                            <td><span class="badge bg-info">${pkg.releaseState}</span></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-3">Package Metadata</h6>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th width="40%">Package Type:</th>
+                                            <td><span class="badge badge-managed">${pkg.packageType}</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Code Visibility:</th>
+                                            <td><span class="badge badge-hidden">${pkg.codeVisibility}</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Total Fields:</th>
+                                            <td><strong>${fields.length}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Total Objects:</th>
+                                            <td><strong>${objects.length}</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            ${pkg.codeVisibility === 'Hidden' ? `
+                                <div class="alert alert-warning mt-3 mb-0">
+                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                    <strong>Hidden Managed Package:</strong> This package has protected code.
+                                    You can see the fields and objects it provides, but internal package logic is hidden.
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Objects and Fields Tabs -->
+                    <ul class="nav nav-tabs mb-3" id="packageDetailsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="objects-tab" data-bs-toggle="tab" data-bs-target="#objects" type="button">
+                                <i class="bi bi-diagram-3"></i> Objects (${objects.length})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="fields-tab" data-bs-toggle="tab" data-bs-target="#fields" type="button">
+                                <i class="bi bi-grid"></i> Fields (${fields.length})
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="packageDetailsTabContent">
+                        <!-- Objects Tab -->
+                        <div class="tab-pane fade show active" id="objects" role="tabpanel">
+                            ${objects.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>API Name</th>
+                                                <th>Label</th>
+                                                <th>Type</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${objects.map(obj => `
+                                                <tr>
+                                                    <td><code>${obj.qualifiedApiName}</code></td>
+                                                    <td>${obj.label || '-'}</td>
+                                                    <td>
+                                                        ${obj.isCustomSetting ? '<span class="badge bg-info">Custom Setting</span>' : ''}
+                                                        ${obj.isDeprecated ? '<span class="badge bg-warning">Deprecated</span>' : ''}
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-muted">No objects found in this package.</p>'}
+                        </div>
+
+                        <!-- Fields Tab -->
+                        <div class="tab-pane fade" id="fields" role="tabpanel">
+                            ${fields.length > 0 ? `
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="fieldSearch" placeholder="Search fields..." onkeyup="filterDetailFields()">
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="fieldsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>API Name</th>
+                                                <th>Object</th>
+                                                <th>Data Type</th>
+                                                <th>Label</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${fields.map(field => `
+                                                <tr>
+                                                    <td><code>${field.qualifiedApiName}</code></td>
+                                                    <td>${field.objectName}</td>
+                                                    <td><span class="badge bg-secondary">${field.dataType}</span></td>
+                                                    <td>${field.label || '-'}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-muted">No fields found in this package.</p>'}
+                        </div>
+                    </div>
+                `;
+
+            } catch (error) {
+                console.error('Failed to load package details:', error);
+                document.getElementById('packageDetailsContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        Failed to load package details. ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Filter fields in detail modal
+        function filterDetailFields() {
+            const query = document.getElementById('fieldSearch').value.toLowerCase();
+            const table = document.getElementById('fieldsTable');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+            for (let row of rows) {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            }
+        }
+    </script>
+</body>
+</html>

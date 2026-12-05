@@ -1,0 +1,71 @@
+{
+  "id": "isv-guide-next",
+  "name": "ISV Guide - Next Step",
+  "description": "Proceed to the next guide step",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getSession",
+      "step": "isv/getSession",
+      "params": {
+        "sessionId": "$sessionId"
+      }
+    },
+    {
+      "id": "calculateNext",
+      "step": "compute/filter",
+      "params": {
+        "data": [
+          { "step": 1, "name": "Domain Definition", "recipe": "isv-guide-domain", "prompt": "Describe your app's domain and purpose" },
+          { "step": 2, "name": "Data Scope", "recipe": "isv-guide-data", "prompt": "What data entities will your app work with?" },
+          { "step": 3, "name": "User Questions", "recipe": "isv-guide-questions", "prompt": "What questions should users be able to ask?" },
+          { "step": 4, "name": "Outputs & Views", "recipe": "isv-guide-outputs", "prompt": "How should results be displayed?" },
+          { "step": 5, "name": "Validate & Deploy", "recipe": "isv-guide-validate", "prompt": "Ready to validate and deploy?" }
+        ],
+        "conditions": {
+          "step": "$getSession.currentStep + 1"
+        }
+      },
+      "dependsOn": ["getSession"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "currentStep": "$getSession.currentStep",
+      "nextStep": "$calculateNext[0]",
+      "isComplete": "$getSession.currentStep >= 5"
+    },
+    "uiConfig": {
+      "primaryView": "guide-next-step",
+      "title": "Step $calculateNext[0].step: $calculateNext[0].name",
+      "sections": [
+        {
+          "type": "progress",
+          "currentStep": "$calculateNext[0].step",
+          "totalSteps": 5
+        },
+        {
+          "type": "prompt",
+          "title": "$calculateNext[0].name",
+          "prompt": "$calculateNext[0].prompt"
+        }
+      ]
+    },
+    "nextRecipe": "$calculateNext[0].recipe",
+    "suggestions": [
+      { "intent": "isv:back", "label": "Go back" },
+      { "intent": "isv:status", "label": "Check progress" }
+    ]
+  },
+
+  "cacheable": false
+}

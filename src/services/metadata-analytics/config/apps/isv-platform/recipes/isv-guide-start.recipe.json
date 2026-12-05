@@ -1,0 +1,73 @@
+{
+  "id": "isv-guide-start",
+  "name": "Start ISV Guide",
+  "description": "Initialize a new ISV app creation guide session",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": ["namespace", "userId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "startSession",
+      "step": "isv/startGuide",
+      "params": {
+        "namespace": "$namespace",
+        "userId": "$userId"
+      }
+    },
+    {
+      "id": "formatWelcome",
+      "step": "format/markdown",
+      "params": {
+        "template": "# Welcome to the ISV Developer Platform!\n\nI'll guide you through creating a custom app in **5 simple steps**:\n\n1. **Define Your Domain** - Describe your app's purpose\n2. **Define Data Scope** - What data will it analyze\n3. **User Questions** - What can users ask\n4. **Outputs & Views** - What users will see\n5. **Validate & Deploy** - Test and publish\n\n---\n\n## Step 1: Define Your Domain\n\n$startSession.currentStep.prompt\n\n**Example:**\n> $startSession.currentStep.example\n\n---\n\nDescribe your app's domain and what it will help users do."
+      },
+      "dependsOn": ["startSession"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "sessionId": "$startSession.sessionId",
+      "currentStep": "$startSession.currentStep",
+      "totalSteps": "$startSession.totalSteps",
+      "message": "$formatWelcome"
+    },
+    "uiConfig": {
+      "primaryView": "isv-guide",
+      "title": "Create New App",
+      "sections": [
+        {
+          "type": "progress",
+          "currentStep": 1,
+          "totalSteps": 5,
+          "steps": ["Domain", "Data", "Questions", "Outputs", "Deploy"]
+        },
+        {
+          "type": "card",
+          "title": "Step 1: Define Your Domain",
+          "content": "$startSession.currentStep.prompt"
+        },
+        {
+          "type": "example",
+          "content": "$startSession.currentStep.example"
+        },
+        {
+          "type": "input",
+          "placeholder": "Describe your app's domain...",
+          "submitLabel": "Next Step",
+          "inputId": "domainInput"
+        }
+      ]
+    },
+    "suggestions": [
+      { "label": "View examples", "action": "showExamples" },
+      { "label": "Skip to templates", "action": "showTemplates" }
+    ]
+  },
+
+  "cacheable": false
+}

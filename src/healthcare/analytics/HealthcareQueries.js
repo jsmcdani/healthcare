@@ -16,25 +16,13 @@ export class HealthcareQueries {
    * Get patient summary with all related data
    */
   async getPatientSummary(patientId) {
-    const patient = await this.graph.client.query(
-      `g.V('${patientId}').valueMap(true)`
-    );
-
-    const encounters = await this.graph.client.query(
-      `g.V('${patientId}').out('HAS_ENCOUNTER').order().by('admitDate', desc).limit(10).valueMap(true)`
-    );
-
-    const diagnoses = await this.graph.client.query(
-      `g.V('${patientId}').out('HAS_DIAGNOSIS').has('status', 'active').valueMap(true)`
-    );
-
-    const medications = await this.graph.client.query(
-      `g.V('${patientId}').out('PRESCRIBED').has('status', 'active').valueMap(true)`
-    );
-
-    const allergies = await this.graph.client.query(
-      `g.V('${patientId}').out('HAS_ALLERGY').valueMap(true)`
-    );
+    const [patient, encounters, diagnoses, medications, allergies] = await Promise.all([
+      this.graph.client.query(`g.V('${patientId}').valueMap(true)`),
+      this.graph.client.query(`g.V('${patientId}').out('HAS_ENCOUNTER').order().by('admitDate', desc).limit(10).valueMap(true)`),
+      this.graph.client.query(`g.V('${patientId}').out('HAS_DIAGNOSIS').has('status', 'active').valueMap(true)`),
+      this.graph.client.query(`g.V('${patientId}').out('PRESCRIBED').has('status', 'active').valueMap(true)`),
+      this.graph.client.query(`g.V('${patientId}').out('HAS_ALLERGY').valueMap(true)`)
+    ]);
 
     return {
       patient: patient[0],
@@ -301,22 +289,18 @@ export class HealthcareQueries {
    * Get comprehensive graph statistics
    */
   async getGraphStats() {
-    const [vertexCounts] = await this.graph.client.query(
-      `g.V().groupCount().by(label)`
-    );
-
-    const [edgeCounts] = await this.graph.client.query(
-      `g.E().groupCount().by(label)`
-    );
-
-    const [dateRange] = await this.graph.client.query(
-      `g.V().hasLabel('Encounter')
+    const [[vertexCounts], [edgeCounts], [dateRange]] = await Promise.all([
+      this.graph.client.query(`g.V().groupCount().by(label)`),
+      this.graph.client.query(`g.E().groupCount().by(label)`),
+      this.graph.client.query(
+        `g.V().hasLabel('Encounter')
         .fold()
         .project('earliest', 'latest', 'total')
         .by(unfold().values('admitDate').min())
         .by(unfold().values('admitDate').max())
         .by(unfold().count())`
-    );
+      )
+    ]);
 
     return {
       vertices: vertexCounts,

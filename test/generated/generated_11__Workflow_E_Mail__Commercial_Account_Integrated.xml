@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Send email to accounting when the MG ID changes for Commercial accounts.</description>
+    <label>11) Flow: Commercial Account Integrated</label>
+    <processType>AutoLaunchedFlow</processType>
+    
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>isValidChange</targetReference>
+        </connector>
+        <object>Account</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    
+    <decisions>
+        <name>isValidChange</name>
+        <label>Check if Valid Change</label>
+        <locationX>200</locationX>
+        <locationY>50</locationY>
+        <defaultConnector>
+            <targetReference>endFlow</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default</defaultConnectorLabel>
+        <rules>
+            <name>meetsCriteria</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.ERP_ID__c</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Record_Type_Name__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Commercial</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Line_of_Business__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Super Laundry</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>endFlow</targetReference>
+            </connector>
+            <label>Meets Criteria</label>
+        </rules>
+    </decisions>
+
+    <screens>
+        <name>endFlow</name>
+        <label>End Flow</label>
+        <locationX>350</locationX>
+        <locationY>50</locationY>
+    </screens>
+
+    <status>Draft</status>
+</Flow>

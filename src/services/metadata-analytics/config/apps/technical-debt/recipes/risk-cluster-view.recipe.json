@@ -1,0 +1,114 @@
+{
+  "id": "risk-cluster-view",
+  "name": "Risk Clusters & Hotspots",
+  "description": "Identify clusters of high-risk components that should be addressed together",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["minClusterSize"],
+    "defaults": {
+      "minClusterSize": 3
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getHighRiskNodes",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields LET refCount = LENGTH(FOR e IN org_@orgId_edges FILTER e._to == f._id RETURN e) LET complexity = f.formulaComplexity || 0 LET riskScore = (refCount * 2) + (complexity * 3) FILTER riskScore >= 15 RETURN { _id: f._id, component: CONCAT(f.objectName, '.', f.name), object: f.objectName, riskScore: riskScore, coupling: refCount, complexity: complexity }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:high-risk-nodes:$orgId",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "getClusterConnections",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR node IN @highRiskNodes FOR v, e IN 1..2 ANY node._id org_@orgId_edges FILTER v._id IN (FOR n IN @highRiskNodes RETURN n._id) RETURN DISTINCT { from: node.component, to: v.name || CONCAT(v.objectName, '.', v.name), edgeType: e.edgeType }",
+        "bindVars": { "highRiskNodes": "$getHighRiskNodes" }
+      },
+      "cache": {
+        "key": "td:cluster-connections:$orgId",
+        "ttl": 300
+      },
+      "dependsOn": ["getHighRiskNodes"]
+    },
+    {
+      "id": "identifyClusters",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "RiskClusterSchema",
+        "data": {
+          "highRiskNodes": "$getHighRiskNodes",
+          "connections": "$getClusterConnections",
+          "minClusterSize": "$minClusterSize"
+        },
+        "systemPrompt": "You are a Salesforce risk analyst. Identify clusters of interconnected high-risk components. Group related items that should be addressed together. Name each cluster descriptively. Rank clusters by combined risk. Explain why each cluster is problematic and how to address it as a unit.",
+        "temperature": 0.2,
+        "maxTokens": 4000
+      },
+      "dependsOn": ["getHighRiskNodes", "getClusterConnections"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalClusters": "$identifyClusters.clusterCount",
+        "totalHighRiskNodes": "$getHighRiskNodes.length",
+        "largestCluster": "$identifyClusters.largestClusterSize"
+      },
+      "clusters": "$identifyClusters.clusters",
+      "isolatedRisks": "$identifyClusters.isolatedRisks",
+      "remediationStrategy": "$identifyClusters.remediationStrategy"
+    },
+    "uiConfig": {
+      "primaryView": "risk-clusters",
+      "title": "Risk Clusters & Hotspots",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "Risk Clusters", "value": "$identifyClusters.clusterCount", "icon": "collection" },
+            { "label": "High Risk Nodes", "value": "$getHighRiskNodes.length", "icon": "exclamation-triangle" },
+            { "label": "Largest Cluster", "value": "$identifyClusters.largestClusterSize", "icon": "diagram-3" }
+          ]
+        },
+        {
+          "type": "cluster-visualization",
+          "title": "Risk Cluster Map",
+          "data": {
+            "nodes": "$getHighRiskNodes",
+            "edges": "$getClusterConnections",
+            "clusters": "$identifyClusters.clusters"
+          }
+        },
+        {
+          "type": "cluster-cards",
+          "title": "Identified Clusters",
+          "data": "$identifyClusters.clusters"
+        },
+        {
+          "type": "strategy-steps",
+          "title": "Remediation Strategy",
+          "data": "$identifyClusters.remediationStrategy"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:blast-radius", "label": "Analyze specific component", "params": {} },
+      { "intent": "td:action-plan", "label": "Create action plan", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Code Analyzer - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .stat-card { transition: transform 0.2s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .coupling-high { background-color: #f8d7da; }
+        .coupling-medium { background-color: #fff3cd; }
+        .coupling-low { background-color: #d4edda; }
+        .severity-critical { color: #dc3545; font-weight: bold; }
+        .severity-high { color: #fd7e14; }
+        .severity-medium { color: #ffc107; }
+        .severity-low { color: #28a745; }
+        .loading-spinner { display: none; }
+        .loading .loading-spinner { display: inline-block; }
+        .loading .loading-text { display: none; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 4px; font-size: 0.85em; }
+        .class-card { cursor: pointer; }
+        .class-card:hover { background-color: #e9ecef; }
+        .analysis-section { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+        /* Trigger Tree Styles */
+        .trigger-tree { font-size: 0.9rem; }
+        .trigger-tree-object { cursor: pointer; padding: 8px 12px; border-bottom: 1px solid #e9ecef; }
+        .trigger-tree-object:hover { background-color: #f8f9fa; }
+        .trigger-tree-object.expanded { background-color: #e7f1ff; }
+        .trigger-tree-object .object-header { display: flex; justify-content: space-between; align-items: center; }
+        .trigger-tree-object .object-name { font-weight: 500; }
+        .trigger-tree-object .trigger-count { font-size: 0.75rem; }
+        .trigger-tree-object .expand-icon { transition: transform 0.2s; }
+        .trigger-tree-object.expanded .expand-icon { transform: rotate(90deg); }
+        .trigger-tree-triggers { display: none; padding-left: 20px; background-color: #fafbfc; }
+        .trigger-tree-object.expanded + .trigger-tree-triggers { display: block; }
+        .trigger-tree-item { cursor: pointer; padding: 6px 12px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; }
+        .trigger-tree-item:hover { background-color: #e9ecef; }
+        .trigger-tree-item.selected { background-color: #0d6efd; color: white; }
+        .trigger-tree-item .trigger-icon { margin-right: 8px; opacity: 0.7; }
+        .trigger-tree-item.all-triggers { font-style: italic; color: #6c757d; }
+        .trigger-tree-item.all-triggers.selected { color: white; }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-code-square"></i> Apex Code Analyzer
+            </span>
+            <div class="d-flex align-items-center">
+                <select id="orgSelector" class="form-select form-select-sm me-3" style="width: auto;">
+                    <option value="">Loading orgs...</option>
+                </select>
+                <button class="btn btn-outline-light btn-sm" onclick="window.location.href='/'">
+                    <i class="bi bi-house"></i> Home
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <!-- Top-level tabs -->
+        <ul class="nav nav-tabs mb-4" id="apexTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+                    <i class="bi bi-grid-3x3-gap"></i> Overview
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#dependencies" type="button">
+                    <i class="bi bi-diagram-3"></i> Dependencies
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#trigger-order" type="button">
+                    <i class="bi bi-lightning"></i> Trigger Order
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#risks" type="button">
+                    <i class="bi bi-exclamation-triangle"></i> Risks & Quality
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#class-analysis" type="button">
+                    <i class="bi bi-search"></i> Class Analysis
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- OVERVIEW TAB -->
+            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100" onclick="switchTab('dependencies')">
+                            <div class="card-body text-center">
+                                <i class="bi bi-file-code fs-1 text-primary"></i>
+                                <h3 class="mt-2" id="classCount">--</h3>
+                                <p class="text-muted mb-0">Apex Classes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100" onclick="switchTab('trigger-order')">
+                            <div class="card-body text-center">
+                                <i class="bi bi-lightning fs-1 text-warning"></i>
+                                <h3 class="mt-2" id="triggerCount">--</h3>
+                                <p class="text-muted mb-0">Triggers</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-check-circle fs-1 text-success"></i>
+                                <h3 class="mt-2" id="testCount">--</h3>
+                                <p class="text-muted mb-0">Test Classes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card h-100" onclick="switchTab('trigger-order')">
+                            <div class="card-body text-center">
+                                <i class="bi bi-table fs-1 text-info"></i>
+                                <h3 class="mt-2" id="objectsWithTriggersCount">--</h3>
+                                <p class="text-muted mb-0">Objects with Triggers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="analysis-section">
+                            <h5><i class="bi bi-file-code"></i> Apex Classes</h5>
+                            <div id="classesTable">
+                                <p class="text-muted">Loading classes...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="analysis-section">
+                            <h5><i class="bi bi-table"></i> Triggers by Object</h5>
+                            <div id="triggersByObject">
+                                <p class="text-muted">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEPENDENCIES TAB -->
+            <div class="tab-pane fade" id="dependencies" role="tabpanel">
+                <div class="analysis-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="bi bi-diagram-3"></i> Class Dependency Analysis</h5>
+                        <button class="btn btn-primary btn-sm" onclick="loadDependencies()">
+                            <span class="loading-spinner spinner-border spinner-border-sm"></span>
+                            <span class="loading-text"><i class="bi bi-arrow-repeat"></i> Refresh</span>
+                        </button>
+                    </div>
+                    <div id="dependenciesContent">
+                        <p class="text-muted">Click Refresh to analyze dependencies...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRIGGER ORDER TAB -->
+            <div class="tab-pane fade" id="trigger-order" role="tabpanel">
+                <div class="analysis-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="bi bi-lightning"></i> Trigger Execution Order</h5>
+                        <div class="d-flex gap-2">
+                            <select id="triggerObjectSelect" class="form-select form-select-sm" style="width: auto;">
+                                <option value="">-- Select Object/Trigger --</option>
+                            </select>
+                            <select id="triggerOperationSelect" class="form-select form-select-sm" style="width: auto;">
+                                <option value="INSERT">INSERT</option>
+                                <option value="UPDATE" selected>UPDATE</option>
+                                <option value="DELETE">DELETE</option>
+                                <option value="UNDELETE">UNDELETE</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" onclick="loadTriggerOrder()">
+                                <span class="loading-spinner spinner-border spinner-border-sm"></span>
+                                <span class="loading-text"><i class="bi bi-arrow-repeat"></i> Analyze</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="triggerOrderContent">
+                        <p class="text-muted">Select an object or trigger and click Analyze...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISKS TAB -->
+            <div class="tab-pane fade" id="risks" role="tabpanel">
+                <div class="analysis-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="bi bi-exclamation-triangle"></i> Code Quality & Risks</h5>
+                        <button class="btn btn-primary btn-sm" onclick="loadRisks()">
+                            <span class="loading-spinner spinner-border spinner-border-sm"></span>
+                            <span class="loading-text"><i class="bi bi-arrow-repeat"></i> Analyze Risks</span>
+                        </button>
+                    </div>
+                    <div id="risksContent">
+                        <p class="text-muted">Click "Analyze Risks" to find code quality issues, governor limit risks, and anti-patterns...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLASS ANALYSIS TAB -->
+            <div class="tab-pane fade" id="class-analysis" role="tabpanel">
+                <div class="analysis-section">
+                    <h5><i class="bi bi-search"></i> Deep Class Analysis</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Select Class to Analyze</label>
+                            <select id="classSelect" class="form-select">
+                                <option value="">-- Select a Class --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button class="btn btn-primary" onclick="analyzeClass()">
+                                <span class="loading-spinner spinner-border spinner-border-sm"></span>
+                                <span class="loading-text"><i class="bi bi-cpu"></i> Deep Analysis (LLM)</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="classAnalysisContent">
+                        <p class="text-muted">Select a class to perform deep LLM-powered analysis...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '/api';
+        let currentOrgId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadOrgs();
+        });
+
+        // Load orgs from API - respects URL params and sessionStorage
+        async function loadOrgs() {
+            const selector = document.getElementById('orgSelector');
+            try {
+                const response = await fetch('/api/org/context');
+                const data = await response.json();
+
+                selector.innerHTML = '';
+
+                if (data.success && data.data?.orgId) {
+                    const allOrgs = (data.data.allOrgs || []).filter(o =>
+                        typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                    );
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const urlOrgId = urlParams.get('orgId');
+                    const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                    currentOrgId = data.data.orgId;
+
+                    if (urlOrgId && allOrgs.find(o => o.orgId === urlOrgId)) {
+                        currentOrgId = urlOrgId;
+                        sessionStorage.setItem('selectedOrgId', urlOrgId);
+                    } else if (savedOrgId && allOrgs.find(o => o.orgId === savedOrgId)) {
+                        currentOrgId = savedOrgId;
+                    }
+
+                    // Build selector with all orgs
+                    allOrgs.forEach(o => {
+                        const option = document.createElement('option');
+                        option.value = o.orgId;
+                        option.textContent = o.name || o.orgId;
+                        if (o.orgId === currentOrgId) option.selected = true;
+                        selector.appendChild(option);
+                    });
+
+                    await loadOverview();
+                } else {
+                    selector.innerHTML = '<option value="">No orgs found</option>';
+                    showNotification('No orgs found. Please configure an org first.', 'error');
+                }
+            } catch (error) {
+                console.error('Failed to load orgs:', error);
+                selector.innerHTML = '<option value="">Error loading orgs</option>';
+                showNotification('Failed to load orgs: ' + error.message, 'error');
+            }
+        }
+
+        // Get current org ID
+        function getOrgId() {
+            return currentOrgId || document.getElementById('orgSelector')?.value;
+        }
+
+        const ORG_ID = null; // Deprecated - use getOrgId()
+
+        function switchTab(tabId) {
+            const tab = document.querySelector(`[data-bs-target="#${tabId}"]`);
+            if (tab) new bootstrap.Tab(tab).show();
+        }
+
+        async function executeRecipe(recipeId, params = {}) {
+            const orgId = getOrgId();
+            if (!orgId) {
+                return { success: false, error: 'No org selected' };
+            }
+            const response = await fetch(`${API_BASE}/analytics/recipe/${recipeId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Org-Id': orgId },
+                body: JSON.stringify({
+                    orgId: orgId,
+                    ...params
+                })
+            });
+            return response.json();
+        }
+
+        async function loadOverview() {
+            try {
+                showNotification('Loading Apex overview...', 'info');
+                const result = await executeRecipe('apex-overview');
+
+                // API returns { success, result: { success, data } }
+                const data = result.result?.data || result.data;
+                if (result.success && data) {
+
+                    // Update stats
+                    document.getElementById('classCount').textContent = data.summary?.totalClasses || data.classes?.length || 0;
+                    document.getElementById('triggerCount').textContent = data.summary?.totalTriggers || data.triggers?.length || 0;
+                    document.getElementById('testCount').textContent = data.summary?.testClasses || 0;
+                    document.getElementById('objectsWithTriggersCount').textContent = data.summary?.objectsWithTriggers || data.triggersByObject?.length || 0;
+
+                    // Render classes table
+                    renderClassesTable(data.classes || []);
+
+                    // Render triggers by object
+                    renderTriggersByObject(data.triggersByObject || []);
+
+                    // Populate dropdowns
+                    populateClassSelect(data.classes || []);
+                    populateTriggerObjectSelect(data.triggersByObject || []);
+
+                    showNotification(`Loaded ${data.classes?.length || 0} classes and ${data.triggers?.length || 0} triggers`, 'success');
+                } else {
+                    showNotification('Failed to load overview: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error loading overview:', error);
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        function renderClassesTable(classes) {
+            const container = document.getElementById('classesTable');
+            if (classes.length === 0) {
+                container.innerHTML = '<p class="text-muted">No Apex classes found in database</p>';
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Class Name</th>
+                                <th>API</th>
+                                <th>Status</th>
+                                <th>Calls</th>
+                                <th>Fields</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            classes.slice(0, 50).forEach(cls => {
+                const isTest = cls.isTest ? '<span class="badge bg-success">Test</span>' : '';
+                html += `
+                    <tr class="class-card" onclick="selectClassForAnalysis('${cls.name}')">
+                        <td><code>${cls.name}</code> ${isTest}</td>
+                        <td>${cls.apiVersion || '-'}</td>
+                        <td><span class="badge bg-${cls.status === 'Active' ? 'success' : 'secondary'}">${cls.status || 'Unknown'}</span></td>
+                        <td>${cls.totalReferences || 0}</td>
+                        <td>${cls.fieldReferences || 0}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); selectClassForAnalysis('${cls.name}')">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (classes.length > 50) {
+                html += `<tr><td colspan="6" class="text-center text-muted">... and ${classes.length - 50} more classes</td></tr>`;
+            }
+
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        function renderTriggersByObject(triggersByObject) {
+            const container = document.getElementById('triggersByObject');
+            if (triggersByObject.length === 0) {
+                container.innerHTML = '<p class="text-muted">No triggers found</p>';
+                return;
+            }
+
+            let html = '<div class="trigger-tree">';
+            triggersByObject.slice(0, 20).forEach(item => {
+                html += `
+                    <div class="trigger-tree-object" data-object="${item.object}" onclick="toggleTriggerTreeObject(this)">
+                        <div class="object-header">
+                            <span class="object-name">
+                                <i class="bi bi-chevron-right expand-icon"></i>
+                                <i class="bi bi-table ms-1"></i> ${item.object}
+                            </span>
+                            <span class="badge bg-primary trigger-count">${item.triggerCount}</span>
+                        </div>
+                    </div>
+                    <div class="trigger-tree-triggers" data-object="${item.object}">
+                        <div class="trigger-tree-item all-triggers"
+                             onclick="event.stopPropagation(); selectTriggerForAnalysis('${item.object}', null)">
+                            <i class="bi bi-collection trigger-icon"></i>
+                            Analyze all ${item.object} triggers
+                        </div>
+                `;
+
+                // Individual triggers
+                if (item.triggers && item.triggers.length > 0) {
+                    item.triggers.forEach(triggerName => {
+                        html += `
+                            <div class="trigger-tree-item"
+                                 onclick="event.stopPropagation(); selectTriggerForAnalysis('${item.object}', '${triggerName}')">
+                                <i class="bi bi-lightning trigger-icon"></i>
+                                ${triggerName}
+                            </div>
+                        `;
+                    });
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function toggleTriggerTreeObject(objectEl) {
+            objectEl.classList.toggle('expanded');
+        }
+
+        function selectTriggerForAnalysis(objectName, triggerName) {
+            // Set the dropdown value
+            const select = document.getElementById('triggerObjectSelect');
+            const value = JSON.stringify({ object: objectName, trigger: triggerName });
+            select.value = value;
+
+            // Switch to trigger order tab and load
+            switchTab('trigger-order');
+            loadTriggerOrder();
+        }
+
+        function populateClassSelect(classes) {
+            const select = document.getElementById('classSelect');
+            select.innerHTML = '<option value="">-- Select a Class --</option>';
+            classes.forEach(cls => {
+                select.innerHTML += `<option value="${cls.name}">${cls.name}</option>`;
+            });
+        }
+
+        function populateTriggerObjectSelect(triggersByObject) {
+            const select = document.getElementById('triggerObjectSelect');
+            select.innerHTML = '<option value="">-- Select an Object --</option>';
+
+            // Group by object but show individual triggers
+            triggersByObject.forEach(item => {
+                // Add object as optgroup header
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = `${item.object} (${item.triggerCount})`;
+
+                // Add each trigger as an option
+                if (item.triggers && item.triggers.length > 0) {
+                    item.triggers.forEach(triggerName => {
+                        const option = document.createElement('option');
+                        option.value = JSON.stringify({ object: item.object, trigger: triggerName });
+                        option.textContent = triggerName;
+                        optgroup.appendChild(option);
+                    });
+                }
+
+                // Also add "All triggers on [Object]" option
+                const allOption = document.createElement('option');
+                allOption.value = JSON.stringify({ object: item.object, trigger: null });
+                allOption.textContent = `All ${item.object} triggers`;
+                allOption.style.fontWeight = 'bold';
+                optgroup.insertBefore(allOption, optgroup.firstChild);
+
+                select.appendChild(optgroup);
+            });
+        }
+
+        function selectClassForAnalysis(className) {
+            document.getElementById('classSelect').value = className;
+            switchTab('class-analysis');
+        }
+
+        function selectObjectForTriggerOrder(objectName) {
+            selectTriggerForAnalysis(objectName, null);
+        }
+
+        async function loadDependencies() {
+            const container = document.getElementById('dependenciesContent');
+            const btn = container.parentElement.querySelector('button');
+            btn.classList.add('loading');
+
+            try {
+                container.innerHTML = '<div class="text-center py-4"><div class="spinner-border"></div><p class="mt-2">Analyzing class dependencies...</p></div>';
+
+                const result = await executeRecipe('apex-dependencies');
+
+                // API returns { success, result: { success, data } }
+                const data = result.result?.data || result.data;
+                if (result.success && data) {
+                    renderDependencies(data);
+                } else {
+                    container.innerHTML = `<div class="alert alert-danger">Error: ${result.error || result.result?.error || 'Failed to load dependencies'}</div>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        function renderDependencies(data) {
+            const container = document.getElementById('dependenciesContent');
+
+            let html = `
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h4>${data.summary?.totalDependencies || 0}</h4>
+                                <small class="text-muted">Total Dependencies</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center ${(data.summary?.circularDependencies || data.circularDependencies?.length || 0) > 0 ? 'border-danger' : 'border-success'}">
+                            <div class="card-body">
+                                <h4>${data.summary?.circularDependencies || data.circularDependencies?.length || 0}</h4>
+                                <small class="text-muted">Circular Dependencies</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Top callers
+            if (data.topCallers && data.topCallers.length > 0) {
+                html += `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-arrow-right-circle"></i> Top Callers (High Coupling)</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead><tr><th>Class</th><th>Outgoing Calls</th></tr></thead>
+                                    <tbody>
+                                        ${data.topCallers.slice(0, 10).map(c => `
+                                            <tr class="${c.outgoingCalls > 20 ? 'coupling-high' : c.outgoingCalls > 10 ? 'coupling-medium' : ''}">
+                                                <td><code>${c.class}</code></td>
+                                                <td><strong>${c.outgoingCalls}</strong></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                `;
+            }
+
+            // Most called (hub classes)
+            if (data.mostCalled && data.mostCalled.length > 0) {
+                html += `
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-arrow-left-circle"></i> Most Called (Hub Classes)</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead><tr><th>Class</th><th>Incoming Calls</th></tr></thead>
+                                    <tbody>
+                                        ${data.mostCalled.slice(0, 10).map(c => `
+                                            <tr>
+                                                <td><code>${c.class}</code></td>
+                                                <td><strong>${c.incomingCalls}</strong></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Circular dependencies
+            if (data.circularDependencies && data.circularDependencies.length > 0) {
+                html += `
+                    <div class="alert alert-danger mt-3">
+                        <h6><i class="bi bi-arrow-repeat"></i> Circular Dependencies Detected!</h6>
+                        <ul class="mb-0">
+                            ${data.circularDependencies.map(c => `
+                                <li><code>${c.classA}</code> <i class="bi bi-arrow-left-right"></i> <code>${c.classB}</code></li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // LLM Analysis
+            if (data.analysis) {
+                html += `
+                    <div class="card mt-3">
+                        <div class="card-header bg-info text-white">
+                            <i class="bi bi-cpu"></i> AI Analysis
+                        </div>
+                        <div class="card-body">
+                            ${renderLLMAnalysis(data.analysis)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function loadTriggerOrder() {
+            const selectValue = document.getElementById('triggerObjectSelect').value;
+            const container = document.getElementById('triggerOrderContent');
+            const btn = container.parentElement.querySelector('button');
+
+            if (!selectValue) {
+                container.innerHTML = '<p class="text-muted">Select an object or trigger from the dropdown and click Analyze...</p>';
+                return;
+            }
+
+            // Parse the JSON value {object, trigger}
+            let selection;
+            try {
+                selection = JSON.parse(selectValue);
+            } catch (e) {
+                // Fallback for old format (just object name)
+                selection = { object: selectValue, trigger: null };
+            }
+
+            btn.classList.add('loading');
+
+            const { object: objectName, trigger: triggerName } = selection;
+            const operation = document.getElementById('triggerOperationSelect').value;
+            const displayName = triggerName || `All ${objectName} triggers`;
+            console.log('Loading trigger order for:', objectName, triggerName, operation);
+            container.innerHTML = '<div class="text-center py-4"><div class="spinner-border"></div><p class="mt-2">Analyzing ' + displayName + '...</p></div>';
+
+            try {
+                const params = { objectName, operation };
+                if (triggerName) params.triggerName = triggerName;
+                const result = await executeRecipe('apex-trigger-analysis', params);
+                console.log('Trigger order result:', result);
+
+                // API returns { success, result: { success, data } }
+                const data = result.result?.data || result.data;
+                if (result.success && data) {
+                    renderTriggerOrder(data);
+                } else {
+                    const errorMsg = result.error || result.result?.error || JSON.stringify(result);
+                    container.innerHTML = `<div class="alert alert-danger">Error: ${errorMsg}</div>`;
+                }
+            } catch (error) {
+                console.error('Trigger order error:', error);
+                container.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        function renderTriggerOrder(data) {
+            const container = document.getElementById('triggerOrderContent');
+
+            let html = `
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h4>${data.triggers?.length || 0}</h4>
+                                <small class="text-muted">Triggers</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h4>${data.relatedFlows?.length || 0}</h4>
+                                <small class="text-muted">Record-Triggered Flows</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h4>${data.fieldUsage?.length || 0}</h4>
+                                <small class="text-muted">Fields Touched</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Triggers table
+            if (data.triggers && data.triggers.length > 0) {
+                html += `
+                    <h6><i class="bi bi-lightning"></i> Triggers on ${data.objectName}</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm">
+                            <thead><tr><th>Name</th><th>Status</th><th>Events</th><th>API</th></tr></thead>
+                            <tbody>
+                                ${data.triggers.map(t => `
+                                    <tr>
+                                        <td><code>${t.name}</code></td>
+                                        <td><span class="badge bg-${t.status === 'Active' ? 'success' : 'secondary'}">${t.status}</span></td>
+                                        <td>${Array.isArray(t.events) ? t.events.join(', ') : t.events || '-'}</td>
+                                        <td>${t.apiVersion || '-'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // Related flows
+            if (data.relatedFlows && data.relatedFlows.length > 0) {
+                html += `
+                    <h6><i class="bi bi-diagram-2"></i> Related Flows</h6>
+                    <ul class="list-group mb-3">
+                        ${data.relatedFlows.map(f => `
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>${f.label || f.name}</span>
+                                <span class="badge bg-info">${f.processType} - ${f.triggerType}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+            }
+
+            // LLM Analysis
+            if (data.analysis) {
+                html += `
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <i class="bi bi-cpu"></i> Execution Order Analysis
+                        </div>
+                        <div class="card-body">
+                            ${renderLLMAnalysis(data.analysis)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function loadRisks() {
+            const container = document.getElementById('risksContent');
+            const btn = container.parentElement.querySelector('button');
+            btn.classList.add('loading');
+
+            try {
+                container.innerHTML = '<div class="text-center py-4"><div class="spinner-border"></div><p class="mt-2">Analyzing code quality and risks (this may take a minute)...</p></div>';
+
+                const result = await executeRecipe('apex-risks');
+
+                // API returns { success, result: { success, data } }
+                const data = result.result?.data || result.data;
+                if (result.success && data) {
+                    renderRisks(data);
+                } else {
+                    container.innerHTML = `<div class="alert alert-danger">Error: ${result.error || result.result?.error || 'Failed to analyze risks'}</div>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        function renderRisks(data) {
+            const container = document.getElementById('risksContent');
+
+            let html = `
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center border-warning">
+                            <div class="card-body">
+                                <h4>${data.summary?.totalIssues || data.issues?.length || 0}</h4>
+                                <small class="text-muted">Code Quality Issues</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center border-warning">
+                            <div class="card-body">
+                                <h4>${data.summary?.highCouplingCount || data.highCoupling?.length || 0}</h4>
+                                <small class="text-muted">High Coupling</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center border-info">
+                            <div class="card-body">
+                                <h4>${data.summary?.outdatedApiCount || data.outdatedApi?.length || 0}</h4>
+                                <small class="text-muted">Outdated API</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center border-info">
+                            <div class="card-body">
+                                <h4>${data.summary?.largeClassCount || data.largeClasses?.length || 0}</h4>
+                                <small class="text-muted">Large Classes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Code quality issues
+            if (data.issues && data.issues.length > 0) {
+                html += `
+                    <div class="accordion mb-3" id="issuesAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#issuesCollapse">
+                                    <i class="bi bi-exclamation-triangle me-2"></i> Code Quality Issues (${data.issues.length})
+                                </button>
+                            </h2>
+                            <div id="issuesCollapse" class="accordion-collapse collapse show">
+                                <div class="accordion-body p-0">
+                                    <div class="list-group list-group-flush">
+                                        ${data.issues.slice(0, 30).map(i => {
+                                            const compName = i.componentName || i.component || '-';
+                                            const isClickable = compName !== '-' && !compName.includes(' ');
+                                            const severityColor = i.severity === 'critical' ? 'danger' : i.severity === 'high' ? 'warning' : i.severity === 'medium' ? 'info' : 'secondary';
+                                            return `
+                                            <div class="list-group-item ${isClickable ? 'list-group-item-action' : ''}" ${isClickable ? `onclick="selectClassForAnalysis('${compName}')" style="cursor:pointer"` : ''}>
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div class="flex-grow-1">
+                                                        <div class="d-flex align-items-center mb-1">
+                                                            <code class="me-2">${compName}</code>
+                                                            <span class="badge bg-${severityColor}">${i.severity}</span>
+                                                            ${i.issueType ? `<span class="badge bg-secondary ms-1">${i.issueType}</span>` : ''}
+                                                        </div>
+                                                        <p class="mb-0 text-muted small">${i.description || i.message || 'No description available'}</p>
+                                                        ${i.recommendation ? `<p class="mb-0 mt-1 small text-success"><i class="bi bi-arrow-right"></i> ${i.recommendation}</p>` : ''}
+                                                        ${i.lineNumber ? `<small class="text-muted">Line: ${i.lineNumber}</small>` : ''}
+                                                    </div>
+                                                    ${isClickable ? `<button class="btn btn-sm btn-outline-primary ms-2" onclick="event.stopPropagation(); selectClassForAnalysis('${compName}')"><i class="bi bi-search"></i></button>` : ''}
+                                                </div>
+                                            </div>
+                                        `}).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // High coupling classes
+            if (data.highCoupling && data.highCoupling.length > 0) {
+                html += `
+                    <h6><i class="bi bi-diagram-3"></i> High Coupling Classes</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-hover">
+                            <thead><tr><th>Class</th><th>Total Coupling</th><th>Outgoing</th><th>Incoming</th><th></th></tr></thead>
+                            <tbody>
+                                ${data.highCoupling.map(c => `
+                                    <tr class="class-card ${c.totalCoupling > 30 ? 'coupling-high' : c.totalCoupling > 15 ? 'coupling-medium' : ''}" onclick="selectClassForAnalysis('${c.name}')">
+                                        <td><code>${c.name}</code></td>
+                                        <td><strong>${c.totalCoupling}</strong></td>
+                                        <td>${c.outgoingDeps}</td>
+                                        <td>${c.incomingDeps}</td>
+                                        <td><button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); selectClassForAnalysis('${c.name}')"><i class="bi bi-search"></i></button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // Show outdated API versions
+            if (data.outdatedApi && data.outdatedApi.length > 0) {
+                html += `
+                    <h6><i class="bi bi-clock-history"></i> Outdated API Versions</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-hover">
+                            <thead><tr><th>Class</th><th>API Version</th><th>Status</th><th></th></tr></thead>
+                            <tbody>
+                                ${data.outdatedApi.map(c => `
+                                    <tr class="class-card" onclick="selectClassForAnalysis('${c.name}')">
+                                        <td><code>${c.name}</code></td>
+                                        <td><span class="badge bg-warning">v${c.apiVersion}</span></td>
+                                        <td>${c.status || '-'}</td>
+                                        <td><button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); selectClassForAnalysis('${c.name}')"><i class="bi bi-search"></i></button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // Show large classes
+            if (data.largeClasses && data.largeClasses.length > 0) {
+                html += `
+                    <h6><i class="bi bi-file-text"></i> Large Classes (>5000 chars)</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-hover">
+                            <thead><tr><th>Class</th><th>Size (chars)</th><th>API Version</th><th></th></tr></thead>
+                            <tbody>
+                                ${data.largeClasses.map(c => `
+                                    <tr class="class-card" onclick="selectClassForAnalysis('${c.name}')">
+                                        <td><code>${c.name}</code></td>
+                                        <td><strong>${(c.linesOfCode || 0).toLocaleString()}</strong></td>
+                                        <td>v${c.apiVersion || '-'}</td>
+                                        <td><button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); selectClassForAnalysis('${c.name}')"><i class="bi bi-search"></i></button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // NOTE: LLM Analysis removed - was generating fabricated metrics
+
+            container.innerHTML = html;
+        }
+
+        async function analyzeClass() {
+            const className = document.getElementById('classSelect').value;
+            if (!className) {
+                showNotification('Please select a class to analyze', 'warning');
+                return;
+            }
+
+            const container = document.getElementById('classAnalysisContent');
+            const btn = container.parentElement.querySelector('button');
+            btn.classList.add('loading');
+
+            try {
+                container.innerHTML = '<div class="text-center py-4"><div class="spinner-border"></div><p class="mt-2">Performing deep analysis of ' + className + '...</p></div>';
+
+                const result = await executeRecipe('apex-class-analysis', { className });
+
+                // API returns { success, result: { success, data } }
+                const data = result.result?.data || result.data;
+                if (result.success && data) {
+                    renderClassAnalysis(data);
+                } else {
+                    container.innerHTML = `<div class="alert alert-danger">Error: ${result.error || result.result?.error || 'Failed to analyze class'}</div>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        function renderClassAnalysis(data) {
+            const container = document.getElementById('classAnalysisContent');
+            const details = data.details || {};
+
+            let html = `
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-code"></i> ${data.className}</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                <strong>API Version</strong><br>${details.apiVersion || '-'}
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <strong>Status</strong><br>${details.status || '-'}
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <strong>Method Calls</strong><br>${data.dependencies?.callsOut?.length || 0}
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <strong>Called By</strong><br>${data.dependencies?.calledBy?.length || 0}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Dependencies
+            if (data.dependencies) {
+                html += '<div class="row mb-3">';
+
+                if (data.dependencies.callsOut && data.dependencies.callsOut.length > 0) {
+                    html += `
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-arrow-right"></i> Method Calls</h6>
+                            <ul class="list-group list-group-flush">
+                                ${data.dependencies.callsOut.slice(0, 15).map(c => `
+                                    <li class="list-group-item py-1"><code>${c.target}</code> <small class="text-muted">(${c.targetType})</small></li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                if (data.dependencies.calledBy && data.dependencies.calledBy.length > 0) {
+                    html += `
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-arrow-left"></i> Called By</h6>
+                            <ul class="list-group list-group-flush">
+                                ${data.dependencies.calledBy.slice(0, 15).map(c => `
+                                    <li class="list-group-item py-1"><code>${c.caller}</code> <small class="text-muted">(${c.callerType})</small></li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                html += '</div>';
+            }
+
+            // Field usage
+            if (data.fieldUsage && data.fieldUsage.length > 0) {
+                html += `
+                    <h6><i class="bi bi-database"></i> Field Usage</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm">
+                            <thead><tr><th>Field</th><th>Operation</th></tr></thead>
+                            <tbody>
+                                ${data.fieldUsage.slice(0, 20).map(f => `
+                                    <tr>
+                                        <td><code>${f.field}</code></td>
+                                        <td><span class="badge bg-${f.operation === 'WRITES_FIELD' ? 'warning' : 'info'}">${f.operation}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // LLM Analysis
+            if (data.analysis) {
+                html += `
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <i class="bi bi-cpu"></i> Deep Analysis
+                        </div>
+                        <div class="card-body">
+                            ${renderLLMAnalysis(data.analysis)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderLLMAnalysis(analysis) {
+            if (!analysis) return '<p class="text-muted">No analysis available</p>';
+
+            // If it's a string (raw text), format it
+            if (typeof analysis === 'string') {
+                return `<div class="analysis-text">${analysis.replace(/\n/g, '<br>')}</div>`;
+            }
+
+            let html = '';
+
+            // New ApexClassAnalysisSchema structure
+            if (analysis.purpose || analysis.coupling || analysis.codeQuality) {
+                // Overall Assessment
+                if (analysis.overallAssessment) {
+                    html += `<div class="alert alert-info mb-3"><i class="bi bi-lightbulb"></i> ${analysis.overallAssessment}</div>`;
+                }
+
+                // Purpose Section
+                if (analysis.purpose) {
+                    const srp = analysis.purpose.singleResponsibilityCompliant;
+                    html += `
+                        <h6><i class="bi bi-bullseye"></i> Purpose</h6>
+                        <p><strong>Primary:</strong> ${analysis.purpose.primaryResponsibility}</p>
+                        ${analysis.purpose.secondaryResponsibilities?.length ? `<p><strong>Secondary:</strong> ${analysis.purpose.secondaryResponsibilities.join(', ')}</p>` : ''}
+                        <p><strong>SRP Compliant:</strong> <span class="badge bg-${srp ? 'success' : 'warning'}">${srp ? 'Yes' : 'No'}</span>
+                        ${!srp && analysis.purpose.violationDetails ? ` - ${analysis.purpose.violationDetails}` : ''}</p>
+                    `;
+                }
+
+                // Coupling Section
+                if (analysis.coupling) {
+                    const level = analysis.coupling.couplingLevel;
+                    const levelColor = level === 'low' ? 'success' : level === 'moderate' ? 'info' : level === 'high' ? 'warning' : 'danger';
+                    html += `
+                        <h6 class="mt-3"><i class="bi bi-diagram-3"></i> Coupling Analysis</h6>
+                        <div class="row mb-2">
+                            <div class="col-3"><strong>Level:</strong> <span class="badge bg-${levelColor}">${level}</span></div>
+                            <div class="col-3"><strong>Afferent:</strong> ${analysis.coupling.afferentCoupling}</div>
+                            <div class="col-3"><strong>Efferent:</strong> ${analysis.coupling.efferentCoupling}</div>
+                            <div class="col-3"><strong>Instability:</strong> ${analysis.coupling.instability?.toFixed(2) || 'N/A'}</div>
+                        </div>
+                        ${analysis.coupling.problematicDependencies?.length ? `
+                            <p><strong>Problematic Dependencies:</strong></p>
+                            <ul>${analysis.coupling.problematicDependencies.map(d => `<li><code>${d.dependency}</code>: ${d.reason}</li>`).join('')}</ul>
+                        ` : ''}
+                    `;
+                }
+
+                // Code Quality Section
+                if (analysis.codeQuality) {
+                    const quality = analysis.codeQuality.overallQuality;
+                    const qualityColor = quality === 'excellent' ? 'success' : quality === 'good' ? 'primary' : quality === 'fair' ? 'warning' : 'danger';
+                    html += `
+                        <h6 class="mt-3"><i class="bi bi-star"></i> Code Quality: <span class="badge bg-${qualityColor}">${quality}</span></h6>
+                        ${analysis.codeQuality.strengths?.length ? `<p><strong>Strengths:</strong></p><ul class="text-success">${analysis.codeQuality.strengths.map(s => `<li>${s}</li>`).join('')}</ul>` : ''}
+                        ${analysis.codeQuality.concerns?.length ? `
+                            <p><strong>Concerns:</strong></p>
+                            <ul>${analysis.codeQuality.concerns.map(c => `
+                                <li><span class="badge bg-${c.severity === 'high' ? 'danger' : c.severity === 'medium' ? 'warning' : 'secondary'}">${c.severity}</span> ${c.issue}
+                                <br><small class="text-muted"><i class="bi bi-arrow-right"></i> ${c.recommendation}</small></li>
+                            `).join('')}</ul>
+                        ` : ''}
+                    `;
+                }
+
+                // Governor Limits Section
+                if (analysis.governorLimits) {
+                    const risk = analysis.governorLimits.riskLevel;
+                    const riskColor = risk === 'none' || risk === 'low' ? 'success' : risk === 'medium' ? 'warning' : 'danger';
+                    html += `
+                        <h6 class="mt-3"><i class="bi bi-speedometer2"></i> Governor Limits: <span class="badge bg-${riskColor}">${risk}</span></h6>
+                        <p><strong>Bulk Pattern Compliant:</strong> <span class="badge bg-${analysis.governorLimits.bulkPatternCompliant ? 'success' : 'danger'}">${analysis.governorLimits.bulkPatternCompliant ? 'Yes' : 'No'}</span></p>
+                        ${analysis.governorLimits.potentialIssues?.length ? `
+                            <ul>${analysis.governorLimits.potentialIssues.map(i => `
+                                <li><strong>${i.issue}</strong><br>
+                                <small class="text-danger">Risk: ${i.risk}</small><br>
+                                <small class="text-success"><i class="bi bi-arrow-right"></i> ${i.recommendation}</small></li>
+                            `).join('')}</ul>
+                        ` : ''}
+                    `;
+                }
+
+                // Refactoring Section
+                if (analysis.refactoring?.length) {
+                    html += `
+                        <h6 class="mt-3"><i class="bi bi-tools"></i> Refactoring Recommendations</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead><tr><th>Type</th><th>Description</th><th>Priority</th><th>Effort</th></tr></thead>
+                                <tbody>${analysis.refactoring.map(r => `
+                                    <tr>
+                                        <td><span class="badge bg-secondary">${r.type}</span></td>
+                                        <td>${r.description}</td>
+                                        <td><span class="badge bg-${r.priority === 'high' ? 'danger' : r.priority === 'medium' ? 'warning' : 'info'}">${r.priority}</span></td>
+                                        <td>${r.effort}</td>
+                                    </tr>
+                                `).join('')}</tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                // Action Plan Section
+                if (analysis.actionPlan) {
+                    const ap = analysis.actionPlan;
+                    html += `
+                        <h6 class="mt-3"><i class="bi bi-clipboard-check"></i> Action Plan</h6>
+                        <div class="row mb-2">
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body py-2">
+                                        <h5 class="mb-0">${ap.totalEffortHours || 0} hrs</h5>
+                                        <small class="text-muted">Total Effort</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body py-2">
+                                        <h5 class="mb-0">${ap.recommendedTeamSize || 1}</h5>
+                                        <small class="text-muted">Developer(s)</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body py-2">
+                                        <h5 class="mb-0">${ap.tasks?.length || 0}</h5>
+                                        <small class="text-muted">Tasks</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${ap.summary ? `<p class="mb-2">${ap.summary}</p>` : ''}
+                    `;
+
+                    // Quick Wins
+                    if (ap.quickWins?.length) {
+                        html += `
+                            <div class="alert alert-success mb-2">
+                                <strong><i class="bi bi-lightning-charge"></i> Quick Wins:</strong>
+                                <ul class="mb-0 mt-1">${ap.quickWins.map(qw => `<li>${qw}</li>`).join('')}</ul>
+                            </div>
+                        `;
+                    }
+
+                    // Tasks table
+                    if (ap.tasks?.length) {
+                        html += `
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead><tr><th>Task</th><th>Priority</th><th>Hours</th><th>Devs</th></tr></thead>
+                                    <tbody>${ap.tasks.map(t => {
+                                        const priorityColor = t.priority === 'critical' ? 'danger' : t.priority === 'high' ? 'warning' : t.priority === 'medium' ? 'info' : 'secondary';
+                                        return `
+                                            <tr>
+                                                <td>${t.task}</td>
+                                                <td><span class="badge bg-${priorityColor}">${t.priority}</span></td>
+                                                <td><strong>${t.estimatedHours || '?'}</strong></td>
+                                                <td>${t.developers || 1}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}</tbody>
+                                </table>
+                            </div>
+                        `;
+                    }
+
+                    // Blockers
+                    if (ap.blockers?.length) {
+                        html += `
+                            <div class="alert alert-warning mt-2">
+                                <strong><i class="bi bi-exclamation-triangle"></i> Blockers:</strong>
+                                <ul class="mb-0 mt-1">${ap.blockers.map(b => `<li>${b}</li>`).join('')}</ul>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Behavior Prediction for Class Analysis (CBA-001)
+                if (analysis.behaviorPrediction) {
+                    const bp = analysis.behaviorPrediction;
+                    const typeColors = {
+                        'WILL_FAIL': 'danger',
+                        'PERFORMANCE_DEGRADATION': 'warning',
+                        'INEFFICIENT': 'info',
+                        'SAFE': 'success'
+                    };
+                    const typeIcons = {
+                        'WILL_FAIL': 'x-circle-fill',
+                        'PERFORMANCE_DEGRADATION': 'exclamation-triangle-fill',
+                        'INEFFICIENT': 'info-circle-fill',
+                        'SAFE': 'check-circle-fill'
+                    };
+                    const color = typeColors[bp.type] || 'secondary';
+                    const icon = typeIcons[bp.type] || 'question-circle';
+                    html += `
+                        <div class="alert alert-${color} mt-3">
+                            <h6><i class="bi bi-${icon} me-2"></i>Behavior Prediction: <span class="badge bg-${color}">${bp.type}</span>
+                            <span class="badge bg-secondary ms-1">${bp.confidence} confidence</span></h6>
+                            <p class="mb-1"><strong>Mechanism:</strong> ${bp.mechanism}</p>
+                            ${bp.failureRate ? `<p class="mb-1"><strong>Failure Rate:</strong> ${bp.failureRate}</p>` : ''}
+                            <p class="mb-1"><strong>Data Evidence:</strong> ${bp.dataEvidence}</p>
+                            <p class="mb-0"><strong>Recommendation:</strong> ${bp.recommendation}</p>
+                        </div>
+                    `;
+                }
+
+                return html;
+            }
+
+            // TriggerOrderSchema structure
+            if (analysis.executionSteps) {
+                if (analysis.summary) {
+                    html += `<div class="alert alert-info mb-3"><i class="bi bi-info-circle"></i> ${analysis.summary}</div>`;
+                }
+
+                // Render execution steps
+                html += `<h6><i class="bi bi-list-ol"></i> Salesforce Execution Order</h6>`;
+                html += '<div class="list-group mb-3">';
+                analysis.executionSteps.forEach(step => {
+                    if (step.automations && step.automations.length > 0) {
+                        html += `
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong>Step ${step.step}: ${step.name}</strong>
+                                    <span class="badge bg-primary">${step.automations.length}</span>
+                                </div>
+                                <ul class="mb-0 mt-2">
+                                    ${step.automations.map(a => `
+                                        <li><code>${a.name}</code> <span class="badge bg-secondary">${a.type}</span></li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    }
+                });
+                html += '</div>';
+
+                // Render recursion risks
+                if (analysis.recursionRisks?.length) {
+                    html += `<h6 class="mt-3"><i class="bi bi-arrow-repeat"></i> Recursion Risks</h6>`;
+                    html += '<ul class="list-group mb-3">';
+                    analysis.recursionRisks.forEach(r => {
+                        const color = r.likelihood === 'high' ? 'danger' : r.likelihood === 'medium' ? 'warning' : 'info';
+                        html += `
+                            <li class="list-group-item">
+                                <strong>${r.triggerOrFlow}</strong>
+                                <span class="badge bg-${color} ms-2">${r.likelihood}</span>
+                                <p class="mb-1">${r.scenario}</p>
+                                <small class="text-success"><i class="bi bi-arrow-right"></i> ${r.mitigation}</small>
+                            </li>
+                        `;
+                    });
+                    html += '</ul>';
+                }
+
+                // Render best practices
+                if (analysis.bestPractices?.length) {
+                    html += `<h6 class="mt-3"><i class="bi bi-star"></i> Best Practices</h6>`;
+                    html += '<ul class="list-group mb-3">';
+                    analysis.bestPractices.forEach(bp => {
+                        const color = bp.priority === 'high' ? 'danger' : bp.priority === 'medium' ? 'warning' : 'info';
+                        html += `
+                            <li class="list-group-item d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>${bp.area}</strong><br>
+                                    <span>${bp.recommendation}</span>
+                                </div>
+                                <span class="badge bg-${color}">${bp.priority}</span>
+                            </li>
+                        `;
+                    });
+                    html += '</ul>';
+                }
+
+                // Framework recommendation
+                if (analysis.frameworkRecommendation) {
+                    const needed = analysis.frameworkRecommendation.needed;
+                    html += `
+                        <div class="alert alert-${needed ? 'warning' : 'success'} mt-3">
+                            <strong><i class="bi bi-${needed ? 'exclamation-triangle' : 'check-circle'}"></i> Trigger Framework:</strong>
+                            ${needed ? 'Recommended' : 'Not Required'}
+                            <p class="mb-0 mt-1">${analysis.frameworkRecommendation.reason}</p>
+                            ${needed && analysis.frameworkRecommendation.suggestedFramework ? `<small>Suggested: ${analysis.frameworkRecommendation.suggestedFramework}</small>` : ''}
+                        </div>
+                    `;
+                }
+
+                // Behavior Prediction (CBA-001)
+                if (analysis.behaviorPrediction) {
+                    const bp = analysis.behaviorPrediction;
+                    const typeColors = {
+                        'WILL_FAIL': 'danger',
+                        'PERFORMANCE_DEGRADATION': 'warning',
+                        'INEFFICIENT': 'info',
+                        'SAFE': 'success'
+                    };
+                    const typeIcons = {
+                        'WILL_FAIL': 'x-circle-fill',
+                        'PERFORMANCE_DEGRADATION': 'exclamation-triangle-fill',
+                        'INEFFICIENT': 'info-circle-fill',
+                        'SAFE': 'check-circle-fill'
+                    };
+                    const color = typeColors[bp.type] || 'secondary';
+                    const icon = typeIcons[bp.type] || 'question-circle';
+                    html += `
+                        <div class="alert alert-${color} mt-3">
+                            <h6><i class="bi bi-${icon} me-2"></i>Behavior Prediction: <span class="badge bg-${color}">${bp.type}</span>
+                            <span class="badge bg-secondary ms-1">${bp.confidence} confidence</span></h6>
+                            <p class="mb-1"><strong>Mechanism:</strong> ${bp.mechanism}</p>
+                            ${bp.failureRate ? `<p class="mb-1"><strong>Failure Rate:</strong> ${bp.failureRate}</p>` : ''}
+                            <p class="mb-1"><strong>Data Evidence:</strong> ${bp.dataEvidence}</p>
+                            <p class="mb-0"><strong>Recommendation:</strong> ${bp.recommendation}</p>
+                        </div>
+                    `;
+                }
+
+                return html;
+            }
+
+            // Legacy schema support
+            if (analysis.summary) {
+                html += `<p class="lead">${analysis.summary}</p>`;
+            }
+
+            if (analysis.overallHealth || analysis.architectureHealth) {
+                const health = analysis.overallHealth || analysis.architectureHealth;
+                const color = health === 'excellent' ? 'success' : health === 'good' ? 'primary' : health === 'fair' ? 'warning' : 'danger';
+                html += `<p><strong>Health:</strong> <span class="badge bg-${color}">${health}</span></p>`;
+            }
+
+            // Render arrays as lists
+            const arrayKeys = ['criticalIssues', 'governorLimitRisks', 'refactoringPriorities', 'quickWins', 'problematicPatterns', 'conflicts', 'recommendations'];
+            arrayKeys.forEach(key => {
+                if (analysis[key] && analysis[key].length > 0) {
+                    html += `<h6 class="mt-3">${formatKey(key)}</h6><ul>`;
+                    analysis[key].forEach(item => {
+                        if (typeof item === 'string') {
+                            html += `<li>${item}</li>`;
+                        } else {
+                            html += `<li><strong>${item.component || item.pattern || item.type || 'Item'}:</strong> ${item.description || item.issue || item.recommendation || JSON.stringify(item)}</li>`;
+                        }
+                    });
+                    html += '</ul>';
+                }
+            });
+
+            // If nothing was rendered, show raw JSON
+            if (!html) {
+                html = `<pre>${JSON.stringify(analysis, null, 2)}</pre>`;
+            }
+
+            return html;
+        }
+
+        function formatKey(key) {
+            return key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 400px;';
+            notification.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), type === 'info' ? 30000 : 5000);
+        }
+    </script>
+</body>
+</html>

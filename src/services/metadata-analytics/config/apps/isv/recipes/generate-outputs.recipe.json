@@ -1,0 +1,60 @@
+{
+  "id": "isv:generate-outputs",
+  "name": "Generate Output Configurations",
+  "description": "Generate UI configurations for recipe outputs with function chaining",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["outputDescription", "motif", "intents"],
+    "optional": ["dataMapping", "orgId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "generateRecipes",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVRecipeSchema",
+        "data": {
+          "outputDescription": "$outputDescription",
+          "appId": "$motif.appId",
+          "intents": "$intents.intents",
+          "dataMapping": "$dataMapping"
+        },
+        "systemPrompt": "You are an expert at designing data processing workflows. Given output requirements and app context, generate a recipe definition. The recipe should include: (1) input parameters with defaults, (2) ordered steps with proper dependencies using $stepId references, (3) output mapping with uiConfig. Use appropriate view types: table for lists, cards for summaries, chart for metrics, dashboard for multiple sections.",
+        "temperature": 0.3,
+        "maxTokens": 2000
+      }
+    },
+    {
+      "id": "generateUIConfigs",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVUIConfigsSchema",
+        "data": {
+          "recipes": "$generateRecipes",
+          "appTheme": "$motif.theme",
+          "outputDescription": "$outputDescription"
+        },
+        "systemPrompt": "Generate UI configurations for the recipe outputs. Each config should specify the primary view type, title, and sections with appropriate column definitions. Match the app's theme and ensure consistent visual hierarchy.",
+        "temperature": 0.3,
+        "maxTokens": 1000
+      },
+      "dependsOn": ["generateRecipes"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "recipes": "$generateRecipes",
+      "uiConfigs": "$generateUIConfigs"
+    },
+    "uiConfig": {
+      "primaryView": "json-preview",
+      "title": "Generated Output Configurations"
+    }
+  },
+
+  "cacheable": false
+}

@@ -1,0 +1,134 @@
+{
+  "id": "treatment-recommendation",
+  "name": "Treatment Recommendation",
+  "description": "Provide evidence-based treatment recommendations with clinical guidelines",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["condition"],
+    "optional": ["subtype", "patientId", "contraindications"],
+    "defaults": {
+      "subtype": null,
+      "contraindications": []
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "healthcare:treatment:$condition:$subtype",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null && $patientId == null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "generateRecommendation",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "condition": "$condition",
+          "subtype": "$subtype",
+          "contraindications": "$contraindications",
+          "context": "clinical_treatment_recommendation"
+        },
+        "question": "Based on clinical guidelines (ADA, ACC/AHA, GOLD, APA), provide evidence-based treatment recommendations for this condition. Include first-line therapy, treatment targets, monitoring requirements, lifestyle modifications, and guideline sources. Assess risk level (low/moderate/high/critical).",
+        "schema": "ClaudeRecommendationSchema",
+        "maxTokens": 4000
+      }
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "condition": "$patientId == null",
+      "params": {
+        "key": "healthcare:treatment:$condition:$subtype",
+        "value": "$generateRecommendation",
+        "ttl": 3600
+      },
+      "dependsOn": ["generateRecommendation"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "condition": "$condition",
+      "subtype": "$subtype",
+      "summary": "$generateRecommendation.recommendations[0].description",
+      "recommendation": "$generateRecommendation.recommendations[0].title",
+      "recommendations": "$generateRecommendation.recommendations",
+      "firstLine": "$generateRecommendation.recommendations[0].description",
+      "riskLevel": "$generateRecommendation.recommendations[0].priority",
+      "confidence": 0.85
+    },
+    "uiConfig": {
+      "primaryView": "treatment-card",
+      "title": "Treatment Recommendation",
+      "sections": [
+        {
+          "type": "recommendationHeader",
+          "data": "$generateRecommendation",
+          "title": "Primary Recommendation"
+        },
+        {
+          "type": "riskBadge",
+          "data": "$generateRecommendation.riskLevel",
+          "title": "Risk Level"
+        },
+        {
+          "type": "evidenceList",
+          "data": "$generateRecommendation.evidence",
+          "title": "Supporting Evidence"
+        },
+        {
+          "type": "table",
+          "data": "$generateRecommendation.alternatives",
+          "title": "Alternative Treatments"
+        },
+        {
+          "type": "alertList",
+          "data": "$generateRecommendation.contraindications",
+          "title": "Contraindications"
+        },
+        {
+          "type": "checklist",
+          "data": "$generateRecommendation.monitoring",
+          "title": "Monitoring Requirements"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "condition": "$generateRecommendation.riskLevel in ['high', 'critical']",
+        "intent": "hc:physician-review",
+        "label": "Request physician review"
+      },
+      {
+        "condition": "$patientId != null",
+        "intent": "hc:drug-interaction",
+        "label": "Check patient drug interactions"
+      }
+    ]
+  },
+
+  "correctness": {
+    "assertions": [
+      { "type": "output_has_field", "field": "recommendation" },
+      { "type": "output_has_field", "field": "evidence" },
+      { "type": "risk_level_valid", "allowedValues": ["low", "moderate", "high", "critical"] }
+    ],
+    "reviewTriggers": [
+      { "condition": "riskLevel in ['high', 'critical']", "escalateTo": "physician_ai" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

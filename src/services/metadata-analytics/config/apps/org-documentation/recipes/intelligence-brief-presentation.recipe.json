@@ -1,0 +1,193 @@
+{
+  "id": "intelligence-brief-presentation",
+  "name": "CTA Slide Deck Presentation",
+  "description": "Management presentation mode - clean summary metrics for executive audience",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getObjectCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET allObjs = (FOR obj IN org_@orgId_objects FILTER obj.name NOT LIKE '%ChangeEvent' FILTER obj.name NOT LIKE '%History' FILTER obj.name NOT LIKE '%Share' FILTER obj.name NOT LIKE '%Feed' RETURN obj) LET customObjs = (FOR obj IN allObjs FILTER obj.isCustom == true RETURN obj) RETURN { total: LENGTH(allObjs), custom: LENGTH(customObjs), standard: LENGTH(allObjs) - LENGTH(customObjs) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "pres:objects:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getFlowComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET activeFlows = (FOR f IN org_@orgId_flows FILTER f.status == 'Active' RETURN f) LET complexFlows = (FOR f IN activeFlows LET elemCount = LENGTH(f.decisions || []) + LENGTH(f.assignments || []) + LENGTH(f.recordUpdates || []) + LENGTH(f.loops || []) FILTER elemCount >= 15 OR LENGTH(f.loops || []) >= 2 RETURN f) RETURN { activeFlows: LENGTH(activeFlows), complexFlows: LENGTH(complexFlows), thresholdExceeded: LENGTH(complexFlows) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "pres:flows:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getApexComplexity",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET classes = (FOR c IN org_@orgId_apex_classes RETURN c) LET triggers = (FOR t IN org_@orgId_apex_triggers RETURN t) LET largeClasses = (FOR c IN classes FILTER (c.lineCount || 0) > 500 RETURN c) RETURN { totalClasses: LENGTH(classes), totalTriggers: LENGTH(triggers), largeClasses: LENGTH(largeClasses) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "pres:apex:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getSecurityPosture",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET profiles = (FOR p IN org_@orgId_profiles RETURN p) LET elevatedProfiles = (FOR p IN profiles FILTER p.permissionsModifyAllData == true OR p.permissionsViewAllData == true RETURN p) LET permSets = (FOR ps IN org_@orgId_permission_sets RETURN ps) RETURN { totalProfiles: LENGTH(profiles), elevatedAccess: LENGTH(elevatedProfiles), totalPermissionSets: LENGTH(permSets) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "pres:security:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getAutomationFootprint",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET activeFlows = LENGTH(FOR f IN org_@orgId_flows FILTER f.status == 'Active' RETURN 1) LET triggers = LENGTH(FOR t IN org_@orgId_apex_triggers RETURN 1) LET workflows = LENGTH(FOR w IN org_@orgId_workflow_rules FILTER w.active == true RETURN 1) LET validationRules = LENGTH(FOR v IN org_@orgId_validation_rules FILTER v.active == true RETURN 1) RETURN { activeFlows: activeFlows, apexTriggers: triggers, workflowRules: workflows, validationRules: validationRules, totalAutomation: activeFlows + triggers + workflows }",
+        "bindVars": {}
+      },
+      "cache": { "key": "pres:automation:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getHighCouplingFields",
+      "step": "haven/query",
+      "params": {
+        "aql": "RETURN LENGTH(FOR target IN (FOR e IN org_@orgId_edges COLLECT fieldId = e._to WITH COUNT INTO cnt FILTER cnt >= 100 RETURN 1) RETURN 1)",
+        "bindVars": {}
+      },
+      "cache": { "key": "pres:coupling:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+
+    {
+      "id": "getFieldCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET allFields = (FOR f IN org_@orgId_fields FILTER f.objectName NOT LIKE '%ChangeEvent' FILTER f.objectName NOT LIKE '%History' RETURN f) LET customFields = (FOR f IN allFields FILTER f.isCustom == true RETURN f) LET formulaFields = (FOR f IN allFields FILTER f.isFormula == true RETURN f) RETURN { total: LENGTH(allFields), custom: LENGTH(customFields), formula: LENGTH(formulaFields) }",
+        "bindVars": {}
+      },
+      "cache": { "key": "pres:fields:$orgId", "ttl": 600 },
+      "parallel": true
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectSummary": {
+        "objectsInUse": "$getObjectCounts[0].total",
+        "customObjects": "$getObjectCounts[0].custom",
+        "standardObjects": "$getObjectCounts[0].standard",
+        "display": "{{$getObjectCounts[0].total}} objects ({{$getObjectCounts[0].custom}} custom)"
+      },
+      "complexitySummary": {
+        "flows": {
+          "active": "$getFlowComplexity[0].activeFlows",
+          "complex": "$getFlowComplexity[0].complexFlows",
+          "display": "{{$getFlowComplexity[0].complexFlows}} flows exceed complexity threshold"
+        },
+        "apex": {
+          "classes": "$getApexComplexity[0].totalClasses",
+          "triggers": "$getApexComplexity[0].totalTriggers",
+          "large": "$getApexComplexity[0].largeClasses",
+          "display": "{{$getApexComplexity[0].largeClasses}} large Apex classes (>500 LOC)"
+        }
+      },
+      "securityPosture": {
+        "profiles": "$getSecurityPosture[0].totalProfiles",
+        "elevatedAccess": "$getSecurityPosture[0].elevatedAccess",
+        "permissionSets": "$getSecurityPosture[0].totalPermissionSets",
+        "display": "{{$getSecurityPosture[0].elevatedAccess}} profiles with elevated access"
+      },
+      "automationFootprint": {
+        "activeFlows": "$getAutomationFootprint[0].activeFlows",
+        "apexTriggers": "$getAutomationFootprint[0].apexTriggers",
+        "workflowRules": "$getAutomationFootprint[0].workflowRules",
+        "validationRules": "$getAutomationFootprint[0].validationRules",
+        "display": "Active flows: {{$getAutomationFootprint[0].activeFlows}}, Apex triggers: {{$getAutomationFootprint[0].apexTriggers}}"
+      },
+      "fieldSummary": {
+        "total": "$getFieldCounts[0].total",
+        "custom": "$getFieldCounts[0].custom",
+        "formula": "$getFieldCounts[0].formula",
+        "highCoupling": "$getHighCouplingFields[0]",
+        "display": "{{$getFieldCounts[0].custom}} custom fields, {{$getHighCouplingFields[0]}} high-coupling"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "cta-presentation",
+      "title": "Org Intelligence Summary",
+      "subtitle": "Executive Presentation",
+      "sections": [
+        {
+          "type": "metric-card",
+          "title": "Objects",
+          "value": "$getObjectCounts[0].total",
+          "subtitle": "{{$getObjectCounts[0].custom}} custom",
+          "icon": "database"
+        },
+        {
+          "type": "metric-card",
+          "title": "Automation",
+          "value": "$getAutomationFootprint[0].totalAutomation",
+          "subtitle": "{{$getAutomationFootprint[0].activeFlows}} flows, {{$getAutomationFootprint[0].apexTriggers}} triggers",
+          "icon": "gear"
+        },
+        {
+          "type": "metric-card",
+          "title": "Complexity",
+          "value": "$getFlowComplexity[0].complexFlows",
+          "subtitle": "flows exceed threshold",
+          "icon": "exclamation-triangle",
+          "variant": "$getFlowComplexity[0].complexFlows > 10 ? 'warning' : 'default'"
+        },
+        {
+          "type": "metric-card",
+          "title": "Security",
+          "value": "$getSecurityPosture[0].elevatedAccess",
+          "subtitle": "profiles with elevated access",
+          "icon": "shield",
+          "variant": "$getSecurityPosture[0].elevatedAccess > 5 ? 'warning' : 'default'"
+        },
+        {
+          "type": "metric-card",
+          "title": "Apex Classes",
+          "value": "$getApexComplexity[0].totalClasses",
+          "subtitle": "{{$getApexComplexity[0].largeClasses}} large (>500 LOC)",
+          "icon": "code"
+        },
+        {
+          "type": "metric-card",
+          "title": "Fields",
+          "value": "$getFieldCounts[0].custom",
+          "subtitle": "custom fields",
+          "icon": "table"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:summary", "label": "View technical debt details", "params": {} },
+      { "intent": "intel:brief", "label": "Full intelligence brief", "params": { "outputMode": "intelligence" } }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

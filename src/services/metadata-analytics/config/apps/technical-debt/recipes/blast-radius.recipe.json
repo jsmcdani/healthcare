@@ -1,0 +1,130 @@
+{
+  "id": "blast-radius",
+  "name": "Blast Radius Analysis",
+  "description": "Analyze the impact radius of changing a specific field or component",
+  "version": "1.1.0",
+
+  "input": {
+    "required": ["orgId", "component"],
+    "optional": ["depth", "includeIndirect"],
+    "defaults": {
+      "depth": 3,
+      "includeIndirect": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "findComponentId",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET comp = @component LET compWithC = comp LIKE '%__c' ? comp : CONCAT(comp, '__c') LET compNoC = SUBSTITUTE(comp, '__c', '') LET fieldMatch = FIRST(FOR doc IN org_@orgId_fields FILTER LOWER(doc.name) == LOWER(comp) OR LOWER(doc.name) == LOWER(compWithC) OR LOWER(doc.name) == LOWER(compNoC) OR LOWER(doc.fullName) == LOWER(comp) OR LOWER(doc.fullName) == LOWER(compWithC) OR LOWER(CONCAT(doc.objectName, '.', doc.name)) == LOWER(comp) RETURN doc._id) LET objectMatch = FIRST(FOR doc IN org_@orgId_objects FILTER LOWER(doc.name) == LOWER(comp) OR LOWER(doc.fullName) == LOWER(comp) RETURN doc._id) RETURN fieldMatch || objectMatch",
+        "bindVars": { "component": "$component" }
+      }
+    },
+    {
+      "id": "getObjectTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET comp = @component LET objNameRaw = CONTAINS(comp, '.') ? FIRST(SPLIT(comp, '.')) : comp LET objDoc = FIRST(FOR o IN org_@orgId_objects FILTER LOWER(o.name) == LOWER(objNameRaw) RETURN o) FOR v, e IN 1..1 INBOUND objDoc._id org_@orgId_edges FILTER e.edgeType == 'TRIGGERS_ON' RETURN DISTINCT { name: v.name || v.fullName, type: SPLIT(v._id, '/')[0], status: v.status, edgeType: 'TRIGGERS_ON', relationship: 'object-trigger' }",
+        "bindVars": { "component": "$component" }
+      }
+    },
+    {
+      "id": "getDirectDependents",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET componentId = FIRST(@componentIds) LET altId = componentId LIKE '%__c' ? SUBSTITUTE(componentId, '__c', '') : CONCAT(componentId, '__c') LET fromMain = (FOR v, e IN 1..1 INBOUND componentId org_@orgId_edges RETURN { component: v.name || v.fullName, type: v._id, edgeType: e.edgeType, relationship: 'direct' }) LET fromAlt = (FOR v, e IN 1..1 INBOUND altId org_@orgId_edges RETURN { component: v.name || v.fullName, type: v._id, edgeType: e.edgeType, relationship: 'direct' }) FOR r IN UNION_DISTINCT(fromMain, fromAlt) RETURN r",
+        "bindVars": { "componentIds": "$findComponentId" }
+      },
+      "cache": {
+        "key": "td:blast-direct:$orgId:$component",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "getTransitiveDependents",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET componentId = FIRST(@componentIds) LET altId = componentId LIKE '%__c' ? SUBSTITUTE(componentId, '__c', '') : CONCAT(componentId, '__c') LET fromMain = (FOR v, e, p IN 2..@depth INBOUND componentId org_@orgId_edges RETURN { component: v.name || v.fullName, type: v._id, pathLength: LENGTH(p.edges), relationship: 'indirect' }) LET fromAlt = (FOR v, e, p IN 2..@depth INBOUND altId org_@orgId_edges RETURN { component: v.name || v.fullName, type: v._id, pathLength: LENGTH(p.edges), relationship: 'indirect' }) FOR r IN UNION_DISTINCT(fromMain, fromAlt) RETURN r",
+        "bindVars": { "componentIds": "$findComponentId", "depth": "$depth" }
+      },
+      "cache": {
+        "key": "td:blast-transitive:$orgId:$component:$depth",
+        "ttl": 300
+      },
+      "condition": "$includeIndirect == true"
+    },
+    {
+      "id": "getAffectedAutomations",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET componentId = FIRST(@componentIds) LET altId = componentId LIKE '%__c' ? SUBSTITUTE(componentId, '__c', '') : CONCAT(componentId, '__c') LET fromMain = (FOR v, e IN 1..@depth INBOUND componentId org_@orgId_edges FILTER CONTAINS(v._id, 'flows') OR CONTAINS(v._id, 'apex') OR CONTAINS(v._id, 'validation') OR CONTAINS(v._id, 'workflow') RETURN { name: v.name || v.fullName, type: SPLIT(v._id, '/')[0], status: v.status, pathLength: 1 }) LET fromAlt = (FOR v, e IN 1..@depth INBOUND altId org_@orgId_edges FILTER CONTAINS(v._id, 'flows') OR CONTAINS(v._id, 'apex') OR CONTAINS(v._id, 'validation') OR CONTAINS(v._id, 'workflow') RETURN { name: v.name || v.fullName, type: SPLIT(v._id, '/')[0], status: v.status, pathLength: 1 }) FOR r IN UNION_DISTINCT(fromMain, fromAlt) RETURN r",
+        "bindVars": { "componentIds": "$findComponentId", "depth": "$depth" }
+      },
+      "cache": {
+        "key": "td:blast-auto:$orgId:$component",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "mergeAllAutomations",
+      "step": "compute/merge",
+      "params": {
+        "sources": ["$getAffectedAutomations", "$getObjectTriggers"],
+        "strategy": "concat",
+        "dedupe": "name"
+      },
+      "dependsOn": ["getAffectedAutomations", "getObjectTriggers"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "component": "$component",
+      "componentId": "$findComponentId",
+            "summary": {
+        "directDependents": "$getDirectDependents.length",
+        "indirectDependents": "$getTransitiveDependents.length",
+        "automationsAffected": "$mergeAllAutomations.length",
+        "objectTriggers": "$getObjectTriggers.length"
+      },
+      "directDependents": "$getDirectDependents",
+      "transitiveDependents": "$getTransitiveDependents",
+      "affectedAutomations": "$mergeAllAutomations",
+      "objectTriggers": "$getObjectTriggers"
+    },
+    "uiConfig": {
+      "primaryView": "blast-radius",
+      "title": "Blast Radius: ${component}",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Impact Summary",
+          "items": [
+            { "label": "Direct Dependents", "value": "$getDirectDependents.length", "icon": "arrow-down" },
+            { "label": "Indirect", "value": "$getTransitiveDependents.length", "icon": "diagram-3" },
+            { "label": "Automations", "value": "$mergeAllAutomations.length", "icon": "gear" },
+            { "label": "Object Triggers", "value": "$getObjectTriggers.length", "icon": "lightning" }
+          ]
+        },
+        {
+          "type": "dependency-graph",
+          "title": "Impact Visualization",
+          "data": {
+            "center": "$component",
+            "direct": "$getDirectDependents",
+            "indirect": "$getTransitiveDependents"
+          }
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:coupling", "label": "View all coupling", "params": {} },
+      { "intent": "td:hypothesis", "label": "Run what-if analysis", "params": { "component": "$component" } }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

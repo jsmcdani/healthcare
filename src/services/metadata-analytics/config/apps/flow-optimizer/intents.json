@@ -1,0 +1,388 @@
+{
+  "appId": "flow-optimizer",
+  "version": "1.0.0",
+  "description": "Flow Optimizer app - intents for flow analysis, optimization, and coalescing",
+
+  "intents": [
+    {
+      "id": "flow:summary",
+      "description": "Overview of all record-triggered flows",
+      "tier": "1",
+      "triggers": ["/summary", "/flows", "/overview"],
+      "patterns": [
+        { "regex": "(?:show|get|what).*(?:flow|summary|overview)", "weight": 0.9 },
+        { "regex": "(?:how\\s+many|count).*flow", "weight": 0.9 },
+        { "regex": "flow.*(?:summary|overview)", "weight": 0.85 }
+      ],
+      "recipe": "flow-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:by-object",
+      "description": "Flows grouped by object",
+      "tier": "1",
+      "triggers": ["/by-object", "/objects", "/grouped"],
+      "patterns": [
+        { "regex": "(?:which|what).*objects?.*(?:have|has).*flows?", "weight": 0.9 },
+        { "regex": "flows?.*(?:by|per|on).*object", "weight": 0.9 },
+        { "regex": "flows?\\s+by\\s+object", "weight": 0.95 },
+        { "regex": "(?:group|list).*flows?.*(?:by\\s+)?object", "weight": 0.85 }
+      ],
+      "recipe": "flow-by-object",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:object-detail",
+      "description": "Flows on a specific object",
+      "tier": "2",
+      "patterns": [
+        { "regex": "(?:show|list|get).*flow.*(?:on|for)\\s+(\\w+)", "groups": { "object": 1 }, "weight": 0.95 },
+        { "regex": "(\\w+)\\s+flows?", "groups": { "object": 1 }, "weight": 0.8 },
+        { "regex": "flows?.*(?:on|for)\\s+(\\w+)", "groups": { "object": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "object": { "type": "string", "required": true }
+      },
+      "recipe": "flow-by-object",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:coalesce",
+      "description": "Find flows that can be coalesced/combined",
+      "tier": "1",
+      "triggers": ["/coalesce", "/combine", "/consolidate", "/merge"],
+      "patterns": [
+        { "regex": "(?:find|show|which).*(?:coalesce|combine|merge|consolidate)", "weight": 0.95 },
+        { "regex": "(?:multiple|duplicate|redundant).*flow", "weight": 0.9 },
+        { "regex": "flow.*(?:can\\s+be|to).*(?:coalesced|combined|merged)", "weight": 0.85 },
+        { "regex": "(?:too\\s+many|multiple).*flow.*(?:same|one).*object", "weight": 0.9 }
+      ],
+      "recipe": "flow-coalesce-opportunities",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:describe",
+      "description": "Generate documentation for a flow",
+      "tier": "2",
+      "triggers": ["/describe", "/document", "/explain"],
+      "patterns": [
+        { "regex": "(?:describe|document|explain).*flow", "weight": 0.95 },
+        { "regex": "(?:what|how).*(?:does|works?).*flow", "weight": 0.9 },
+        { "regex": "(?:generate|create).*(?:documentation|docs?).*flow", "weight": 0.9 }
+      ],
+      "recipe": "flow-describe",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:optimize",
+      "description": "Optimization recommendations for flows",
+      "tier": "1",
+      "triggers": ["/optimize", "/improve", "/refactor"],
+      "patterns": [
+        { "regex": "(?:optimize|improve|refactor).*flows?", "weight": 0.95 },
+        { "regex": "(?:performance|efficiency).*flows?", "weight": 0.9 },
+        { "regex": "flows?.*(?:optimization|improvement)", "weight": 0.85 },
+        { "regex": "optimize\\s+flows?", "weight": 0.95 }
+      ],
+      "recipe": "flow-optimize",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:complexity",
+      "description": "Analyze flow complexity and technical debt",
+      "tier": "1",
+      "triggers": ["/complexity"],
+      "patterns": [
+        { "regex": "(?:complexity).*flow", "weight": 0.95 },
+        { "regex": "flow.*(?:complexity|complex)", "weight": 0.85 }
+      ],
+      "recipe": "flow-complexity",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:tech-debt",
+      "description": "Comprehensive technical debt dashboard for flows",
+      "tier": "1",
+      "triggers": ["/tech-debt", "/debt", "/health", "/issues"],
+      "patterns": [
+        { "regex": "(?:technical\\s+debt|tech\\s+debt).*flow", "weight": 0.95 },
+        { "regex": "flow.*(?:debt|health|issues?|problems?)", "weight": 0.9 },
+        { "regex": "(?:what|show|find).*(?:issues?|problems?).*flows?", "weight": 0.9 },
+        { "regex": "flow.*(?:need|require).*(?:attention|work|fix)", "weight": 0.85 },
+        { "regex": "(?:flow|automation).*health", "weight": 0.9 }
+      ],
+      "recipe": "flow-tech-debt",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:analyze-single",
+      "description": "Deep LLM analysis of a specific flow",
+      "tier": "2",
+      "triggers": ["/analyze"],
+      "patterns": [
+        { "regex": "(?:analyze|review|assess)\\s+(?:flow\\s+)?(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:deep|detailed).*(?:analysis|review).*flow", "weight": 0.9 },
+        { "regex": "(?:what.*wrong|issues?).*(?:with|in)\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.85 }
+      ],
+      "entities": {
+        "flowName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "flow-analyze-single",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:active",
+      "description": "Show active flows only",
+      "tier": "2",
+      "triggers": ["/active"],
+      "patterns": [
+        { "regex": "(?:active|enabled).*flow", "weight": 0.95 },
+        { "regex": "flow.*(?:are|is).*active", "weight": 0.9 }
+      ],
+      "recipe": "flow-active",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:help",
+      "description": "Show available flow optimizer commands",
+      "tier": "1",
+      "triggers": ["/help", "/?", "/commands"],
+      "patterns": [
+        { "regex": "(?:help|what\\s+can|commands?)", "weight": 0.9 },
+        { "regex": "(?:how\\s+do\\s+i|show\\s+me)", "weight": 0.8 }
+      ],
+      "recipe": "flow-optimizer-help",
+      "confidenceThreshold": 0.7
+    },
+    {
+      "id": "flow:recordtype-portability",
+      "description": "Find hardcoded RecordTypeIds that break deployment portability",
+      "tier": "1",
+      "triggers": ["/recordtype", "/portability", "/deploy-risk"],
+      "patterns": [
+        { "regex": "(?:hardcoded|hard-coded).*recordtype", "weight": 0.95 },
+        { "regex": "recordtype.*(?:id|issue|problem|hardcoded)", "weight": 0.95 },
+        { "regex": "(?:portability|portable|deploy|deployment).*(?:issue|problem|risk)", "weight": 0.9 },
+        { "regex": "012.*(?:id|hardcoded)", "weight": 0.95 },
+        { "regex": "(?:fix|find).*recordtype", "weight": 0.9 },
+        { "regex": "flows?.*(?:break|fail).*(?:deploy|sandbox|production)", "weight": 0.85 }
+      ],
+      "recipe": "recordtype-portability",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:duplicates",
+      "description": "Find flows with duplicate/identical logic",
+      "tier": "1",
+      "triggers": ["/duplicates", "/duplicate-logic", "/identical"],
+      "patterns": [
+        { "regex": "(?:duplicate|identical|same).*(?:logic|code|conditions?)", "weight": 0.95 },
+        { "regex": "flows?.*(?:duplicate|identical|same)", "weight": 0.9 },
+        { "regex": "(?:find|show).*duplicate", "weight": 0.9 },
+        { "regex": "(?:redundant|repeated).*flow", "weight": 0.85 }
+      ],
+      "recipe": "flow-duplicates",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:unused-vars",
+      "description": "Find flows with unused variables, formulas, or constants",
+      "tier": "1",
+      "triggers": ["/unused", "/unused-vars", "/cleanup"],
+      "patterns": [
+        { "regex": "(?:unused|dead|orphan).*(?:variable|formula|constant)", "weight": 0.95 },
+        { "regex": "flows?.*(?:unused|dead).*(?:var|variable|code)", "weight": 0.9 },
+        { "regex": "(?:find|show|clean).*unused", "weight": 0.9 },
+        { "regex": "(?:variable|formula).*(?:not\\s+used|never\\s+used)", "weight": 0.85 }
+      ],
+      "recipe": "flow-unused-vars",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:loop-issues",
+      "description": "Find loops with DML operations (performance anti-pattern)",
+      "tier": "1",
+      "triggers": ["/loops", "/loop-issues", "/dml-loops", "/bulkify"],
+      "patterns": [
+        { "regex": "(?:loop|loops).*(?:dml|issue|problem|performance)", "weight": 0.95 },
+        { "regex": "(?:dml|query|soql).*(?:in|inside).*loop", "weight": 0.95 },
+        { "regex": "(?:bulkif|governor\\s+limit)", "weight": 0.9 },
+        { "regex": "(?:find|show).*loop.*(?:issue|problem)", "weight": 0.9 },
+        { "regex": "flows?.*(?:loop|performance).*(?:issue|problem)", "weight": 0.85 }
+      ],
+      "recipe": "flow-loop-issues",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:soql-consolidation",
+      "description": "Find multiple SOQL queries that could be consolidated",
+      "tier": "1",
+      "triggers": ["/soql", "/queries", "/consolidate-queries"],
+      "patterns": [
+        { "regex": "(?:multiple|duplicate|redundant).*(?:soql|query|queries|get\\s+records)", "weight": 0.95 },
+        { "regex": "(?:consolidate|combine|merge).*(?:query|queries|soql)", "weight": 0.95 },
+        { "regex": "(?:too\\s+many|extra).*(?:query|queries)", "weight": 0.9 },
+        { "regex": "(?:query|soql).*(?:consolidat|optimi)", "weight": 0.85 },
+        { "regex": "(?:get\\s+records?).*(?:same\\s+object|consolidat)", "weight": 0.9 }
+      ],
+      "recipe": "flow-soql-consolidation",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:full-scan",
+      "description": "Run complete tech debt scan (all 4 analyses)",
+      "tier": "1",
+      "triggers": ["/full-scan", "/scan-all", "/all-issues"],
+      "patterns": [
+        { "regex": "(?:full|complete|all).*(?:scan|analysis|check)", "weight": 0.95 },
+        { "regex": "(?:scan|check|analyze).*(?:all|everything)", "weight": 0.9 },
+        { "regex": "(?:every|all).*(?:issue|problem|tech\\s+debt)", "weight": 0.9 },
+        { "regex": "comprehensive.*(?:scan|analysis)", "weight": 0.9 }
+      ],
+      "recipe": "flow-full-tech-debt-scan",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:remediate",
+      "description": "Generate detailed remediation plan for a flow",
+      "tier": "2",
+      "triggers": ["/fix", "/remediate", "/how-to-fix"],
+      "patterns": [
+        { "regex": "(?:fix|remediate|repair|solve)\\s+(?:flow\\s+)?(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:how\\s+to\\s+fix|how\\s+do\\s+i\\s+fix)\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:remediation|fix).*plan.*(?:for\\s+)?(\\w+)", "groups": { "flowName": 1 }, "weight": 0.9 },
+        { "regex": "(?:what|how).*(?:fix|solve|repair).*flow", "weight": 0.85 }
+      ],
+      "entities": {
+        "flowName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "flow-remediate",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:paths",
+      "description": "Analyze all execution paths through a flow (path coverage, dead code detection)",
+      "tier": "2",
+      "triggers": ["/paths", "/path-analysis", "/coverage"],
+      "patterns": [
+        { "regex": "(?:analyze|show|find).*(?:paths?|execution).*(?:through|in)\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:paths?|coverage|dead\\s+code).*(?:for|in)\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:how\\s+many|what).*paths?.*(?:in|through)\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.9 },
+        { "regex": "(?:unreachable|dead).*(?:code|elements?).*flow", "weight": 0.85 },
+        { "regex": "flow.*(?:path|branch).*(?:analysis|coverage)", "weight": 0.85 }
+      ],
+      "entities": {
+        "flowName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "flow-paths",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:simulate",
+      "description": "Simulate flow execution with synthetic test data and generate test cases",
+      "tier": "2",
+      "triggers": ["/simulate", "/test", "/test-cases", "/generate-tests"],
+      "patterns": [
+        { "regex": "(?:simulate|test|run).*flow\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:generate|create).*test.*(?:cases?|data).*(?:for\\s+)?(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:test\\s+data|sample\\s+data).*(?:for\\s+)?(\\w+)", "groups": { "flowName": 1 }, "weight": 0.9 },
+        { "regex": "(?:walk|step).*through.*flow\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.9 },
+        { "regex": "(?:debug|trace).*flow\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.85 }
+      ],
+      "entities": {
+        "flowName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "flow-simulate",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:field-impact",
+      "description": "Find all flows that read or write a specific field - useful for impact analysis before field changes",
+      "tier": "2",
+      "triggers": ["/field-impact", "/field", "/impact"],
+      "patterns": [
+        { "regex": "(?:which|what).*flows?.*(?:use|read|write|modify|reference)\\s+(\\w+\\.\\w+|\\w+)", "groups": { "fieldName": 1 }, "weight": 0.95 },
+        { "regex": "(?:field\\s+impact|impact).*(?:for|of)\\s+(\\w+\\.\\w+|\\w+)", "groups": { "fieldName": 1 }, "weight": 0.95 },
+        { "regex": "flows?.*(?:affect|touch|use)\\s+(\\w+\\.\\w+|\\w+)", "groups": { "fieldName": 1 }, "weight": 0.9 },
+        { "regex": "(?:before|if).*(?:delete|change|modify)\\s+(\\w+\\.\\w+|\\w+)", "groups": { "fieldName": 1 }, "weight": 0.85 },
+        { "regex": "(?:who|what).*(?:uses?|references?)\\s+(\\w+\\.\\w+|\\w+)\\s+field", "groups": { "fieldName": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "fieldName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "field-impact",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:trigger-order",
+      "description": "Show execution order for record-triggered flows on the same object",
+      "tier": "2",
+      "triggers": ["/trigger-order", "/order", "/execution-order"],
+      "patterns": [
+        { "regex": "(?:trigger|execution).*order.*(?:for|on)\\s+(\\w+)", "groups": { "objectName": 1 }, "weight": 0.95 },
+        { "regex": "(?:what|which).*(?:order|sequence).*flows?.*(?:run|execute).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "(?:before|after).*(?:save|update).*flows?.*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.9 },
+        { "regex": "flows?.*(?:execution|trigger).*(?:order|sequence).*(?:on\\s+)?(\\w+)", "groups": { "objectName": 1 }, "weight": 0.85 },
+        { "regex": "(\\w+).*(?:trigger|flow).*(?:order|sequence)", "groups": { "objectName": 1 }, "weight": 0.8 }
+      ],
+      "entities": {
+        "objectName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "trigger-order",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:compare",
+      "description": "Side-by-side comparison of two flows - elements, conditions, fields touched",
+      "tier": "2",
+      "triggers": ["/compare", "/diff", "/versus"],
+      "patterns": [
+        { "regex": "(?:compare|diff|versus)\\s+(\\w+)\\s+(?:and|vs|to|with)\\s+(\\w+)", "groups": { "flow1": 1, "flow2": 2 }, "weight": 0.95 },
+        { "regex": "(\\w+)\\s+vs\\s+(\\w+)", "groups": { "flow1": 1, "flow2": 2 }, "weight": 0.9 },
+        { "regex": "(?:difference|comparison).*(?:between)\\s+(\\w+)\\s+(?:and)\\s+(\\w+)", "groups": { "flow1": 1, "flow2": 2 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "flow1": { "type": "string", "required": true, "extractFrom": "pattern" },
+        "flow2": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "flow-compare",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:health-scan",
+      "description": "Bulk health check on all flows - prioritized issue list",
+      "tier": "1",
+      "triggers": ["/health-scan", "/health", "/scan", "/bulk-check"],
+      "patterns": [
+        { "regex": "(?:health|bulk).*(?:scan|check)", "weight": 0.95 },
+        { "regex": "(?:scan|check).*(?:all|every).*flow", "weight": 0.9 },
+        { "regex": "(?:overall|org).*(?:flow|health)", "weight": 0.85 },
+        { "regex": "(?:how|what).*(?:healthy|health).*flows?", "weight": 0.85 }
+      ],
+      "recipe": "health-scan",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "flow:dependency-map",
+      "description": "Show what a flow affects - objects, fields, actions called",
+      "tier": "2",
+      "triggers": ["/dependency-map", "/dependencies", "/deps", "/affects"],
+      "patterns": [
+        { "regex": "(?:dependency|dependencies|deps).*(?:map|for|of)\\s+(\\w+)", "groups": { "flowName": 1 }, "weight": 0.95 },
+        { "regex": "(?:what|which).*(?:does|objects?)\\s+(\\w+)\\s+(?:affect|touch|use)", "groups": { "flowName": 1 }, "weight": 0.9 },
+        { "regex": "(\\w+).*(?:dependencies|affects|touches)", "groups": { "flowName": 1 }, "weight": 0.85 },
+        { "regex": "(?:show|list).*(?:objects?|fields?).*(?:used|touched).*(?:by\\s+)?(\\w+)", "groups": { "flowName": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "flowName": { "type": "string", "required": true, "extractFrom": "pattern" }
+      },
+      "recipe": "dependency-map",
+      "confidenceThreshold": 0.8
+    }
+  ],
+
+  "fallback": {
+    "message": "I specialize in Record-Triggered Flow optimization. Try /summary, /full-scan, /health-scan, /compare {flow1} {flow2}, /dependency-map {flowName}, /paths {flowName}, /simulate {flowName}, /field-impact {fieldName}, or /trigger-order {objectName}.",
+    "suggestions": ["/summary", "/full-scan", "/health-scan", "/compare", "/dependency-map", "/paths", "/simulate", "/field-impact", "/trigger-order"]
+  }
+}

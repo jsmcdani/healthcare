@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Org Documentation - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/session-objective.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/nav-header.js"></script>
+    <style>
+        .doc-body { background: #f8f9fa; min-height: 100vh; }
+        .doc-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: linear-gradient(135deg, #6f42c1, #9f7aea);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.5rem;
+        }
+        .section-card {
+            background: white; border-radius: 12px; padding: 1rem;
+            border: 2px solid transparent; cursor: pointer; transition: all 0.2s;
+        }
+        .section-card:hover { border-color: #6f42c1; }
+        .section-card.selected { border-color: #6f42c1; background: #f8f5ff; }
+        .section-card .form-check-input:checked { background-color: #6f42c1; border-color: #6f42c1; }
+        .export-btn {
+            background: linear-gradient(135deg, #6f42c1, #9f7aea);
+            border: none; color: white; padding: 0.75rem 2rem;
+            border-radius: 8px; font-weight: 600;
+        }
+        .export-btn:hover { background: linear-gradient(135deg, #5a32a3, #8b5cf6); color: white; }
+        .export-btn:disabled { opacity: 0.6; }
+        .preview-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; }
+        .stat-box { background: #f8f9fa; border-radius: 8px; padding: 1rem; text-align: center; }
+        .stat-box .value { font-size: 1.5rem; font-weight: 700; color: #6f42c1; }
+        .stat-box .label { font-size: 0.75rem; color: #6c757d; text-transform: uppercase; }
+        .branding-section { background: #fff; border-radius: 12px; padding: 1.5rem; }
+        .generating-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center;
+            z-index: 9999;
+        }
+        .generating-overlay.active { display: flex; }
+        .generating-box {
+            background: white; border-radius: 16px; padding: 2rem 3rem;
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .generating-box .spinner-border { width: 3rem; height: 3rem; color: #6f42c1; }
+    </style>
+</head>
+<body class="doc-body">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" href="/">
+                <i class="bi bi-robot me-2"></i>Metalligence
+            </a>
+            <span class="navbar-text" style="color: #9f7aea;">
+                Org Documentation
+            </span>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <!-- Header -->
+        <section class="session-objective-banner mb-4">
+            <div class="so-meta">
+                <div class="doc-icon">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1">Org Documentation</h5>
+                    <p class="mb-0 text-muted small">
+                        Generate professional PDF or Word documentation for your org
+                    </p>
+                </div>
+            </div>
+            <div>
+                <a href="/app.html" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Capabilities
+                </a>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <!-- Left: Preview Stats -->
+            <div class="col-lg-4">
+                <div class="branding-section mb-4">
+                    <h6 class="text-uppercase text-muted small mb-3">Org Preview</h6>
+                    <div class="preview-stats" id="previewStats">
+                        <div class="stat-box"><div class="value" id="statObjects">--</div><div class="label">Objects</div></div>
+                        <div class="stat-box"><div class="value" id="statFields">--</div><div class="label">Fields</div></div>
+                        <div class="stat-box"><div class="value" id="statFlows">--</div><div class="label">Flows</div></div>
+                        <div class="stat-box"><div class="value" id="statApex">--</div><div class="label">Apex</div></div>
+                        <div class="stat-box"><div class="value" id="statValidation">--</div><div class="label">Validation</div></div>
+                        <div class="stat-box"><div class="value" id="statProfiles">--</div><div class="label">Profiles</div></div>
+                        <div class="stat-box"><div class="value" id="statElevated">--</div><div class="label">Elevated</div></div>
+                    </div>
+                </div>
+
+                <div class="branding-section">
+                    <h6 class="text-uppercase text-muted small mb-3">Branding</h6>
+                    <div class="mb-3">
+                        <label class="form-label small">Document Title</label>
+                        <input type="text" class="form-control" id="docTitle" placeholder="Auto-generated from org name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Prepared By</label>
+                        <input type="text" class="form-control" id="preparedBy" placeholder="Your name or company">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Footer Text</label>
+                        <input type="text" class="form-control" id="footerText" placeholder="Generated by ServOps">
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeFooter" checked>
+                        <label class="form-check-label small" for="includeFooter">Include footer on pages</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Section Selection -->
+            <div class="col-lg-5">
+                <div class="branding-section">
+                    <h6 class="text-uppercase text-muted small mb-3">Sections to Include</h6>
+                    <div class="d-flex flex-column gap-2" id="sectionsList">
+                        <!-- Sections loaded dynamically from API -->
+                        <p class="text-muted small">Loading sections...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Export Actions -->
+            <div class="col-lg-3">
+                <div class="branding-section mb-4">
+                    <h6 class="text-uppercase text-muted small mb-3">Export Format</h6>
+                    <div class="d-flex flex-column gap-2">
+                        <button class="export-btn w-100" id="exportPDF">
+                            <i class="bi bi-file-earmark-pdf me-2"></i> Export as PDF
+                        </button>
+                        <button class="export-btn w-100" id="exportDocx" style="background: linear-gradient(135deg, #2563eb, #3b82f6);">
+                            <i class="bi bi-file-earmark-word me-2"></i> Export as Word
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Generating Overlay -->
+    <div class="generating-overlay" id="generatingOverlay">
+        <div class="generating-box">
+            <div class="spinner-border mb-3" role="status"></div>
+            <h5>Generating Documentation</h5>
+            <p class="text-muted mb-0" id="generatingStatus">Gathering metadata...</p>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        let orgId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Get orgId from URL or session
+            const params = new URLSearchParams(window.location.search);
+            orgId = params.get('orgId') || sessionStorage.getItem('currentOrgId');
+
+            if (!orgId) {
+                // Try to get from nav-header
+                const stored = sessionStorage.getItem('currentOrg');
+                if (stored) {
+                    const org = JSON.parse(stored);
+                    orgId = org.orgId || org.id;
+                }
+            }
+
+            // Load sections from API
+            await loadSections();
+
+            if (orgId) {
+                loadPreviewStats();
+            }
+
+            wireEvents();
+        });
+
+        async function loadSections() {
+            try {
+                const resp = await fetch('/api/documentation/sections');
+                const result = await resp.json();
+
+                if (result.success && result.sections) {
+                    renderSections(result.sections);
+                }
+            } catch (err) {
+                console.error('Failed to load sections:', err);
+            }
+        }
+
+        function renderSections(sections) {
+            const container = document.getElementById('sectionsList');
+            if (!container) return;
+
+            // Default checked sections
+            const defaultChecked = ['summary', 'schema', 'automation', 'code', 'security'];
+
+            container.innerHTML = sections.map(section => {
+                const checked = defaultChecked.includes(section.id);
+                return `
+                    <label class="section-card ${checked ? 'selected' : ''}">
+                        <div class="d-flex align-items-start gap-3">
+                            <input class="form-check-input mt-1" type="checkbox" value="${section.id}" ${checked ? 'checked' : ''}>
+                            <div>
+                                <strong>${section.name}</strong>
+                                <p class="mb-0 text-muted small">${section.description}</p>
+                            </div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            // Re-wire checkbox events
+            container.querySelectorAll('input').forEach(cb => {
+                cb.addEventListener('change', () => {
+                    cb.closest('.section-card').classList.toggle('selected', cb.checked);
+                });
+            });
+        }
+
+        function wireEvents() {
+            // Export buttons
+            document.getElementById('exportPDF').addEventListener('click', () => exportDoc('pdf'));
+            document.getElementById('exportDocx').addEventListener('click', () => exportDoc('docx'));
+        }
+
+        async function loadPreviewStats() {
+            try {
+                const resp = await fetch(`/api/documentation/preview?orgId=${orgId}`);
+                const result = await resp.json();
+
+                if (result.success && result.data?.counts) {
+                    const c = result.data.counts;
+                    document.getElementById('statObjects').textContent = c.objects || 0;
+                    document.getElementById('statFields').textContent = c.fields || 0;
+                    document.getElementById('statFlows').textContent = c.flows || 0;
+                    document.getElementById('statApex').textContent = c.apexClasses || 0;
+                    document.getElementById('statValidation').textContent = c.validationRules || 0;
+                    document.getElementById('statProfiles').textContent = c.profiles || 0;
+                    document.getElementById('statElevated').textContent = c.elevatedProfiles || 0;
+                }
+            } catch (err) {
+                console.error('Failed to load preview stats:', err);
+            }
+        }
+
+        async function exportDoc(format) {
+            if (!orgId) {
+                alert('No organization selected. Please select an org first.');
+                return;
+            }
+
+            // Get selected sections
+            const sections = Array.from(document.querySelectorAll('.section-card input:checked'))
+                .map(cb => cb.value);
+
+            if (sections.length === 0) {
+                alert('Please select at least one section to include.');
+                return;
+            }
+
+            // Get branding
+            const branding = {
+                preparedBy: document.getElementById('preparedBy').value || undefined,
+                footerText: document.getElementById('footerText').value || undefined,
+                includeFooter: document.getElementById('includeFooter').checked
+            };
+
+            const title = document.getElementById('docTitle').value || undefined;
+
+            // Show overlay
+            const overlay = document.getElementById('generatingOverlay');
+            const status = document.getElementById('generatingStatus');
+            overlay.classList.add('active');
+            status.textContent = 'Gathering metadata...';
+
+            try {
+                status.textContent = 'Generating document...';
+
+                const resp = await fetch('/api/documentation/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orgId, format, sections, branding, title })
+                });
+
+                const result = await resp.json();
+
+                if (result.success && result.downloadUrl) {
+                    status.textContent = 'Download starting...';
+
+                    // Trigger download
+                    const a = document.createElement('a');
+                    a.href = result.downloadUrl;
+                    a.download = result.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    setTimeout(() => overlay.classList.remove('active'), 1000);
+                } else {
+                    throw new Error(result.error || 'Export failed');
+                }
+            } catch (err) {
+                console.error('Export failed:', err);
+                alert('Export failed: ' + err.message);
+                overlay.classList.remove('active');
+            }
+        }
+    })();
+    </script>
+</body>
+</html>

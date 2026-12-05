@@ -1,0 +1,55 @@
+{
+  "version": "1.1",
+  "defaults": {
+    "batchSize": 100,
+    "maxRetries": 3,
+    "retryDelayMs": 1000,
+    "autoResume": true,
+    "checkpointEnabled": true
+  },
+  "passes": {
+    "pass1": {
+      "description": "Schema and field discovery (handled by existing MetadataIngestionService)",
+      "enabled": false,
+      "collectors": []
+    },
+    "pass2": {
+      "description": "Permission and security analysis",
+      "enabled": true,
+      "collectors": [
+        { "name": "ProfileCollector", "enabled": true, "priority": 1 },
+        { "name": "PermissionSetCollector", "enabled": true, "priority": 1 },
+        { "name": "UserCollector", "enabled": true, "priority": 2 }
+      ]
+    },
+    "pass3": {
+      "description": "Code and automation metadata",
+      "enabled": true,
+      "collectors": [
+        { "name": "ApexClassCollector", "enabled": true, "priority": 1 },
+        { "name": "ApexTriggerCollector", "enabled": true, "priority": 1 },
+        { "name": "ValidationRuleCollector", "enabled": true, "priority": 1 },
+        { "name": "FlowCollector", "enabled": true, "priority": 2 }
+      ]
+    },
+    "pass4": {
+      "description": "UI metadata (dashboards, reports, layouts, lightning pages, list views)",
+      "enabled": true,
+      "collectors": [
+        { "name": "DashboardCollector", "enabled": true, "priority": 1 },
+        { "name": "ReportCollector", "enabled": true, "priority": 1 },
+        { "name": "LayoutCollector", "enabled": true, "priority": 1 },
+        { "name": "FlexiPageCollector", "enabled": true, "priority": 1 },
+        { "name": "FieldSetCollector", "enabled": true, "priority": 1 },
+        { "name": "ListViewCollector", "enabled": true, "priority": 1 }
+      ]
+    },
+    "pass5": {
+      "description": "Generic catch-all for ALL remaining metadata types",
+      "enabled": true,
+      "collectors": [
+        { "name": "GenericMetadataCollector", "enabled": true, "priority": 99 }
+      ]
+    }
+  }
+}

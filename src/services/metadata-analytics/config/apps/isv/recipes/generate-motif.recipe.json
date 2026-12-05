@@ -1,0 +1,61 @@
+{
+  "id": "isv:generate-motif",
+  "name": "Generate App Motif",
+  "description": "Generate motif.json from natural language domain description",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["domainDescription"],
+    "optional": ["namespace", "orgId"],
+    "defaults": {
+      "namespace": "default"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "generateMotif",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVMotifSchema",
+        "data": {
+          "domainDescription": "$domainDescription",
+          "namespace": "$namespace"
+        },
+        "systemPrompt": "You are an expert at designing enterprise application configurations. Given a domain description, generate a complete app definition (motif.json). Generate an appropriate appId from the domain name (kebab-case, short). Capabilities should be action-oriented (e.g., 'Analyze compliance gaps', 'Track patient consent'). Suggested queries should be natural language questions users might ask. Choose a theme color and icon that matches the domain (healthcare=green, finance=blue, etc.).",
+        "temperature": 0.3,
+        "maxTokens": 1500
+      }
+    },
+    {
+      "id": "generateSuggestions",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVMotifSuggestionsSchema",
+        "data": {
+          "appName": "$generateMotif.name",
+          "appDescription": "$generateMotif.description",
+          "existingCapabilities": "$generateMotif.capabilities",
+          "originalInput": "$domainDescription"
+        },
+        "systemPrompt": "Suggest 3-5 additional capabilities that would enhance this app. Focus on capabilities that complement the existing ones and provide additional value.",
+        "temperature": 0.5,
+        "maxTokens": 500
+      },
+      "dependsOn": ["generateMotif"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "motif": "$generateMotif",
+      "suggestions": "$generateSuggestions.suggestions"
+    },
+    "uiConfig": {
+      "primaryView": "json-preview",
+      "title": "Generated Motif"
+    }
+  },
+
+  "cacheable": false
+}

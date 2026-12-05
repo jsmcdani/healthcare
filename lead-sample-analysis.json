@@ -1,0 +1,47 @@
+{
+  "workflowData": [
+    {
+      "Id": "01Q3t00000BjXuVEAV",
+      "Name": "Lead: Update Status for Web Leads",
+      "active": true,
+      "object": "Lead",
+      "triggerTypes": ["onCreateOnly"],
+      "actions": [
+        {
+          "type": "FieldUpdate",
+          "name": "Update Status",
+          "field": "Status",
+          "value": "Working - Contacted"
+        }
+      ]
+    },
+    {
+      "Id": "01Q3t00000BjXuWEAV",
+      "Name": "Lead: Send Welcome Email",
+      "active": true,
+      "object": "Lead",
+      "triggerTypes": ["onCreateOnly"],
+      "actions": [
+        {
+          "type": "EmailAlert",
+          "name": "Welcome Email",
+          "recipients": ["lead"]
+        }
+      ]
+    },
+    {
+      "Id": "01Q3t00000BjXuXEAV",
+      "Name": "Lead: Create Follow-up Task",
+      "active": true,
+      "object": "Lead",
+      "triggerTypes": ["onCreateOrTriggeringUpdate"],
+      "actions": [
+        {
+          "type": "Task",
+          "name": "Follow up with Lead",
+          "assignedTo": "owner"
+        }
+      ]
+    }
+  ]
+}

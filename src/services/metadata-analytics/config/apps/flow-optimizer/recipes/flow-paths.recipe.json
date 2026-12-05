@@ -1,0 +1,108 @@
+{
+  "id": "flow-paths",
+  "name": "Flow Path Analysis",
+  "description": "Analyze all execution paths through a flow - find dead code, calculate complexity, and identify all possible branches",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "flowName"],
+    "optional": ["maxPaths"],
+    "defaults": {
+      "maxPaths": 100
+    }
+  },
+
+  "steps": [
+    {
+      "id": "pathAnalysis",
+      "step": "flowAnalyzer/paths",
+      "params": {
+        "orgId": "$orgId",
+        "flowName": "$flowName",
+        "maxPaths": "$maxPaths"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "flow": {
+        "fullName": "$pathAnalysis.flowName",
+        "label": "$pathAnalysis.graph.label",
+        "triggerObject": "$pathAnalysis.graph.triggerObject",
+        "triggerType": "$pathAnalysis.graph.triggerType"
+      },
+      "analysis": {
+        "totalPaths": "$pathAnalysis.analysis.totalPaths",
+        "completePaths": "$pathAnalysis.analysis.completePaths",
+        "maxDepth": "$pathAnalysis.analysis.maxDepth",
+        "maxBranches": "$pathAnalysis.analysis.maxBranches",
+        "cyclomaticComplexity": "$pathAnalysis.analysis.cyclomaticComplexity"
+      },
+      "paths": "$pathAnalysis.paths",
+      "stats": "$pathAnalysis.stats",
+      "deadCode": "$pathAnalysis.deadCode",
+      "recommendations": "$pathAnalysis.recommendations",
+      "fieldsRead": "$pathAnalysis.fieldsRead",
+      "fieldsWritten": "$pathAnalysis.fieldsWritten"
+    },
+    "uiConfig": {
+      "primaryView": "flow-paths",
+      "title": "Flow Path Analysis",
+      "sections": [
+        {
+          "type": "header",
+          "data": "$pathAnalysis.flowName",
+          "subtitle": "$pathAnalysis.graph.triggerObject"
+        },
+        {
+          "type": "stats-grid",
+          "title": "Path Metrics",
+          "stats": [
+            { "label": "Total Paths", "value": "$pathAnalysis.analysis.totalPaths", "icon": "route" },
+            { "label": "Complete Paths", "value": "$pathAnalysis.analysis.completePaths", "icon": "check-circle" },
+            { "label": "Max Depth", "value": "$pathAnalysis.analysis.maxDepth", "icon": "layers" },
+            { "label": "Complexity", "value": "$pathAnalysis.analysis.cyclomaticComplexity", "icon": "git-branch" }
+          ]
+        },
+        {
+          "type": "node-summary",
+          "title": "Elements by Type",
+          "data": "$pathAnalysis.stats.nodesByType"
+        },
+        {
+          "type": "path-list",
+          "title": "Execution Paths",
+          "data": "$pathAnalysis.paths",
+          "maxDisplay": 10
+        },
+        {
+          "type": "dead-code-alert",
+          "title": "Dead Code Detection",
+          "data": "$pathAnalysis.deadCode",
+          "show": "$pathAnalysis.deadCode.unreachableNodes.length > 0 || $pathAnalysis.deadCode.orphanNodes.length > 0"
+        },
+        {
+          "type": "list",
+          "data": "$pathAnalysis.recommendations",
+          "title": "Recommendations",
+          "listType": "info"
+        },
+        {
+          "type": "field-coverage",
+          "title": "Fields Touched",
+          "reads": "$pathAnalysis.fieldsRead",
+          "writes": "$pathAnalysis.fieldsWritten"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:analyze-single", "label": "Deep flow analysis", "params": { "flowName": "$flowName" } },
+      { "intent": "flow:tech-debt", "label": "View tech debt" },
+      { "intent": "flow:summary", "label": "Flow overview" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

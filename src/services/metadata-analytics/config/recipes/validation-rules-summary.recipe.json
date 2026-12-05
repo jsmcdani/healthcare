@@ -1,0 +1,123 @@
+{
+  "id": "validation-rules-summary",
+  "name": "Validation Rules Summary",
+  "description": "Overview of validation rules - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getAllValidationRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules RETURN { id: v._key, name: v.name || v.fullName, object: v.objectName || v.entityDefinitionId, active: v.active, errorMessage: v.errorMessage }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "filterByObject",
+      "step": "compute/filter",
+      "params": {
+        "data": "$getAllValidationRules",
+        "conditions": { "object": "$object" }
+      },
+      "dependsOn": ["getAllValidationRules"],
+      "skipIf": "$object == null"
+    },
+    {
+      "id": "useFiltered",
+      "step": "compute/merge",
+      "params": {
+        "sources": ["$filterByObject"],
+        "strategy": "first"
+      },
+      "dependsOn": ["filterByObject"],
+      "skipIf": "$object == null"
+    },
+    {
+      "id": "useAll",
+      "step": "compute/merge",
+      "params": {
+        "sources": ["$getAllValidationRules"],
+        "strategy": "first"
+      },
+      "dependsOn": ["getAllValidationRules"],
+      "skipIf": "$object != null"
+    },
+    {
+      "id": "aggregateByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getAllValidationRules",
+        "groupBy": "object",
+        "metrics": {
+          "total": "count",
+          "active": "countWhere:active"
+        }
+      },
+      "dependsOn": ["getAllValidationRules"]
+    },
+    {
+      "id": "getTopObjects",
+      "step": "compute/top",
+      "params": {
+        "data": "$aggregateByObject",
+        "n": 10,
+        "by": "total"
+      },
+      "dependsOn": ["aggregateByObject"]
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getAllValidationRules",
+        "metrics": {
+          "total": "count",
+          "active": "countWhere:active",
+          "uniqueObjects": "countDistinct:object"
+        }
+      },
+      "dependsOn": ["getAllValidationRules"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "stats": "$calculateStats",
+      "byObject": "$aggregateByObject",
+      "topObjects": "$getTopObjects",
+      "rules": "$getAllValidationRules"
+    },
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Validation Rules",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Overview"
+        },
+        {
+          "type": "cards",
+          "data": "$getTopObjects",
+          "title": "Top Objects by Validation Rules"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "cmd:automation",
+        "label": "View all automation"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

@@ -1,0 +1,106 @@
+{
+  "id": "prioritized-debt",
+  "name": "Prioritized Technical Debt",
+  "description": "Ranked list of technical debt items to fix first",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["maxItems"],
+    "defaults": {
+      "maxItems": 20
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getTechnicalDebt",
+      "step": "analysis/technicalDebt",
+      "params": {
+        "orgId": "$orgId",
+        "includeRecommendations": true
+      }
+    },
+    {
+      "id": "getHighCoupling",
+      "step": "haven/highCoupling",
+      "params": {
+        "orgId": "$orgId",
+        "threshold": 8
+      }
+    },
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/orphanedFields",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "calculatePriority",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "technicalDebt": "$getTechnicalDebt",
+          "highCoupling": "$getHighCoupling",
+          "orphanedFields": "$getOrphanedFields"
+        },
+        "context": "You are a Salesforce architect. Analyze the technical debt data and rank issues by: 1) Business risk (security, data loss), 2) Maintenance burden (coupling, complexity), 3) Quick wins (easy fixes with high impact). Return a prioritized list with estimated effort and impact.",
+        "maxRecommendations": "$maxItems"
+      },
+      "dependsOn": ["getTechnicalDebt", "getHighCoupling", "getOrphanedFields"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "debtScore": "$getTechnicalDebt.score",
+      "prioritizedItems": "$calculatePriority",
+      "quickWins": {
+        "orphanedFields": "$getOrphanedFields.count",
+        "highCouplingComponents": "$getHighCoupling.count"
+      },
+      "summary": "$getTechnicalDebt.summary"
+    },
+    "uiConfig": {
+      "primaryView": "prioritized-debt",
+      "title": "Technical Debt - Where to Start",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$getTechnicalDebt.score",
+          "title": "Overall Debt Score"
+        },
+        {
+          "type": "table",
+          "data": "$calculatePriority",
+          "title": "Prioritized Action Items",
+          "columns": ["priority", "item", "impact", "effort", "recommendation"]
+        },
+        {
+          "type": "counter",
+          "data": "$getOrphanedFields.count",
+          "title": "Orphaned Fields (Quick Win)"
+        },
+        {
+          "type": "counter",
+          "data": "$getHighCoupling.count",
+          "title": "High Coupling Issues"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:blast-radius",
+        "label": "Check impact before fixing"
+      },
+      {
+        "intent": "analyze:orphaned",
+        "label": "See all orphaned components"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

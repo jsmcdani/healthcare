@@ -1,0 +1,78 @@
+{
+  "id": "show-help:healthcare",
+  "name": "Show Healthcare Help",
+  "description": "Display available healthcare commands and their usage",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [],
+
+  "output": {
+    "data": {
+      "appName": "Healthcare Assistant",
+      "description": "Clinical decision support powered by AI",
+      "commands": [
+        {
+          "command": "/patient <MRN>",
+          "description": "Get patient summary with diagnoses and medications",
+          "example": "/patient MRN-12345",
+          "status": "available"
+        },
+        {
+          "command": "/treatment <condition>",
+          "description": "Get evidence-based treatment recommendations",
+          "example": "/treatment diabetes type 2",
+          "status": "available"
+        },
+        {
+          "command": "/care-gaps <MRN>",
+          "description": "Identify overdue screenings and care gaps",
+          "example": "/care-gaps MRN-12345",
+          "status": "available"
+        },
+        {
+          "command": "/medications <MRN>",
+          "description": "List current medications",
+          "example": "/medications MRN-12345",
+          "status": "coming_soon"
+        },
+        {
+          "command": "/labs <MRN>",
+          "description": "View recent lab results",
+          "example": "/labs MRN-12345",
+          "status": "coming_soon"
+        },
+        {
+          "command": "/help",
+          "description": "Show this help message",
+          "example": "/help",
+          "status": "available"
+        }
+      ],
+      "samplePatients": ["MRN-12345", "MRN-12346", "MRN-12347", "MRN-12348"],
+      "sampleConditions": ["diabetes type 2", "hypertension", "copd", "depression"]
+    },
+    "uiConfig": {
+      "primaryView": "help",
+      "title": "Healthcare Assistant Commands",
+      "sections": [
+        {
+          "type": "command-list",
+          "data": "$commands",
+          "title": "Available Commands"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "hc:patient-summary", "label": "Try /patient MRN-12345" },
+      { "intent": "hc:treatment-recommendation", "label": "Try /treatment diabetes" }
+    ]
+  },
+
+  "cacheable": false
+}

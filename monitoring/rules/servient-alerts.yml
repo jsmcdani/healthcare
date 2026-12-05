@@ -1,0 +1,205 @@
+groups:
+  - name: servient-critical
+    rules:
+      # Application Health
+      - alert: ServientAppDown
+        expr: up{job="servient-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Servient application is down"
+          description: "Servient application has been down for more than 1 minute"
+          runbook_url: "https://docs.servient.io/runbooks/app-down"
+
+      - alert: ServientAppHighErrorRate
+        expr: |
+          (
+            rate(servient_http_requests_total{status=~"5.."}[5m]) /
+            rate(servient_http_requests_total[5m])
+          ) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High error rate in Servient application"
+          description: "Error rate is {{ $value }}% over the last 5 minutes"
+
+      - alert: ServientAppHighResponseTime
+        expr: |
+          histogram_quantile(0.95,
+            rate(servient_http_request_duration_seconds_bucket[5m])
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High response time in Servient application"
+          description: "95th percentile response time is {{ $value }}s"
+
+      # Database Health
+      - alert: ArangoDBDown
+        expr: up{job="arangodb"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "ArangoDB is down"
+          description: "ArangoDB has been unreachable for more than 1 minute"
+
+      - alert: ArangoDBHighConnections
+        expr: arangodb_client_connection_statistics_current > 80
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High number of ArangoDB connections"
+          description: "ArangoDB has {{ $value }} active connections"
+
+      - alert: ArangoDBSlowQueries
+        expr: arangodb_query_time_distribution_total{le="1"} / arangodb_query_time_distribution_total{le="+Inf"} < 0.95
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "ArangoDB slow queries detected"
+          description: "Less than 95% of queries complete within 1 second"
+
+      # Redis Health
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Redis is down"
+          description: "Redis has been unreachable for more than 1 minute"
+
+      - alert: RedisHighMemoryUsage
+        expr: (redis_memory_used_bytes / redis_memory_max_bytes) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Redis high memory usage"
+          description: "Redis memory usage is {{ $value }}%"
+
+      # System Health
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value }}% on {{ $labels.instance }}"
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value }}% on {{ $labels.instance }}"
+
+      - alert: DiskSpaceRunningOut
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "Disk space running out"
+          description: "Disk usage is {{ $value }}% on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+
+      # Container Health
+      - alert: ContainerKilled
+        expr: increase(container_last_seen[1m]) > 0 and container_last_seen < time() - 60
+        for: 0m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Container killed"
+          description: "Container {{ $labels.name }} was killed"
+
+      - alert: ContainerHighCPU
+        expr: (rate(container_cpu_usage_seconds_total[5m]) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Container high CPU usage"
+          description: "Container {{ $labels.name }} CPU usage is {{ $value }}%"
+
+      - alert: ContainerHighMemory
+        expr: (container_memory_usage_bytes / container_spec_memory_limit_bytes) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Container high memory usage"
+          description: "Container {{ $labels.name }} memory usage is {{ $value }}%"
+
+  - name: servient-business-metrics
+    rules:
+      # Business Logic Alerts
+      - alert: WorkflowProcessingStalled
+        expr: increase(servient_workflows_processed_total[10m]) == 0
+        for: 10m
+        labels:
+          severity: warning
+          team: product
+        annotations:
+          summary: "Workflow processing has stalled"
+          description: "No workflows have been processed in the last 10 minutes"
+
+      - alert: HighWorkflowFailureRate
+        expr: |
+          (
+            rate(servient_workflows_failed_total[5m]) /
+            rate(servient_workflows_processed_total[5m])
+          ) * 100 > 10
+        for: 5m
+        labels:
+          severity: warning
+          team: product
+        annotations:
+          summary: "High workflow failure rate"
+          description: "Workflow failure rate is {{ $value }}%"
+
+      - alert: SalesforceAPIErrors
+        expr: increase(servient_salesforce_api_errors_total[5m]) > 5
+        for: 1m
+        labels:
+          severity: warning
+          team: integrations
+        annotations:
+          summary: "Salesforce API errors detected"
+          description: "{{ $value }} Salesforce API errors in the last 5 minutes"
+
+      - alert: AIServiceHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            rate(servient_ai_request_duration_seconds_bucket[5m])
+          ) > 10
+        for: 5m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "AI service high latency"
+          description: "95th percentile AI response time is {{ $value }}s"

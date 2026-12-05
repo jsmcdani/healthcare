@@ -1,0 +1,116 @@
+{
+  "id": "data-model-analysis",
+  "name": "Data Model Analysis",
+  "description": "Analyze object relationships and data model structure",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getObjects",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR o IN metadata_objects FILTER o.orgId == @orgId RETURN { name: o.apiName, label: o.label, type: o.isCustom ? 'custom' : 'standard', fieldCount: o.fieldCount }",
+        "bindVars": {
+          "orgId": "$orgId"
+        }
+      }
+    },
+    {
+      "id": "getRelationships",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN field_references FILTER e.orgId == @orgId AND e.relationshipType IN ['Lookup', 'MasterDetail', 'ExternalLookup'] RETURN { from: e.fromObject, to: e.toObject, field: e.fieldName, type: e.relationshipType }",
+        "bindVars": {
+          "orgId": "$orgId"
+        }
+      }
+    },
+    {
+      "id": "countRelationships",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getRelationships",
+        "groupBy": "from",
+        "metrics": {
+          "relationshipCount": "count"
+        }
+      },
+      "dependsOn": ["getRelationships"]
+    },
+    {
+      "id": "identifyHubs",
+      "step": "compute/filter",
+      "params": {
+        "data": "$countRelationships",
+        "conditions": {
+          "field": "relationshipCount",
+          "op": "gte",
+          "value": 5
+        }
+      },
+      "dependsOn": ["countRelationships"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectCount": "$getObjects.length",
+      "objects": "$getObjects",
+      "relationships": "$getRelationships",
+      "relationshipsByObject": "$countRelationships",
+      "hubObjects": "$identifyHubs",
+      "insights": [
+        "Hub objects with many relationships may be integration points",
+        "Consider denormalization for frequently joined objects",
+        "Master-detail relationships affect sharing and deletion"
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "data-model",
+      "title": "Data Model Analysis",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getObjects.length",
+          "title": "Total Objects"
+        },
+        {
+          "type": "counter",
+          "data": "$getRelationships.length",
+          "title": "Relationships"
+        },
+        {
+          "type": "table",
+          "data": "$identifyHubs",
+          "title": "Hub Objects (5+ relationships)",
+          "columns": ["from", "relationshipCount"]
+        },
+        {
+          "type": "chart",
+          "chartType": "network",
+          "data": "$getRelationships",
+          "title": "Object Relationships"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "discover:fields",
+        "label": "View fields on an object"
+      },
+      {
+        "intent": "analyze:coupling",
+        "label": "Analyze coupling"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

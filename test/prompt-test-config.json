@@ -1,0 +1,125 @@
+{
+  "testingSuites": {
+    "quick": {
+      "description": "Quick validation of prompt variations",
+      "workflowLimit": 3,
+      "complexityLevels": ["simple", "medium"],
+      "promptVariations": ["v2_deployment_focused", "v3_optimized"],
+      "objectTypes": ["Account"]
+    },
+    "comprehensive": {
+      "description": "Full comprehensive testing across all variations",
+      "workflowLimit": 10,
+      "complexityLevels": ["simple", "medium", "complex", "edge_case"],
+      "promptVariations": ["v1_original", "v2_deployment_focused", "v3_optimized"],
+      "objectTypes": ["Account", "Contact", "Opportunity", "Case"]
+    },
+    "edge_case_focus": {
+      "description": "Focus on edge cases and complex scenarios",
+      "workflowLimit": 15,
+      "complexityLevels": ["complex", "edge_case"],
+      "promptVariations": ["v2_deployment_focused", "v3_optimized", "v4_edge_case_optimized"],
+      "objectTypes": ["Account", "Contact", "Opportunity", "Case", "Custom__c"]
+    },
+    "performance_benchmark": {
+      "description": "Performance and speed optimization testing",
+      "workflowLimit": 20,
+      "complexityLevels": ["simple", "medium", "complex"],
+      "promptVariations": ["v2_deployment_focused", "v3_optimized"],
+      "objectTypes": ["Account", "Contact", "Opportunity"],
+      "metrics": ["generation_time", "xml_quality", "deployment_success"],
+      "iterations": 3
+    }
+  },
+  "promptVariations": {
+    "v1_original": {
+      "name": "Original Baseline",
+      "description": "Original prompt without deployment refinements",
+      "active": true,
+      "baselinePrompt": true
+    },
+    "v2_deployment_focused": {
+      "name": "Deployment Focused",
+      "description": "Current refined prompt with deployment compatibility",
+      "active": true,
+      "currentProduction": true
+    },
+    "v3_optimized": {
+      "name": "Performance Optimized", 
+      "description": "Experimental optimization for speed and accuracy",
+      "active": true,
+      "experimental": true
+    },
+    "v4_edge_case_optimized": {
+      "name": "Edge Case Specialized",
+      "description": "Specialized for handling complex edge cases",
+      "active": false,
+      "experimental": true,
+      "systemPrompt": "You are a Salesforce Flow expert specialized in handling complex workflow conversions and edge cases via Tooling API deployment.",
+      "userPromptEnhancements": [
+        "Advanced error handling patterns",
+        "Complex criteria simplification strategies", 
+        "Multi-action workflow optimization",
+        "Time-based action conversion patterns"
+      ]
+    }
+  },
+  "complexityMetrics": {
+    "simple": {
+      "maxScore": 2.0,
+      "characteristics": ["Single criteria", "1-2 actions", "No formulas", "No time-based triggers"],
+      "expectedSuccessRate": 95
+    },
+    "medium": {
+      "maxScore": 4.0,
+      "characteristics": ["Multiple criteria", "3-5 actions", "Simple boolean logic", "Occasional formulas"],
+      "expectedSuccessRate": 85
+    },
+    "complex": {
+      "maxScore": 6.0,
+      "characteristics": ["Complex criteria", "5+ actions", "Advanced boolean logic", "Formulas", "Cross-object updates"],
+      "expectedSuccessRate": 75
+    },
+    "edge_case": {
+      "maxScore": 100.0,
+      "characteristics": ["Very complex criteria", "Many actions", "Complex formulas", "Time-based triggers", "Unusual patterns"],
+      "expectedSuccessRate": 60
+    }
+  },
+  "performanceTargets": {
+    "generationTime": {
+      "excellent": 3000,
+      "good": 5000,
+      "acceptable": 10000,
+      "poor": 15000
+    },
+    "deploymentSuccessRate": {
+      "excellent": 95,
+      "good": 90,
+      "acceptable": 85,
+      "poor": 80
+    },
+    "xmlQualityScore": {
+      "excellent": 95,
+      "good": 90,
+      "acceptable": 85,
+      "poor": 80
+    }
+  },
+  "reportingConfig": {
+    "generateMarkdown": true,
+    "generateCharts": false,
+    "includeRawData": true,
+    "detailedErrorAnalysis": true,
+    "performanceTrends": true,
+    "compareToBaseline": true
+  },
+  "testEnvironment": {
+    "maxConcurrentTests": 3,
+    "timeoutPerTest": 30000,
+    "retryFailedTests": 1,
+    "cleanupAfterTests": true,
+    "saveGeneratedXml": true,
+    "deploymentTimeout": 45000
+  }
+}

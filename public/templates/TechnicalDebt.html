@@ -1,0 +1,247 @@
+<div class="technical-debt-container">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2><i class="bi bi-exclamation-triangle"></i> Technical Debt Analysis</h2>
+      <p class="text-muted">
+        Haven Layer zero-latency analysis •
+        <span id="havenStatus"></span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div id="loadingSection" class="row" style="display: none;">
+    <div class="col-12 text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2">Analyzing technical debt...</p>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div id="summarySection" class="row mb-4" style="display: none;">
+    <div class="col-md-2">
+      <div class="card bg-danger text-white">
+        <div class="card-body text-center">
+          <i class="bi bi-exclamation-triangle fs-1"></i>
+          <h3 id="brittleCount" class="mt-2">0</h3>
+          <p class="mb-0">Brittle</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-warning text-dark">
+        <div class="card-body text-center">
+          <i class="bi bi-stack fs-1"></i>
+          <h3 id="fieldSprawlCount" class="mt-2">0</h3>
+          <p class="mb-0">Field Sprawl</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-info text-white">
+        <div class="card-body text-center">
+          <i class="bi bi-calculator fs-1"></i>
+          <h3 id="complexFormulaCount" class="mt-2">0</h3>
+          <p class="mb-0">Complex</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-secondary text-white">
+        <div class="card-body text-center">
+          <i class="bi bi-diagram-3 fs-1"></i>
+          <h3 id="highCouplingCount" class="mt-2">0</h3>
+          <p class="mb-0">High Coupling</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-light">
+        <div class="card-body text-center">
+          <i class="bi bi-trash fs-1"></i>
+          <h3 id="orphanedCount" class="mt-2">0</h3>
+          <p class="mb-0">Orphaned</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-primary text-white">
+        <div class="card-body text-center">
+          <i class="bi bi-speedometer2 fs-1"></i>
+          <h3 id="overallScore" class="mt-2">0</h3>
+          <p class="mb-0">Score</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brittle Components -->
+  <div id="brittleSection" class="row mb-4" style="display: none;">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-exclamation-circle"></i> Brittle Components</h5>
+          <span id="brittleBadge" class="badge bg-danger">0</span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Dependencies</th>
+                  <th>Depth</th>
+                  <th>Total Deps</th>
+                  <th>Risk</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="brittleTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complex Formulas -->
+  <div id="complexFormulaSection" class="row mb-4" style="display: none;">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-calculator"></i> Complex Formula Fields</h5>
+          <span id="complexFormulaBadge" class="badge bg-warning">0</span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Dependency Depth</th>
+                  <th>Total Dependencies</th>
+                  <th>Risk Score</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complexFormulaTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- High Coupling -->
+  <div id="highCouplingSection" class="row mb-4" style="display: none;">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-diagram-3"></i> High Coupling Components</h5>
+          <span id="highCouplingBadge" class="badge bg-warning">0</span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Dependencies</th>
+                  <th>Risk Score</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="highCouplingTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Field Sprawl -->
+  <div id="fieldSprawlSection" class="row mb-4" style="display: none;">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-stack"></i> Field Sprawl</h5>
+          <span id="fieldSprawlBadge" class="badge bg-warning">0</span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Object</th>
+                  <th>Custom Fields</th>
+                  <th>Formulas</th>
+                  <th>Regular</th>
+                  <th>Risk</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fieldSprawlTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orphaned Fields -->
+  <div id="orphanedSection" class="row mb-4" style="display: none;">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-question-circle"></i> Orphaned Fields</h5>
+          <span id="orphanedBadge" class="badge bg-secondary">0</span>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small mb-3">
+            <i class="bi bi-info-circle"></i> Fields with zero automation references (check layouts/reports before deleting)
+          </p>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Risk Score</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orphanedTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analyze Button -->
+  <div class="row">
+    <div class="col-12 text-center">
+      <button id="analyzeTechDebtBtn" class="btn btn-primary btn-lg">
+        <i class="bi bi-activity"></i> Analyze Technical Debt
+      </button>
+    </div>
+  </div>
+
+  <!-- AI Recommendations Modal -->
+  <div class="modal fade" id="aiRecommendationsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="bi bi-robot"></i> AI-Powered Recommendations</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="aiModalBody">
+          <!-- Content populated by JavaScript -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

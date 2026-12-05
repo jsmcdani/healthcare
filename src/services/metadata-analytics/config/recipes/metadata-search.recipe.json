@@ -1,0 +1,89 @@
+{
+  "id": "metadata-search",
+  "name": "Metadata Search",
+  "description": "Search across all metadata types for a keyword or pattern",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "searchTerm"],
+    "optional": ["metadataTypes"],
+    "defaults": {
+      "metadataTypes": ["objects", "fields", "flows", "apex_classes", "apex_triggers", "validation_rules", "profiles", "reports", "layouts"]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "searchMetadata",
+      "step": "analysis/search",
+      "params": {
+        "orgId": "$orgId",
+        "searchTerm": "$searchTerm",
+        "metadataTypes": "$metadataTypes"
+      }
+    },
+    {
+      "id": "groupByType",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$searchMetadata.results",
+        "groupBy": "metadataType",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["searchMetadata"]
+    },
+    {
+      "id": "topResults",
+      "step": "compute/top",
+      "params": {
+        "data": "$searchMetadata.results",
+        "n": 50,
+        "by": "relevanceScore"
+      },
+      "dependsOn": ["searchMetadata"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "searchTerm": "$searchTerm",
+      "totalResults": "$searchMetadata.totalCount",
+      "resultsByType": "$groupByType",
+      "topResults": "$topResults"
+    },
+    "uiConfig": {
+      "primaryView": "search-results",
+      "title": "Search Results: $searchTerm",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$searchMetadata.totalCount",
+          "title": "Total Matches"
+        },
+        {
+          "type": "chart",
+          "chartType": "bar",
+          "data": "$groupByType",
+          "title": "Results by Type"
+        },
+        {
+          "type": "table",
+          "data": "$topResults",
+          "title": "Search Results",
+          "columns": ["metadataType", "name", "location", "context"]
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:blast-radius",
+        "label": "Check impact of changes"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

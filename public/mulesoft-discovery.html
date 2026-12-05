@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuleSoft Discovery & Integration | Servient Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mulesoft-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #f7fafc;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #48bb78;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .discovery-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .control-section {
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .control-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .discovery-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .discovery-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .discovery-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .discovery-btn.secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .discovery-btn.secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        .tab-navigation {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 2px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #718096;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: #0d6efd;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #0d6efd;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .discovery-results {
+            display: grid;
+            gap: 16px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(4px);
+        }
+
+        .result-card h4 {
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #edf2f7;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tag.api { background: #bee3f8; color: #2c5282; }
+        .tag.app { background: #c6f6d5; color: #22543d; }
+        .tag.connector { background: #fed7d7; color: #742a2a; }
+        .tag.template { background: #feebc8; color: #744210; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, #f6f9fc 0%, #e9f4ff 100%);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2px solid #bee3f8;
+        }
+
+        .recommendation-card h4 {
+            color: #2c5282;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendation-list {
+            list-style: none;
+            padding-left: 24px;
+        }
+
+        .recommendation-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendation-list li:last-child {
+            border-bottom: none;
+        }
+
+        .raml-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 24px;
+        }
+
+        .raml-form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .code-preview {
+            background: #1a202c;
+            color: #68d391;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin-top: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #742a2a;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .success-message {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            display: none;
+        }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <div class="mulesoft-logo">M</div>
+                MuleSoft Discovery & Integration
+            </h1>
+            <div class="status-bar">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span id="connectionStatus">Connected</span>
+                </div>
+                <div class="status-indicator">
+                    <span id="orgId">Org: Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="sidebar">
+                <div class="discovery-controls">
+                    <div class="control-section">
+                        <h3>Quick Discovery</h3>
+                        <button class="discovery-btn" onclick="discoverAll()">
+                            🔍 Discover Everything
+                        </button>
+                        <button class="discovery-btn secondary" onclick="refreshDiscovery()">
+                            🔄 Refresh Cache
+                        </button>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Specific Discovery</h3>
+                        <button class="discovery-btn secondary" onclick="discoverAPIs()">
+                            📡 APIs
+                        </button>
+                        <button class="discovery-btn secondary" onclick="discoverApplications()">
+                            📦 Applications
+                        </button>
+                        <button class="discovery-btn secondary" onclick="discoverExchange()">
+                            🏪 Exchange Assets
+                        </button>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Salesforce Integration</h3>
+                        <button class="discovery-btn" onclick="getRecommendations()">
+                            💡 Get Recommendations
+                        </button>
+                        <button class="discovery-btn secondary" onclick="showRAMLGenerator()">
+                            📝 Generate RAML
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="tab-navigation">
+                    <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+                    <button class="tab-btn" onclick="switchTab('apis')">APIs</button>
+                    <button class="tab-btn" onclick="switchTab('applications')">Applications</button>
+                    <button class="tab-btn" onclick="switchTab('exchange')">Exchange</button>
+                    <button class="tab-btn" onclick="switchTab('recommendations')">Recommendations</button>
+                    <button class="tab-btn" onclick="switchTab('raml')">RAML Generator</button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div id="overview-tab" class="tab-content active">
+                    <h2>MuleSoft Platform Overview</h2>
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card">
+                            <div class="stat-number">--</div>
+                            <div class="stat-label">Total APIs</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">--</div>
+                            <div class="stat-label">Applications</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">--</div>
+                            <div class="stat-label">Exchange Assets</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">--</div>
+                            <div class="stat-label">Connectors</div>
+                        </div>
+                    </div>
+
+                    <div class="loading-spinner" id="overviewLoader"></div>
+                    <div class="empty-state" id="overviewEmpty">
+                        <p>Click "Discover Everything" to start exploring your MuleSoft landscape</p>
+                    </div>
+                </div>
+
+                <!-- APIs Tab -->
+                <div id="apis-tab" class="tab-content">
+                    <h2>Discovered APIs</h2>
+                    <div class="filter-bar">
+                        <input type="text" placeholder="Search APIs..." id="apiSearch">
+                        <select id="apiFilter">
+                            <option value="all">All APIs</option>
+                            <option value="system">System APIs</option>
+                            <option value="process">Process APIs</option>
+                            <option value="experience">Experience APIs</option>
+                        </select>
+                    </div>
+                    <div class="loading-spinner" id="apiLoader"></div>
+                    <div class="discovery-results" id="apiResults"></div>
+                    <div class="error-message" id="apiError"></div>
+                </div>
+
+                <!-- Applications Tab -->
+                <div id="applications-tab" class="tab-content">
+                    <h2>Deployed Applications</h2>
+                    <div class="filter-bar">
+                        <input type="text" placeholder="Search applications..." id="appSearch">
+                        <select id="appFilter">
+                            <option value="all">All Applications</option>
+                            <option value="runtime">Runtime Manager</option>
+                            <option value="cloudhub">CloudHub</option>
+                        </select>
+                    </div>
+                    <div class="loading-spinner" id="appLoader"></div>
+                    <div class="discovery-results" id="appResults"></div>
+                    <div class="error-message" id="appError"></div>
+                </div>
+
+                <!-- Exchange Tab -->
+                <div id="exchange-tab" class="tab-content">
+                    <h2>Exchange Assets</h2>
+                    <div class="filter-bar">
+                        <input type="text" placeholder="Search assets..." id="exchangeSearch">
+                        <select id="exchangeFilter">
+                            <option value="all">All Assets</option>
+                            <option value="connector">Connectors</option>
+                            <option value="template">Templates</option>
+                            <option value="example">Examples</option>
+                        </select>
+                    </div>
+                    <div class="loading-spinner" id="exchangeLoader"></div>
+                    <div class="discovery-results" id="exchangeResults"></div>
+                    <div class="error-message" id="exchangeError"></div>
+                </div>
+
+                <!-- Recommendations Tab -->
+                <div id="recommendations-tab" class="tab-content">
+                    <h2>Integration Recommendations</h2>
+                    <div class="control-section">
+                        <h3>Select Salesforce Objects</h3>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="obj-account" value="Account" checked>
+                            <label for="obj-account">Account</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="obj-contact" value="Contact" checked>
+                            <label for="obj-contact">Contact</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="obj-lead" value="Lead" checked>
+                            <label for="obj-lead">Lead</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="obj-opportunity" value="Opportunity">
+                            <label for="obj-opportunity">Opportunity</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="obj-case" value="Case">
+                            <label for="obj-case">Case</label>
+                        </div>
+                        <button class="discovery-btn" onclick="generateRecommendations()" style="margin-top: 12px">
+                            Generate Recommendations
+                        </button>
+                    </div>
+                    <div class="loading-spinner" id="recommendationLoader"></div>
+                    <div id="recommendationResults"></div>
+                    <div class="error-message" id="recommendationError"></div>
+                </div>
+
+                <!-- RAML Tab -->
+                <div id="raml-tab" class="tab-content">
+                    <h2>RAML Generation</h2>
+                    <div class="raml-section">
+                        <form class="raml-form" onsubmit="generateRAML(event)">
+                            <div class="form-group">
+                                <label>API Type</label>
+                                <select id="apiType">
+                                    <option value="system">System API</option>
+                                    <option value="process">Process API</option>
+                                    <option value="experience">Experience API</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Base URI</label>
+                                <input type="text" id="baseUri" value="https://api.company.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Version</label>
+                                <input type="text" id="version" value="v1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Salesforce Objects (comma separated)</label>
+                                <input type="text" id="objects" value="Account, Contact, Lead" required>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="includeExisting" checked>
+                                <label for="includeExisting">Include references to existing APIs</label>
+                            </div>
+                            <button type="submit" class="discovery-btn">Generate RAML</button>
+                        </form>
+                        <div class="loading-spinner" id="ramlLoader"></div>
+                        <div class="code-preview" id="ramlPreview" style="display:none"></div>
+                        <div class="success-message" id="ramlSuccess"></div>
+                        <div class="error-message" id="ramlError"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        let ORG_ID = null;
+        let discoveryData = {};
+
+        // Load org ID - respects URL params and sessionStorage
+        async function loadOrgId() {
+            try {
+                const response = await fetch('/api/org/context');
+                const data = await response.json();
+
+                if (data.success && data.data && data.data.orgId) {
+                    const allOrgs = (data.data.allOrgs || []).filter(o =>
+                        typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                    );
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const urlOrgId = urlParams.get('orgId');
+                    const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                    ORG_ID = data.data.orgId;
+                    let orgName = ORG_ID;
+
+                    if (urlOrgId) {
+                        const urlOrg = allOrgs.find(o => o.orgId === urlOrgId);
+                        if (urlOrg) {
+                            ORG_ID = urlOrgId;
+                            orgName = urlOrg.name || urlOrgId;
+                            sessionStorage.setItem('selectedOrgId', urlOrgId);
+                        }
+                    } else if (savedOrgId) {
+                        const savedOrg = allOrgs.find(o => o.orgId === savedOrgId);
+                        if (savedOrg) {
+                            ORG_ID = savedOrgId;
+                            orgName = savedOrg.name || savedOrgId;
+                        }
+                    }
+
+                    document.getElementById('orgId').textContent = `Org: ${orgName}`;
+                    console.log('✅ Loaded org ID:', ORG_ID);
+                    return ORG_ID;
+                }
+            } catch (error) {
+                console.error('Failed to load org ID:', error);
+            }
+
+            throw new Error('Could not load org ID from OrgRegistry');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await loadOrgId();
+            } catch (error) {
+                document.getElementById('orgId').textContent = `Error: ${error.message}`;
+            }
+        });
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            // Activate button
+            event.target.classList.add('active');
+        }
+
+        async function discoverAll() {
+            showLoader('overviewLoader');
+            hideElement('overviewEmpty');
+
+            try {
+                const response = await fetch(`${API_BASE}/mulesoft/discover/all`, {
+                    headers: {
+                        'x-org-id': ORG_ID
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    discoveryData = result.data;
+                    updateOverviewStats(result.data);
+                    displayAPIs(result.data.apis || []);
+                    displayApplications(result.data.applications || {});
+                    displayExchange(result.data.exchange || {});
+                    showSuccess('Discovery completed successfully!');
+                } else {
+                    showError('Discovery failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                showError('Failed to discover MuleSoft assets: ' + error.message);
+            } finally {
+                hideLoader('overviewLoader');
+            }
+        }
+
+        async function discoverAPIs() {
+            switchToTab('apis');
+            showLoader('apiLoader');
+
+            try {
+                const response = await fetch(`${API_BASE}/mulesoft/discover/apis`, {
+                    headers: {
+                        'x-org-id': ORG_ID
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    displayAPIs(result.data);
+                } else {
+                    showError('API discovery failed', 'apiError');
+                }
+            } catch (error) {
+                showError('Failed to discover APIs: ' + error.message, 'apiError');
+            } finally {
+                hideLoader('apiLoader');
+            }
+        }
+
+        async function discoverApplications() {
+            switchToTab('applications');
+            showLoader('appLoader');
+
+            try {
+                const response = await fetch(`${API_BASE}/mulesoft/discover/applications`, {
+                    headers: {
+                        'x-org-id': ORG_ID
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    displayApplications(result.data);
+                } else {
+                    showError('Application discovery failed', 'appError');
+                }
+            } catch (error) {
+                showError('Failed to discover applications: ' + error.message, 'appError');
+            } finally {
+                hideLoader('appLoader');
+            }
+        }
+
+        async function discoverExchange() {
+            switchToTab('exchange');
+            showLoader('exchangeLoader');
+
+            try {
+                const response = await fetch(`${API_BASE}/mulesoft/discover/all`, {
+                    headers: {
+                        'x-org-id': ORG_ID
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success && result.data.exchange) {
+                    displayExchange(result.data.exchange);
+                } else {
+                    showError('Exchange discovery failed', 'exchangeError');
+                }
+            } catch (error) {
+                showError('Failed to discover Exchange assets: ' + error.message, 'exchangeError');
+            } finally {
+                hideLoader('exchangeLoader');
+            }
+        }
+
+        async function generateRecommendations() {
+            const checkboxes = document.querySelectorAll('#recommendations-tab input[type="checkbox"]:checked');
+            const objects = Array.from(checkboxes).map(cb => cb.value);
+
+            if (objects.length === 0) {
+                showError('Please select at least one Salesforce object', 'recommendationError');
+                return;
+            }
+
+            showLoader('recommendationLoader');
+            hideElement('recommendationError');
+
+            try {
+                const response = await fetch(`${API_BASE}/mulesoft/integration/recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-org-id': ORG_ID
+                    },
+                    body: JSON.stringify({
+                        salesforceObjects: objects
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    displayRecommendations(result.data);
+                } else {
+                    showError('Failed to generate recommendations', 'recommendationError');
+                }
+            } catch (error) {
+                showError('Failed to get recommendations: ' + error.message, 'recommendationError');
+            } finally {
+                hideLoader('recommendationLoader');
+            }
+        }
+
+        async function generateRAML(event) {
+            event.preventDefault();
+
+            const apiType = document.getElementById('apiType').value;
+            const baseUri = document.getElementById('baseUri').value;
+            const version = document.getElementById('version').value;
+            const objects = document.getElementById('objects').value.split(',').map(o => o.trim());
+            const includeExisting = document.getElementById('includeExisting').checked;
+
+            showLoader('ramlLoader');
+            hideElement('ramlError');
+            hideElement('ramlSuccess');
+            hideElement('ramlPreview');
+
+            try {
+                const response = await fetch(`${API_BASE}/raml/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-org-id': ORG_ID
+                    },
+                    body: JSON.stringify({
+                        requirements: {
+                            apiType,
+                            apiPattern: apiType,
+                            objects,
+                            baseUri,
+                            version,
+                            includeExisting
+                        }
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    displayRAML(result.data.raml);
+                    showSuccess('RAML generated successfully!', 'ramlSuccess');
+                } else {
+                    showError('RAML generation failed: ' + (result.error || 'Unknown error'), 'ramlError');
+                }
+            } catch (error) {
+                showError('Failed to generate RAML: ' + error.message, 'ramlError');
+            } finally {
+                hideLoader('ramlLoader');
+            }
+        }
+
+        function updateOverviewStats(data) {
+            const stats = [
+                { value: data.summary?.totalAPIs || 0, label: 'Total APIs' },
+                { value: data.summary?.totalApplications || 0, label: 'Applications' },
+                { value: data.summary?.totalAssets || 0, label: 'Exchange Assets' },
+                { value: data.exchange?.connectors?.length || 0, label: 'Connectors' }
+            ];
+
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = stats.map(stat => `
+                <div class="stat-card">
+                    <div class="stat-number">${stat.value}</div>
+                    <div class="stat-label">${stat.label}</div>
+                </div>
+            `).join('');
+        }
+
+        function displayAPIs(apis) {
+            const container = document.getElementById('apiResults');
+
+            if (!apis || apis.length === 0) {
+                container.innerHTML = '<div class="empty-state">No APIs discovered</div>';
+                return;
+            }
+
+            container.innerHTML = apis.map(api => `
+                <div class="result-card">
+                    <h4>${api.name || api.assetId}</h4>
+                    <span class="tag api">API</span>
+                    <div class="result-meta">
+                        <span>Version: ${api.assetVersion || api.productVersion || 'N/A'}</span>
+                        <span>Instance: ${api.instanceId || 'N/A'}</span>
+                        ${api.deprecated ? '<span style="color: #e53e3e;">Deprecated</span>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayApplications(apps) {
+            const container = document.getElementById('appResults');
+
+            const allApps = [...(apps.runtime || []), ...(apps.cloudhub || [])];
+
+            if (allApps.length === 0) {
+                container.innerHTML = '<div class="empty-state">No applications discovered</div>';
+                return;
+            }
+
+            container.innerHTML = allApps.map(app => `
+                <div class="result-card">
+                    <h4>${app.name}</h4>
+                    <span class="tag app">Application</span>
+                    <div class="result-meta">
+                        <span>Status: ${app.status || 'Unknown'}</span>
+                        <span>Target: ${app.target || 'N/A'}</span>
+                        <span>Updated: ${app.updated || 'N/A'}</span>
+                        ${app.flows?.flows?.length ? `<span>Flows: ${app.flows.flows.length}</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayExchange(exchange) {
+            const container = document.getElementById('exchangeResults');
+
+            const allAssets = [
+                ...(exchange.apis || []),
+                ...(exchange.connectors || []),
+                ...(exchange.templates || []),
+                ...(exchange.examples || [])
+            ];
+
+            if (allAssets.length === 0) {
+                container.innerHTML = '<div class="empty-state">No Exchange assets discovered</div>';
+                return;
+            }
+
+            container.innerHTML = allAssets.map(asset => {
+                let tagClass = 'api';
+                if (asset.type === 'connector' || asset.type === 'extension') tagClass = 'connector';
+                if (asset.type === 'template') tagClass = 'template';
+
+                return `
+                    <div class="result-card">
+                        <h4>${asset.name || asset.assetId}</h4>
+                        <span class="tag ${tagClass}">${asset.type || 'Asset'}</span>
+                        <div class="result-meta">
+                            <span>Version: ${asset.version || 'N/A'}</span>
+                            <span>Group: ${asset.groupId || 'N/A'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayRecommendations(recommendations) {
+            const container = document.getElementById('recommendationResults');
+
+            let html = '';
+
+            if (recommendations.existingIntegrations?.length > 0) {
+                html += `
+                    <div class="recommendation-card">
+                        <h4>🔗 Existing Integrations to Reuse</h4>
+                        <ul class="recommendation-list">
+                            ${recommendations.existingIntegrations.map(api =>
+                                `<li>✅ ${api.name} (${api.type})</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            if (recommendations.availableConnectors?.length > 0) {
+                html += `
+                    <div class="recommendation-card">
+                        <h4>🔌 Available Salesforce Connectors</h4>
+                        <ul class="recommendation-list">
+                            ${recommendations.availableConnectors.map(conn =>
+                                `<li>📦 ${conn.name} v${conn.version || 'latest'}</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            if (recommendations.suggestedPatterns?.length > 0) {
+                html += `
+                    <div class="recommendation-card">
+                        <h4>💡 Suggested Patterns</h4>
+                        ${recommendations.suggestedPatterns.map(pattern => `
+                            <div style="margin: 12px 0;">
+                                <strong>${pattern.pattern}</strong>
+                                <p style="margin: 4px 0; color: #718096; font-size: 14px;">
+                                    ${pattern.description}
+                                </p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (recommendations.reuseOpportunities?.length > 0) {
+                html += `
+                    <div class="recommendation-card">
+                        <h4>♻️ Reuse Opportunities</h4>
+                        <ul class="recommendation-list">
+                            ${recommendations.reuseOpportunities.map(opp =>
+                                `<li>${opp.application}: ${opp.flow} (${opp.relevantTo.join(', ')})</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            if (!html) {
+                html = '<div class="empty-state">No recommendations available. Try discovering assets first.</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function displayRAML(raml) {
+            const preview = document.getElementById('ramlPreview');
+            preview.textContent = raml;
+            preview.style.display = 'block';
+        }
+
+        function getRecommendations() {
+            switchToTab('recommendations');
+        }
+
+        function showRAMLGenerator() {
+            switchToTab('raml');
+        }
+
+        function refreshDiscovery() {
+            discoverAll();
+        }
+
+        function switchToTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            document.querySelector(`.tab-btn:nth-child(${getTabIndex(tabName)})`).classList.add('active');
+        }
+
+        function getTabIndex(tabName) {
+            const tabs = ['overview', 'apis', 'applications', 'exchange', 'recommendations', 'raml'];
+            return tabs.indexOf(tabName) + 1;
+        }
+
+        function showLoader(loaderId) {
+            const loader = document.getElementById(loaderId);
+            if (loader) loader.classList.add('active');
+        }
+
+        function hideLoader(loaderId) {
+            const loader = document.getElementById(loaderId);
+            if (loader) loader.classList.remove('active');
+        }
+
+        function showError(message, elementId = 'apiError') {
+            const errorEl = document.getElementById(elementId);
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+                setTimeout(() => {
+                    errorEl.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function showSuccess(message, elementId = 'ramlSuccess') {
+            const successEl = document.getElementById(elementId);
+            if (successEl) {
+                successEl.textContent = message;
+                successEl.style.display = 'block';
+                setTimeout(() => {
+                    successEl.style.display = 'none';
+                }, 5000);
+            } else {
+                console.log('Success:', message);
+            }
+        }
+
+        function hideElement(elementId) {
+            const el = document.getElementById(elementId);
+            if (el) el.style.display = 'none';
+        }
+
+        // Search functionality
+        document.getElementById('apiSearch')?.addEventListener('input', (e) => {
+            filterResults('apiResults', e.target.value);
+        });
+
+        document.getElementById('appSearch')?.addEventListener('input', (e) => {
+            filterResults('appResults', e.target.value);
+        });
+
+        document.getElementById('exchangeSearch')?.addEventListener('input', (e) => {
+            filterResults('exchangeResults', e.target.value);
+        });
+
+        function filterResults(containerId, searchTerm) {
+            const container = document.getElementById(containerId);
+            const cards = container.querySelectorAll('.result-card');
+
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(searchTerm.toLowerCase())) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

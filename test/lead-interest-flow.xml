@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <decisions>
+        <name>Check_Workflow_Criteria</name>
+        <label>Check Workflow Criteria</label>
+        <locationX>176</locationX>
+        <locationY>335</locationY>
+        <defaultConnector>
+            <targetReference>End_Flow</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Criteria Not Met</defaultConnectorLabel>
+        <rules>
+            <name>Workflow_Criteria_Met</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Interest__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Lead Interest</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Interest_Field</targetReference>
+            </connector>
+            <label>Workflow Criteria Met</label>
+        </rules>
+    </decisions>
+    <recordUpdates>
+        <name>Update_Interest_Field</name>
+        <label>Update Interest Field</label>
+        <locationX>176</locationX>
+        <locationY>455</locationY>
+        <inputAssignments>
+            <field>Interest__c</field>
+            <value>
+                <stringValue>Lead Interest (hidden)</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+        <connector>
+            <targetReference>End_Flow</targetReference>
+        </connector>
+    </recordUpdates>
+    <interviewLabel>Lead Interest to Lead Interest (hidden) {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Lead Interest to Lead Interest (hidden)</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Workflow_Criteria</targetReference>
+        </connector>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <terminators>
+        <name>End_Flow</name>
+        <label>End Flow</label>
+        <locationX>300</locationX>
+        <locationY>600</locationY>
+    </terminators>
+</Flow>

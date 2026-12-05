@@ -1,0 +1,26 @@
+FROM arangodb:3.11
+
+# Switch to root to add our initialization
+USER root
+
+# Install additional tools
+RUN apk add --no-cache curl bash
+
+# Copy initialization script
+COPY scripts/setup-database.js /docker-entrypoint-initdb.d/
+COPY scripts/container-init.js /usr/local/bin/
+RUN chmod +x /usr/local/bin/container-init.js
+
+# Create initialization script that runs after ArangoDB starts
+RUN echo '#!/bin/bash\n\
+echo "🚀 Initializing Servient ArangoDB..."\n\
+sleep 5\n\
+node /usr/local/bin/container-init.js --setup-db-only\n\
+echo "✅ Servient ArangoDB initialized"' > /usr/local/bin/init-servient.sh
+
+RUN chmod +x /usr/local/bin/init-servient.sh
+
+# Set back to arangodb user
+USER arangodb
+
+EXPOSE 8529

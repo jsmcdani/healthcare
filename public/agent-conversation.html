@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Conversation Interface</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="agent-conversation.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row vh-100">
+            
+            <!-- Left Side: Timeline -->
+            <div class="col-md-6 border-end">
+                <div class="timeline-container p-4">
+                    <h4 class="mb-3">
+                        <i class="bi bi-activity text-primary"></i> 
+                        Workflow Timeline
+                    </h4>
+                    
+                    <!-- Timeline will be populated by JavaScript -->
+                    <div id="timelineSteps" class="timeline-steps">
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-activity display-4 mb-3"></i>
+                            <p>Select a service and start analysis to see timeline</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side: Conversational AI Interface -->
+            <div class="col-md-6">
+                <div class="conversation-container p-4">
+                    <h4 class="mb-3">
+                        <i class="bi bi-chat-dots text-success"></i> 
+                        AI Assistant
+                    </h4>
+                    
+                    <!-- Service Selection (initially shown) -->
+                    <div id="serviceSelection" class="service-selection mb-4">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary bg-opacity-10">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-rocket text-primary"></i> Start Analysis
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="serviceSelector" class="form-label fw-semibold">Select Business Service</label>
+                                        <select id="serviceSelector" class="form-select">
+                                            <option value="">Choose analysis type...</option>
+                                            <option value="WorkflowOrchestrationService">Workflow Rule Analysis</option>
+                                            <option value="LabelInspectorService">Label Inspector Service</option>
+                                            <option value="MetadataInspectionService">Metadata Inspection Service</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <button id="startAnalysisBtn" class="btn btn-primary w-100" disabled>
+                                            <i class="bi bi-play-fill"></i> Start Analysis
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Conversation Messages -->
+                    <div id="conversationMessages" class="conversation-messages d-none">
+                        <!-- Messages will be dynamically inserted here -->
+                    </div>
+                    
+                    <!-- Decision Interface (shown when decisions are required) -->
+                    <div id="decisionInterface" class="decision-interface d-none">
+                        <!-- Decision options will be dynamically inserted here -->
+                    </div>
+                    
+                    <!-- Processing State -->
+                    <div id="processingState" class="text-center py-4 d-none">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Processing...</span>
+                        </div>
+                        <p class="mt-2 text-muted">AI is analyzing your request...</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="agent-conversation.js"></script>
+</body>
+</html>

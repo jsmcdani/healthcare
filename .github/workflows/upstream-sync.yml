@@ -1,0 +1,110 @@
+name: Sync to Corporate Upstream
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      force_sync:
+        description: 'Force sync even without release tag'
+        required: false
+        default: 'false'
+        type: boolean
+
+env:
+  UPSTREAM_REPO: platformcode/orgagent
+
+jobs:
+  sync-upstream:
+    name: Sync to Corporate Repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for push
+
+      - name: Check if Major Commit
+        id: check_major
+        run: |
+          # Check commit message for major indicators
+          COMMIT_MSG=$(git log -1 --pretty=%B)
+          IS_MAJOR="false"
+
+          # Major commit patterns
+          if echo "$COMMIT_MSG" | grep -iE "^(RELEASE|MAJOR|BREAKING|ADD|FEAT|FIX|INFRA|ARCH):" >/dev/null; then
+            IS_MAJOR="true"
+          fi
+
+          # Tag triggers are always major
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            IS_MAJOR="true"
+          fi
+
+          # Force sync input
+          if [[ "${{ github.event.inputs.force_sync }}" == "true" ]]; then
+            IS_MAJOR="true"
+          fi
+
+          echo "is_major=$IS_MAJOR" >> $GITHUB_OUTPUT
+          echo "commit_msg=$COMMIT_MSG" >> $GITHUB_OUTPUT
+
+      - name: Configure Git
+        if: steps.check_major.outputs.is_major == 'true'
+        run: |
+          git config --local user.email "sync-bot@servient.com"
+          git config --local user.name "Servient Sync Bot"
+
+      - name: Add Upstream Remote
+        if: steps.check_major.outputs.is_major == 'true'
+        run: |
+          git remote add upstream https://x-access-token:${{ secrets.UPSTREAM_PAT }}@github.com/${{ env.UPSTREAM_REPO }}.git || true
+          git fetch upstream
+
+      - name: Sync to Upstream
+        if: steps.check_major.outputs.is_major == 'true'
+        run: |
+          echo "Syncing to upstream: $UPSTREAM_REPO"
+          echo "Branch: ${{ github.ref_name }}"
+
+          # Push current branch to upstream
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG_NAME="${{ github.ref_name }}"
+            echo "Pushing tag: $TAG_NAME"
+            git push upstream "$TAG_NAME" --force
+          else
+            echo "Pushing branch: ${{ github.ref_name }}"
+            git push upstream HEAD:${{ github.ref_name }} --force
+          fi
+
+          echo "Sync complete"
+
+      - name: Create Sync Summary
+        if: steps.check_major.outputs.is_major == 'true'
+        run: |
+          echo "## Corporate Upstream Sync Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Upstream**: ${{ env.UPSTREAM_REPO }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch/Tag**: ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit**: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Commit Message" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "${{ steps.check_major.outputs.commit_msg }}" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Skip Notice
+        if: steps.check_major.outputs.is_major != 'true'
+        run: |
+          echo "## Sync Skipped" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "This commit was not synced to upstream because:" >> $GITHUB_STEP_SUMMARY
+          echo "- Commit message doesn't match major commit patterns" >> $GITHUB_STEP_SUMMARY
+          echo "- Not a release tag" >> $GITHUB_STEP_SUMMARY
+          echo "- Force sync not enabled" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Major commit prefixes**: RELEASE, MAJOR, BREAKING, ADD, FEAT, FIX, INFRA, ARCH" >> $GITHUB_STEP_SUMMARY

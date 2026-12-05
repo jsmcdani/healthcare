@@ -1,0 +1,170 @@
+{
+  "appId": "workflows",
+  "version": "1.0.0",
+  "description": "Workflow Rules app - scoped intents for workflow analysis with LLM recommendations",
+
+  "intents": [
+    {
+      "id": "wf:summary",
+      "description": "Workflow rules summary and overview",
+      "tier": "1",
+      "triggers": ["/summary", "/workflows", "/overview"],
+      "patterns": [
+        { "regex": "(?:show|get|what).*(?:workflow|summary|overview)", "weight": 0.9 },
+        { "regex": "(?:how\\s+many|count).*workflow", "weight": 0.9 },
+        { "regex": "workflow.*(?:rules?|summary)", "weight": 0.85 }
+      ],
+      "recipe": "workflow-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:automation",
+      "description": "Full automation summary including flows and workflows",
+      "tier": "1",
+      "triggers": ["/automation", "/all-automation"],
+      "patterns": [
+        { "regex": "(?:all|full).*automation", "weight": 0.95 },
+        { "regex": "automation.*summary", "weight": 0.9 }
+      ],
+      "recipe": "automation-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:by-object",
+      "description": "Workflows grouped by object",
+      "tier": "1",
+      "triggers": ["/by-object", "/objects"],
+      "patterns": [
+        { "regex": "(?:which|what).*objects?.*(?:have|has).*workflow", "weight": 0.9 },
+        { "regex": "workflow.*(?:by|per|on).*object", "weight": 0.9 },
+        { "regex": "(?:most|least).*workflow.*object", "weight": 0.85 },
+        { "regex": "object.*(?:most|many).*workflow", "weight": 0.85 }
+      ],
+      "recipe": "object-automation",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:object-detail",
+      "description": "Workflows on a specific object",
+      "tier": "2",
+      "patterns": [
+        { "regex": "(?:show|list|get).*workflow.*(?:on|for)\\s+(\\w+)", "groups": { "object": 1 }, "weight": 0.95 },
+        { "regex": "(\\w+)\\s+workflow", "groups": { "object": 1 }, "weight": 0.8 },
+        { "regex": "workflow.*(?:on|for)\\s+(\\w+)", "groups": { "object": 1 }, "weight": 0.9 }
+      ],
+      "entities": {
+        "object": { "type": "string", "required": true }
+      },
+      "recipe": "object-automation",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:validation",
+      "description": "Validation rules summary",
+      "tier": "1",
+      "triggers": ["/validation", "/validations", "/vr"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*validation\\s+rules?", "weight": 0.95 },
+        { "regex": "validation.*(?:summary|overview)", "weight": 0.9 }
+      ],
+      "recipe": "validation-rules-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:consolidate",
+      "description": "Find consolidation opportunities with AI analysis",
+      "tier": "1",
+      "triggers": ["/consolidate", "/combine", "/merge"],
+      "patterns": [
+        { "regex": "(?:find|show|which).*(?:consolidate|combine|merge)", "weight": 0.9 },
+        { "regex": "(?:similar|duplicate|redundant).*workflow", "weight": 0.9 },
+        { "regex": "(?:consolidat|combin|merg).*workflow", "weight": 0.85 },
+        { "regex": "workflow.*(?:can\\s+be|to).*(?:consolidated|combined|merged)", "weight": 0.85 }
+      ],
+      "recipe": "workflow-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:migration",
+      "description": "Migration to Flow roadmap with LLM recommendations",
+      "tier": "1",
+      "triggers": ["/migrate", "/migration", "/roadmap", "/flow"],
+      "patterns": [
+        { "regex": "(?:migrate|migration|convert).*(?:to\\s+)?flow", "weight": 0.95 },
+        { "regex": "(?:roadmap|plan).*(?:migration|flow)", "weight": 0.9 },
+        { "regex": "(?:workflow|wf).*to.*flow", "weight": 0.9 },
+        { "regex": "(?:which|what).*(?:migrate|convert).*first", "weight": 0.85 }
+      ],
+      "recipe": "migration-roadmap",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:action-plan",
+      "description": "Prioritized action plan for workflow modernization",
+      "tier": "1",
+      "triggers": ["/action-plan", "/plan", "/todo"],
+      "patterns": [
+        { "regex": "(?:action|remediation|fix)\\s+plan", "weight": 0.95 },
+        { "regex": "what.*(?:fix|address|prioritize)\\s+first", "weight": 0.9 },
+        { "regex": "(?:prioritized?|ranked?)\\s+(?:list|plan)", "weight": 0.9 }
+      ],
+      "recipe": "action-plan",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:quick-wins",
+      "description": "Quick wins for workflow cleanup",
+      "tier": "1",
+      "triggers": ["/quick-wins", "/quick", "/easy"],
+      "patterns": [
+        { "regex": "quick\\s+wins?", "weight": 0.95 },
+        { "regex": "(?:easy|simple|fast)\\s+(?:fixes?|wins?)", "weight": 0.9 },
+        { "regex": "low\\s+(?:hanging\\s+)?fruit", "weight": 0.9 }
+      ],
+      "recipe": "quick-wins",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:impact",
+      "description": "Impact analysis for workflow changes",
+      "tier": "2",
+      "triggers": ["/impact", "/blast-radius"],
+      "patterns": [
+        { "regex": "(?:impact|blast\\s+radius).*(?:workflow|change)", "weight": 0.95 },
+        { "regex": "what.*(?:affect|break).*if", "weight": 0.9 }
+      ],
+      "recipe": "blast-radius",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:inactive-users",
+      "description": "Find inactive users in workflow actions",
+      "tier": "2",
+      "triggers": ["/inactive-users", "/inactive", "/users"],
+      "patterns": [
+        { "regex": "inactive\\s+users?.*workflow", "weight": 0.95 },
+        { "regex": "(?:find|show).*inactive.*users?", "weight": 0.9 },
+        { "regex": "users?.*(?:no\\s+longer|left)", "weight": 0.85 }
+      ],
+      "recipe": "inactive-users",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "wf:help",
+      "description": "Show available workflow commands",
+      "tier": "1",
+      "triggers": ["/help", "/?", "/commands"],
+      "patterns": [
+        { "regex": "(?:help|what\\s+can|commands?)", "weight": 0.9 },
+        { "regex": "(?:how\\s+do\\s+i|show\\s+me)", "weight": 0.8 }
+      ],
+      "recipe": "show-help",
+      "confidenceThreshold": 0.7
+    }
+  ],
+
+  "fallback": {
+    "message": "I specialize in workflow rule analysis with AI-powered recommendations. Try asking about workflow summaries, consolidation opportunities, migration planning, or action plans. Type /help to see available commands.",
+    "suggestions": ["/summary", "/migration", "/action-plan", "/quick-wins"]
+  }
+}

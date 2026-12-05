@@ -1,0 +1,98 @@
+{
+  "id": "isv-guide-deploy",
+  "name": "ISV Guide - Deploy App",
+  "description": "Deploy validated ISV app to the platform",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["sessionId"],
+    "optional": ["namespace", "version"],
+    "defaults": {
+      "version": "1.0.0"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getSession",
+      "step": "isv/getSession",
+      "params": {
+        "sessionId": "$sessionId"
+      }
+    },
+    {
+      "id": "checkValidation",
+      "step": "compute/filter",
+      "params": {
+        "data": ["$getSession"],
+        "conditions": {
+          "artifacts.validation.readyToDeploy": true
+        }
+      },
+      "dependsOn": ["getSession"]
+    },
+    {
+      "id": "deploy",
+      "step": "isv/deploy",
+      "params": {
+        "sessionId": "$sessionId",
+        "version": "$version",
+        "namespace": "$namespace"
+      },
+      "dependsOn": ["checkValidation"]
+    },
+    {
+      "id": "generateAccessInfo",
+      "step": "format/markdown",
+      "params": {
+        "template": "# App Deployed Successfully!\\n\\n**App ID**: $deploy.appId\\n**Version**: $deploy.version\\n**Deployed**: $deploy.deployedAt\\n\\n## Access Your App\\n\\nYour app is now live at:\\n\\n**URL**: $deploy.accessUrl\\n\\n## Next Steps\\n\\n1. Test your app with real queries\\n2. Share the URL with users\\n3. Monitor usage in the admin dashboard\\n4. Iterate and deploy new versions as needed"
+      },
+      "dependsOn": ["deploy"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "deployed": true,
+      "appId": "$deploy.appId",
+      "version": "$deploy.version",
+      "deployedAt": "$deploy.deployedAt",
+      "accessUrl": "$deploy.accessUrl",
+      "message": "$generateAccessInfo"
+    },
+    "uiConfig": {
+      "primaryView": "deployment-success",
+      "title": "App Deployed!",
+      "sections": [
+        {
+          "type": "success-banner",
+          "title": "Deployment Complete",
+          "data": {
+            "appId": "$deploy.appId",
+            "version": "$deploy.version"
+          }
+        },
+        {
+          "type": "card",
+          "title": "Access Information",
+          "data": {
+            "url": "$deploy.accessUrl",
+            "deployedAt": "$deploy.deployedAt"
+          }
+        },
+        {
+          "type": "markdown",
+          "content": "$generateAccessInfo"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:open-app", "label": "Open App" },
+      { "intent": "isv:list-apps", "label": "View All Apps" },
+      { "intent": "isv:start", "label": "Create Another App" }
+    ]
+  },
+
+  "cacheable": false
+}

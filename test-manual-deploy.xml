@@ -1,0 +1,38 @@
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <label>"Lead Interest" to "Lead Interest (hidden)"</label>
+    <processType>AutoLaunchedFlow</processType>
+    <assignments>
+        <name>Set_Fields_Consolidated</name>
+        <label>Set Fields Consolidated</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignmentItems>
+            <operator>Assign</operator>
+            <assignToReference>$Record.Lead_Interest_hidden__c</assignToReference>
+            <value>
+                <elementReference>$Record.Interest__c</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <start>
+        <connector>
+            <targetReference>Set_Fields_Consolidated</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Interest__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Purchase</stringValue>
+            </value>
+        </filters>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+    </start>
+    <status>Draft</status>
+</Flow>

@@ -1,0 +1,87 @@
+{
+  "id": "flow-active",
+  "name": "Active Flows",
+  "description": "List all active record-triggered flows",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["object"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getActiveFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER (f.processType == 'AutoLaunchedFlow' OR f.processType == 'Workflow') AND f.start.triggerType != null AND f.status == 'Active' LET obj = f.start.object FILTER obj != null RETURN { id: f._key, name: f.label || f.fullName, label: f.label, object: obj, triggerType: f.start.triggerType, description: f.description, lastModified: f.lastModifiedDate }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "groupByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getActiveFlows",
+        "groupBy": "object",
+        "metrics": {
+          "flowCount": "count"
+        }
+      },
+      "dependsOn": ["getActiveFlows"]
+    },
+    {
+      "id": "groupByTrigger",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getActiveFlows",
+        "groupBy": "triggerType",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getActiveFlows"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "activeFlows": "$getActiveFlows",
+      "activeCount": "$getActiveFlows.length",
+      "byObject": "$groupByObject",
+      "byTrigger": "$groupByTrigger"
+    },
+    "uiConfig": {
+      "primaryView": "flow-active",
+      "title": "Active Flows",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getActiveFlows.length",
+          "title": "Active Flows"
+        },
+        {
+          "type": "table",
+          "data": "$groupByObject",
+          "title": "Active Flows by Object",
+          "columns": ["object", "flowCount"]
+        },
+        {
+          "type": "table",
+          "data": "$getActiveFlows",
+          "title": "All Active Flows",
+          "columns": ["name", "object", "triggerType", "lastModified"],
+          "actions": ["describe", "view"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:by-object", "label": "View all by object" },
+      { "intent": "flow:coalesce", "label": "Find coalesce opportunities" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

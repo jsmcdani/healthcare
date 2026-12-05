@@ -1,0 +1,397 @@
+name: Multi-Tenant Infrastructure Provisioning
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Infrastructure action'
+        required: true
+        type: choice
+        options:
+          - 'provision-platform'
+          - 'destroy-platform'
+          - 'update-ssl'
+          - 'backup-platform'
+        default: 'provision-platform'
+
+      domain_base:
+        description: 'Base domain (e.g., yourdomain.com)'
+        required: true
+        type: string
+        default: 'yourdomain.com'
+
+      confirm_destroy:
+        description: 'Type "DESTROY" to confirm platform destruction'
+        required: false
+        type: string
+
+env:
+  GCP_PROJECT: servops
+  GCP_ZONE: us-central1-a
+  GCP_REGION: us-central1
+  VM_NAME: mcp-servops-vm1
+  MACHINE_TYPE: e2-small
+  DISK_SIZE: 30
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    outputs:
+      action_validated: ${{ steps.validate.outputs.validated }}
+
+    steps:
+      - name: Validate Infrastructure Action
+        id: validate
+        run: |
+          ACTION="${{ github.event.inputs.action }}"
+          DOMAIN="${{ github.event.inputs.domain_base }}"
+
+          echo "🔍 Validating infrastructure action: $ACTION"
+
+          # Validate domain format
+          if [[ ! "$DOMAIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9\-\.]*[a-zA-Z0-9]$ ]]; then
+            echo "❌ Invalid domain format: $DOMAIN"
+            exit 1
+          fi
+
+          # Special validation for destroy action
+          if [ "$ACTION" = "destroy-platform" ]; then
+            CONFIRM="${{ github.event.inputs.confirm_destroy }}"
+            if [ "$CONFIRM" != "DESTROY" ]; then
+              echo "❌ Platform destruction requires confirmation. Type 'DESTROY' in the confirm_destroy field."
+              exit 1
+            fi
+            echo "⚠️ Platform destruction confirmed"
+          fi
+
+          echo "✅ Action validated: $ACTION"
+          echo "validated=true" >> $GITHUB_OUTPUT
+
+  provision-platform:
+    needs: validation
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'provision-platform' && needs.validation.outputs.action_validated == 'true'
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Provision Multi-Tenant Infrastructure
+        run: |
+          echo "🏗️ Provisioning multi-tenant infrastructure..."
+
+          DOMAIN_BASE="${{ github.event.inputs.domain_base }}"
+          BILLING_ACCOUNT_ID="${{ secrets.GCP_BILLING_ACCOUNT_ID }}"
+          ORG_ID="${{ secrets.GCP_ORG_ID }}"
+          DOCKERHUB_USER="${{ secrets.DOCKER_USERNAME }}"
+
+          # Set environment variables for provisioning script
+          export DOMAIN_BASE="$DOMAIN_BASE"
+          export BILLING_ACCOUNT_ID="$BILLING_ACCOUNT_ID"
+          export ORG_ID="$ORG_ID"
+          export DOCKERHUB_USER="$DOCKERHUB_USER"
+          export REGION="$GCP_REGION"
+          export ZONE="$GCP_ZONE"
+          export MACHINE="$MACHINE_TYPE"
+          export DISK_GB="$DISK_SIZE"
+
+          # Make provisioning script executable
+          chmod +x provision-multitenant.sh
+
+          # Run provisioning
+          ./provision-multitenant.sh
+
+          # Get static IP for summary
+          STATIC_IP=$(gcloud compute addresses describe ip-servops-vm1 --region $GCP_REGION --format='value(address)' 2>/dev/null || echo 'IP_NOT_FOUND')
+
+          echo "STATIC_IP=$STATIC_IP" >> $GITHUB_ENV
+
+      - name: Verify Platform Health
+        run: |
+          echo "🔍 Verifying platform health..."
+
+          # Wait for VM to fully boot and services to start
+          sleep 120
+
+          # Test VM accessibility
+          gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "echo 'VM accessible'" || exit 1
+
+          # Test application health
+          APP_HEALTH=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s http://localhost:3001/health" || echo "UNHEALTHY")
+
+          # Test nginx proxy
+          NGINX_HEALTH=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s -o /dev/null -w '%{http_code}' http://localhost/health" || echo "000")
+
+          if [[ "$APP_HEALTH" == *"healthy"* ]]; then
+            echo "✅ Application health check passed"
+          else
+            echo "❌ Application health check failed: $APP_HEALTH"
+            exit 1
+          fi
+
+          if [ "$NGINX_HEALTH" = "200" ]; then
+            echo "✅ Nginx proxy health check passed"
+          else
+            echo "⚠️ Nginx proxy health check returned: $NGINX_HEALTH"
+          fi
+
+      - name: Platform Provisioning Summary
+        run: |
+          DOMAIN_BASE="${{ github.event.inputs.domain_base }}"
+
+          echo "## 🏗️ Multi-Tenant Platform Provisioned" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Project**: $GCP_PROJECT" >> $GITHUB_STEP_SUMMARY
+          echo "**VM**: $VM_NAME" >> $GITHUB_STEP_SUMMARY
+          echo "**Zone**: $GCP_ZONE" >> $GITHUB_STEP_SUMMARY
+          echo "**Static IP**: $STATIC_IP" >> $GITHUB_STEP_SUMMARY
+          echo "**Domain Base**: $DOMAIN_BASE" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### DNS Configuration Required" >> $GITHUB_STEP_SUMMARY
+          echo "Add this DNS record at your domain registrar:" >> $GITHUB_STEP_SUMMARY
+          echo "- **Type**: A" >> $GITHUB_STEP_SUMMARY
+          echo "- **Name**: *.app" >> $GITHUB_STEP_SUMMARY
+          echo "- **Value**: $STATIC_IP" >> $GITHUB_STEP_SUMMARY
+          echo "- **TTL**: 3600" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Next Steps" >> $GITHUB_STEP_SUMMARY
+          echo "1. Configure DNS wildcard record" >> $GITHUB_STEP_SUMMARY
+          echo "2. Use 'add-customer' workflow to add customers" >> $GITHUB_STEP_SUMMARY
+          echo "3. Each customer gets: customer.app.$DOMAIN_BASE" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Access" >> $GITHUB_STEP_SUMMARY
+          echo "- **SSH**: \`gcloud compute ssh ubuntu@$VM_NAME --project $GCP_PROJECT --zone $GCP_ZONE\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Platform URL**: http://$STATIC_IP" >> $GITHUB_STEP_SUMMARY
+
+  destroy-platform:
+    needs: validation
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'destroy-platform' && needs.validation.outputs.action_validated == 'true'
+
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Backup Platform Data
+        run: |
+          echo "💾 Creating platform backup before destruction..."
+
+          # Create backup directory with timestamp
+          BACKUP_DIR="platform_backup_$(date +%Y%m%d_%H%M%S)"
+
+          # Backup application data
+          gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "
+            sudo mkdir -p /tmp/$BACKUP_DIR
+            sudo cp -r /opt/mcp/.env /tmp/$BACKUP_DIR/ 2>/dev/null || true
+            sudo docker-compose -f /opt/mcp/docker-compose.yml exec -T data sh -c 'mongodump --out /backup' 2>/dev/null || true
+            sudo tar -czf /tmp/${BACKUP_DIR}.tar.gz /tmp/$BACKUP_DIR
+          " || echo "Backup creation failed"
+
+          echo "✅ Backup created: ${BACKUP_DIR}.tar.gz"
+
+      - name: Destroy Multi-Tenant Platform
+        run: |
+          echo "🗑️ Destroying multi-tenant platform..."
+          echo "⚠️ This action is IRREVERSIBLE"
+
+          # Set project context
+          gcloud config set project $GCP_PROJECT
+
+          # Delete VM
+          gcloud compute instances delete $VM_NAME --zone=$GCP_ZONE --quiet || echo "VM not found"
+
+          # Delete static IP
+          gcloud compute addresses delete ip-servops-vm1 --region=$GCP_REGION --quiet || echo "Static IP not found"
+
+          # Delete firewall rules
+          gcloud compute firewall-rules delete allow-mcp-http --quiet || echo "HTTP firewall rule not found"
+          gcloud compute firewall-rules delete allow-mcp-https --quiet || echo "HTTPS firewall rule not found"
+
+          echo "🗑️ Platform destruction completed"
+
+      - name: Platform Destruction Summary
+        run: |
+          echo "## 🗑️ Multi-Tenant Platform Destroyed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+          echo "**Project**: $GCP_PROJECT" >> $GITHUB_STEP_SUMMARY
+          echo "**Triggered by**: ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Resources Destroyed" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ VM: $VM_NAME" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Static IP: ip-servops-vm1" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Firewall rules: allow-mcp-http, allow-mcp-https" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Important Notes" >> $GITHUB_STEP_SUMMARY
+          echo "- All customer data has been permanently deleted" >> $GITHUB_STEP_SUMMARY
+          echo "- DNS records should be manually removed from registrar" >> $GITHUB_STEP_SUMMARY
+          echo "- Project $GCP_PROJECT still exists and can be reused" >> $GITHUB_STEP_SUMMARY
+
+  update-ssl:
+    needs: validation
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'update-ssl' && needs.validation.outputs.action_validated == 'true'
+
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Update SSL Certificates
+        run: |
+          echo "🔒 Updating SSL certificates..."
+
+          DOMAIN_BASE="${{ github.event.inputs.domain_base }}"
+
+          gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE << EOF
+          set -e
+
+          echo "Updating SSL certificates for *.app.$DOMAIN_BASE"
+
+          # Update Caddy configuration for SSL
+          cd /opt/mcp
+
+          # Check if Caddy is handling SSL or if we need certbot
+          if sudo docker-compose ps | grep -q caddy; then
+            echo "Using Caddy for SSL management"
+            sudo docker-compose restart app
+          else
+            echo "Setting up certbot for SSL certificates"
+
+            # Install certbot if not present
+            sudo apt-get update -y
+            sudo apt-get install -y certbot
+
+            # Request wildcard certificate
+            sudo certbot certonly --manual --preferred-challenges dns \
+              -d "*.app.$DOMAIN_BASE" \
+              --agree-tos --no-eff-email \
+              --email admin@$DOMAIN_BASE || echo "Certbot failed - manual DNS verification required"
+          fi
+
+          echo "SSL certificate update completed"
+          EOF
+
+      - name: SSL Update Summary
+        run: |
+          DOMAIN_BASE="${{ github.event.inputs.domain_base }}"
+
+          echo "## 🔒 SSL Certificates Updated" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Domain**: *.app.$DOMAIN_BASE" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Next Steps" >> $GITHUB_STEP_SUMMARY
+          echo "1. Verify HTTPS access to customer subdomains" >> $GITHUB_STEP_SUMMARY
+          echo "2. Test certificate renewal process" >> $GITHUB_STEP_SUMMARY
+          echo "3. Monitor certificate expiration dates" >> $GITHUB_STEP_SUMMARY
+
+  backup-platform:
+    needs: validation
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'backup-platform' && needs.validation.outputs.action_validated == 'true'
+
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Create Platform Backup
+        run: |
+          echo "💾 Creating comprehensive platform backup..."
+
+          BACKUP_TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+
+          gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE << EOF
+          set -e
+
+          echo "Creating backup: platform_backup_$BACKUP_TIMESTAMP"
+
+          # Create backup directory
+          sudo mkdir -p /tmp/platform_backup_$BACKUP_TIMESTAMP
+
+          # Backup application configuration
+          sudo cp -r /opt/mcp/.env /tmp/platform_backup_$BACKUP_TIMESTAMP/ 2>/dev/null || true
+          sudo cp -r /opt/mcp/docker-compose.yml /tmp/platform_backup_$BACKUP_TIMESTAMP/ 2>/dev/null || true
+          sudo cp -r /opt/mcp/nginx/ /tmp/platform_backup_$BACKUP_TIMESTAMP/ 2>/dev/null || true
+
+          # Backup database data
+          cd /opt/mcp
+          sudo docker-compose exec -T data sh -c "
+            # ArangoDB backup
+            arangodump --server.endpoint tcp://localhost:8529 --output-directory /backup/arango_$BACKUP_TIMESTAMP --overwrite true
+
+            # Redis backup
+            redis-cli --rdb /backup/redis_$BACKUP_TIMESTAMP.rdb
+          " || echo "Database backup failed"
+
+          # Create compressed archive
+          sudo tar -czf /tmp/platform_backup_$BACKUP_TIMESTAMP.tar.gz /tmp/platform_backup_$BACKUP_TIMESTAMP
+
+          # Copy to persistent storage
+          sudo mv /tmp/platform_backup_$BACKUP_TIMESTAMP.tar.gz /opt/mcp/backups/ 2>/dev/null || sudo mkdir -p /opt/mcp/backups && sudo mv /tmp/platform_backup_$BACKUP_TIMESTAMP.tar.gz /opt/mcp/backups/
+
+          echo "Backup completed: /opt/mcp/backups/platform_backup_$BACKUP_TIMESTAMP.tar.gz"
+          EOF
+
+          echo "BACKUP_FILE=platform_backup_$BACKUP_TIMESTAMP.tar.gz" >> $GITHUB_ENV
+
+      - name: Backup Summary
+        run: |
+          echo "## 💾 Platform Backup Created" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Backup File**: $BACKUP_FILE" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+          echo "**Location**: /opt/mcp/backups/ on VM" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Backup Contents" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Application configuration (.env)" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Docker Compose configuration" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Nginx routing configuration" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ ArangoDB database dump" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Redis database dump" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Recovery" >> $GITHUB_STEP_SUMMARY
+          echo "To recover from this backup:" >> $GITHUB_STEP_SUMMARY
+          echo "1. SSH to VM: \`gcloud compute ssh ubuntu@$VM_NAME --zone $GCP_ZONE\`" >> $GITHUB_STEP_SUMMARY
+          echo "2. Extract backup: \`sudo tar -xzf /opt/mcp/backups/$BACKUP_FILE\`" >> $GITHUB_STEP_SUMMARY
+          echo "3. Restore configuration and data files" >> $GITHUB_STEP_SUMMARY
+
+  notify-failure:
+    needs: [validation, provision-platform, destroy-platform, update-ssl, backup-platform]
+    runs-on: ubuntu-latest
+    if: failure()
+
+    steps:
+      - name: Notify Infrastructure Failure
+        run: |
+          ACTION="${{ github.event.inputs.action }}"
+
+          echo "🚨 INFRASTRUCTURE OPERATION FAILED" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Action**: $ACTION" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_STEP_SUMMARY
+          echo "**Triggered by**: ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Action Required**: Review workflow logs and address the failure before retrying." >> $GITHUB_STEP_SUMMARY

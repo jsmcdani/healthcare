@@ -1,0 +1,50 @@
+{
+  "id": "flow-full-tech-debt-scan",
+  "name": "Full Tech Debt Scan",
+  "description": "Comprehensive tech debt analysis - runs all 4 detection types in parallel",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": []
+  },
+
+  "steps": [
+    {
+      "id": "fullScan",
+      "step": "flowOptimizer.fullTechDebtScan",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$fullScan.summary",
+      "duplicateLogic": {
+        "duplicateGroups": "$fullScan.duplicateLogic.duplicateGroups",
+        "affectedFlows": "$fullScan.duplicateLogic.affectedFlows",
+        "duplicates": "$fullScan.duplicateLogic.duplicates"
+      },
+      "unusedVariables": {
+        "flowsWithUnused": "$fullScan.unusedVariables.flowsWithUnused",
+        "totalUnusedItems": "$fullScan.unusedVariables.totalUnusedItems",
+        "findings": "$fullScan.unusedVariables.findings"
+      },
+      "loopOptimization": {
+        "flowsWithIssues": "$fullScan.loopOptimization.flowsWithIssues",
+        "highSeverityCount": "$fullScan.loopOptimization.highSeverityCount",
+        "findings": "$fullScan.loopOptimization.findings"
+      },
+      "soqlConsolidation": {
+        "flowsWithOpportunities": "$fullScan.soqlConsolidation.flowsWithOpportunities",
+        "totalPotentialQuerySavings": "$fullScan.soqlConsolidation.totalPotentialQuerySavings",
+        "findings": "$fullScan.soqlConsolidation.findings"
+      }
+    }
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

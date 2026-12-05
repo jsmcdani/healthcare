@@ -1,0 +1,156 @@
+{
+  "id": "flow-optimize",
+  "name": "Flow Optimization Dashboard",
+  "description": "Comprehensive optimization analysis - identifies flows by: RecordTypeId portability issues, complexity, missing documentation, and coalesce opportunities",
+  "version": "3.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["limit"],
+    "defaults": {
+      "limit": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getSummary",
+      "step": "flowOptimizer/summary",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "scanRecordTypes",
+      "step": "recordTypeOptimizer/scan",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "getCoalesceOpportunities",
+      "step": "flowOptimizer/coalesceOpportunities",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "getUndocumented",
+      "step": "flowOptimizer/undocumented",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "buildCandidates",
+      "step": "flowOptimizer/buildOptimizationCandidates",
+      "params": {
+        "orgId": "$orgId",
+        "recordTypeResults": "$scanRecordTypes",
+        "coalesceResults": "$getCoalesceOpportunities",
+        "undocumentedResults": "$getUndocumented",
+        "summaryResults": "$getSummary",
+        "limit": "$limit"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalFlows": "$getSummary.summary.totalFlows",
+        "flowsNeedingOptimization": "$buildCandidates.totalCandidates",
+        "recordTypeIssues": "$scanRecordTypes.flowsWithIssues",
+        "highComplexity": "$buildCandidates.highComplexityCount",
+        "undocumented": "$getUndocumented.undocumentedCount",
+        "coalesceOpportunities": "$getCoalesceOpportunities.opportunityCount"
+      },
+      "candidates": "$buildCandidates.candidates",
+      "recordTypeDetails": {
+        "flowsWithIssues": "$scanRecordTypes.flowsWithIssues",
+        "totalIssues": "$scanRecordTypes.totalIssues",
+        "byFlow": "$scanRecordTypes.byFlow"
+      },
+      "coalesceDetails": "$getCoalesceOpportunities.opportunities",
+      "undocumentedFlows": "$getUndocumented.flows"
+    },
+    "uiConfig": {
+      "primaryView": "flow-optimize",
+      "title": "Flow Optimization Dashboard",
+      "sections": [
+        {
+          "type": "counter-grid",
+          "counters": [
+            { "data": "$getSummary.summary.totalFlows", "title": "Total Flows", "icon": "diagram-3" },
+            { "data": "$buildCandidates.totalCandidates", "title": "Need Optimization", "icon": "wrench", "alertType": "warning" },
+            { "data": "$scanRecordTypes.flowsWithIssues", "title": "RecordType Issues", "icon": "exclamation-triangle", "alertType": "danger" },
+            { "data": "$getCoalesceOpportunities.opportunityCount", "title": "Coalesce Opps", "icon": "layers", "alertType": "info" }
+          ]
+        },
+        {
+          "type": "alert",
+          "condition": "$scanRecordTypes.flowsWithIssues > 0",
+          "alertType": "danger",
+          "title": "Deployment Risk Detected",
+          "message": "Flows with hardcoded RecordTypeIds (012xxx) will FAIL when deployed to different orgs. Fix these first!"
+        },
+        {
+          "type": "table",
+          "data": "$buildCandidates.candidates",
+          "title": "Priority Optimization List",
+          "subtitle": "Flows ranked by issue severity and impact",
+          "columns": ["label", "triggerObject", "issueTypes", "priorityScore", "recommendedAction"],
+          "sortBy": "priorityScore",
+          "sortOrder": "desc",
+          "actions": ["analyze", "fixRecordType", "describe"]
+        },
+        {
+          "type": "collapsible",
+          "title": "RecordTypeId Issues Detail",
+          "icon": "exclamation-triangle",
+          "alertType": "danger",
+          "condition": "$scanRecordTypes.flowsWithIssues > 0",
+          "content": {
+            "type": "table",
+            "data": "$scanRecordTypes.byFlow",
+            "columns": ["apiName", "issueCount", "findings"],
+            "actions": ["fixRecordType"]
+          }
+        },
+        {
+          "type": "collapsible",
+          "title": "Coalesce Opportunities",
+          "icon": "layers",
+          "alertType": "info",
+          "content": {
+            "type": "table",
+            "data": "$getCoalesceOpportunities.opportunities",
+            "columns": ["object", "triggerType", "flowCount", "flows", "potentialDmlSavings"],
+            "actions": ["planCoalesce"]
+          }
+        },
+        {
+          "type": "collapsible",
+          "title": "Undocumented Flows",
+          "icon": "file-text",
+          "alertType": "warning",
+          "content": {
+            "type": "table",
+            "data": "$getUndocumented.flows",
+            "columns": ["apiName", "triggerObject", "elementCount"],
+            "actions": ["generateDescription"]
+          }
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:recordtype-portability", "label": "Fix RecordType issues" },
+      { "intent": "flow:coalesce", "label": "Plan coalescing" },
+      { "intent": "flow:describe", "label": "Generate descriptions" },
+      { "intent": "flow:tech-debt", "label": "View tech debt" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

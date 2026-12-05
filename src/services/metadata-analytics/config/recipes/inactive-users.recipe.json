@@ -1,0 +1,88 @@
+{
+  "id": "inactive-users",
+  "name": "Inactive User Analysis",
+  "description": "Find automation referencing inactive or deactivated users",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getInactiveUsers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR u IN org_@orgId_users FILTER u.IsActive == false RETURN { userId: u._key, name: u.Name, username: u.Username, lastLogin: u.LastLoginDate, profileId: u.ProfileId }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getWorkflowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT WITH COUNT INTO total RETURN { total: total }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getFlowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows COLLECT WITH COUNT INTO total RETURN { total: total }",
+        "bindVars": {}
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "inactiveUserCount": "$getInactiveUsers.length",
+      "inactiveUsers": "$getInactiveUsers",
+      "workflowCount": "$getWorkflowCount",
+      "flowCount": "$getFlowCount",
+      "recommendations": [
+        "Review automation referencing inactive users",
+        "Update owner assignments before deactivating users",
+        "Consider using queue or role-based assignments instead of user IDs"
+      ]
+    },
+    "uiConfig": {
+      "primaryView": "inactive-users",
+      "title": "Inactive User Analysis",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getInactiveUsers.length",
+          "title": "Inactive Users"
+        },
+        {
+          "type": "table",
+          "data": "$getInactiveUsers",
+          "title": "Inactive Users",
+          "columns": ["name", "username", "lastLogin"]
+        },
+        {
+          "type": "list",
+          "data": "recommendations",
+          "title": "Recommendations"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Full security audit"
+      },
+      {
+        "intent": "analyze:blast-radius",
+        "label": "Check impact of user deactivation"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

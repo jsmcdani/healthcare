@@ -1,0 +1,74 @@
+{
+  "id": "isv-guide-continue",
+  "name": "ISV Guide - Continue Session",
+  "description": "Resume an in-progress guide session",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": ["sessionId", "userId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "findSession",
+      "step": "isv/getSession",
+      "params": {
+        "sessionId": "$sessionId",
+        "userId": "$userId",
+        "findLatest": true
+      }
+    },
+    {
+      "id": "formatStatus",
+      "step": "format/markdown",
+      "params": {
+        "template": "# Resuming Your App\\n\\n**App**: $findSession.artifacts.motif.name\\n**Current Step**: $findSession.currentStep of 5\\n\\nYou left off at **$findSession.stepName**. Continue where you stopped or go back to make changes."
+      },
+      "dependsOn": ["findSession"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "sessionId": "$findSession.sessionId",
+      "currentStep": "$findSession.currentStep",
+      "stepName": "$findSession.stepName",
+      "artifacts": "$findSession.artifacts",
+      "message": "$formatStatus"
+    },
+    "uiConfig": {
+      "primaryView": "guide-resume",
+      "title": "Resume Your App",
+      "sections": [
+        {
+          "type": "progress",
+          "currentStep": "$findSession.currentStep",
+          "totalSteps": 5
+        },
+        {
+          "type": "card",
+          "title": "App in Progress",
+          "data": {
+            "name": "$findSession.artifacts.motif.name",
+            "step": "$findSession.currentStep",
+            "lastUpdated": "$findSession.updatedAt"
+          }
+        },
+        {
+          "type": "markdown",
+          "content": "$formatStatus"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:next-step", "label": "Continue" },
+      { "intent": "isv:back", "label": "Go back" },
+      { "intent": "isv:start", "label": "Start new app instead" }
+    ]
+  },
+
+  "cacheable": false
+}

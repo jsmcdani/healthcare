@@ -1,0 +1,156 @@
+{
+  "id": "apex-code-quality",
+  "name": "Apex Code Quality Analysis",
+  "description": "Analyze Apex code for quality issues, dependencies, field references, and risks",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["apexCode", "className", "analysisType"],
+    "defaults": {
+      "analysisType": "full"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getApexClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes RETURN { name: c.name, apiVersion: c.apiVersion, status: c.status, lengthWithoutComments: c.lengthWithoutComments, methods: c.methods }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:apex-classes:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getApexTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers RETURN { name: t.name, objectName: t.objectName, status: t.status, apiVersion: t.apiVersion }",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:apex-triggers:$orgId",
+        "ttl": 600
+      }
+    },
+    {
+      "id": "getCodeQualityIssues",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR issue IN org_@orgId_code_quality_issues FILTER issue.componentType == 'ApexClass' OR issue.componentType == 'ApexTrigger' RETURN issue",
+        "bindVars": {}
+      },
+      "cache": {
+        "key": "td:code-issues:$orgId",
+        "ttl": 300
+      }
+    },
+    {
+      "id": "analyzeApexQuality",
+      "step": "llm/analyze",
+      "params": {
+        
+        
+        "schema": "ApexCodeQualitySchema",
+        "data": {
+          "apexClasses": "$getApexClasses",
+          "apexTriggers": "$getApexTriggers",
+          "existingIssues": "$getCodeQualityIssues",
+          "pastedCode": "$apexCode",
+          "targetClass": "$className"
+        },
+        "systemPrompt": "You are an expert Salesforce Apex code analyst. Analyze the provided Apex code and metadata for quality issues, best practice violations, and potential risks.",
+        "temperature": 0.2,
+        "maxTokens": 4000
+      },
+      "dependsOn": ["getApexClasses", "getApexTriggers", "getCodeQualityIssues"]
+    }
+  ],
+
+  "conditionalSteps": [
+    {
+      "id": "parseApexCode",
+      "condition": "$apexCode != null",
+      "step": "transform/parse",
+      "params": {
+        "parser": "apex-static-analyzer",
+        "code": "$apexCode"
+      },
+      "output": {
+        "objects": "array",
+        "fields": "array",
+        "classCalls": "array",
+        "risks": "array"
+      }
+    },
+    {
+      "id": "lookupFieldImpact",
+      "condition": "$parseApexCode.fields.length > 0",
+      "step": "haven/batch-query",
+      "params": {
+        "operation": "field-impact",
+        "fields": "$parseApexCode.fields"
+      },
+      "dependsOn": ["parseApexCode"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": {
+        "totalClasses": "$getApexClasses.length",
+        "totalTriggers": "$getApexTriggers.length",
+        "totalIssues": "$getCodeQualityIssues.length"
+      },
+      "classes": "$getApexClasses",
+      "triggers": "$getApexTriggers",
+      "issues": "$analyzeApexQuality.issues",
+      "recommendations": "$analyzeApexQuality.recommendations",
+      "codeAnalysis": {
+        "objects": "$parseApexCode.objects",
+        "fields": "$parseApexCode.fields",
+        "classCalls": "$parseApexCode.classCalls",
+        "risks": "$parseApexCode.risks",
+        "fieldImpact": "$lookupFieldImpact"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "apex-quality",
+      "title": "Apex Code Quality Analysis",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "Apex Classes", "value": "$getApexClasses.length", "icon": "code-square" },
+            { "label": "Triggers", "value": "$getApexTriggers.length", "icon": "lightning" },
+            { "label": "Issues Found", "value": "$getCodeQualityIssues.length", "icon": "exclamation-triangle", "severity": "warning" }
+          ]
+        },
+        {
+          "type": "issue-table",
+          "title": "Quality Issues",
+          "data": "$analyzeApexQuality.issues",
+          "columns": ["component", "issueType", "severity", "description", "recommendation"]
+        },
+        {
+          "type": "code-analysis",
+          "title": "Code Dependencies",
+          "data": "$codeAnalysis",
+          "showIf": "$apexCode != null"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "td:coupling", "label": "View coupling analysis", "params": {} },
+      { "intent": "td:action-plan", "label": "Generate action plan", "params": {} }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

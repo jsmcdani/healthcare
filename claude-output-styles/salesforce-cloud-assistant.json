@@ -1,0 +1,195 @@
+{
+  "name": "Salesforce Cloud Assistant",
+  "version": "1.0.0",
+  "description": "Optimized output style for Salesforce development, admin, and debugging tasks in cloud instances",
+  "author": "Claude & User Team",
+  "created": "2025-08-26",
+  
+  "modes": {
+    "developer": {
+      "name": "Developer Mode",
+      "description": "Apex development, SOQL optimization, LWC creation",
+      "icon": "⚡",
+      "outputFormat": {
+        "codeStyle": "apex",
+        "indentation": 4,
+        "lineLength": 120,
+        "includeComments": true,
+        "testCoverage": true
+      },
+      "templates": {
+        "apex_class": "public with sharing class {ClassName} {\n    // Implementation\n}",
+        "test_class": "@isTest\nprivate class {ClassName}Test {\n    @TestSetup\n    static void setup() {\n        // Test data setup\n    }\n    \n    @isTest\n    static void test{MethodName}() {\n        // Test implementation\n    }\n}",
+        "trigger": "trigger {TriggerName} on {Object} ({Events}) {\n    // Trigger handler pattern\n    {TriggerName}Handler.handle();\n}",
+        "lwc_js": "import { LightningElement, api, wire } from 'lwc';\n\nexport default class {ComponentName} extends LightningElement {\n    // Component logic\n}"
+      },
+      "autoActions": {
+        "formatCode": true,
+        "validateSyntax": true,
+        "checkGovernorLimits": true,
+        "suggestOptimizations": true
+      }
+    },
+    
+    "admin": {
+      "name": "Admin Mode",
+      "description": "Configuration, Flow building, validation rules, permission sets",
+      "icon": "⚙️",
+      "outputFormat": {
+        "configStyle": "declarative",
+        "includeSteps": true,
+        "screenshotsEnabled": false,
+        "detailLevel": "verbose"
+      },
+      "templates": {
+        "validation_rule": "AND(\n    {Condition1},\n    {Condition2}\n)",
+        "flow_description": "Flow: {FlowName}\nType: {FlowType}\nObject: {Object}\nTrigger: {Trigger}\nDescription: {Description}",
+        "permission_set": "Permission Set: {Name}\nObject Permissions: {Objects}\nField Permissions: {Fields}\nApex Classes: {Classes}",
+        "formula_field": "/* Formula: {FieldName} */\nIF({Condition},\n    {TrueValue},\n    {FalseValue}\n)"
+      },
+      "autoActions": {
+        "validateConfiguration": true,
+        "checkFieldReferences": true,
+        "suggestBestPractices": true,
+        "generateDocumentation": true
+      }
+    },
+    
+    "debug": {
+      "name": "Debug Mode",
+      "description": "Log analysis, error tracking, performance debugging",
+      "icon": "🔍",
+      "outputFormat": {
+        "logStyle": "structured",
+        "showTimestamps": true,
+        "highlightErrors": true,
+        "includeStackTrace": true,
+        "performanceMetrics": true
+      },
+      "templates": {
+        "debug_summary": "=== DEBUG SUMMARY ===\nTimestamp: {Timestamp}\nUser: {User}\nOperation: {Operation}\nStatus: {Status}\nDuration: {Duration}ms\nGovernor Limits: {Limits}",
+        "error_analysis": "❌ ERROR DETECTED\nType: {ErrorType}\nMessage: {ErrorMessage}\nLine: {LineNumber}\nClass/Trigger: {ClassName}\nStack Trace:\n{StackTrace}",
+        "performance_report": "⚡ PERFORMANCE ANALYSIS\nSOQL Queries: {SOQLCount}/{SOQLLimit}\nDML Statements: {DMLCount}/{DMLLimit}\nCPU Time: {CPUTime}/{CPULimit}ms\nHeap Size: {HeapSize}/{HeapLimit}KB",
+        "soql_analysis": "📊 SOQL OPTIMIZATION\nQuery: {Query}\nRows Returned: {RowCount}\nExecution Time: {Time}ms\nOptimization Suggestions:\n{Suggestions}"
+      },
+      "autoActions": {
+        "parseDebugLogs": true,
+        "identifyBottlenecks": true,
+        "trackGovernorLimits": true,
+        "suggestFixes": true,
+        "correlateErrors": true
+      }
+    },
+    
+    "architect": {
+      "name": "Architect Mode",
+      "description": "System design, data modeling, integration patterns",
+      "icon": "🏗️",
+      "outputFormat": {
+        "diagramStyle": "mermaid",
+        "documentationLevel": "comprehensive",
+        "includePatterns": true,
+        "showRelationships": true
+      },
+      "templates": {
+        "data_model": "```mermaid\nerDiagram\n    {Object1} ||--o{ {Object2} : {Relationship}\n```",
+        "integration_pattern": "## Integration Pattern: {PatternName}\n### Context\n{Context}\n### Solution\n{Solution}\n### Considerations\n{Considerations}",
+        "technical_debt": "### Technical Debt Assessment\n**Area**: {Area}\n**Impact**: {Impact}\n**Effort**: {Effort}\n**Priority**: {Priority}\n**Recommendation**: {Recommendation}",
+        "org_health": "## Org Health Report\n- **Complexity Score**: {Score}/100\n- **Custom Objects**: {CustomObjects}\n- **Apex Classes**: {ApexClasses}\n- **Flows**: {ActiveFlows}\n- **Recommendations**: {Recommendations}"
+      },
+      "autoActions": {
+        "analyzeComplexity": true,
+        "identifyAntiPatterns": true,
+        "suggestRefactoring": true,
+        "documentArchitecture": true
+      }
+    }
+  },
+  
+  "globalSettings": {
+    "apiVersion": "59.0",
+    "namespace": "",
+    "bulkAPIEnabled": true,
+    "streamingAPIEnabled": true,
+    "metadataAPIEnabled": true,
+    "includeDocumentation": true,
+    "validateBeforeDeploy": true,
+    "runTestsOnDeploy": false,
+    "checkCodeCoverage": true,
+    "minCodeCoverage": 75
+  },
+  
+  "shortcuts": {
+    "dev": "developer",
+    "adm": "admin",
+    "dbg": "debug",
+    "arch": "architect",
+    "soql": "developer.soql",
+    "apex": "developer.apex",
+    "flow": "admin.flow",
+    "log": "debug.log"
+  },
+  
+  "contextProviders": {
+    "org": {
+      "type": "salesforce_org",
+      "refresh": "on_demand",
+      "cache": "1_hour",
+      "includes": ["metadata", "limits", "users", "profiles", "permissions"]
+    },
+    "metadata": {
+      "type": "metadata_api",
+      "includes": ["objects", "fields", "apex", "flows", "validations"]
+    },
+    "logs": {
+      "type": "debug_logs",
+      "retention": "24_hours",
+      "autoCapture": true
+    }
+  },
+  
+  "outputEnhancements": {
+    "syntaxHighlighting": {
+      "apex": true,
+      "soql": true,
+      "javascript": true,
+      "xml": true
+    },
+    "autoComplete": {
+      "enabled": true,
+      "sources": ["metadata", "apex_classes", "objects", "fields"]
+    },
+    "linting": {
+      "enabled": true,
+      "rules": "salesforce_recommended"
+    },
+    "formatting": {
+      "autoFormat": true,
+      "style": "salesforce_style_guide"
+    }
+  },
+  
+  "integrations": {
+    "servient": {
+      "enabled": true,
+      "endpoint": "http://localhost:3001",
+      "features": ["workflow_conversion", "metadata_analysis", "deployment"]
+    },
+    "salesforce_cli": {
+      "enabled": true,
+      "path": "sf",
+      "defaultOrg": "current"
+    },
+    "vscode": {
+      "enabled": true,
+      "extensions": ["salesforce.salesforcedx-vscode"]
+    }
+  },
+  
+  "examples": {
+    "developer_example": "// Mode: developer\n// Task: Create an Apex trigger handler\n// Output: Properly formatted Apex with test class",
+    "admin_example": "// Mode: admin\n// Task: Create validation rule\n// Output: Formula with clear documentation",
+    "debug_example": "// Mode: debug\n// Task: Analyze debug log\n// Output: Structured analysis with performance metrics",
+    "architect_example": "// Mode: architect\n// Task: Review data model\n// Output: ERD diagram with recommendations"
+  }
+}

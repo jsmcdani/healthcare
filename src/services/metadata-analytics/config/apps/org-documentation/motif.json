@@ -1,0 +1,39 @@
+{
+  "id": "org-documentation",
+  "name": "Org Documentation",
+  "version": "1.0.0",
+  "description": "Generate comprehensive PDF/Word documentation for your Salesforce org",
+
+  "branding": {
+    "icon": "bi-file-earmark-pdf",
+    "color": "#6f42c1",
+    "gradient": ["#6f42c1", "#9f7aea"],
+    "tagline": "Professional org documentation in minutes"
+  },
+
+  "capabilities": [
+    "Generate executive summary with AI insights",
+    "Export to PDF or Word format",
+    "Customizable sections and branding",
+    "Schema, automation, code, and security coverage"
+  ],
+
+  "ui": {
+    "primaryView": "export-wizard",
+    "showChat": true,
+    "showFilters": false,
+    "defaultRecipe": "org-doc-export"
+  },
+
+  "dataScope": {
+    "collections": [
+      "objects", "fields", "flows", "apex_classes", "apex_triggers",
+      "validation_rules", "profiles", "permission_sets", "reports", "dashboards"
+    ],
+    "requiresGraph": false
+  },
+
+  "tier": "core",
+  "badge": "Customer Deliverable",
+  "badgeColor": "bg-purple"
+}

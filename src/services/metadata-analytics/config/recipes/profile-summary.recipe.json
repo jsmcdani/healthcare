@@ -1,0 +1,193 @@
+{
+  "id": "profile-summary",
+  "name": "Profile & Permission Set Summary",
+  "description": "Overview of profiles and permission sets - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["includeStandard"],
+    "defaults": {
+      "includeStandard": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "profiles:summary:$orgId",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getProfiles",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles RETURN { type: 'Profile', id: p._key, name: p.name, isCustom: p.custom == true, userLicense: p.userLicense }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getPermissionSets",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR ps IN org_@orgId_permission_sets RETURN { type: 'PermissionSet', id: ps._key, name: ps.name, label: ps.label, isCustom: ps.isCustom == true, licenseType: ps.licenseType }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "getObjectPermissionCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR op IN org_@orgId_object_permissions COLLECT parentId = op.ParentId WITH COUNT INTO permCount RETURN { parentId, objectPermissions: permCount }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFieldPermissionCounts",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions COLLECT parentId = fp.ParentId WITH COUNT INTO permCount RETURN { parentId, fieldPermissions: permCount }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "profileStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getProfiles",
+        "metrics": {
+          "totalProfiles": "count",
+          "customProfiles": "countWhere:isCustom"
+        }
+      },
+      "dependsOn": ["getProfiles"]
+    },
+    {
+      "id": "permSetStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getPermissionSets",
+        "metrics": {
+          "totalPermissionSets": "count",
+          "customPermissionSets": "countWhere:isCustom"
+        }
+      },
+      "dependsOn": ["getPermissionSets"]
+    },
+    {
+      "id": "aggregateByLicense",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getProfiles",
+        "groupBy": "userLicense",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getProfiles"]
+    },
+    {
+      "id": "formatProfileTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getProfiles",
+        "columns": [
+          { "field": "name", "header": "Profile Name", "width": 200 },
+          { "field": "isCustom", "header": "Custom", "width": 60 },
+          { "field": "userLicense", "header": "License", "width": 120 }
+        ]
+      },
+      "dependsOn": ["getProfiles"]
+    },
+    {
+      "id": "formatPermSetTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getPermissionSets",
+        "columns": [
+          { "field": "name", "header": "Permission Set", "width": 200 },
+          { "field": "label", "header": "Label", "width": 150 },
+          { "field": "isCustom", "header": "Custom", "width": 60 }
+        ]
+      },
+      "dependsOn": ["getPermissionSets"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "profiles:summary:$orgId",
+        "value": {
+          "profileStats": "$profileStats",
+          "permSetStats": "$permSetStats",
+          "byLicense": "$aggregateByLicense",
+          "profiles": "$formatProfileTable",
+          "permissionSets": "$formatPermSetTable"
+        },
+        "ttl": 7200
+      },
+      "dependsOn": ["profileStats", "permSetStats", "aggregateByLicense", "formatProfileTable", "formatPermSetTable"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "profileStats": "$profileStats",
+      "permSetStats": "$permSetStats",
+      "byLicense": "$aggregateByLicense",
+      "profiles": "$formatProfileTable",
+      "permissionSets": "$formatPermSetTable"
+    },
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Profiles & Permission Sets",
+      "sections": [
+        {
+          "type": "summary",
+          "data": {
+            "profiles": "$profileStats",
+            "permissionSets": "$permSetStats"
+          },
+          "title": "Overview"
+        },
+        {
+          "type": "cards",
+          "data": "$aggregateByLicense",
+          "title": "Profiles by License"
+        },
+        {
+          "type": "table",
+          "data": "$formatProfileTable",
+          "title": "Profiles"
+        },
+        {
+          "type": "table",
+          "data": "$formatPermSetTable",
+          "title": "Permission Sets"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:security",
+        "label": "Run security audit"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 7200
+}

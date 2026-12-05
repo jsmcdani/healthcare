@@ -1,0 +1,600 @@
+
+================================================================================
+HTML EDIT #1 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<link rel="stylesheet" href="/css/session-objective.css">
+    <link rel="stylesheet" href="/css/change-impact.css">
+</head>
+
+--- NEW ---
+<link rel="stylesheet" href="/css/session-objective.css">
+    <link rel="stylesheet" href="/css/change-impact.css">
+    <script src="/lib/cytoscape.min.js"></script>
+</head>
+
+================================================================================
+HTML EDIT #2 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<div class="row g-4">
+                        <div class="col-lg-7">
+                            <h5 class="mb-3 d-flex justify-content-between align-items-center">
+                                Impacted Metadata
+                                <span class="text-muted small" id="impactItemsSummary"></span>
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover impact-table" id="impactTable">
+
+--- NEW ---
+<!-- Bi-Directional Graph View -->
+                    <div class="graph-view-section mb-4 d-none" id="graphViewSection">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">
+                                <i class="bi bi-diagram-3 me-2"></i>Dependency Graph
+                                <span class="badge bg-secondary ms-2" id="graphNodeCount">0 nodes</span>
+                            </h5>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" id="graphFitBtn" title="Fit to view">
+                                    <i class="bi bi-arrows-fullscreen"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" id="graphFullscreenBtn" title="Full screen">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="graph-container" id="impactGraphContainer" style="height: 400px; background: #1a1a2e; border-radius: 8px;"></div>
+                        <div class="graph-legend mt-2 d-flex flex-wrap gap-2">
+                            <span class="badge" style="background: #4299e1;">Object</span>
+                            <span class="badge" style="background: #4a90d9;">Field</span>
+                            <span class="badge" style="background: #27ae60;">Flow</span>
+                            <span class="badge" style="background: #8e44ad;">ApexClass</span>
+                            <span class="badge" style="background: #e74c3c;">ApexTrigger</span>
+                            <span class="badge" style="background: #f39c12;">Report</span>
+                            <span class="badge" style="background: #e91e63;">ValidationRule</span>
+                            <span class="badge" style="background: #1abc9c;">Layout</span>
+                        </div>
+                        <div class="graph-stats mt-2 d-flex gap-4 text-muted small">
+                            <span><i class="bi bi-arrow-left-circle me-1"></i>Inbound: <strong id="graphInboundCount">0</strong></span>
+                            <span><i class="bi bi-arrow-right-circle me-1"></i>Outbound: <strong id="graphOutboundCount">0</strong></span>
+                            <span><i class="bi bi-layers me-1"></i>Depth: <strong id="graphDepth">3</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <h5 class="mb-3 d-flex justify-content-between align-items-center">
+                                Impacted Metadata
+                                <span class="text-muted small" id="impactItemsSummary"></span>
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover impact-table" id="impactTable">
+
+================================================================================
+HTML EDIT #3 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<title>Change Impact Analysis • OrgAgent</title>
+
+--- NEW ---
+<title>Change Impact Analysis • MetaIntelligence</title>
+
+================================================================================
+HTML EDIT #4 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<a class="navbar-brand fw-semibold" href="/">
+                <i class="bi bi-diagram-3 me-2"></i>OrgAgent
+            </a>
+
+--- NEW ---
+<a class="navbar-brand fw-semibold" href="/">
+                <i class="bi bi-robot me-2"></i>MetaIntelligence
+            </a>
+
+================================================================================
+HTML EDIT #5 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                <section class="target-panel" id="targetPrompt">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h4 class="mb-1">Select a target to analyze</h4>
+                            <p class="text-muted mb-0">Search metadata objects, fields, flows, or classes.</p>
+                        </div>
+                    </div>
+                    <div class="target-search-container">
+            
+
+--- NEW ---
+                <section class="target-panel" id="targetPrompt">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h4 class="mb-1">Select a target to analyze</h4>
+                            <p class="text-muted mb-0">Search metadata objects, fields, flows, or classes.</p>
+                        </div>
+                    </div>
+                    <div class="target-search-container">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="targetSearchInput" placeholder="Search metadata (ex: Account, Lead.Status, OpportunityTrigger)">
+                        </div>
+                        <div class="target-typeahead d-none" id="targetTypeahead"></div>
+                    </div>
+                    <div class="depth-selector mt-3">
+                        <label class="form-label text-muted small text-uppercase">Traversal Depth</label>
+                        <div class="btn-group w-100" role="group" aria-label="Depth selector">
+                            <input type="radio" class="btn-check" name="depthOption" id="depth1" value="1">
+                            <label class="btn btn-outline-primary" for="depth1">1 Level</label>
+                            <input type="radio" class="btn-check" name="depthOption" id="depth2" value="2" checked>
+                            <label class="btn btn-outline-primary" for="depth2">2 Levels</label>
+                            <input type="radio" class="btn-check" name="depthOption" id="depth3" value="3">
+                            <label class="btn btn-outline-primary" for="depth3">3 Levels</label>
+                            <input type="radio" class="btn-check" name="depthOption" id="depth4" value="4">
+                            <label class="btn btn-outline-primary" for="depth4">4 Levels</label>
+                            <input type="radio" class="btn-check" name="depthOption" id="depth5" value="5">
+                            <label class="btn btn-outline-primary" for="depth5">5 Levels</label>
+                        </div>
+                        <small class="text-muted mt-1 d-block">Higher depth = more complete analysis but slower</small>
+                    </div>
+                </section>
+
+================================================================================
+HTML EDIT #6 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <h5 class="mb-3 d-flex justify-content-between align-items-center">
+                                Impacted Metadata
+                                <span class="text-muted small" id="impactItemsSummary"></span>
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover impact-table"
+
+--- NEW ---
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-arrow-left-circle text-info me-2"></i>Inbound Dependencies
+                                    <span class="badge bg-info ms-2" id="inboundTotalCount">0</span>
+                                </h5>
+                                <small class="text-muted">What references this target</small>
+                            </div>
+                            <div id="inboundGroupsContainer" class="dependency-groups mb-4">
+                                <div class="text-center text-muted py-4">
+                                    <i class="bi bi-diagram-3 display-6 d-block mb-2"></i>
+                                    Select a target to analyze inbound dependencies
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-arrow-right-circle text-warning me-2"></i>Outbound Dependencies
+                                    <span class="badge bg-warning ms-2" id="outboundTotalCount">0</span>
+                                </h5>
+                                <small class="text-muted">What this target references</small>
+                            </div>
+                            <div id="outboundGroupsContainer" class="dependency-groups">
+                                <div class="text-center text-muted py-4">
+                                    <i class="bi bi-diagram-3 display-6 d-block mb-2"></i>
+                                    Select a target to analyze outbound dependencies
+                                </div>
+                            </div>
+                        </div>
+
+================================================================================
+HTML EDIT #7 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                            <div class="table-responsive">
+                                <table class="table table-hover impact-table" id="impactTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Name</th>
+                                            <th>Impact</th>
+                                            <th>Recommended Action</th>
+        
+
+--- NEW ---
+                            <div class="table-responsive">
+                                <table class="table table-hover impact-table" id="impactTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Name</th>
+                                            <th>Direction</th>
+                                            <th>Action</th>
+                                            <th>Risk</th>
+                                        </tr>
+                                    </thead>
+
+================================================================================
+HTML EDIT #8 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                    <div class="depth-selector mt-3">
+                        <label class="form-label text-muted small text-uppercase">Traversal Depth</label>
+                        <div class="btn-group w-100" role="group" aria-label="Depth selector">
+                            <input type="radio" class="btn-check" name="depthOption" id="depth1" value="1">
+                            <label class="btn btn-outline-primary" for="depth1">1 Level</label>
+                            <input type="
+
+--- NEW ---
+                    <div class="depth-selector mt-3">
+                        <label class="form-label text-muted small text-uppercase">Traversal Depth</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <div class="btn-group flex-grow-1" role="group" aria-label="Depth selector">
+                                <input type="radio" class="btn-check" name="depthOption" id="depth1" value="1">
+                                <label class="btn btn-outline-primary" for="depth1">1</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth2" value="2" checked>
+                                <label class="btn btn-outline-primary" for="depth2">2</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth3" value="3">
+                                <label class="btn btn-outline-primary" for="depth3">3</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth4" value="4">
+                                <label class="btn btn-outline-primary" for="depth4">4</label>
+                                <input type="radio" class="btn-check" name="depthOption" id="depth5" value="5">
+                                <label class="btn btn-outline-primary" for="depth5">5</label>
+                            </div>
+                            <button class="btn btn-primary" id="runAnalysisBtn" disabled>
+                                <i class="bi bi-play-fill me-1"></i>Analyze
+                            </button>
+                        </div>
+                        <small class="text-muted mt-1 d-block">Select depth and click Analyze. Higher = more complete but slower.</small>
+                    </div>
+
+================================================================================
+HTML EDIT #9 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" id="riskFragilityLink" href="#">
+                        <i class="bi bi-shield-check"></i>
+                        Risk & Fragility
+                    </a>
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" id="executionExplorerLink" href="#">
+                        <i class="bi bi-list-ol"></i>
+                        Execution Explorer
+                    </a>
+
+--- NEW ---
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" id="riskFragilityLink" href="/technical-debt-dashboard.html">
+                        <i class="bi bi-shield-check"></i>
+                        Risk & Fragility
+                    </a>
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" id="executionExplorerLink" href="/execution-explorer.html">
+                        <i class="bi bi-list-ol"></i>
+                        Execution Explorer
+                    </a>
+                    <a class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2" href="/capability-gallery.html">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                        All Capabilities
+                    </a>
+
+================================================================================
+HTML EDIT #10 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<section class="results-panel d-none" id="resultsState">
+                    <div class="context-strip mb-3" id="contextStrip">
+                        <div class="context-item">
+                            <div class="text-muted small">Capability</div>
+                            <strong>Change Impact</strong>
+                        </div>
+                        <div class="context-item">
+                            <div class="text-muted small">Target</div>
+
+--- NEW ---
+<section class="results-panel d-none" id="resultsState">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="depth-selector-inline d-flex align-items-center gap-2">
+                            <label class="form-label mb-0 text-muted small">Depth:</label>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR1" value="1">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR1">1</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR2" value="2" checked>
+                                <label class="btn btn-outline-primary btn-sm" for="depthR2">2</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR3" value="3">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR3">3</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR4" value="4">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR4">4</label>
+                                <input type="radio" class="btn-check" name="depthOptionResults" id="depthR5" value="5">
+                                <label class="btn btn-outline-primary btn-sm" for="depthR5">5</label>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="runFullAnalysisBtn">
+                                <i class="bi bi-play-fill me-1"></i>Run Full Analysis
+                            </button>
+                        </div>
+                    </div>
+                    <div class="context-strip mb-3" id="contextStrip">
+                        <div class="context-item">
+                            <div class="text-muted small">Capability</div>
+                            <strong>Change Impact</strong>
+                        </div>
+                        <div class="context-item">
+                            <div class="text-muted small">Target</div>
+
+================================================================================
+HTML EDIT #11 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<th>Direction</th>
+
+--- NEW ---
+<th>Relationship</th>
+
+================================================================================
+HTML EDIT #12 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                                            <th>Direction</th>
+
+--- NEW ---
+                                            <th>Relationship</th>
+
+================================================================================
+HTML EDIT #13 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                        <div class="col-lg-7">
+                            <h5 class="mb-3 d-flex justify-content-between align-items-center">
+                                Impacted Metadata
+                                <span class="text-muted small" id="impactItemsSummary"></span>
+                            </h5>
+                            <div class="table-responsive">
+
+--- NEW ---
+                        <div class="col-lg-7">
+                            <h5 class="mb-3 d-flex justify-content-between align-items-center">
+                                Impacted Metadata
+                                <span class="text-muted small" id="impactItemsSummary"></span>
+                            </h5>
+                            <!-- refType Filter Controls -->
+                            <div class="reftype-filters mb-3" id="refTypeFilters">
+                                <label class="form-label text-muted small text-uppercase mb-2">Filter by Relationship</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-sm btn-outline-secondary reftype-filter active" data-reftype="ALL">
+                                        All
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger reftype-filter" data-reftype="WRITE">
+                                        <i class="bi bi-pencil-fill me-1"></i>WRITE
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger reftype-filter" data-reftype="TRIGGERED_BY">
+                                        <i class="bi bi-lightning-fill me-1"></i>TRIGGERED_BY
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning reftype-filter" data-reftype="FILTER">
+                                        <i class="bi bi-funnel-fill me-1"></i>FILTER
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning reftype-filter" data-reftype="CONSTRAINED_BY">
+                                        <i class="bi bi-shield-check me-1"></i>CONSTRAINED_BY
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info reftype-filter" data-reftype="READ">
+                                        <i class="bi bi-eye-fill me-1"></i>READ
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary reftype-filter" data-reftype="INVOKE">
+                                        <i class="bi bi-play-fill me-1"></i>INVOKE
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary reftype-filter" data-reftype="USES">
+                                        <i class="bi bi-link me-1"></i>USES
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+
+================================================================================
+HTML EDIT #14 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                        <div class="col-lg-5">
+                            <div class="detail-panel">
+                                <h5 class="mb-3">
+                                    Summary & Next Steps
+                                </h5>
+                                <div id="summaryKeyPoints" class="mb-4 text-muted small">
+                                    No insights yet.
+                                </div>
+                                <h6>Recommended Actions</h6>
+          
+
+--- NEW ---
+                        <div class="col-lg-5">
+                            <div class="detail-panel">
+                                <h5 class="mb-3 d-flex align-items-center gap-2">
+                                    <i class="bi bi-lightning-charge text-warning"></i>
+                                    Key Findings
+                                </h5>
+                                <div id="topFindings" class="findings-list mb-4">
+                                    <div class="text-muted small">Run analysis to see findings...</div>
+                                </div>
+
+                                <h6 class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-lightbulb text-info"></i>
+                                    Key Insights
+                                </h6>
+                                <div id="summaryKeyPoints" class="mb-4 text-muted small">
+                                    No insights yet.
+                                </div>
+
+                                <h6 class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-list-check text-success"></i>
+                                    Recommended Actions
+                                </h6>
+                                <ol id="recommendationsList" class="mb-4"></ol>
+
+                                <h6 class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-rocket-takeoff"></i>
+                                    Take Action
+                                </h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary btn-sm" id="btnGenerateReport">
+                                        <i class="bi bi-file-earmark-pdf"></i> Generate Impact Report
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnExportSummary">
+                                        <i class="bi bi-box-arrow-down"></i> Export JSON
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnShareImpact">
+                                        <i class="bi bi-share"></i> Share with Team
+                                    </button>
+                                    <button class="btn btn-outline-warning btn-sm" id="btnSimulateChange">
+                                        <i class="bi bi-play-circle"></i> Simulate Change
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+================================================================================
+HTML EDIT #15 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<body class="change-impact-body">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" href="/">
+                <i class="bi bi-robot me-2"></i>MetaIntelligence
+            </a>
+            <span class="navbar-text text-warning">
+                Change Impact Capability
+            </span>
+        </div>
+    </nav>
+
+--- NEW ---
+<body class="change-impact-body">
+    <nav class="navbar navbar-expand-lg" style="background: linear-gradient(135deg, #0070D2, #1589EE);">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold text-white" href="/">
+                <i class="bi bi-robot me-2"></i>MetaIntelligence
+            </a>
+            <span class="navbar-text text-white opacity-75">
+                Salesforce Metadata Intelligence
+            </span>
+        </div>
+    </nav>
+
+================================================================================
+HTML EDIT #16 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="target-panel capability-switcher">
+                    <h6 class="mb-3 text-uppercase text-muted small">Capability Switch</h6>
+                    <button class="btn btn-light w-100 mb-2 d-flex align-items-center gap-2 active" disabled>
+                        <i class="bi bi-diagram-3"></i>
+                        Change Impact
+                    </button>
+       
+
+--- NEW ---
+            </div>
+        </section>
+
+        <!-- 6 Capability Cards Grid -->
+        <section class="capability-cards-grid mb-4">
+            <div class="row g-3">
+                <div class="col-md-4 col-lg-2">
+                    <a href="/capability-gallery.html?cap=system-landscape" class="capability-card-mini">
+                        <div class="cap-icon" style="background: #0070D2;"><i class="bi bi-diagram-3"></i></div>
+                        <span>System Landscape</span>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <a href="/capability-gallery.html?cap=automation-topology" class="capability-card-mini">
+                        <div class="cap-icon" style="background: #1589EE;"><i class="bi bi-lightning-charge"></i></div>
+                        <span>Automation</span>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <div class="capability-card-mini active">
+                        <div class="cap-icon" style="background: #FF9A3C;"><i class="bi bi-bullseye"></i></div>
+                        <span>Change Impact</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <a href="/technical-debt-dashboard.html" class="capability-card-mini">
+                        <div class="cap-icon" style="background: #D4504C;"><i class="bi bi-shield-exclamation"></i></div>
+                        <span>Risk & Fragility</span>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <a href="/capability-gallery.html?cap=security-audit" class="capability-card-mini">
+                        <div class="cap-icon" style="background: #4BC076;"><i class="bi bi-shield-lock"></i></div>
+                        <span>Security Audit</span>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <a href="/execution-explorer.html" class="capability-card-mini">
+                        <div class="cap-icon" style="background: #9050E9;"><i class="bi bi-list-ol"></i></div>
+                        <span>Execution</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="target-panel export-actions">
+
+================================================================================
+HTML EDIT #17 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+<body class="change-impact-body">
+    <nav class="navbar navbar-expand-lg" style="background: linear-gradient(135deg, #0070D2, #1589EE);">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold text-white" href="/">
+                <i class="bi bi-robot me-2"></i>MetaIntelligence
+            </a>
+            <span class="navbar-text text-white opacity-75">
+                Salesforce Metadata Intelligence
+            </span>
+        </div>
+    </nav>
+
+--- NEW ---
+<body class="change-impact-body">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" href="/">
+                <i class="bi bi-robot me-2"></i>MetaIntelligence
+            </a>
+            <span class="navbar-text text-warning">
+                Change Impact Capability
+            </span>
+        </div>
+    </nav>
+
+================================================================================
+HTML EDIT #18 - 92514790-7177-474a-aefb-3398f9cd3eeb.jsonl
+================================================================================
+--- OLD (first 500 chars) ---
+                                <h6>Quick Actions</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary btn-sm" id="btnExportSummary">
+                                        <i class="bi bi-box-arrow-down"></i> Export Summary
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnShareImpact">
+                                      
+
+--- NEW ---
+                                <h6>Quick Actions</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary btn-sm" id="btnGenerateReport">
+                                        <i class="bi bi-file-earmark-text"></i> Generate Impact Report
+                                    </button>
+                                    <button class="btn btn-outline-warning btn-sm" id="btnSimulateChange">
+                                        <i class="bi bi-play-circle"></i> Simulate Change
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnExportSummary">
+                                        <i class="bi bi-box-arrow-down"></i> Export JSON
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnShareImpact">
+                                        <i class="bi bi-share"></i> Share with Team
+                                    </button>
+                                </div>

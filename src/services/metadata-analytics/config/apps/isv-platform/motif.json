@@ -1,0 +1,42 @@
+{
+  "appId": "isv-platform",
+  "name": "ISV Developer Platform",
+  "version": "1.0.0",
+  "description": "Build domain-specific apps on Servient using natural language. Describe your domain, define your data, specify user questions, and let AI generate the technical artifacts.",
+
+  "capabilities": [
+    "Create custom apps using natural language specifications",
+    "Generate app configurations from business descriptions",
+    "Define user questions and commands without coding",
+    "Design output views and dashboards visually",
+    "Test apps in sandbox before deployment",
+    "Deploy apps to your organization namespace",
+    "Manage app versions and rollback if needed"
+  ],
+
+  "limitations": [
+    "Apps currently work with Salesforce data (other platforms coming soon)",
+    "Generated recipes may need refinement for complex logic",
+    "LLM-generated artifacts should be reviewed before production use"
+  ],
+
+  "welcomeMessage": "Welcome to the ISV Developer Platform! I'll guide you through creating a custom app in 5 steps. Just describe your domain, data, questions, and desired outputs in natural language.",
+
+  "suggestedQueries": [
+    "Start new app",
+    "Continue my app",
+    "Show my apps",
+    "Test my app"
+  ],
+
+  "theme": {
+    "primaryColor": "#0d6efd",
+    "icon": "puzzle"
+  },
+
+  "settings": {
+    "requiresAuth": true,
+    "allowedRoles": ["admin", "developer", "isv"],
+    "guideSteps": 5
+  }
+}

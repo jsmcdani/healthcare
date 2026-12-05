@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metadata Change Analysis - Metalligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --risk-critical: #dc3545;
+            --risk-high: #fd7e14;
+            --risk-medium: #ffc107;
+            --risk-low: #198754;
+        }
+
+        /* GLOBAL: Enforce small fonts everywhere - MAX 18px */
+        body {
+            font-size: 14px !important;
+        }
+        .tab-content, .tab-pane, .card-body, .alert, .modal-body {
+            font-size: 14px !important;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+        }
+        h1 { font-size: 18px !important; }
+        h2 { font-size: 16px !important; }
+        h3 { font-size: 15px !important; }
+        h4, h5, h6 { font-size: 14px !important; }
+        .fs-1 { font-size: 18px !important; }
+        .fs-2 { font-size: 18px !important; }
+        .fs-3 { font-size: 16px !important; }
+        .fs-4 { font-size: 15px !important; }
+        .fs-5 { font-size: 14px !important; }
+        .fs-6 { font-size: 13px !important; }
+        .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+            font-size: 18px !important;
+        }
+
+        .risk-badge-critical { background-color: var(--risk-critical); }
+        .risk-badge-high { background-color: var(--risk-high); }
+        .risk-badge-medium { background-color: var(--risk-medium); }
+        .risk-badge-low { background-color: var(--risk-low); }
+
+        .change-type-badge-Added { background-color: #198754; }
+        .change-type-badge-Modified { background-color: #0d6efd; }
+        .change-type-badge-Removed { background-color: #dc3545; }
+
+        .stat-card {
+            border-left: 4px solid #0d6efd;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .blast-radius-indicator {
+            position: relative;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .blast-radius-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .change-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .change-timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #0d6efd;
+        }
+
+        .impact-graph {
+            min-height: 300px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .recommendation-card {
+            border-left: 4px solid #0d6efd;
+            transition: all 0.2s;
+            font-size: 0.9rem !important;
+        }
+        .recommendation-card * {
+            font-size: inherit;
+        }
+        .recommendation-card h1, .recommendation-card h2, .recommendation-card h3,
+        .recommendation-card h4, .recommendation-card h5, .recommendation-card h6 {
+            font-size: 1rem !important;
+            font-weight: 600 !important;
+        }
+        .recommendation-card p {
+            font-size: 0.9rem !important;
+        }
+        .recommendation-card .alert-heading {
+            font-size: 0.95rem !important;
+        }
+        .recommendation-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .metadata-type-icon {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            background: #e9ecef;
+        }
+
+        /* Hypothetical AI Query Styles */
+        .hypo-query-card {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            transition: border-color 0.3s;
+        }
+        .hypo-query-card:focus-within {
+            border-color: #667eea;
+        }
+        .hypo-query-input {
+            border-radius: 8px 0 0 8px;
+            border: 1px solid #dee2e6;
+            font-size: 1rem;
+        }
+        .hypo-query-input:focus {
+            border-color: #667eea;
+            box-shadow: none;
+        }
+        .hypo-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .hypo-chip {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .hypo-chip:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+        .command-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .command-dropdown.show { display: block; }
+        .command-dropdown .cmd-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        .command-dropdown .cmd-item:hover {
+            background: #f8f9fa;
+        }
+        .command-dropdown .cmd-item code {
+            color: #667eea;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .command-dropdown .cmd-item .cmd-desc {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        /* Results Card - FORCED 14px fonts */
+        .hypo-results-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .bg-gradient-primary {
+            background: #0d6efd;
+        }
+        .hypo-results-body {
+            min-height: 200px;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #212529 !important;
+            font-size: 13px !important;
+        }
+        .hypo-results-body * {
+            color: #212529 !important;
+            font-size: 13px !important;
+            font-weight: normal !important;
+        }
+        .hypo-results-body h1, .hypo-results-body h2 {
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+        }
+        .hypo-results-body h3, .hypo-results-body h4,
+        .hypo-results-body h5, .hypo-results-body h6 {
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            margin-bottom: 6px !important;
+        }
+        .hypo-results-body p {
+            font-size: 13px !important;
+            margin-bottom: 6px !important;
+            font-weight: normal !important;
+        }
+        .hypo-results-body ul, .hypo-results-body ol {
+            font-size: 13px !important;
+            padding-left: 20px;
+            margin-bottom: 6px;
+        }
+        .hypo-results-body li {
+            margin-bottom: 3px;
+            font-size: 13px !important;
+        }
+        .hypo-results-body strong {
+            color: #0d6efd !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+        }
+        .hypo-results-body .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .hypo-results-body .stat-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+        .hypo-results-body .stat-value {
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            color: #0d6efd !important;
+        }
+        .hypo-results-body .stat-label {
+            font-size: 11px !important;
+            color: #6c757d !important;
+            margin-top: 2px;
+        }
+        /* Override any inline styles */
+        .hypo-results-body [style] {
+            font-size: 13px !important;
+            font-weight: normal !important;
+        }
+        .hypo-results-body [style*="color: rgba(255,255,255"] {
+            color: #212529 !important;
+        }
+        .hypo-results-body [style*="background: rgba(255,255,255,0.05)"],
+        .hypo-results-body [style*="background: rgba(102,126,234,0.1)"] {
+            background: #e9ecef !important;
+        }
+
+        /* Scenario Builder Results - FORCED small fonts */
+        #hypotheticalResults {
+            background: #f8f9fa;
+            color: #212529 !important;
+            min-height: 200px;
+            border-radius: 0 0 8px 8px;
+            padding: 16px;
+            font-size: 14px !important;
+        }
+        #hypotheticalResults * {
+            color: #212529 !important;
+            font-size: 14px !important;
+        }
+        #hypotheticalResults h1, #hypotheticalResults h2, #hypotheticalResults h3 {
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            margin-bottom: 0.5rem !important;
+        }
+        #hypotheticalResults h4, #hypotheticalResults h5, #hypotheticalResults h6 {
+            font-size: 15px !important;
+            font-weight: 600 !important;
+        }
+        #hypotheticalResults p {
+            font-size: 14px !important;
+            margin-bottom: 0.5rem !important;
+        }
+        #hypotheticalResults .fs-1, #hypotheticalResults .fs-2,
+        #hypotheticalResults .fs-3, #hypotheticalResults .fs-4 {
+            font-size: 18px !important;
+        }
+        #hypotheticalResults .fw-bold {
+            font-size: 18px !important;
+        }
+        #hypotheticalResults .card {
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            margin-bottom: 12px;
+        }
+        #hypotheticalResults .card-header {
+            background: #e9ecef;
+            border-bottom: 1px solid #dee2e6;
+            padding: 10px 16px;
+            font-size: 0.9rem !important;
+        }
+        #hypotheticalResults .card-header strong {
+            font-size: 0.9rem !important;
+        }
+        #hypotheticalResults .card-body {
+            padding: 16px;
+        }
+        #hypotheticalResults .text-muted {
+            color: #6c757d !important;
+        }
+        #hypotheticalResults .text-danger, #hypotheticalResults .text-warning,
+        #hypotheticalResults .text-success, #hypotheticalResults .text-info,
+        #hypotheticalResults .text-primary {
+            color: inherit !important;
+        }
+        #hypotheticalResults .bg-danger, #hypotheticalResults .bg-warning,
+        #hypotheticalResults .bg-success, #hypotheticalResults .bg-info {
+            color: white !important;
+        }
+        #hypotheticalResults .list-group-item {
+            background: #ffffff;
+            border-color: #dee2e6;
+            font-size: 0.85rem !important;
+        }
+        #hypotheticalResults .badge {
+            font-size: 0.75rem !important;
+        }
+        #hypotheticalResults small {
+            font-size: 0.8rem !important;
+        }
+        /* Bootstrap contextual colors */
+        #hypotheticalResults .alert-warning {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+        #hypotheticalResults .alert-warning, #hypotheticalResults .alert-warning * {
+            color: #856404 !important;
+        }
+        #hypotheticalResults .alert-danger {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        #hypotheticalResults .alert-danger, #hypotheticalResults .alert-danger * {
+            color: #721c24 !important;
+        }
+        #hypotheticalResults .alert-info {
+            background: #cff4fc;
+            border-color: #0dcaf0;
+            color: #055160;
+        }
+
+        /* Context-Sensitive Tooltips - hover on wrapper shows tooltip */
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .info-tooltip .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            background: #e9ecef;
+            color: #6c757d;
+            border-radius: 50%;
+            cursor: help;
+            transition: all 0.2s;
+        }
+        .info-tooltip:hover .tooltip-icon {
+            background: #0d6efd;
+            color: white;
+        }
+        .info-tooltip .tooltip-content {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            padding: 12px 14px;
+            background: #1a1a2e;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+        .info-tooltip .tooltip-content::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #1a1a2e;
+        }
+        .info-tooltip:hover .tooltip-content {
+            opacity: 1;
+            visibility: visible;
+        }
+        .info-tooltip .tooltip-content strong {
+            color: #64b5f6;
+            font-weight: 600;
+        }
+        .info-tooltip .tooltip-content .tooltip-example {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-style: italic;
+            color: #adb5bd;
+            display: block;
+        }
+        .stat-card .card-body {
+            position: relative;
+        }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> Metalligence
+            </a>
+            <span class="navbar-text">
+                <i class="bi bi-git text-warning"></i> Metadata Change Analysis
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-4">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2><i class="bi bi-git text-warning"></i> Metadata Change Analysis</h2>
+                        <p class="text-muted">Track changes, assess impact, and get AI-powered recommendations</p>
+                    </div>
+                    <div>
+                        <select id="orgSelector" class="form-select form-select-lg me-2" style="width: 250px;">
+                            <option value="">Select Organization...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="row g-3 mb-4" id="summaryStats">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-1">
+                                    Recent Changes
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Metadata changes detected</strong> in the last 24 hours by comparing daily snapshots. Includes fields, objects, flows, Apex, and validation rules.
+                                            <span class="tooltip-example">Example: A new custom field added to Account object.</span>
+                                        </span>
+                                    </span>
+                                </h6>
+                                <h2 class="mb-0" id="totalChanges">-</h2>
+                                <small class="text-muted">Last 24 hours</small>
+                            </div>
+                            <div class="text-primary fs-1">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-1">
+                                    Critical Risk
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>High-risk changes</strong> with risk score &ge;7.0. These changes affect many components and require immediate review before deployment.
+                                            <span class="tooltip-example">Example: Modifying a field used by 50+ flows and reports.</span>
+                                        </span>
+                                    </span>
+                                </h6>
+                                <h2 class="mb-0 text-danger" id="criticalCount">-</h2>
+                                <small class="text-muted">High impact changes</small>
+                            </div>
+                            <div class="text-danger fs-1">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-1">
+                                    Avg Blast Radius
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>Average number of components</strong> that depend on changed metadata. Calculated by analyzing the org's dependency graph (flows, Apex, reports, validation rules).
+                                            <span class="tooltip-example">Example: A field with blast radius 5000 means 5000 components reference it.</span>
+                                        </span>
+                                    </span>
+                                </h6>
+                                <h2 class="mb-0 text-warning" id="avgBlastRadius">-</h2>
+                                <small class="text-muted">Affected components</small>
+                            </div>
+                            <div class="text-warning fs-1">
+                                <i class="bi bi-diagram-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-1">
+                                    Recommendations
+                                    <span class="info-tooltip">
+                                        <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                        <span class="tooltip-content">
+                                            <strong>AI-generated suggestions</strong> based on change analysis. Includes testing priorities, deployment strategies, and potential risks to address.
+                                            <span class="tooltip-example">Example: "Test Account-related flows before deploying this field change."</span>
+                                        </span>
+                                    </span>
+                                </h6>
+                                <h2 class="mb-0 text-success" id="recommendationCount">-</h2>
+                                <small class="text-muted">AI suggestions</small>
+                            </div>
+                            <div class="text-success fs-1">
+                                <i class="bi bi-lightbulb"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Time Range Selector -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <label class="fw-bold">Time Range:</label>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadChanges(24)">Last 24 Hours</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadChanges(168)">Last Week</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadChanges(720)">Last Month</button>
+                            <button class="btn btn-sm btn-primary" onclick="loadChanges()">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Tabs -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#changesTab">
+                    <i class="bi bi-list-ul"></i> Changes
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#blastRadiusTab">
+                    <i class="bi bi-diagram-3"></i> Blast Radius
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#recommendationsTab">
+                    <i class="bi bi-lightbulb"></i> Recommendations
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#timelineTab">
+                    <i class="bi bi-clock-history"></i> Timeline
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#hypotheticalTab">
+                    <i class="bi bi-question-circle"></i> Hypothetical Analysis
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Changes Tab -->
+            <div class="tab-pane fade show active" id="changesTab">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Metadata Changes</h5>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" onclick="filterChanges('all')">All</button>
+                                <button class="btn btn-outline-success" onclick="filterChanges('Added')">Added</button>
+                                <button class="btn btn-outline-primary" onclick="filterChanges('Modified')">Modified</button>
+                                <button class="btn btn-outline-danger" onclick="filterChanges('Removed')">Removed</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="changesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Object.Field</th>
+                                        <th>Type</th>
+                                        <th>Change</th>
+                                        <th>
+                                            Risk Score
+                                            <span class="info-tooltip">
+                                                <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                                <span class="tooltip-content" style="left: 0; transform: none;">
+                                                    <strong>1-10 scale</strong> based on blast radius and metadata type.<br>
+                                                    <strong>7-10:</strong> Critical - review immediately<br>
+                                                    <strong>5-6:</strong> High - test before deploy<br>
+                                                    <strong>3-4:</strong> Medium - standard review<br>
+                                                    <strong>1-2:</strong> Low - minimal risk
+                                                </span>
+                                            </span>
+                                        </th>
+                                        <th>
+                                            Blast Radius
+                                            <span class="info-tooltip">
+                                                <span class="tooltip-icon"><i class="bi bi-info"></i></span>
+                                                <span class="tooltip-content" style="left: 0; transform: none;">
+                                                    <strong>Total components affected</strong> if this metadata breaks.<br>
+                                                    Includes direct references (flows using this field) and transitive impacts (reports using those flows).
+                                                </span>
+                                            </span>
+                                        </th>
+                                        <th>Detected</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="changesTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-5">
+                                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                            Select an organization and time range to view changes
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blast Radius Tab -->
+            <div class="tab-pane fade" id="blastRadiusTab">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Impact Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="impact-graph" id="impactGraph">
+                                    <div class="text-center text-muted py-5">
+                                        <i class="bi bi-diagram-3 fs-1 d-block mb-2"></i>
+                                        Select a change to view its blast radius
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Impact Summary</h6>
+                                    </div>
+                                    <div class="card-body" id="impactSummary">
+                                        <p class="text-muted text-center">No change selected</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Tab -->
+            <div class="tab-pane fade" id="recommendationsTab">
+                <div id="recommendationsContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-lightbulb fs-1 d-block mb-2"></i>
+                        Load changes to see AI-powered recommendations
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline Tab -->
+            <div class="tab-pane fade" id="timelineTab">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="change-timeline" id="changeTimeline">
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
+                                Select an organization to view change timeline
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hypothetical Analysis Tab -->
+            <div class="tab-pane fade" id="hypotheticalTab">
+                <!-- AI Query Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card hypo-query-card">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="bi bi-robot fs-4 text-primary me-2"></i>
+                                    <h5 class="mb-0">Ask AI About Impact</h5>
+                                </div>
+                                <div class="smart-input-container position-relative">
+                                    <div class="input-group input-group-lg">
+                                        <input type="text" class="form-control hypo-query-input" id="hypoQueryInput"
+                                               placeholder="What happens if I delete Lead.Status? or try /blast Account.OwnerId"
+                                               autocomplete="off">
+                                        <button class="btn btn-primary" type="button" onclick="executeHypoQuery()">
+                                            <i class="bi bi-send-fill"></i>
+                                        </button>
+                                    </div>
+                                    <div class="command-dropdown" id="hypoCommandDropdown"></div>
+                                </div>
+                                <!-- Quick Suggestions -->
+                                <div class="hypo-suggestions mt-3">
+                                    <span class="text-muted small me-2">Try:</span>
+                                    <span class="hypo-chip" onclick="setHypoQuery('what would break if I delete Lead.Status')">what breaks if I delete Lead.Status?</span>
+                                    <span class="hypo-chip" onclick="setHypoQuery('blast radius for Account.Name')">blast radius for Account.Name</span>
+                                    <span class="hypo-chip" onclick="setHypoQuery('what depends on Opportunity.Amount')">what depends on Opportunity.Amount?</span>
+                                    <span class="hypo-chip" onclick="setHypoQuery('impact of removing Case.Priority')">impact of removing Case.Priority</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Results Section -->
+                <div class="row mb-4" id="hypoResultsSection" style="display: none;">
+                    <div class="col-12">
+                        <div class="card hypo-results-card">
+                            <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bi bi-diagram-3 me-2"></i>
+                                    <span id="hypoResultsTitle">Impact Analysis</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-light text-dark" id="hypoResultsDuration">-</span>
+                                    <button class="btn btn-sm btn-outline-light" onclick="clearHypoResults()">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body hypo-results-body" id="hypoResultsBody">
+                                <!-- Results rendered here via smartRender -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Scenario Builder (Secondary) -->
+                <div class="row g-3">
+                    <div class="col-12">
+                        <hr>
+                        <h6 class="text-muted mb-3"><i class="bi bi-sliders"></i> Or Build Scenarios Manually</h6>
+                    </div>
+                    <!-- Scenario Builder -->
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white">
+                                <h6 class="mb-0"><i class="bi bi-magic"></i> What-If Scenarios</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small">Test up to 5 hypothetical changes</p>
+
+                                <div id="scenariosList" class="mb-3">
+                                    <!-- Scenarios will be added here -->
+                                </div>
+
+                                <button class="btn btn-outline-secondary btn-sm w-100" onclick="addScenario()" id="addScenarioBtn">
+                                    <i class="bi bi-plus-circle"></i> Add Scenario
+                                </button>
+
+                                <hr>
+
+                                <button class="btn btn-success btn-sm w-100" onclick="analyzeHypotheticals()" id="analyzeBtn" disabled>
+                                    <i class="bi bi-play-circle"></i> Analyze
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scenario Results Panel -->
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Scenario Results</h6>
+                            </div>
+                            <div class="card-body" id="hypotheticalResults">
+                                <div class="text-center text-muted py-4">
+                                    <i class="bi bi-question-circle fs-3 d-block mb-2"></i>
+                                    <p class="small">Add scenarios and click Analyze</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Detail Modal -->
+    <div class="modal fade" id="changeDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Change Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="changeDetailContent">
+                    <!-- Populated dynamically -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="analyzeBlastRadius()">Analyze Impact</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Shared UI renderer with smartRender, renderUIConfigResponse -->
+    <script src="/js/metadata-analytics.js"></script>
+    <script src="/js/metadata-change-dashboard.js"></script>
+</body>
+</html>

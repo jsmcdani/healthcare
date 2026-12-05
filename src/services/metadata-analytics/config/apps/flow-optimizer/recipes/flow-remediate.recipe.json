@@ -1,0 +1,37 @@
+{
+  "id": "flow-remediate",
+  "name": "Flow Tech Debt Remediation Plan",
+  "description": "Generate detailed LLM-powered remediation plan for a specific flow's tech debt issues",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "flowName"],
+    "optional": []
+  },
+
+  "steps": [
+    {
+      "id": "generatePlan",
+      "step": "flowOptimizer.remediateTechDebt",
+      "params": {
+        "orgId": "$orgId",
+        "flowName": "$flowName"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "flowName": "$generatePlan.flowName",
+      "label": "$generatePlan.label",
+      "triggerObject": "$generatePlan.triggerObject",
+      "issueCount": "$generatePlan.issueCount",
+      "highSeverityCount": "$generatePlan.highSeverityCount",
+      "issues": "$generatePlan.issues",
+      "remediationPlan": "$generatePlan.remediationPlan"
+    }
+  },
+
+  "cacheable": false,
+  "ttl": 0
+}

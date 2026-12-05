@@ -1,0 +1,163 @@
+{
+  "id": "apex-trigger-analysis",
+  "name": "Apex Trigger Execution Analysis",
+  "description": "Analyze Apex trigger execution order and potential conflicts for an object",
+  "version": "1.1.0",
+
+  "input": {
+    "required": ["orgId", "objectName"],
+    "optional": ["operation", "triggerName"],
+    "defaults": {
+      "operation": "UPDATE",
+      "triggerName": null
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers FILTER t.objectName == @objectName RETURN { name: t.name, objectName: t.objectName, status: t.status, apiVersion: t.apiVersion, events: t.events, usesFieldSets: t.usesFieldSets || false }",
+        "bindVars": { "objectName": "$objectName" }
+      },
+      "cache": {
+        "key": "apex:triggers:$orgId:$objectName",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getTriggerFieldUsage",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers FILTER t.objectName == @objectName FOR e IN org_@orgId_edges FILTER CONTAINS(e._from, t._key) AND e.edgeType IN ['READS_FIELD', 'WRITES_FIELD'] LET field = DOCUMENT(e._to) RETURN { trigger: t.name, field: field.name || LAST(SPLIT(e._to, '/')), operation: e.edgeType }",
+        "bindVars": { "objectName": "$objectName" }
+      },
+      "cache": {
+        "key": "apex:trigger-fields:$orgId:$objectName",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getRelatedFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.triggerObject == @objectName AND f.status == 'Active' RETURN { name: f.name || f.fullName, label: f.label, processType: f.processType, triggerType: f.start.triggerType }",
+        "bindVars": { "objectName": "$objectName" }
+      },
+      "cache": {
+        "key": "apex:related-flows:$orgId:$objectName",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getDataContext",
+      "step": "data/context",
+      "params": {
+        "objectName": "$objectName"
+      },
+      "cache": {
+        "key": "data_context:$orgId:$objectName",
+        "ttl": 14400
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": { "available": false, "reason": "Data context unavailable" }
+    },
+    {
+      "id": "analyzeExecutionOrder",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "TriggerOrderSchema",
+        "data": {
+          "objectName": "$objectName",
+          "operation": "$operation",
+          "focusTrigger": "$triggerName",
+          "triggers": "$getTriggers",
+          "triggerFieldUsage": "$getTriggerFieldUsage",
+          "relatedFlows": "$getRelatedFlows",
+          "dataContext": "$getDataContext"
+        },
+        "systemPrompt": "Be CONCISE. ONLY reference triggers/flows from input. List: 1) Triggers in before/after order, 2) Flows in before/after order, 3) Any field conflicts.\n\nDATA CONTEXT ANALYSIS:\nIf dataContext.available is true, use it to make DETERMINISTIC predictions:\n- ownerSkew.skewLevel CRITICAL (>10k records per owner) = sharing recalc risk on ownership changes\n- churn.stalePercent >80% = unnecessary automation on stale records\n- recordCount >50k = bulk operation risks\nProvide SPECIFIC warnings based on actual data, not generic advice.\n\nKeep under 500 words.",
+        "temperature": 0.1,
+        "maxTokens": 1500
+      },
+      "dependsOn": ["getTriggers", "getTriggerFieldUsage", "getRelatedFlows", "getDataContext"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectName": "$objectName",
+      "operation": "$operation",
+      "triggers": "$getTriggers",
+      "fieldUsage": "$getTriggerFieldUsage",
+      "relatedFlows": "$getRelatedFlows",
+      "dataContext": "$getDataContext",
+      "analysis": "$analyzeExecutionOrder"
+    },
+    "uiConfig": {
+      "primaryView": "trigger-order",
+      "title": "Trigger Order: ${objectName}",
+      "sections": [
+        {
+          "type": "stats-grid",
+          "title": "Summary",
+          "items": [
+            { "label": "Triggers", "value": "$getTriggers.length", "icon": "lightning" },
+            { "label": "Record-Triggered Flows", "value": "$getRelatedFlows.length", "icon": "diagram-2" },
+            { "label": "Fields Touched", "value": "$getTriggerFieldUsage.length", "icon": "database" }
+          ]
+        },
+        {
+          "type": "object-exposure",
+          "title": "Object Exposure (On-demand)",
+          "data": "$getDataContext",
+          "showRefresh": true,
+          "thresholds": {
+            "ownerSkewCritical": 10000,
+            "staleCritical": 80,
+            "recordCountHigh": 50000
+          }
+        },
+        {
+          "type": "execution-timeline",
+          "title": "Execution Order",
+          "data": "$analyzeExecutionOrder.executionSteps"
+        },
+        {
+          "type": "data-table",
+          "title": "Triggers",
+          "data": "$getTriggers",
+          "columns": [
+            { "field": "name", "label": "Name" },
+            { "field": "status", "label": "Status" },
+            { "field": "events", "label": "Events" },
+            { "field": "apiVersion", "label": "API" }
+          ]
+        },
+        {
+          "type": "alert-list",
+          "title": "Conflicts & Risks",
+          "data": "$analyzeExecutionOrder.conflicts",
+          "severity": "warning"
+        },
+        {
+          "type": "analysis-card",
+          "title": "Analysis",
+          "data": "$analyzeExecutionOrder"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "analyze:apex-trigger", "label": "Analyze specific trigger", "params": { "objectName": "$objectName" } },
+      { "intent": "exec:execution-model", "label": "View full execution model", "params": { "objectName": "$objectName" } }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

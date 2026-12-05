@@ -1,0 +1,146 @@
+{
+  "id": "execution-model",
+  "name": "Execution Model",
+  "description": "Salesforce 20-step order of execution for all automations on an object - DETERMINISTIC (no LLM)",
+  "version": "5.0.0",
+
+  "input": {
+    "required": ["orgId", "objectName"],
+    "optional": ["operation", "includeManaged"],
+    "defaults": {
+      "operation": "UPDATE",
+      "includeManaged": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers FILTER t.objectName == @objectName RETURN { name: t.name, status: t.status, apiVersion: t.apiVersion, usageBeforeInsert: t.usageBeforeInsert, usageBeforeUpdate: t.usageBeforeUpdate, usageBeforeDelete: t.usageBeforeDelete, usageAfterInsert: t.usageAfterInsert, usageAfterUpdate: t.usageAfterUpdate, usageAfterDelete: t.usageAfterDelete, usageAfterUndelete: t.usageAfterUndelete }",
+        "bindVars": { "objectName": "$objectName" }
+      },
+      "cache": {
+        "key": "exec:triggers:$orgId:$objectName",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows FILTER f.start.object == @objectName RETURN { name: f.label || f.fullName, label: f.label, fullName: f.fullName, status: f.status, processType: f.processType, triggerType: f.start.triggerType, triggerObject: f.start.object, recordTriggerType: f.start.recordTriggerType, recordUpdates: f.recordUpdates }",
+        "bindVars": { "objectName": "$objectName" }
+      },
+      "cache": {
+        "key": "exec:flows:$orgId:$objectName",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getValidationRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN org_@orgId_validation_rules FILTER STARTS_WITH(v.fullName, CONCAT(@objectName, '.')) RETURN { name: v.fullName, fullName: v.fullName, active: v.active, errorMessage: v.errorMessage }",
+        "bindVars": { "objectName": "$objectName" }
+      },
+      "cache": {
+        "key": "exec:validations:$orgId:$objectName",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "getApexClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes FILTER CONTAINS(LOWER(c.name), LOWER(@objectName)) RETURN { name: c.name, apiVersion: c.apiVersion, status: c.status }",
+        "bindVars": { "objectName": "$objectName" }
+      },
+      "cache": {
+        "key": "exec:classes:$orgId:$objectName",
+        "ttl": 600
+      },
+      "parallel": true
+    },
+    {
+      "id": "buildExecutionModel",
+      "step": "compute/executionModel",
+      "params": {
+        "objectName": "$objectName",
+        "operation": "$operation",
+        "triggers": "$getTriggers",
+        "flows": "$getFlows",
+        "validationRules": "$getValidationRules",
+        "apexClasses": "$getApexClasses",
+        "includeManaged": "$includeManaged"
+      },
+      "cache": {
+        "key": "exec-model:$orgId:$objectName:$operation",
+        "ttl": 600
+      },
+      "dependsOn": ["getTriggers", "getFlows", "getValidationRules", "getApexClasses"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "objectName": "$objectName",
+      "operation": "$operation",
+      "phases": "$buildExecutionModel.phases",
+      "summary": "$buildExecutionModel.summary",
+      "warnings": "$buildExecutionModel.warnings",
+      "fieldConflicts": "$buildExecutionModel.fieldConflicts",
+      "inputCounts": {
+        "triggers": "$buildExecutionModel.summary.triggers",
+        "flows": "$buildExecutionModel.summary.flows",
+        "validations": "$buildExecutionModel.summary.validations",
+        "classes": "$buildExecutionModel.summary.classes"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "execution-model",
+      "title": "Execution Model: ${objectName}",
+      "sections": [
+        {
+          "type": "header",
+          "title": "${objectName} ${operation} - 20-Step Execution Order"
+        },
+        {
+          "type": "stats-grid",
+          "data": "$buildExecutionModel.summary",
+          "title": "Summary",
+          "items": [
+            { "label": "Total Automations", "value": "$buildExecutionModel.summary.total" },
+            { "label": "Triggers", "value": "$buildExecutionModel.summary.triggers" },
+            { "label": "Flows", "value": "$buildExecutionModel.summary.flows" },
+            { "label": "Validations", "value": "$buildExecutionModel.summary.validations" },
+            { "label": "Complexity", "value": "$buildExecutionModel.summary.complexity" }
+          ]
+        },
+        {
+          "type": "execution-timeline",
+          "data": "$buildExecutionModel.phases",
+          "title": "Execution Timeline"
+        },
+        {
+          "type": "alert-list",
+          "data": "$buildExecutionModel.warnings",
+          "title": "Warnings & Risks",
+          "severity": "warning"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "exec:risks", "label": "Analyze execution risks", "params": { "objectName": "$objectName" } },
+      { "intent": "exec:field-conflicts", "label": "Find field conflicts", "params": { "objectName": "$objectName" } },
+      { "intent": "exec:downstream", "label": "Show downstream effects", "params": { "objectName": "$objectName" } }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

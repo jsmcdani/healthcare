@@ -18,6 +18,7 @@
 import { Logger } from '../../utils/logger.js';
 import HEALTHCARE_TOOLS from './tools.js';
 import { calculateClinicalConfidence, initializeClinicalConfidence } from '../confidence/ClinicalConfidenceIntegration.js';
+import { CosmosGremlinClient } from '../../database/CosmosGremlinClient.js';
 import { getNaturalLanguageService } from '../nls/index.js';
 import { ClarificationReason } from '../nls/contracts/zod/IntentParseEnvelope.js';
 
@@ -708,72 +709,44 @@ export class HealthcareOrchestrator {
 
     if (this.graphService?.initialized) {
       try {
-        // Query patient from graph - support ID, mrn, patientId, or name search
-        // Use properties() instead of valueMap(true) due to serialization issues
+        // Single project() query: patient + diagnoses + medications + encounters in one round-trip
+        // GraphBinary serializer enables valueMap(true) and project() to return proper Maps
         const inputParts = patientId.trim().split(/\s+/);
+        let bindings;
         let patientQuery;
         if (inputParts.length >= 2) {
           // Input looks like "FirstName LastName" - search by name
-          const firstName = inputParts[0];
-          const lastName = inputParts.slice(1).join(' ');
-          patientQuery = `g.V().hasLabel('Patient').or(has('id', '${patientId}'), has('mrn', '${patientId}'), has('patientId', '${patientId}'), and(has('firstName', '${firstName}'), has('lastName', '${lastName}'))).limit(1).properties()`;
+          bindings = { pid: patientId, firstName: inputParts[0], lastName: inputParts.slice(1).join(' ') };
+          patientQuery = `g.V().hasLabel('Patient').or(has('id', pid), has('mrn', pid), has('patientId', pid), and(has('firstName', firstName), has('lastName', lastName))).limit(1).project('patient','diagnoses','medications','encounters').by(valueMap(true)).by(out('HAS_DIAGNOSIS').valueMap(true).limit(50).fold()).by(out('TAKES_MEDICATION','PRESCRIBED').valueMap(true).limit(50).fold()).by(out('HAS_ENCOUNTER').valueMap(true).limit(50).fold())`;
         } else {
           // Single word - search by ID, mrn, firstName, or lastName
-          patientQuery = `g.V().hasLabel('Patient').or(has('id', '${patientId}'), has('mrn', '${patientId}'), has('patientId', '${patientId}'), has('firstName', '${patientId}'), has('lastName', '${patientId}')).limit(1).properties()`;
+          bindings = { pid: patientId };
+          patientQuery = `g.V().hasLabel('Patient').or(has('id', pid), has('mrn', pid), has('patientId', pid), has('firstName', pid), has('lastName', pid)).limit(1).project('patient','diagnoses','medications','encounters').by(valueMap(true)).by(out('HAS_DIAGNOSIS').valueMap(true).limit(50).fold()).by(out('TAKES_MEDICATION','PRESCRIBED').valueMap(true).limit(50).fold()).by(out('HAS_ENCOUNTER').valueMap(true).limit(50).fold())`;
         }
         reasoning.push({
-          step: 'query_patient',
-          thought: `Looking up patient ${patientId} in clinical database`,
-          action: 'gremlin_query',
+          step: 'query_patient_all',
+          thought: `Looking up patient ${patientId} with diagnoses, medications, and encounters in single query`,
+          action: 'gremlin_project_query',
           query: patientQuery
         });
-        const patientResult = await this.graphService.client.query(patientQuery);
-        if (patientResult && patientResult.length > 0) {
-          // Convert properties array to object
-          patient = this.convertPropertiesToObject(patientResult);
-          patient.fromDatabase = true;
-          dataSource = 'graph_database';
-          const patientName = patient.firstName && patient.lastName ? `${patient.firstName} ${patient.lastName}` : patient.name || patientId;
-          reasoning[reasoning.length - 1].observation = `Found patient: ${patientName}`;
+        const projectResult = await this.graphService.client.query(patientQuery, bindings);
+        if (projectResult && projectResult.length > 0) {
+          const result = CosmosGremlinClient.toPlainObject(projectResult[0]);
+          patient = result.patient || null;
+          if (patient) {
+            patient.fromDatabase = true;
+            dataSource = 'graph_database';
+            const patientName = patient.firstName && patient.lastName ? `${patient.firstName} ${patient.lastName}` : patient.name || patientId;
+            reasoning[reasoning.length - 1].observation = `Found patient: ${patientName}`;
 
-          // Use the actual database patient ID for subsequent queries
-          const dbPatientId = patient.id || patient.patientId || patient.mrn || patientId;
+            diagnoses = Array.isArray(result.diagnoses) ? result.diagnoses : [];
+            medications = Array.isArray(result.medications) ? result.medications : [];
+            encounters = Array.isArray(result.encounters) ? result.encounters : [];
 
-          // Get ALL diagnoses (no limit - show full history)
-          const diagQuery = `g.V().hasLabel('Patient').has('id', '${dbPatientId}').out('HAS_DIAGNOSIS').properties()`;
-          reasoning.push({
-            step: 'query_diagnoses',
-            thought: 'Retrieving ALL patient diagnoses (full history)',
-            action: 'gremlin_query',
-            query: diagQuery
-          });
-          const diagResult = await this.graphService.client.query(diagQuery);
-          diagnoses = this.convertPropertiesToObjects(diagResult || []);
-          reasoning[reasoning.length - 1].observation = `Found ${diagnoses.length} diagnoses in patient history`;
-
-          // Get ALL medications (no limit - show full history) - use TAKES_MEDICATION for secondary, PRESCRIBED for primary
-          const medQuery = `g.V().hasLabel('Patient').has('id', '${dbPatientId}').out('TAKES_MEDICATION', 'PRESCRIBED').properties()`;
-          reasoning.push({
-            step: 'query_medications',
-            thought: 'Retrieving ALL patient medications (full history)',
-            action: 'gremlin_query',
-            query: medQuery
-          });
-          const medResult = await this.graphService.client.query(medQuery);
-          medications = this.convertPropertiesToObjects(medResult || []);
-          reasoning[reasoning.length - 1].observation = `Found ${medications.length} medications in patient history`;
-
-          // Get ALL encounters (no limit - show full history)
-          const encQuery = `g.V().hasLabel('Patient').has('id', '${dbPatientId}').out('HAS_ENCOUNTER').properties()`;
-          reasoning.push({
-            step: 'query_encounters',
-            thought: 'Retrieving ALL patient encounters (full history)',
-            action: 'gremlin_query',
-            query: encQuery
-          });
-          const encResult = await this.graphService.client.query(encQuery);
-          encounters = this.convertPropertiesToObjects(encResult || []);
-          reasoning[reasoning.length - 1].observation = `Found ${encounters.length} encounters in patient history`;
+            reasoning.push({ step: 'project_results', thought: 'Single query returned all related data', action: 'parse_results', observation: `${diagnoses.length} diagnoses, ${medications.length} medications, ${encounters.length} encounters` });
+          } else {
+            reasoning[reasoning.length - 1].observation = `Patient ${patientId} not found in database`;
+          }
         } else {
           reasoning[reasoning.length - 1].observation = `Patient ${patientId} not found in database`;
         }
@@ -806,10 +779,8 @@ export class HealthcareOrchestrator {
           const sampleResult = await this.graphService.client.query(sampleQuery);
           if (sampleResult && sampleResult.length > 0) {
             const names = sampleResult.map(p => {
-              const fn = Array.isArray(p.firstName) ? p.firstName[0] : p.firstName;
-              const ln = Array.isArray(p.lastName) ? p.lastName[0] : p.lastName;
-              const mrn = Array.isArray(p.mrn) ? p.mrn[0] : p.mrn;
-              return `${fn || ''} ${ln || ''}${mrn ? ` (${mrn})` : ''}`.trim();
+              const flat = CosmosGremlinClient.toPlainObject(p);
+              return `${flat.firstName || ''} ${flat.lastName || ''}${flat.mrn ? ` (${flat.mrn})` : ''}`.trim();
             }).filter(n => n);
             if (names.length > 0) {
               suggestion = ` Available patients: ${names.join(', ')}`;
@@ -1504,61 +1475,43 @@ Format each diagnosis as a separate item.`;
 
     if (this.graphService?.initialized) {
       try {
-        // Query patient - support ID, mrn, patientId, or name search
+        // Single project() query: patient + diagnoses + procedures in one round-trip
         const inputParts = patientId.trim().split(/\s+/);
+        let bindings;
         let patientQuery;
         if (inputParts.length >= 2) {
-          // Input looks like "FirstName LastName" - search by name
-          const firstName = inputParts[0];
-          const lastName = inputParts.slice(1).join(' ');
-          patientQuery = `g.V().hasLabel('Patient').or(has('id', '${patientId}'), has('mrn', '${patientId}'), has('patientId', '${patientId}'), and(has('firstName', '${firstName}'), has('lastName', '${lastName}'))).valueMap(true).limit(1)`;
+          bindings = { pid: patientId, firstName: inputParts[0], lastName: inputParts.slice(1).join(' ') };
+          patientQuery = `g.V().hasLabel('Patient').or(has('id', pid), has('mrn', pid), has('patientId', pid), and(has('firstName', firstName), has('lastName', lastName))).limit(1).project('patient','diagnoses','procedures').by(valueMap(true)).by(out('HAS_DIAGNOSIS').valueMap(true).limit(50).fold()).by(out('HAD_PROCEDURE','UNDERWENT').valueMap(true).limit(50).fold())`;
         } else if (/^[a-zA-Z]+$/.test(patientId)) {
-          // Single word - could be firstName or lastName
-          patientQuery = `g.V().hasLabel('Patient').or(has('id', '${patientId}'), has('mrn', '${patientId}'), has('patientId', '${patientId}'), has('firstName', '${patientId}'), has('lastName', '${patientId}')).valueMap(true).limit(1)`;
+          bindings = { pid: patientId };
+          patientQuery = `g.V().hasLabel('Patient').or(has('id', pid), has('mrn', pid), has('patientId', pid), has('firstName', pid), has('lastName', pid)).limit(1).project('patient','diagnoses','procedures').by(valueMap(true)).by(out('HAS_DIAGNOSIS').valueMap(true).limit(50).fold()).by(out('HAD_PROCEDURE','UNDERWENT').valueMap(true).limit(50).fold())`;
         } else {
-          // Standard ID lookup
-          patientQuery = `g.V().hasLabel('Patient').or(has('id', '${patientId}'), has('mrn', '${patientId}'), has('patientId', '${patientId}')).valueMap(true).limit(1)`;
+          bindings = { pid: patientId };
+          patientQuery = `g.V().hasLabel('Patient').or(has('id', pid), has('mrn', pid), has('patientId', pid)).limit(1).project('patient','diagnoses','procedures').by(valueMap(true)).by(out('HAS_DIAGNOSIS').valueMap(true).limit(50).fold()).by(out('HAD_PROCEDURE','UNDERWENT').valueMap(true).limit(50).fold())`;
         }
         reasoning.push({
-          step: 'query_patient',
-          thought: `Looking up patient ${patientId} for care gap analysis`,
-          action: 'gremlin_query',
+          step: 'query_patient_all',
+          thought: `Looking up patient ${patientId} with diagnoses and procedures for care gap analysis`,
+          action: 'gremlin_project_query',
           query: patientQuery
         });
-        const patientResult = await this.graphService.client.query(patientQuery);
-        if (patientResult && patientResult.length > 0) {
-          patient = this.flattenGremlinResult(patientResult[0]);
-          patient.fromDatabase = true;  // Mark as real data
-          dataSource = 'graph_database';
-          const patientName = patient.firstName && patient.lastName ? `${patient.firstName} ${patient.lastName}` : patient.name || patientId;
-          reasoning[reasoning.length - 1].observation = `Found patient: ${patientName}`;
+        const projectResult = await this.graphService.client.query(patientQuery, bindings);
+        if (projectResult && projectResult.length > 0) {
+          const result = CosmosGremlinClient.toPlainObject(projectResult[0]);
+          patient = result.patient || null;
+          if (patient) {
+            patient.fromDatabase = true;
+            dataSource = 'graph_database';
+            const patientName = patient.firstName && patient.lastName ? `${patient.firstName} ${patient.lastName}` : patient.name || patientId;
+            reasoning[reasoning.length - 1].observation = `Found patient: ${patientName}`;
 
-          // Use the actual database patient ID for subsequent queries
-          const dbPatientId = patient.id || patient.patientId || patient.mrn || patientId;
+            diagnoses = Array.isArray(result.diagnoses) ? result.diagnoses : [];
+            procedures = Array.isArray(result.procedures) ? result.procedures : [];
 
-          // Query diagnoses
-          const diagQuery = `g.V().hasLabel('Patient').has('id', '${dbPatientId}').out('HAS_DIAGNOSIS').valueMap(true)`;
-          reasoning.push({
-            step: 'query_diagnoses',
-            thought: 'Retrieving patient diagnoses for care gap analysis',
-            action: 'gremlin_query',
-            query: diagQuery
-          });
-          const diagResult = await this.graphService.client.query(diagQuery);
-          diagnoses = (diagResult || []).map(d => this.flattenGremlinResult(d));
-          reasoning[reasoning.length - 1].observation = `Found ${diagnoses.length} diagnoses`;
-
-          // Query procedures - support both HAD_PROCEDURE (secondary) and UNDERWENT (primary)
-          const procQuery = `g.V().hasLabel('Patient').has('id', '${dbPatientId}').out('HAD_PROCEDURE', 'UNDERWENT').valueMap(true)`;
-          reasoning.push({
-            step: 'query_procedures',
-            thought: 'Retrieving patient procedures to check gap closure',
-            action: 'gremlin_query',
-            query: procQuery
-          });
-          const procResult = await this.graphService.client.query(procQuery);
-          procedures = (procResult || []).map(p => this.flattenGremlinResult(p));
-          reasoning[reasoning.length - 1].observation = `Found ${procedures.length} procedures`;
+            reasoning.push({ step: 'project_results', thought: 'Single query returned all related data', action: 'parse_results', observation: `${diagnoses.length} diagnoses, ${procedures.length} procedures` });
+          } else {
+            reasoning[reasoning.length - 1].observation = `Patient ${patientId} not found in database`;
+          }
         } else {
           reasoning[reasoning.length - 1].observation = `Patient ${patientId} not found in database`;
         }
@@ -2632,26 +2585,20 @@ Show your reasoning at each step.`;
     if (!this.graphService) return { error: 'Graph service not available' };
 
     const result = await this.graphService.client.query(
-      `g.V('${input.patient_id}').hasLabel('Patient').valueMap()`
+      `g.V(pid).hasLabel('Patient').project('patient','encounters','diagnoses').by(valueMap(true)).by(out('HAS_ENCOUNTER').valueMap(true).limit(5).fold()).by(out('HAS_DIAGNOSIS').valueMap(true).fold())`,
+      { pid: input.patient_id }
     );
 
     if (!result || result.length === 0) {
       return { found: false, message: 'Patient not found' };
     }
 
-    // Get related data
-    const encounters = await this.graphService.client.query(
-      `g.V('${input.patient_id}').out('HAS_ENCOUNTER').limit(5).valueMap()`
-    );
-    const diagnoses = await this.graphService.client.query(
-      `g.V('${input.patient_id}').out('HAS_DIAGNOSIS').valueMap()`
-    );
-
+    const data = CosmosGremlinClient.toPlainObject(result[0]);
     return {
       found: true,
-      patient: result[0],
-      recentEncounters: encounters,
-      activeDiagnoses: diagnoses
+      patient: data.patient,
+      recentEncounters: data.encounters,
+      activeDiagnoses: data.diagnoses
     };
   }
 
@@ -2659,15 +2606,20 @@ Show your reasoning at each step.`;
     if (!this.graphService) return { error: 'Graph service not available' };
 
     const classification = input.classification || 'all';
-    const query = classification === 'all'
-      ? `g.V().hasLabel('Field').has('sensitivity', 'PHI').valueMap()`
-      : `g.V().hasLabel('Field').has('phiClassification', '${classification}').valueMap()`;
+    let query, bindings;
+    if (classification === 'all') {
+      query = `g.V().hasLabel('Field').has('sensitivity', 'PHI').valueMap()`;
+      bindings = {};
+    } else {
+      query = `g.V().hasLabel('Field').has('phiClassification', cls).valueMap()`;
+      bindings = { cls: classification };
+    }
 
-    const fields = await this.graphService.client.query(query);
+    const fields = await this.graphService.client.query(query, bindings);
 
     return {
       count: fields.length,
-      fields: fields.slice(0, 50), // Limit response size
+      fields: fields.slice(0, 50).map(f => CosmosGremlinClient.toPlainObject(f)),
       truncated: fields.length > 50
     };
   }
@@ -2675,17 +2627,20 @@ Show your reasoning at each step.`;
   async toolGetFieldDependencies(input, context) {
     if (!this.graphService) return { error: 'Graph service not available' };
 
-    const depth = Math.min(input.depth || 2, 3);
+    const bindings = { fid: input.field_id };
+    const result = await this.graphService.client.query(
+      `g.V(fid).project('readers','writers','displays').by(inE('READS_FIELD').outV().valueMap(true).fold()).by(inE('WRITES_FIELD').outV().valueMap(true).fold()).by(inE('DISPLAYS').outV().valueMap(true).fold())`,
+      bindings
+    );
 
-    const readers = await this.graphService.client.query(
-      `g.V('${input.field_id}').inE('READS_FIELD').outV().valueMap()`
-    );
-    const writers = await this.graphService.client.query(
-      `g.V('${input.field_id}').inE('WRITES_FIELD').outV().valueMap()`
-    );
-    const displays = await this.graphService.client.query(
-      `g.V('${input.field_id}').inE('DISPLAYS').outV().valueMap()`
-    );
+    if (!result || result.length === 0) {
+      return { fieldId: input.field_id, readers: 0, writers: 0, displays: 0, totalDependencies: 0, details: { readers: [], writers: [], displays: [] } };
+    }
+
+    const data = CosmosGremlinClient.toPlainObject(result[0]);
+    const readers = Array.isArray(data.readers) ? data.readers : [];
+    const writers = Array.isArray(data.writers) ? data.writers : [];
+    const displays = Array.isArray(data.displays) ? data.displays : [];
 
     return {
       fieldId: input.field_id,
@@ -2705,15 +2660,20 @@ Show your reasoning at each step.`;
     if (!this.graphService) return { error: 'Graph service not available' };
 
     const type = input.type || 'all';
-    const query = type === 'all'
-      ? `g.V().hasLabel('Flow', 'ApexTrigger', 'ProcessBuilder', 'ValidationRule').has('status', 'Active').valueMap()`
-      : `g.V().hasLabel('${type}').has('status', 'Active').valueMap()`;
+    let query, bindings;
+    if (type === 'all') {
+      query = `g.V().hasLabel('Flow', 'ApexTrigger', 'ProcessBuilder', 'ValidationRule').has('status', 'Active').valueMap()`;
+      bindings = {};
+    } else {
+      query = `g.V().hasLabel(atype).has('status', 'Active').valueMap()`;
+      bindings = { atype: type };
+    }
 
-    const automation = await this.graphService.client.query(query);
+    const automation = await this.graphService.client.query(query, bindings);
 
     return {
       count: automation.length,
-      automation: automation.slice(0, 30),
+      automation: automation.slice(0, 30).map(a => CosmosGremlinClient.toPlainObject(a)),
       truncated: automation.length > 30
     };
   }
@@ -2721,21 +2681,21 @@ Show your reasoning at each step.`;
   async toolGetAuditTrail(input, context) {
     if (!this.graphService) return { error: 'Graph service not available' };
 
-    let query = `g.V().hasLabel('AuditEntry')
-      .has('timestamp', gte('${input.start_date}'))
-      .has('timestamp', lte('${input.end_date}'))`;
+    const bindings = { startDate: input.start_date, endDate: input.end_date };
+    let query = `g.V().hasLabel('AuditEntry').has('timestamp', gte(startDate)).has('timestamp', lte(endDate))`;
 
     if (input.user_id) {
-      query += `.has('userId', '${input.user_id}')`;
+      query += `.has('userId', uid)`;
+      bindings.uid = input.user_id;
     }
 
     query += `.order().by('timestamp', desc).limit(100).valueMap()`;
 
-    const entries = await this.graphService.client.query(query);
+    const entries = await this.graphService.client.query(query, bindings);
 
     return {
       count: entries.length,
-      entries,
+      entries: entries.map(e => CosmosGremlinClient.toPlainObject(e)),
       period: { start: input.start_date, end: input.end_date }
     };
   }

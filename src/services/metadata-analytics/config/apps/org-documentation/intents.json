@@ -1,0 +1,155 @@
+{
+  "version": "1.0.0",
+  "appId": "org-documentation",
+  "intents": [
+    {
+      "id": "doc:generate",
+      "name": "Generate Documentation",
+      "description": "Generate org documentation in PDF or Word format",
+      "recipe": "org-doc-export",
+      "triggers": [
+        "generate documentation",
+        "create documentation",
+        "export documentation",
+        "generate pdf",
+        "create pdf",
+        "export pdf",
+        "generate word doc",
+        "create word document",
+        "export to word",
+        "org documentation",
+        "document the org",
+        "document this org",
+        "make a report",
+        "create org report",
+        "export org report"
+      ],
+      "examples": [
+        "Generate documentation for this org",
+        "Create a PDF of the org metadata",
+        "Export org documentation to Word",
+        "Document this Salesforce org",
+        "Create a report of all metadata"
+      ],
+      "entities": {
+        "format": {
+          "type": "enum",
+          "values": ["pdf", "docx"],
+          "extractors": [
+            { "pattern": "\\b(pdf)\\b", "value": "pdf" },
+            { "pattern": "\\b(word|docx)\\b", "value": "docx" }
+          ],
+          "default": "pdf"
+        }
+      }
+    },
+    {
+      "id": "doc:preview",
+      "name": "Preview Documentation",
+      "description": "Preview documentation data before export",
+      "recipe": "org-doc-preview",
+      "triggers": [
+        "preview documentation",
+        "show documentation preview",
+        "what will the doc look like",
+        "documentation preview"
+      ],
+      "examples": [
+        "Preview the documentation",
+        "Show me what the doc will include"
+      ]
+    },
+    {
+      "id": "doc:sections",
+      "name": "List Available Sections",
+      "description": "Show available documentation sections",
+      "recipe": "org-doc-sections",
+      "triggers": [
+        "what sections",
+        "available sections",
+        "documentation sections",
+        "what can I include"
+      ],
+      "examples": [
+        "What sections can I include?",
+        "Show available documentation sections"
+      ]
+    },
+    {
+      "id": "intel:brief",
+      "name": "Architectural Intelligence Brief",
+      "description": "Generate Metalligent architectural intelligence document - architect-first artifact providing one-to-one increase in architectural understanding",
+      "recipe": "intelligence-brief-architectural",
+      "tier": "1",
+      "premium": true,
+      "triggers": [
+        "/intel",
+        "/intelligence",
+        "/brief",
+        "intelligence brief",
+        "architectural brief",
+        "architecture intelligence",
+        "system intelligence",
+        "metalligent",
+        "generate intelligence",
+        "architecture summary",
+        "system posture"
+      ],
+      "patterns": [
+        { "regex": "intelligence.*brief", "weight": 0.95 },
+        { "regex": "architectural.*summary", "weight": 0.9 },
+        { "regex": "architect.*insight", "weight": 0.85 },
+        { "regex": "system.*posture", "weight": 0.85 },
+        { "regex": "\\bmetalligent\\b", "weight": 0.95 },
+        { "regex": "org.*intelligence", "weight": 0.8 }
+      ],
+      "examples": [
+        "Generate an intelligence brief",
+        "Show me the architectural summary",
+        "What's the system posture?",
+        "Run metalligent analysis",
+        "Create an architecture intelligence document"
+      ],
+      "modeRecipes": {
+        "homogeneous": "intelligence-brief-cross-org",
+        "acquisition": "intelligence-brief-acquisition"
+      }
+    },
+    {
+      "id": "intel:presentation",
+      "name": "CTA Slide Deck Presentation",
+      "description": "Management presentation mode - clean summary metrics for executive audience",
+      "recipe": "intelligence-brief-presentation",
+      "tier": "1",
+      "triggers": [
+        "/presentation",
+        "/cta",
+        "/slides",
+        "/deck",
+        "/exec",
+        "/executive",
+        "presentation mode",
+        "cta deck",
+        "slide deck",
+        "executive summary",
+        "management summary",
+        "org summary",
+        "quick summary"
+      ],
+      "patterns": [
+        { "regex": "presentation", "weight": 0.95 },
+        { "regex": "cta.*deck", "weight": 0.95 },
+        { "regex": "slide.*deck", "weight": 0.95 },
+        { "regex": "executive.*summary", "weight": 0.9 },
+        { "regex": "management.*summary", "weight": 0.9 },
+        { "regex": "quick.*summary", "weight": 0.85 }
+      ],
+      "examples": [
+        "Show me the presentation summary",
+        "Generate a CTA deck",
+        "Create executive summary",
+        "Quick org summary for management"
+      ]
+    }
+  ]
+}

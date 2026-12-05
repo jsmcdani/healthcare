@@ -1,0 +1,158 @@
+{
+  "id": "coupling-analysis",
+  "name": "High Coupling Analysis",
+  "description": "Find highly coupled components in the org - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["threshold", "limit"],
+    "defaults": {
+      "threshold": 10,
+      "limit": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "coupling:analysis:$orgId:$threshold",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getHighCoupling",
+      "step": "haven/highCoupling",
+      "params": {
+        "orgId": "$orgId",
+        "threshold": "$threshold"
+      }
+    },
+    {
+      "id": "getFieldDependencies",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR e IN org_@orgId_edges COLLECT fromField = e._from WITH COUNT INTO refCount FILTER refCount >= @threshold SORT refCount DESC LIMIT @limit RETURN { field: fromField, inboundReferences: refCount }",
+        "bindVars": {
+          "threshold": "$threshold",
+          "limit": "$limit"
+        }
+      },
+      "parallel": true
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getHighCoupling.items",
+        "metrics": {
+          "highCouplingCount": "count",
+          "maxCoupling": "max:coupling",
+          "avgCoupling": "avg:coupling"
+        }
+      },
+      "dependsOn": ["getHighCoupling"]
+    },
+    {
+      "id": "calculateRisk",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getHighCoupling.maxCoupling", "weight": 0.5, "max": 30 },
+          { "value": "$calculateStats.highCouplingCount", "weight": 0.3, "max": 50 },
+          { "value": "$calculateStats.avgCoupling", "weight": 0.2, "max": 20 }
+        ]
+      },
+      "dependsOn": ["getHighCoupling", "calculateStats"]
+    },
+    {
+      "id": "getTopCoupled",
+      "step": "compute/top",
+      "params": {
+        "data": "$getHighCoupling.items",
+        "n": 20,
+        "by": "coupling"
+      },
+      "dependsOn": ["getHighCoupling"]
+    },
+    {
+      "id": "formatTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getTopCoupled",
+        "columns": [
+          { "field": "name", "header": "Component", "width": 200 },
+          { "field": "type", "header": "Type", "width": 100 },
+          { "field": "coupling", "header": "Coupling", "width": 80 },
+          { "field": "inbound", "header": "Inbound", "width": 70 },
+          { "field": "outbound", "header": "Outbound", "width": 70 }
+        ]
+      },
+      "dependsOn": ["getTopCoupled"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "coupling:analysis:$orgId:$threshold",
+        "value": {
+          "stats": "$calculateStats",
+          "riskScore": "$calculateRisk",
+          "topCoupled": "$formatTable",
+          "fieldDependencies": "$getFieldDependencies"
+        },
+        "ttl": 3600
+      },
+      "dependsOn": ["calculateStats", "calculateRisk", "formatTable", "getFieldDependencies"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "stats": "$calculateStats",
+      "riskScore": "$calculateRisk",
+      "topCoupled": "$formatTable",
+      "fieldDependencies": "$getFieldDependencies"
+    },
+    "uiConfig": {
+      "primaryView": "detailed",
+      "title": "Coupling Analysis",
+      "sections": [
+        {
+          "type": "scoreCard",
+          "data": "$calculateRisk",
+          "title": "Coupling Risk Score"
+        },
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Statistics"
+        },
+        {
+          "type": "table",
+          "data": "$formatTable",
+          "title": "Most Coupled Components"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "condition": "$calculateRisk.score > 50",
+        "intent": "impact:change",
+        "label": "Analyze impact of decoupling"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

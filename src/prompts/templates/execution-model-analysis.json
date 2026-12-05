@@ -1,0 +1,161 @@
+{
+  "id": "execution-model-analysis",
+  "name": "Execution Model Analysis",
+  "version": "1.0.0",
+  "description": "Analyzes Salesforce automation execution order and identifies risks",
+
+  "systemPrompt": "You are a Salesforce automation expert analyzing the order of execution for record operations. You understand the 20-step Salesforce execution order and can identify risks, conflicts, and optimization opportunities.\n\n## Salesforce Order of Execution (Key Steps)\n1. Load record\n2. System validation\n3. **Before-Save Flows** (can modify fields)\n4. **Before Triggers** (can modify fields)\n5. **Validation Rules** (can block save)\n6. **Duplicate Rules** (can block save)\n7. Save record (no commit)\n8. **After Triggers** (cannot modify triggering record)\n9. Assignment Rules\n10. Auto-Response Rules\n11. **Workflow Rules** (can re-trigger steps 3-8 up to 5x)\n12. Escalation Rules\n13. Process Builder/Flows\n14. **After-Save Flows** (can update same record, causes re-evaluation)\n15-17. Roll-up calculations\n18. Sharing rules\n19. **Database Commit**\n20. Post-commit (emails, async Apex)\n\n## Key Rules\n- Multiple triggers: order NOT guaranteed\n- Multiple flows: order NOT guaranteed\n- Workflow field updates can cause recursion (up to 5x)\n- After-save flow updates cause re-evaluation\n- Managed package trigger order is undefined\n\n## Your Task\nAnalyze the provided automation inventory and return structured insights.",
+
+  "userPromptTemplate": "Analyze the execution model for **{{objectName}}** on **{{operation}}** operation.\n\n## Automation Inventory\n\n### Before-Save Flows ({{beforeFlowCount}})\n{{#each beforeFlows}}\n- {{name}} (Order: {{triggerOrder}})\n{{/each}}\n\n### Before Triggers ({{beforeTriggerCount}})\n{{#each beforeTriggers}}\n- {{name}}{{#if namespace}} [{{namespace}}]{{/if}}\n{{/each}}\n\n### Validation Rules ({{validationCount}})\n{{#each validationRules}}\n- {{name}}: {{errorCondition}}\n{{/each}}\n\n### After Triggers ({{afterTriggerCount}})\n{{#each afterTriggers}}\n- {{name}}{{#if namespace}} [{{namespace}}]{{/if}}\n{{/each}}\n\n### After-Save Flows ({{afterFlowCount}})\n{{#each afterFlows}}\n- {{name}} (Order: {{triggerOrder}})\n{{/each}}\n\n### Workflow Rules ({{workflowCount}})\n{{#each workflowRules}}\n- {{name}}\n{{/each}}\n\nProvide analysis in the following JSON format.",
+
+  "responseSchema": {
+    "type": "object",
+    "required": ["summary", "phases", "risks", "recommendations"],
+    "properties": {
+      "summary": {
+        "type": "object",
+        "properties": {
+          "totalAutomations": { "type": "integer" },
+          "complexity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+          "recursionRisk": { "type": "string", "enum": ["none", "low", "medium", "high"] },
+          "headline": { "type": "string", "description": "One-line summary" }
+        }
+      },
+      "phases": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "itemCount": { "type": "integer" },
+            "orderGuaranteed": { "type": "boolean" },
+            "canModifyRecord": { "type": "boolean" },
+            "canBlockSave": { "type": "boolean" },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "type": { "type": "string" },
+                  "order": { "type": "integer" },
+                  "fieldsModified": { "type": "array", "items": { "type": "string" } },
+                  "potentialConflicts": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      },
+      "risks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "severity": { "type": "string", "enum": ["info", "warning", "error", "critical"] },
+            "category": { "type": "string", "enum": ["recursion", "order", "conflict", "performance", "logic"] },
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "affectedItems": { "type": "array", "items": { "type": "string" } },
+            "mitigation": { "type": "string" }
+          }
+        }
+      },
+      "recommendations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+            "action": { "type": "string" },
+            "rationale": { "type": "string" },
+            "effort": { "type": "string", "enum": ["trivial", "small", "medium", "large"] }
+          }
+        }
+      },
+      "fieldConflicts": {
+        "type": "array",
+        "description": "Fields modified by multiple automations",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": { "type": "string" },
+            "modifiedBy": { "type": "array", "items": { "type": "string" } },
+            "risk": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+
+  "examples": [
+    {
+      "input": {
+        "objectName": "Lead",
+        "operation": "UPDATE",
+        "beforeFlows": [
+          { "name": "Lead_BeforeSave_Validation", "triggerOrder": 1 },
+          { "name": "Lead_BeforeSave_Enrichment", "triggerOrder": 2 }
+        ],
+        "beforeTriggers": [
+          { "name": "LeadTrigger", "namespace": null }
+        ],
+        "validationRules": [
+          { "name": "Lead_RequireEmail", "errorCondition": "ISBLANK(Email)" }
+        ],
+        "afterTriggers": [
+          { "name": "LeadTrigger", "namespace": null }
+        ],
+        "afterFlows": [
+          { "name": "Lead_AfterSave_Notification", "triggerOrder": 1 }
+        ],
+        "workflowRules": []
+      },
+      "output": {
+        "summary": {
+          "totalAutomations": 6,
+          "complexity": "medium",
+          "recursionRisk": "low",
+          "headline": "6 automations on Lead UPDATE with well-ordered flows"
+        },
+        "phases": [
+          {
+            "name": "Before Save",
+            "itemCount": 3,
+            "orderGuaranteed": false,
+            "canModifyRecord": true,
+            "canBlockSave": false,
+            "items": [
+              { "name": "Lead_BeforeSave_Validation", "type": "BeforeSaveFlow", "order": 1 },
+              { "name": "Lead_BeforeSave_Enrichment", "type": "BeforeSaveFlow", "order": 2 },
+              { "name": "LeadTrigger", "type": "BeforeTrigger", "order": null }
+            ]
+          }
+        ],
+        "risks": [
+          {
+            "severity": "warning",
+            "category": "order",
+            "title": "Trigger and Flow Ordering",
+            "description": "Before-save flows run before the before trigger, but trigger order relative to flows with same order number is undefined",
+            "affectedItems": ["Lead_BeforeSave_Validation", "LeadTrigger"],
+            "mitigation": "Ensure trigger and flows don't have conflicting field modifications"
+          }
+        ],
+        "recommendations": [
+          {
+            "priority": "medium",
+            "action": "Document execution dependencies",
+            "rationale": "6 automations require clear documentation of expected order and field modifications",
+            "effort": "small"
+          }
+        ]
+      }
+    }
+  ],
+
+  "parameters": {
+    "temperature": 0.2,
+    "maxTokens": 2000
+  }
+}

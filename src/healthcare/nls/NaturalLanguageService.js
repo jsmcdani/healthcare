@@ -66,6 +66,28 @@ export class NaturalLanguageService {
     if (cached) return cached;
 
     try {
+      // SPECULATIVE LLM EXECUTION
+      // Kick off LLM speculatively (don't await yet) — if rule parser succeeds
+      // with high confidence, we discard the LLM result without waiting.
+      // LLM parse is a pure query with no side effects, safe to discard.
+      //
+      // Operational Considerations (not yet implemented — documented for future work):
+      //
+      // 1. Cancellation: Discarded LLM calls still run to completion. An AbortController
+      //    or circuit breaker can be added to cancel in-flight requests when rules succeed,
+      //    reducing wasted LLM compute. Prioritize if discarded-call costs become material.
+      //
+      // 2. Concurrency: Each parse fires a speculative LLM call. Under high concurrent load,
+      //    this can saturate the LLM pool. A semaphore or token bucket at the cachedLLMCall /
+      //    AnthropicPool layer should gate speculative calls per tenant or session.
+      //
+      // 3. Backpressure: When the LLM pool is near capacity, speculative calls should be the
+      //    first to shed. Check pool availability before firing; skip the speculative call if
+      //    capacity is tight. Speculative calls are an optimization, not a requirement.
+      const llmPromise = (this.llmParser && this.config.enableLLMFallback)
+        ? this.llmParser.parse(trimmedText, context)
+        : null;
+
       // Get raw signals from rule-based parser
       const ruleResult = this.ruleParser.parse(trimmedText, context);
 
@@ -74,14 +96,15 @@ export class NaturalLanguageService {
         const confidence = this._computeCentralConfidence(ruleResult.signals, ruleResult.intentId);
 
         if (confidence.value >= this.config.ruleConfidenceThreshold && !ruleResult.requiresClarification) {
+          // Rule succeeded — discard speculative LLM result (let it settle)
           const envelope = this._buildEnvelope(ruleResult, confidence);
           await this._setCache(cacheKey, envelope);
           return envelope;
         }
 
-        // Try LLM if rule confidence is below threshold
-        if (this.llmParser && this.config.enableLLMFallback) {
-          const llmResult = await this.llmParser.parse(trimmedText, context);
+        // Rule confidence too low — await the already-in-flight LLM
+        if (llmPromise) {
+          const llmResult = await llmPromise;
           const llmConfidence = this._computeCentralConfidence(llmResult.signals, llmResult.intentId);
 
           if (llmConfidence.value > confidence.value) {
@@ -99,9 +122,9 @@ export class NaturalLanguageService {
         return envelope;
       }
 
-      // No rule match - try LLM fallback
-      if (this.llmParser && this.config.enableLLMFallback) {
-        const llmResult = await this.llmParser.parse(trimmedText, context);
+      // No rule match — await speculative LLM (already in-flight)
+      if (llmPromise) {
+        const llmResult = await llmPromise;
         const llmConfidence = this._computeCentralConfidence(llmResult.signals, llmResult.intentId);
         const envelope = this._buildEnvelope(llmResult, llmConfidence);
         await this._setCache(cacheKey, envelope);

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Agent Test</title>
+</head>
+<body>
+    <h1>Admin Agent API Test</h1>
+    <button onclick="testCommand()">Test Command</button>
+    <pre id="output"></pre>
+
+    <script>
+        async function testCommand() {
+            const output = document.getElementById('output');
+            output.textContent = 'Sending command...';
+
+            try {
+                const response = await fetch('/api/admin/agent/command', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-User-Id': 'admin@platform.com'
+                    },
+                    body: JSON.stringify({
+                        message: 'list all organizations'
+                    })
+                });
+
+                const data = await response.json();
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                output.textContent = 'ERROR: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

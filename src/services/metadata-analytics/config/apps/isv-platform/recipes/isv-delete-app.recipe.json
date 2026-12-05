@@ -1,0 +1,79 @@
+{
+  "id": "isv-delete-app",
+  "name": "ISV - Delete App",
+  "description": "Delete an ISV app (draft or deployed)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["appId"],
+    "optional": ["confirm"],
+    "defaults": {
+      "confirm": false
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getApp",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR app IN isv_apps FILTER app.appId == @appId RETURN app",
+        "bindVars": { "appId": "$appId" }
+      }
+    },
+    {
+      "id": "deleteApp",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR app IN isv_apps FILTER app.appId == @appId REMOVE app IN isv_apps RETURN OLD",
+        "bindVars": { "appId": "$appId" }
+      },
+      "dependsOn": ["getApp"],
+      "condition": "$confirm == true"
+    },
+    {
+      "id": "formatResult",
+      "step": "format/markdown",
+      "params": {
+        "template": "{{#if confirm}}# App Deleted\\n\\n**$getApp[0].name** has been deleted.{{else}}# Confirm Deletion\\n\\nAre you sure you want to delete **$getApp[0].name**?\\n\\nThis action cannot be undone.{{/if}}"
+      },
+      "dependsOn": ["getApp"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": "$confirm",
+      "appId": "$appId",
+      "app": "$getApp[0]",
+      "deleted": "$confirm",
+      "requiresConfirmation": "!$confirm",
+      "message": "$formatResult"
+    },
+    "uiConfig": {
+      "primaryView": "delete-confirmation",
+      "title": "Delete App",
+      "sections": [
+        {
+          "type": "warning",
+          "title": "Delete $getApp[0].name?",
+          "message": "This action cannot be undone.",
+          "visible": "!$confirm"
+        },
+        {
+          "type": "success",
+          "title": "App Deleted",
+          "message": "$getApp[0].name has been removed.",
+          "visible": "$confirm"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:delete-app", "label": "Confirm Delete", "params": { "confirm": true }, "visible": "!$confirm" },
+      { "intent": "isv:list-apps", "label": "Cancel", "visible": "!$confirm" },
+      { "intent": "isv:list-apps", "label": "View Apps", "visible": "$confirm" }
+    ]
+  },
+
+  "cacheable": false
+}

@@ -1,0 +1,1066 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "id": "config/getIntents",
+      "description": "Get all registered intents from ConfigLoader",
+      "inputs": [],
+      "outputs": [
+        "{ intents: Intent[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "config/getRecipes",
+      "description": "Get all registered recipes from ConfigLoader",
+      "inputs": [],
+      "outputs": [
+        "{ recipes: Recipe[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "cache/get",
+      "description": "Get value from cache by key",
+      "inputs": [
+        "key",
+        "layer"
+      ],
+      "outputs": [
+        "any | null"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "cache/set",
+      "description": "Set value in cache",
+      "inputs": [
+        "key",
+        "value",
+        "ttl",
+        "layer"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "cache/invalidate",
+      "description": "Invalidate cache entries by pattern",
+      "inputs": [
+        "pattern"
+      ],
+      "outputs": [
+        "number"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "recipe/execute",
+      "description": "Execute a nested recipe and return its result",
+      "inputs": [
+        "recipeId",
+        "input"
+      ],
+      "outputs": [
+        "object"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/query",
+      "description": "Execute AQL query against Haven graph",
+      "inputs": [
+        "aql",
+        "bindVars"
+      ],
+      "outputs": [
+        "array"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/getNode",
+      "description": "Get a single node by key",
+      "inputs": [
+        "collection",
+        "key"
+      ],
+      "outputs": [
+        "object | null"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/getCachedStats",
+      "description": "Fast lookup of pre-computed dependency stats from node document. Returns cached inboundCount, outboundCount, topDependents. Use for instant impact analysis without traversal.",
+      "inputs": [
+        "nodeId"
+      ],
+      "outputs": [
+        "{ _id, name, inboundCount, outboundCount, topDependents, hasCachedStats } | null"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/getEdges",
+      "description": "Get edges connected to a node",
+      "inputs": [
+        "nodeId",
+        "direction",
+        "edgeCollection"
+      ],
+      "outputs": [
+        "array"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/traverse",
+      "description": "Graph traversal from a starting node",
+      "inputs": [
+        "startNode",
+        "direction",
+        "minDepth",
+        "maxDepth",
+        "edgeCollections"
+      ],
+      "outputs": [
+        "array"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/fieldSprawl",
+      "description": "Analyze field sprawl for an org or object",
+      "inputs": [
+        "orgId",
+        "objectName"
+      ],
+      "outputs": [
+        "FieldSprawlResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/orphanedFields",
+      "description": "Find orphaned/unused fields",
+      "inputs": [
+        "orgId",
+        "objectName"
+      ],
+      "outputs": [
+        "OrphanedFieldsResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/highCoupling",
+      "description": "Find highly coupled components",
+      "inputs": [
+        "orgId",
+        "threshold"
+      ],
+      "outputs": [
+        "CouplingResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "haven/formulaChains",
+      "description": "Analyze formula field dependency chains",
+      "inputs": [
+        "orgId",
+        "minDepth"
+      ],
+      "outputs": [
+        "FormulaChainResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/aggregate",
+      "description": "Aggregate data with grouping and metrics",
+      "inputs": [
+        "data",
+        "groupBy",
+        "metrics"
+      ],
+      "outputs": [
+        "AggregateResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/filter",
+      "description": "Filter array by conditions",
+      "inputs": [
+        "data",
+        "conditions"
+      ],
+      "outputs": [
+        "array"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/sort",
+      "description": "Sort array by field(s)",
+      "inputs": [
+        "data",
+        "by",
+        "order"
+      ],
+      "outputs": [
+        "array"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/top",
+      "description": "Get top N items",
+      "inputs": [
+        "data",
+        "n",
+        "by"
+      ],
+      "outputs": [
+        "array"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/riskScore",
+      "description": "Calculate risk score based on weighted factors",
+      "inputs": [
+        "factors"
+      ],
+      "outputs": [
+        "RiskScoreResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/merge",
+      "description": "Merge multiple data sources",
+      "inputs": [
+        "sources",
+        "strategy"
+      ],
+      "outputs": [
+        "any"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/classify",
+      "description": "Classify data items into categories based on pattern matching rules",
+      "inputs": [
+        "data",
+        "rules"
+      ],
+      "outputs": [
+        "ClassifyResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/executionModel",
+      "description": "Build Salesforce execution order model from triggers, flows, validation rules, workflows, and apex classes",
+      "inputs": [
+        "objectName",
+        "operation",
+        "triggers",
+        "flows",
+        "validationRules",
+        "workflowRules",
+        "apexClasses",
+        "includeManaged"
+      ],
+      "outputs": [
+        "ExecutionModelResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "compute/apex-summary",
+      "description": "Summarize Apex classes and triggers for the Apex Analyzer overview experience",
+      "inputs": [
+        "classes",
+        "triggers"
+      ],
+      "outputs": [
+        "{ summary, classes, triggers, triggersByObject, insights, recommendations }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "format/table",
+      "description": "Format data as table structure",
+      "inputs": [
+        "data",
+        "columns"
+      ],
+      "outputs": [
+        "TableResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "format/summary",
+      "description": "Generate summary statistics",
+      "inputs": [
+        "data",
+        "template"
+      ],
+      "outputs": [
+        "SummaryResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "format/cards",
+      "description": "Format data as card items",
+      "inputs": [
+        "data",
+        "titleField",
+        "subtitleField",
+        "metricField"
+      ],
+      "outputs": [
+        "CardResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "format/markdown",
+      "description": "Format data as markdown",
+      "inputs": [
+        "data",
+        "template"
+      ],
+      "outputs": [
+        "string"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "format/graph",
+      "description": "Format data as Cytoscape-compatible graph visualization (nodes + edges)",
+      "inputs": [
+        "nodes",
+        "edges",
+        "centerNode",
+        "layout",
+        "nodeStyles",
+        "maxNodes"
+      ],
+      "outputs": [
+        "GraphSliceResponse"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "llm/classify",
+      "description": "Classify input using LLM with structured output",
+      "inputs": [
+        "input",
+        "schema",
+        "context"
+      ],
+      "outputs": [
+        "LLMClassifyResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "llm/extract",
+      "description": "Extract entities from text using LLM",
+      "inputs": [
+        "input",
+        "schema"
+      ],
+      "outputs": [
+        "object"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "llm/analyze",
+      "description": "Analyze data and generate insights",
+      "inputs": [
+        "data",
+        "question",
+        "schema"
+      ],
+      "outputs": [
+        "LLMAnalyzeResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "llm/recommend",
+      "description": "Generate recommendations based on analysis",
+      "inputs": [
+        "data",
+        "context",
+        "maxRecommendations"
+      ],
+      "outputs": [
+        "LLMRecommendResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "llm/answer",
+      "description": "Answer complex question using data context",
+      "inputs": [
+        "question",
+        "context",
+        "schema"
+      ],
+      "outputs": [
+        "LLMAnswerResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "data/context",
+      "description": "Fetch data context (skew, churn, record volumes) for deterministic code behavior analysis",
+      "inputs": [
+        "orgId",
+        "objectName"
+      ],
+      "outputs": [
+        "{ objectName, recordCount, ownerSkew: { skewLevel, maxCount, maxOwner }, churn: { churnLevel, activeCount, stalePercent }, collectedAt }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "api/salesforce",
+      "description": "Execute Salesforce API call",
+      "inputs": [
+        "method",
+        "endpoint",
+        "body"
+      ],
+      "outputs": [
+        "any"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "api/metadata",
+      "description": "Fetch metadata from Salesforce",
+      "inputs": [
+        "type",
+        "names"
+      ],
+      "outputs": [
+        "MetadataResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/search",
+      "description": "Search across all metadata types (workflows, flows, profiles, fields) by keyword or pattern",
+      "inputs": [
+        "orgId",
+        "searchTerm",
+        "metadataTypes"
+      ],
+      "outputs": [
+        "SearchResults"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/fieldReferences",
+      "description": "Find all references to a field across workflows, validation rules, formulas, and flows",
+      "inputs": [
+        "orgId",
+        "objectName",
+        "fieldName"
+      ],
+      "outputs": [
+        "FieldReferenceResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/objectAutomation",
+      "description": "Get all automation (workflows, flows, triggers, validation rules) for a specific object",
+      "inputs": [
+        "orgId",
+        "objectName"
+      ],
+      "outputs": [
+        "ObjectAutomationResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/comparePermissions",
+      "description": "Compare permissions between two profiles or permission sets",
+      "inputs": [
+        "orgId",
+        "profile1",
+        "profile2"
+      ],
+      "outputs": [
+        "PermissionComparisonResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/orgSummary",
+      "description": "Get comprehensive org metadata summary with counts by type",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "OrgSummaryResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/impactAnalysis",
+      "description": "Analyze the impact of changing a field or removing automation",
+      "inputs": [
+        "orgId",
+        "targetType",
+        "targetName"
+      ],
+      "outputs": [
+        "ImpactAnalysisResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/securityAudit",
+      "description": "Audit security configuration - profiles, permission sets, field-level security",
+      "inputs": [
+        "orgId",
+        "scope"
+      ],
+      "outputs": [
+        "SecurityAuditResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/technicalDebt",
+      "description": "Calculate technical debt score and identify issues",
+      "inputs": [
+        "orgId",
+        "includeRecommendations"
+      ],
+      "outputs": [
+        "TechnicalDebtResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/hotspotFields",
+      "description": "Get fields with highest inbound reference counts (most impactful if changed)",
+      "inputs": [
+        "orgId",
+        "limit"
+      ],
+      "outputs": [
+        "HotspotFieldsResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/sharedConnectors",
+      "description": "Find automations that reference multiple hotspot fields - the connectors that link problem areas",
+      "inputs": [
+        "orgId",
+        "hotspotIds",
+        "limit"
+      ],
+      "outputs": [
+        "SharedConnectorsResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/riskClusterGraph",
+      "description": "Generate complete risk cluster graph with hotspot fields and their shared connectors",
+      "inputs": [
+        "orgId",
+        "maxNodes"
+      ],
+      "outputs": [
+        "RiskClusterGraphResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/fieldImpactGraph",
+      "description": "Generate field impact graph showing what depends on a specific field",
+      "inputs": [
+        "orgId",
+        "field",
+        "maxNodes"
+      ],
+      "outputs": [
+        "FieldImpactGraphResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "analysis/apexCodeQuality",
+      "description": "Compute code quality issues for all Apex classes using CodeQualityTechnicalDebtAnalyzer",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ issues: CodeQualityIssue[], totalIssues: number, bySeverity: object, classesAnalyzed: number }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/summary",
+      "description": "Get flow summary statistics for an org",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "FlowSummaryResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/byObject",
+      "description": "Get Record-Triggered Flows grouped by trigger object",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "FlowsByObjectResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/coalesceOpportunities",
+      "description": "Find all coalescing opportunities across the org",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "CoalesceOpportunitiesResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/undocumented",
+      "description": "Find flows that need documentation",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "UndocumentedFlowsResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/analyze",
+      "description": "Analyze a specific flow for complexity and technical debt (LLM-powered)",
+      "inputs": [
+        "orgId",
+        "flowApiName"
+      ],
+      "outputs": [
+        "FlowAnalysisResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/describe",
+      "description": "Generate documentation for a flow (LLM-powered)",
+      "inputs": [
+        "orgId",
+        "flowApiName"
+      ],
+      "outputs": [
+        "FlowDescriptionResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/analyzeCoalesce",
+      "description": "Analyze coalescing opportunities for flows on an object (LLM-powered)",
+      "inputs": [
+        "orgId",
+        "triggerObject",
+        "triggerType"
+      ],
+      "outputs": [
+        "CoalesceAnalysisResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/plan",
+      "description": "Create a conversion/optimization plan for a flow (LLM-powered)",
+      "inputs": [
+        "orgId",
+        "flowApiName",
+        "planType",
+        "goals"
+      ],
+      "outputs": [
+        "ConversionPlanResult"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/getFlow",
+      "description": "Get a single flow by fullName from ArangoDB",
+      "inputs": [
+        "orgId",
+        "flowName"
+      ],
+      "outputs": [
+        "{ success, flow }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/flowsForObject",
+      "description": "Get all flows for a specific trigger object",
+      "inputs": [
+        "orgId",
+        "object"
+      ],
+      "outputs": [
+        "{ success, object, flowCount, flows[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/llmAnalyze",
+      "description": "LLM-powered analysis of a specific flow for tech debt, description generation, and recommendations",
+      "inputs": [
+        "orgId",
+        "flowName"
+      ],
+      "outputs": [
+        "{ success, analysis: { fullName, elements, complexityScore, llmGenerated: { description, techDebt[], recommendations[], riskLevel } } }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/batchAnalyze",
+      "description": "Batch analysis of flows that need attention (high complexity or undocumented)",
+      "inputs": [
+        "orgId",
+        "limit"
+      ],
+      "outputs": [
+        "{ success, summary: { analyzed, highComplexity, undocumented }, flows[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/buildOptimizationCandidates",
+      "description": "Build prioritized list of flows needing optimization from RecordType, complexity, documentation, and coalesce analysis",
+      "inputs": [
+        "orgId",
+        "recordTypeResults",
+        "coalesceResults",
+        "undocumentedResults",
+        "summaryResults",
+        "limit"
+      ],
+      "outputs": [
+        "{ success, totalCandidates, highComplexityCount, candidates[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "recordTypeOptimizer/scan",
+      "description": "Scan all flows in an org for hardcoded RecordTypeIds (deployment portability issue)",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ totalFlows, flowsWithIssues, totalIssues, byFlow[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "recordTypeOptimizer/analyze",
+      "description": "Analyze a specific flow XML for hardcoded RecordTypeIds",
+      "inputs": [
+        "orgId",
+        "flowXml"
+      ],
+      "outputs": [
+        "{ findings[], count, uniqueRecordTypeIds, autoFixableCount }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "recordTypeOptimizer/optimize",
+      "description": "Transform flow XML to replace hardcoded RecordTypeIds with portable DeveloperName references",
+      "inputs": [
+        "orgId",
+        "flowXml",
+        "dryRun"
+      ],
+      "outputs": [
+        "{ success, changed, originalXml, optimizedXml, changes[], analysis }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/duplicateLogic",
+      "description": "Detect duplicate/identical logic across flows (decision conditions, record updates, action calls)",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ totalFlowsAnalyzed, duplicateGroups, affectedFlows, duplicates[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/unusedVariables",
+      "description": "Find unused variables, formulas, and constants in flows that should be cleaned up",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ totalFlowsAnalyzed, flowsWithUnused, totalUnusedItems, findings[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/loopOptimization",
+      "description": "Detect DML operations inside loops (governor limit anti-pattern) and other loop issues",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ totalFlowsWithLoops, flowsWithIssues, highSeverityCount, findings[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/soqlConsolidation",
+      "description": "Find multiple Get Records queries on the same object that could be consolidated",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ totalFlowsAnalyzed, flowsWithOpportunities, totalPotentialQuerySavings, findings[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/fullTechDebtScan",
+      "description": "Run all tech debt analyses in parallel (duplicates, unused vars, loops, SOQL consolidation)",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ summary, duplicateLogic, unusedVariables, loopOptimization, soqlConsolidation }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowOptimizer/remediateTechDebt",
+      "description": "Generate detailed LLM-powered remediation plan for a specific flow's tech debt issues",
+      "inputs": [
+        "orgId",
+        "flowName"
+      ],
+      "outputs": [
+        "{ flowName, issues[], remediationPlan: { summary, priority, steps[], architectureChanges[], testingNotes, risks[] } }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/buildGraph",
+      "description": "Build a directed graph from a flow document for path analysis",
+      "inputs": [
+        "orgId",
+        "flowName"
+      ],
+      "outputs": [
+        "{ flowName, label, triggerObject, graph: { nodes, edges }, stats, fieldsRead, fieldsWritten }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/paths",
+      "description": "Analyze all execution paths through a flow using DFS traversal",
+      "inputs": [
+        "orgId",
+        "flowName"
+      ],
+      "outputs": [
+        "{ flowName, analysis: { totalPaths, completePaths, maxDepth, cyclomaticComplexity }, paths[], deadCode, recommendations[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/simulate",
+      "description": "Simulate flow execution with synthetic or provided test data",
+      "inputs": [
+        "orgId",
+        "flowName",
+        "inputRecord",
+        "pathId"
+      ],
+      "outputs": [
+        "{ flowName, inputRecord, simulation: { path, decisions, recordsQueried, etc. }, coverage, allTestCases[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/fieldImpact",
+      "description": "Find all flows that read or write a specific field - useful for impact analysis before field changes",
+      "inputs": [
+        "orgId",
+        "fieldName"
+      ],
+      "outputs": [
+        "{ fieldName, totalFlows, summary: { readOnly, writeOnly, readWrite }, flows[], byObject[], recommendations[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/triggerOrder",
+      "description": "Show execution order for record-triggered flows on the same object",
+      "inputs": [
+        "orgId",
+        "objectName"
+      ],
+      "outputs": [
+        "{ objectName, totalFlows, summary: { beforeSave, afterSave }, executionOrder[], potentialIssues[], recommendations[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/compare",
+      "description": "Side-by-side comparison of two flows showing differences in elements, conditions, and fields",
+      "inputs": [
+        "orgId",
+        "flow1",
+        "flow2"
+      ],
+      "outputs": [
+        "{ comparison: { flow1, flow2, similarity, elements, fields, conditions }, canCoalesce, recommendations[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/healthScan",
+      "description": "Bulk health check on all record-triggered flows with prioritized issue list",
+      "inputs": [
+        "orgId"
+      ],
+      "outputs": [
+        "{ totalFlows, summary: { averageHealth, critical, high, medium, low }, worstFlows[], issuesByPriority[], recommendations[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    },
+    {
+      "id": "flowAnalyzer/dependencyMap",
+      "description": "Show what a flow affects - objects touched, fields updated, actions called",
+      "inputs": [
+        "orgId",
+        "flowName"
+      ],
+      "outputs": [
+        "{ flowName, dependencies: { objectsRead, objectsWritten, fieldsRead, fieldsWritten, subflows, apexActions }, graph: { nodes, edges }, impactSummary[] }"
+      ],
+      "tools": [],
+      "sideEffects": []
+    }
+  ]
+}

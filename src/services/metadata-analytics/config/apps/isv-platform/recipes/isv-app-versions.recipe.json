@@ -1,0 +1,65 @@
+{
+  "id": "isv-app-versions",
+  "name": "ISV - App Versions",
+  "description": "View version history for an ISV app",
+  "version": "1.0.0",
+
+  "input": {
+    "required": [],
+    "optional": ["appId", "sessionId"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getVersions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR v IN isv_app_versions FILTER v.appId == @appId SORT v.createdAt DESC RETURN v",
+        "bindVars": { "appId": "$appId" }
+      }
+    },
+    {
+      "id": "formatVersions",
+      "step": "format/markdown",
+      "params": {
+        "template": "# Version History\\n\\n| Version | Status | Created | Changes |\\n|---------|--------|---------|---------|\\n{{#each getVersions}}| $this.version | $this.status | $this.createdAt | $this.changesSummary |\\n{{/each}}"
+      },
+      "dependsOn": ["getVersions"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "success": true,
+      "appId": "$appId",
+      "versions": "$getVersions",
+      "count": "$getVersions.length",
+      "message": "$formatVersions"
+    },
+    "uiConfig": {
+      "primaryView": "app-versions",
+      "title": "Version History",
+      "sections": [
+        {
+          "type": "counter",
+          "title": "Total Versions",
+          "data": "$getVersions.length"
+        },
+        {
+          "type": "table",
+          "title": "Versions",
+          "data": "$getVersions",
+          "columns": ["version", "status", "createdAt", "changesSummary"],
+          "actions": ["restore", "view"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "isv:list-apps", "label": "Back to Apps" },
+      { "intent": "isv:deploy", "label": "Deploy New Version" }
+    ]
+  },
+
+  "cacheable": false
+}

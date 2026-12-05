@@ -1,0 +1,28 @@
+{
+  "Id": "01Q_TEST_OUTBOUND_MSG",
+  "Name": "Test OutboundMessage for WR to Flow",
+  "name": "Test OutboundMessage for WR to Flow",
+  "TableEnumOrId": "Lead",
+  "active": true,
+  "description": "Test workflow with OutboundMessage action",
+  "Metadata": {
+    "actions": [
+      {
+        "name": "WRtoFlowTest",
+        "type": "OutboundMessage",
+        "endpointUrl": "https://webhook.site/b81512d5-d70c-47b1-9d79-2c078d7e6e08",
+        "fields": ["Id", "Name", "Email", "Company", "Status", "LeadSource"],
+        "description": "Test outbound message for WR to Flow conversion",
+        "integrationUser": "jeff.mcdaniel@example.com",
+        "includeSessionId": false,
+        "apiVersion": "64.0"
+      }
+    ],
+    "booleanFilter": null,
+    "criteriaItems": [],
+    "formula": "true",
+    "triggerType": "onCreateOrTriggeringUpdate",
+    "active": true,
+    "workflowTimeTriggers": []
+  }
+}

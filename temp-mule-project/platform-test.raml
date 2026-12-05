@@ -1,0 +1,258 @@
+#%RAML 1.0
+title: Salesforce Account System API
+version: v1
+baseUri: https://api.company.com/v1
+mediaType: application/json
+protocols: [HTTPS]
+
+baseUriParameters:
+  environment:
+    enum: [dev, qa, prod]
+    default: dev
+
+securitySchemes:
+  oauth_2_0:
+    description: Salesforce OAuth 2.0 authentication
+    type: OAuth 2.0
+    describedBy:
+      headers:
+        Authorization:
+          description: Bearer token
+          type: string
+    settings:
+      authorizationUri: https://login.salesforce.com/services/oauth2/authorize
+      accessTokenUri: https://login.salesforce.com/services/oauth2/token
+      authorizationGrants: [authorization_code, password, client_credentials]
+      scopes:
+        - "api"
+        - "refresh_token"
+        - "offline_access"
+
+securedBy: [oauth_2_0]
+
+types:
+  SalesforceObject:
+    properties:
+      Id?: string
+      CreatedDate?: datetime
+      LastModifiedDate?: datetime
+      SystemModstamp?: datetime
+      IsDeleted?: boolean
+
+  Account:
+    type: SalesforceObject
+    properties:
+      Name: string
+      Type?: string
+      Industry?: string
+      AnnualRevenue?: number
+      NumberOfEmployees?: integer
+
+  Contact:
+    type: SalesforceObject
+    properties:
+      FirstName: string
+      LastName: string
+      Email?: string
+      Phone?: string
+      AccountId?: string
+
+  Error:
+    properties:
+      code: string
+      message: string
+      detail?: string
+
+traits:
+  pageable:
+    queryParameters:
+      limit:
+        type: integer
+        default: 100
+        maximum: 2000
+      offset:
+        type: integer
+        default: 0
+
+  trackable:
+    headers:
+      X-Request-Id:
+        type: string
+        required: false
+      X-Correlation-Id:
+        type: string
+        required: false
+
+/accounts:
+  displayName: Accounts
+  description: System API for Salesforce Account operations
+
+  get:
+    is: [pageable, trackable]
+    description: Retrieve accounts
+    queryParameters:
+      fields:
+        type: string
+        description: Comma-separated list of fields to return
+      where:
+        type: string
+        description: SOQL WHERE clause
+    responses:
+      200:
+        body:
+          application/json:
+            type: Account[]
+            example: |
+              [
+                {
+                  "Id": "001XX000003DHP0",
+                  "Name": "Sample Account",
+                  "Type": "Customer",
+                  "Industry": "Technology"
+                }
+              ]
+
+  post:
+    is: [trackable]
+    description: Create new account
+    body:
+      application/json:
+        type: Account
+        example: |
+          {
+            "Name": "New Account",
+            "Type": "Prospect",
+            "Industry": "Healthcare"
+          }
+    responses:
+      201:
+        headers:
+          Location:
+            description: URI of created resource
+        body:
+          application/json:
+            properties:
+              id: string
+              success: boolean
+            example: |
+              {
+                "id": "001XX000003DHP1",
+                "success": true
+              }
+
+  /{id}:
+    uriParameters:
+      id:
+        type: string
+        pattern: "[a-zA-Z0-9]{15,18}"
+        description: Salesforce record ID
+
+    get:
+      is: [trackable]
+      description: Retrieve account by ID
+      responses:
+        200:
+          body:
+            application/json:
+              type: Account
+        404:
+          body:
+            application/json:
+              type: Error
+
+    patch:
+      is: [trackable]
+      description: Update account
+      body:
+        application/json:
+          type: Account
+      responses:
+        200:
+          body:
+            application/json:
+              properties:
+                success: boolean
+
+    delete:
+      is: [trackable]
+      description: Delete account
+      responses:
+        204:
+          description: Successfully deleted
+
+/contacts:
+  displayName: Contacts
+  description: System API for Salesforce Contact operations
+
+  get:
+    is: [pageable, trackable]
+    description: Retrieve contacts
+    queryParameters:
+      fields:
+        type: string
+        description: Comma-separated list of fields to return
+      where:
+        type: string
+        description: SOQL WHERE clause
+    responses:
+      200:
+        body:
+          application/json:
+            type: Contact[]
+
+  post:
+    is: [trackable]
+    description: Create new contact
+    body:
+      application/json:
+        type: Contact
+    responses:
+      201:
+        headers:
+          Location:
+            description: URI of created resource
+        body:
+          application/json:
+            properties:
+              id: string
+              success: boolean
+
+  /{id}:
+    uriParameters:
+      id:
+        type: string
+        pattern: "[a-zA-Z0-9]{15,18}"
+        description: Salesforce record ID
+
+    get:
+      is: [trackable]
+      description: Retrieve contact by ID
+      responses:
+        200:
+          body:
+            application/json:
+              type: Contact
+        404:
+          body:
+            application/json:
+              type: Error
+
+    patch:
+      is: [trackable]
+      description: Update contact
+      body:
+        application/json:
+          type: Contact
+      responses:
+        200:
+          body:
+            application/json:
+              properties:
+                success: boolean
+
+    delete:
+      is: [trackable]
+      description: Delete contact
+      responses:
+        204:
+          description: Successfully deleted

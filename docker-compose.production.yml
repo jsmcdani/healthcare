@@ -1,0 +1,109 @@
+version: '3.8'
+
+services:
+  # Servient Platform Application
+  servient-app:
+    image: jsmcdani/servient-platform:latest
+    container_name: servient-app-prod
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      LOG_LEVEL: info
+
+      # Database connections (using container names for internal networking)
+      ARANGO_URL: http://servient-arangodb-prod:8529
+      ARANGO_USERNAME: root
+      ARANGO_PASSWORD: servient123
+      ARANGO_DATABASE: servient
+
+      REDIS_URL: redis://servient-redis-prod:6379
+      REDIS_PASSWORD:
+
+      # Salesforce configuration (from environment)
+      SALESFORCE_LOGIN_URL: ${SALESFORCE_LOGIN_URL:-https://test.salesforce.com}
+      SALESFORCE_CLIENT_ID: ${SALESFORCE_CLIENT_ID}
+      SALESFORCE_CLIENT_SECRET: ${SALESFORCE_CLIENT_SECRET}
+      SALESFORCE_SERVER_USERNAME: ${SALESFORCE_SERVER_USERNAME}
+      SALESFORCE_SERVER_PASSWORD: ${SALESFORCE_SERVER_PASSWORD}
+      REQUIRE_SALESFORCE_AUTH: ${REQUIRE_SALESFORCE_AUTH:-false}
+
+      # Security (MUST be overridden in production)
+      JWT_SECRET: ${JWT_SECRET:-servient_jwt_secret_dev_12345_change_in_production}
+      API_SECRET: ${API_SECRET:-servient_api_secret_dev_12345_change_in_production}
+      SESSION_SECRET: ${SESSION_SECRET:-servient_session_secret_dev_12345_change_in_production}
+
+      # AI/LLM configuration
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      DEFAULT_LLM_PROVIDER: ${DEFAULT_LLM_PROVIDER:-CLAUDE}
+
+      # Container initialization
+      CONTAINER_INIT: ${CONTAINER_INIT:-true}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@servient.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123!}
+      WITH_SAMPLE_DATA: ${WITH_SAMPLE_DATA:-false}
+      MAX_WAIT_SECONDS: ${MAX_WAIT_SECONDS:-120}
+
+    depends_on:
+      - servient-arangodb-prod
+      - servient-redis-prod
+    networks:
+      - servient-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - servient-logs:/app/logs
+
+  # ArangoDB Database
+  servient-arangodb-prod:
+    image: jsmcdani/servient-arangodb:latest
+    container_name: servient-arangodb-prod
+    environment:
+      ARANGO_ROOT_PASSWORD: servient123
+    ports:
+      - "8529:8529"
+    volumes:
+      - arangodb-data:/var/lib/arangodb3
+      - arangodb-apps:/var/lib/arangodb3-apps
+    networks:
+      - servient-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-u", "root:servient123", "http://localhost:8529/_api/version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Redis Cache
+  servient-redis-prod:
+    image: jsmcdani/servient-redis:latest
+    container_name: servient-redis-prod
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - servient-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  servient-network:
+    driver: bridge
+
+volumes:
+  arangodb-data:
+  arangodb-apps:
+  redis-data:
+  servient-logs:

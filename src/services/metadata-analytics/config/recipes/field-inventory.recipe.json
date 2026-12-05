@@ -1,0 +1,147 @@
+{
+  "id": "field-inventory",
+  "name": "Field Inventory",
+  "description": "List fields on an object with types and usage - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "object"],
+    "optional": ["includeStandard"],
+    "defaults": {
+      "includeStandard": true
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "fields:inventory:$orgId:$object",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getFieldPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR fp IN org_@orgId_field_permissions LET parts = SPLIT(fp.Field, '.') LET objectName = parts[0] LET fieldName = parts[1] FILTER objectName == @object RETURN { field: fieldName, object: objectName, readable: fp.PermissionsRead, editable: fp.PermissionsEdit, parentId: fp.ParentId }",
+        "bindVars": {
+          "object": "$object"
+        }
+      }
+    },
+    {
+      "id": "aggregateByField",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getFieldPermissions",
+        "groupBy": "field",
+        "metrics": {
+          "permissionCount": "count",
+          "readableCount": "countWhere:readable",
+          "editableCount": "countWhere:editable"
+        }
+      },
+      "dependsOn": ["getFieldPermissions"]
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getFieldPermissions",
+        "metrics": {
+          "totalFields": "countDistinct:field",
+          "totalPermissions": "count",
+          "readablePermissions": "countWhere:readable",
+          "editablePermissions": "countWhere:editable"
+        }
+      },
+      "dependsOn": ["getFieldPermissions"]
+    },
+    {
+      "id": "getTopFields",
+      "step": "compute/top",
+      "params": {
+        "data": "$aggregateByField",
+        "n": 20,
+        "by": "permissionCount"
+      },
+      "dependsOn": ["aggregateByField"]
+    },
+    {
+      "id": "formatTable",
+      "step": "format/table",
+      "params": {
+        "data": "$getTopFields",
+        "columns": [
+          { "field": "field", "header": "Field Name", "width": 180 },
+          { "field": "permissionCount", "header": "Permissions", "width": 80 },
+          { "field": "readableCount", "header": "Readable", "width": 70 },
+          { "field": "editableCount", "header": "Editable", "width": 70 }
+        ]
+      },
+      "dependsOn": ["getTopFields"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "fields:inventory:$orgId:$object",
+        "value": {
+          "object": "$object",
+          "stats": "$calculateStats",
+          "fields": "$formatTable",
+          "byField": "$aggregateByField"
+        },
+        "ttl": 7200
+      },
+      "dependsOn": ["calculateStats", "formatTable", "aggregateByField"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "object": "$object",
+      "stats": "$calculateStats",
+      "fields": "$formatTable",
+      "byField": "$aggregateByField"
+    },
+    "uiConfig": {
+      "primaryView": "table",
+      "title": "Fields on $object",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Summary"
+        },
+        {
+          "type": "table",
+          "data": "$formatTable",
+          "title": "Field Permissions"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:field-risk",
+        "label": "Analyze field risks on $object"
+      },
+      {
+        "intent": "impact:change",
+        "label": "Check impact of field changes"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 7200
+}

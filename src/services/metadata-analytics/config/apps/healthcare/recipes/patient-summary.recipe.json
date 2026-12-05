@@ -1,0 +1,117 @@
+{
+  "id": "patient-summary",
+  "name": "Patient Summary",
+  "description": "Retrieve and summarize patient information with clinical context",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["patientId"],
+    "optional": ["includeHistory", "timeRange"],
+    "defaults": {
+      "includeHistory": true,
+      "timeRange": "12months"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "healthcare:patient:$patientId",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "analyzePatient",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "patientId": "$patientId",
+          "includeHistory": "$includeHistory",
+          "context": "healthcare_patient_lookup"
+        },
+        "question": "Based on the patient ID provided, summarize the patient's clinical status. Include demographics, active diagnoses, current medications, and any clinical alerts. This is a demo with synthetic data.",
+        "schema": "ClaudeInsightSchema"
+      },
+      "dependsOn": []
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "healthcare:patient:$patientId",
+        "value": "$analyzePatient",
+        "ttl": 300
+      },
+      "dependsOn": ["analyzePatient"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "patientId": "$patientId",
+      "summary": "$analyzePatient.summary",
+      "demographics": "$analyzePatient.demographics",
+      "activeDiagnoses": "$analyzePatient.diagnoses",
+      "currentMedications": "$analyzePatient.medications",
+      "alerts": "$analyzePatient.alerts",
+      "confidence": "$analyzePatient.confidence",
+      "reasoning": "$analyzePatient.reasoning"
+    },
+    "uiConfig": {
+      "primaryView": "patient-card",
+      "title": "Patient Summary",
+      "sections": [
+        {
+          "type": "patientHeader",
+          "data": "$analyzePatient",
+          "title": "Patient Information"
+        },
+        {
+          "type": "alertBanner",
+          "data": "$analyzePatient.alerts",
+          "title": "Clinical Alerts"
+        },
+        {
+          "type": "table",
+          "data": "$analyzePatient.diagnoses",
+          "title": "Active Diagnoses"
+        },
+        {
+          "type": "table",
+          "data": "$analyzePatient.medications",
+          "title": "Current Medications"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "condition": "$analyzePatient.medications.length > 1",
+        "intent": "hc:drug-interaction",
+        "label": "Check drug interactions"
+      },
+      {
+        "intent": "hc:care-gaps",
+        "label": "View care gaps"
+      }
+    ]
+  },
+
+  "correctness": {
+    "assertions": [
+      { "type": "output_has_field", "field": "patientId" },
+      { "type": "confidence_threshold", "min": 0.7 }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

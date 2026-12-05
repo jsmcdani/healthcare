@@ -1,0 +1,95 @@
+{
+  "id": "flow-analyze-single",
+  "name": "Single Flow Analysis",
+  "description": "Deep LLM-powered analysis of a specific flow with description, tech debt, and recommendations",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "flowName"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "analyzeFlow",
+      "step": "flowOptimizer/llmAnalyze",
+      "params": {
+        "orgId": "$orgId",
+        "flowName": "$flowName"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "flow": {
+        "fullName": "$analyzeFlow.analysis.fullName",
+        "label": "$analyzeFlow.analysis.label",
+        "triggerObject": "$analyzeFlow.analysis.triggerObject",
+        "triggerType": "$analyzeFlow.analysis.triggerType",
+        "existingDescription": "$analyzeFlow.analysis.existingDescription"
+      },
+      "elements": "$analyzeFlow.analysis.elements",
+      "complexity": {
+        "score": "$analyzeFlow.analysis.complexityScore",
+        "rating": "$analyzeFlow.analysis.llmGenerated.riskLevel"
+      },
+      "fields": {
+        "reads": "$analyzeFlow.analysis.readsFields",
+        "writes": "$analyzeFlow.analysis.writesFields"
+      },
+      "llmAnalysis": {
+        "description": "$analyzeFlow.analysis.llmGenerated.description",
+        "techDebt": "$analyzeFlow.analysis.llmGenerated.techDebt",
+        "recommendations": "$analyzeFlow.analysis.llmGenerated.recommendations",
+        "riskLevel": "$analyzeFlow.analysis.llmGenerated.riskLevel"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "flow-analyze-single",
+      "title": "Flow Analysis",
+      "sections": [
+        {
+          "type": "header",
+          "data": "$analyzeFlow.analysis.fullName",
+          "subtitle": "$analyzeFlow.analysis.triggerObject"
+        },
+        {
+          "type": "risk-badge",
+          "data": "$analyzeFlow.analysis.llmGenerated.riskLevel",
+          "title": "Risk Level"
+        },
+        {
+          "type": "description",
+          "data": "$analyzeFlow.analysis.llmGenerated.description",
+          "title": "AI-Generated Description"
+        },
+        {
+          "type": "list",
+          "data": "$analyzeFlow.analysis.llmGenerated.techDebt",
+          "title": "Technical Debt Concerns",
+          "listType": "warning"
+        },
+        {
+          "type": "list",
+          "data": "$analyzeFlow.analysis.llmGenerated.recommendations",
+          "title": "Recommendations",
+          "listType": "info"
+        },
+        {
+          "type": "stats",
+          "data": "$analyzeFlow.analysis.elements",
+          "title": "Flow Elements"
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:tech-debt", "label": "View all tech debt" },
+      { "intent": "flow:optimize", "label": "Optimization overview" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

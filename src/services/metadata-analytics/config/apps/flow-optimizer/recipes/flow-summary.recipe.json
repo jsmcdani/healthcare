@@ -1,0 +1,75 @@
+{
+  "id": "flow-summary",
+  "name": "Flow Summary",
+  "description": "Overview of all record-triggered flows in the org using FlowOptimizerService",
+  "version": "2.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": [],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "getSummary",
+      "step": "flowOptimizer/summary",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlows": "$getSummary.summary.totalFlows",
+      "totalObjects": "$getSummary.summary.totalObjects",
+      "beforeSaveFlows": "$getSummary.summary.beforeSaveFlows",
+      "afterSaveFlows": "$getSummary.summary.afterSaveFlows",
+      "coalesceOpportunities": "$getSummary.summary.coalesceOpportunities",
+      "potentialReduction": "$getSummary.summary.potentialReduction",
+      "objectsWithMultipleFlows": "$getSummary.objectsWithMultipleFlows",
+      "allObjects": "$getSummary.allObjects"
+    },
+    "uiConfig": {
+      "primaryView": "flow-summary",
+      "title": "Flow Summary",
+      "sections": [
+        {
+          "type": "counter",
+          "data": "$getSummary.summary.totalFlows",
+          "title": "Total Flows"
+        },
+        {
+          "type": "counter",
+          "data": "$getSummary.summary.beforeSaveFlows",
+          "title": "Before-Save"
+        },
+        {
+          "type": "counter",
+          "data": "$getSummary.summary.afterSaveFlows",
+          "title": "After-Save"
+        },
+        {
+          "type": "counter",
+          "data": "$getSummary.summary.coalesceOpportunities",
+          "title": "Coalesce Opportunities"
+        },
+        {
+          "type": "table",
+          "data": "$getSummary.objectsWithMultipleFlows",
+          "title": "Objects with Multiple Flows",
+          "columns": ["object", "beforeSave", "afterSave"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:by-object", "label": "View flows by object" },
+      { "intent": "flow:coalesce", "label": "Analyze coalesce opportunities" },
+      { "intent": "flow:optimize", "label": "Get optimization suggestions" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

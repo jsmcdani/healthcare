@@ -1,0 +1,107 @@
+{
+  "id": "signal-governance",
+  "name": "Governance Signal Collector",
+  "description": "Collects governance signals: permissions, ownership, control gaps. Used by intelligence-brief-architectural recipe.",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["temporalWindows"],
+    "defaults": {
+      "temporalWindows": [30, 60, 90]
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getProfileSummary",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR p IN org_@orgId_profiles LET permissions = p.userPermissions || [] LET hasModifyAll = 'ModifyAllData' IN permissions LET hasViewAll = 'ViewAllData' IN permissions LET hasAuthorApex = 'AuthorApex' IN permissions RETURN { name: p.name || p.fullName, isCustom: p.custom == true, hasModifyAll: hasModifyAll, hasViewAll: hasViewAll, hasAuthorApex: hasAuthorApex, userLicense: p.userLicense }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:gov:profiles:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getPermissionSetSummary",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR ps IN org_@orgId_permission_sets LET permissions = ps.userPermissions || [] LET hasModifyAll = 'ModifyAllData' IN permissions LET hasViewAll = 'ViewAllData' IN permissions LET hasAuthorApex = 'AuthorApex' IN permissions RETURN { name: ps.name || ps.label, isCustom: ps.isCustom == true OR ps.namespacePrefix == null, hasModifyAll: hasModifyAll, hasViewAll: hasViewAll, hasAuthorApex: hasAuthorApex, license: ps.license }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:gov:permsets:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getSharingRules",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR obj IN org_@orgId_objects FILTER obj.sharingModel != null RETURN { objectName: obj.name, sharingModel: obj.sharingModel, externalSharingModel: obj.externalSharingModel }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:gov:sharing:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getFieldLevelSecurity",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_fields FILTER f.isCustom == true LET securityLevel = f.securityClassification RETURN { fieldName: f.fullName, objectName: f.objectName, securityClassification: securityLevel, isEncrypted: f.encrypted == true }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:gov:fls:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getApexWithoutSharing",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR c IN org_@orgId_apex_classes FILTER c.sharingMode == 'without sharing' OR c.sharingMode == null RETURN { name: c.name, sharingMode: c.sharingMode || 'implicit', lineCount: c.lineCount || 0 }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:gov:apex-sharing:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "getConnectedApps",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR app IN org_@orgId_connected_apps RETURN { name: app.name || app.fullName, oauthConfig: app.oauthConfig != null, samlConfig: app.samlConfig != null }",
+        "bindVars": {}
+      },
+      "cache": { "key": "intel:gov:connected:$orgId", "ttl": 600 },
+      "parallel": true
+    },
+    {
+      "id": "aggregateSignals",
+      "step": "compute/merge",
+      "params": {
+        "objects": {
+          "signalType": "governance",
+          "profiles": "$getProfileSummary",
+          "permissionSets": "$getPermissionSetSummary",
+          "sharingRules": "$getSharingRules",
+          "fieldLevelSecurity": "$getFieldLevelSecurity",
+          "apexWithoutSharing": "$getApexWithoutSharing",
+          "connectedApps": "$getConnectedApps",
+          "metrics": {
+            "profilesWithModifyAll": { "$expr": "LENGTH(FOR p IN $getProfileSummary FILTER p.hasModifyAll == true RETURN 1)" },
+            "profilesWithViewAll": { "$expr": "LENGTH(FOR p IN $getProfileSummary FILTER p.hasViewAll == true RETURN 1)" },
+            "apexWithoutSharingCount": { "$expr": "LENGTH($getApexWithoutSharing)" },
+            "connectedAppCount": { "$expr": "LENGTH($getConnectedApps)" },
+            "encryptedFieldCount": { "$expr": "LENGTH(FOR f IN $getFieldLevelSecurity FILTER f.isEncrypted == true RETURN 1)" }
+          }
+        }
+      },
+      "dependsOn": ["getProfileSummary", "getPermissionSetSummary", "getSharingRules", "getFieldLevelSecurity", "getApexWithoutSharing", "getConnectedApps"]
+    }
+  ],
+
+  "output": {
+    "data": "$aggregateSignals"
+  },
+
+  "cacheable": true,
+  "ttl": 600
+}

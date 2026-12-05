@@ -1,0 +1,180 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'servient-monitoring'
+    environment: 'production'
+
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node Exporter - System metrics
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 5s
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        regex: '([^:]+)(:\d+)?'
+        replacement: '${1}'
+
+  # cAdvisor - Container metrics
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 10s
+    metrics_path: /metrics
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'container_.*'
+        target_label: __name__
+        replacement: '${1}'
+
+  # Servient Application
+  - job_name: 'servient-app'
+    static_configs:
+      - targets: ['mcp-app-1:3001']
+    scrape_interval: 10s
+    metrics_path: /metrics
+    scrape_timeout: 5s
+
+  # Redis metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    scrape_interval: 15s
+
+  # ArangoDB metrics
+  - job_name: 'arangodb'
+    static_configs:
+      - targets: ['arangodb-exporter:9101']
+    scrape_interval: 15s
+    scrape_timeout: 10s
+
+  # Nginx metrics - nginx-proxy doesn't export metrics (would need nginx-prometheus-exporter)
+  # - job_name: 'nginx'
+  #   static_configs:
+  #     - targets: ['nginx-proxy:9113']
+  #   scrape_interval: 15s
+  #   metrics_path: /metrics
+
+  # Loki for log-based metrics
+  - job_name: 'loki'
+    static_configs:
+      - targets: ['loki:3100']
+    scrape_interval: 15s
+
+  # Servient API Health Monitoring
+  - job_name: 'servient-api-health'
+    static_configs:
+      - targets: ['mcp-app-1:3001']
+    scrape_interval: 30s
+    metrics_path: /health
+    scrape_timeout: 10s
+    params:
+      format: ['prometheus']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'servient-api'
+
+  # Critical Servient API Endpoints Monitoring
+  - job_name: 'servient-critical-apis'
+    static_configs:
+      - targets:
+        - 34.9.178.69:3001/api/workflows/status
+        - 34.9.178.69:3001/api/salesforce/health
+        - 34.9.178.69:3001/api/ai/status
+        - 34.9.178.69:3001/api/organizations/health
+    scrape_interval: 15s
+    scrape_timeout: 5s
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '([^/]+)(/.+)'
+        target_label: __param_target
+        replacement: 'http://${1}${2}'
+      - source_labels: [__address__]
+        regex: '([^/]+)(/.+)'
+        target_label: endpoint
+        replacement: '${2}'
+      - target_label: __address__
+        replacement: 'blackbox-exporter:9115'
+
+  # Blackbox Exporter for HTTP probes
+  - job_name: 'blackbox-http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+        - http://34.9.178.69:3001/health
+        - http://34.9.178.69:3001/api/status
+        - http://34.9.178.69:3001/api/auth/validate
+        - http://34.9.178.69:3001/api/mcp/test-connections
+        - http://34.9.178.69:3001/api/health/redis
+        - http://34.9.178.69:3001/api/health/business-registry
+        - http://34.9.178.69:3001/api/platform-cache/status
+        - http://34.9.178.69:3001/api/platform-cache/health
+        - http://34.9.178.69:3001/api/workflows
+        - http://34.9.178.69:3001/api/salesforce/connect
+        - http://34.9.178.69:3001/metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # Critical Servient API Endpoints Monitoring
+  - job_name: 'servient-critical-api-endpoints'
+    metrics_path: /probe
+    params:
+      module: [servient_api]
+    static_configs:
+      - targets:
+        - http://34.9.178.69:3001/api/auth/validate
+        - http://34.9.178.69:3001/api/mcp/request
+        - http://34.9.178.69:3001/api/health/redis
+        - http://34.9.178.69:3001/api/health/business-registry
+        - http://34.9.178.69:3001/api/platform-cache/status
+        - http://34.9.178.69:3001/api/platform-cache/health
+        - http://34.9.178.69:3001/api/ai/documents/analyze
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+      - source_labels: [__param_target]
+        regex: 'http://[^/]+/api/([^/]+)/.*'
+        target_label: api_service
+        replacement: '${1}'
+
+  # Advanced API Response Time Monitoring
+  - job_name: 'servient-response-time'
+    static_configs:
+      - targets: ['mcp-app-1:3001']
+    scrape_interval: 10s
+    metrics_path: /api/metrics/detailed
+    scrape_timeout: 8s
+    params:
+      include: ['response_time', 'error_rate', 'throughput']

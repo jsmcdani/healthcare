@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permissions Security Audit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        .summary-card {
+            border-left: 4px solid #0d6efd;
+            transition: transform 0.2s;
+        }
+        .summary-card:hover {
+            transform: translateY(-2px);
+        }
+        .summary-card.critical {
+            border-left-color: #dc3545;
+        }
+        .summary-card.warning {
+            border-left-color: #ffc107;
+        }
+        .summary-card.success {
+            border-left-color: #198754;
+        }
+        .summary-card.info {
+            border-left-color: #0dcaf0;
+        }
+        .finding-card {
+            border-left: 3px solid #6c757d;
+            margin-bottom: 15px;
+            transition: all 0.2s;
+        }
+        .finding-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .finding-card.critical {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+        .finding-card.high {
+            border-left-color: #fd7e14;
+            background: #fff8f0;
+        }
+        .finding-card.medium {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+        .finding-card.low {
+            border-left-color: #0dcaf0;
+            background: #f0fcff;
+        }
+        .profile-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: white;
+        }
+        .profile-card.outlier {
+            border-left: 4px solid #ffc107;
+        }
+        .profile-card.high-drift {
+            border-left: 4px solid #dc3545;
+        }
+        .recommendation-card {
+            border: 1px solid #0d6efd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9ff;
+        }
+        .migration-step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid #0d6efd;
+        }
+        .step-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0d6efd;
+            min-width: 40px;
+        }
+        .nav-tabs .nav-link {
+            color: #495057;
+        }
+        .nav-tabs .nav-link.active {
+            font-weight: 600;
+        }
+        .badge-critical { background: #dc3545; }
+        .badge-high { background: #fd7e14; }
+        .badge-medium { background: #ffc107; color: #000; }
+        .badge-low { background: #0dcaf0; color: #000; }
+    </style>
+    <script src="/js/nav-header.js"></script>
+</head>
+<body>
+    <div class="container-fluid p-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2><i class="bi bi-shield-check"></i> Permissions Security Audit</h2>
+                <p class="text-muted">AI-powered security analysis with findings, remediation plans, and recommendations</p>
+            </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <button id="runAnalysisBtn" class="btn btn-primary btn-lg">
+                    <i class="bi bi-play-circle"></i> Run Permissions Security Audit
+                </button>
+                <span id="analysisStatus" class="ms-3 text-muted"></span>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingSection" class="row" style="display: none;">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-3">Running comprehensive security audit...</p>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div id="summarySection" class="row mb-4" style="display: none;">
+            <div class="col-md-3">
+                <div class="card summary-card info">
+                    <div class="card-body text-center">
+                        <h3 id="totalProfiles">0</h3>
+                        <p class="text-muted mb-0">Total Profiles</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card summary-card critical">
+                    <div class="card-body text-center">
+                        <h3 id="securityIssues">0</h3>
+                        <p class="text-muted mb-0">Security Issues</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card summary-card warning">
+                    <div class="card-body text-center">
+                        <h3 id="outlierProfiles">0</h3>
+                        <p class="text-muted mb-0">Outlier Profiles</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card summary-card success">
+                    <div class="card-body text-center">
+                        <h3 id="consolidationOps">0</h3>
+                        <p class="text-muted mb-0">Consolidation Opportunities</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div id="contentSection" style="display: none;">
+            <ul class="nav nav-tabs mb-4" id="auditTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#findings">
+                        <i class="bi bi-exclamation-triangle"></i> Detection <span id="findingsBadge" class="badge bg-danger ms-1" style="display:none;">0</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#phase2Analysis">
+                        <i class="bi bi-graph-up"></i> Analysis (Phase 2)
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#aiRemediation">
+                        <i class="bi bi-robot"></i> AI Remediation <span id="aiRemediationBadge" class="badge bg-primary ms-1" style="display:none;">0</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profiles">
+                        <i class="bi bi-people"></i> Profile Analysis
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#consolidation">
+                        <i class="bi bi-diagram-3"></i> Consolidation
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#migration">
+                        <i class="bi bi-arrow-right-circle"></i> Migration Plans
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Detection Tab (Phase 1) -->
+                <div class="tab-pane fade show active" id="findings">
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-shield-exclamation"></i> Security Findings (Detection - Phase 1)</h5>
+                            <button id="generateAllPlansBtn" class="btn btn-sm btn-success" style="display:none;">
+                                <i class="bi bi-robot"></i> Generate All AI Plans
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="bulkGenerationProgress" style="display:none;" class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Generating AI plans...</span>
+                                    <span id="bulkProgressText">0/0</span>
+                                </div>
+                                <div class="progress">
+                                    <div id="bulkProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Filter and Sort Controls -->
+                            <div id="findingsControls" style="display:none;" class="mb-3">
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <input type="text" id="findingsSearch" class="form-control form-control-sm" placeholder="Search findings...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select id="severityFilter" class="form-select form-select-sm">
+                                            <option value="">All Severities</option>
+                                            <option value="critical">Critical</option>
+                                            <option value="high">High</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="low">Low</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select id="categoryFilter" class="form-select form-select-sm">
+                                            <option value="">All Categories</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select id="sortFindings" class="form-select form-select-sm">
+                                            <option value="severity">Sort by Severity</option>
+                                            <option value="users">Sort by Users Affected</option>
+                                            <option value="category">Sort by Category</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="findingsContent">
+                                <p class="text-muted">No security findings available. Run analysis first.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2 Analysis Tab -->
+                <div class="tab-pane fade" id="phase2Analysis">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="bi bi-graph-up"></i> Permission Analytics (Phase 2)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="phase2Content">
+                                <p class="text-muted">No Phase 2 analysis data available. Run analysis first.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Remediation Tab (Phase 3) -->
+                <div class="tab-pane fade" id="aiRemediation">
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-robot"></i> AI-Generated Remediation Plans (Phase 3)</h5>
+                            <div>
+                                <button id="exportAIPlansJSON" class="btn btn-sm btn-outline-primary" style="display:none;">
+                                    <i class="bi bi-filetype-json"></i> Export JSON
+                                </button>
+                                <button id="exportAIPlansCSV" class="btn btn-sm btn-outline-success ms-2" style="display:none;">
+                                    <i class="bi bi-filetype-csv"></i> Export CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="aiRemediationContent">
+                                <p class="text-muted">No AI remediation plans generated yet. Click "AI Advice" on any finding to generate a plan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Analysis Tab -->
+                <div class="tab-pane fade" id="profiles">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="bi bi-people"></i> Profile Analysis</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="profilesContent">
+                                <p class="text-muted">No profile data available. Run analysis first.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consolidation Tab -->
+                <div class="tab-pane fade" id="consolidation">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="bi bi-diagram-3"></i> Consolidation Recommendations</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="consolidationContent">
+                                <p class="text-muted">No consolidation recommendations available. Run analysis first.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Migration Plans Tab -->
+                <div class="tab-pane fade" id="migration">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="bi bi-arrow-right-circle"></i> Migration Plans</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="migrationContent">
+                                <p class="text-muted">No migration plans available. Run analysis first.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Recommendations Modal -->
+    <div class="modal fade" id="aiModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-robot"></i> AI-Powered Remediation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="aiModalBody">
+                    <p class="text-muted">Loading...</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let analysisData = null;
+        let phase2Data = null;
+        let aiRecommendations = {};  // Store AI plans by finding ID
+        let aiModal = null;
+        let allFindings = [];  // Store original findings for filtering/sorting
+
+        // Initialize org context - respects URL params and sessionStorage
+        async function initOrgContext() {
+            try {
+                const response = await fetch('/api/org/context');
+                const data = await response.json();
+                if (data.success && data.data?.orgId) {
+                    const allOrgs = (data.data.allOrgs || []).filter(o =>
+                        typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                    );
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const urlOrgId = urlParams.get('orgId');
+                    const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                    window.REAL_ORG_ID = data.data.orgId;
+
+                    if (urlOrgId && allOrgs.find(o => o.orgId === urlOrgId)) {
+                        window.REAL_ORG_ID = urlOrgId;
+                        sessionStorage.setItem('selectedOrgId', urlOrgId);
+                    } else if (savedOrgId && allOrgs.find(o => o.orgId === savedOrgId)) {
+                        window.REAL_ORG_ID = savedOrgId;
+                    }
+
+                    console.log('Org context initialized:', window.REAL_ORG_ID);
+                } else {
+                    console.error('Failed to get org context');
+                }
+            } catch (e) {
+                console.error('Error fetching org context:', e);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Initialize org context first
+            await initOrgContext();
+            const runBtn = document.getElementById('runAnalysisBtn');
+            runBtn.addEventListener('click', runAnalysis);
+
+            const modalEl = document.getElementById('aiModal');
+            aiModal = new bootstrap.Modal(modalEl);
+
+            // Export AI plans buttons
+            const exportJSONBtn = document.getElementById('exportAIPlansJSON');
+            const exportCSVBtn = document.getElementById('exportAIPlansCSV');
+            if (exportJSONBtn) {
+                exportJSONBtn.addEventListener('click', () => exportAIPlans('json'));
+            }
+            if (exportCSVBtn) {
+                exportCSVBtn.addEventListener('click', () => exportAIPlans('csv'));
+            }
+
+            // Generate All AI Plans button
+            const generateAllBtn = document.getElementById('generateAllPlansBtn');
+            if (generateAllBtn) {
+                generateAllBtn.addEventListener('click', generateAllAIPlans);
+            }
+
+            // Filter/Sort/Search controls
+            const searchInput = document.getElementById('findingsSearch');
+            const severityFilter = document.getElementById('severityFilter');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const sortSelect = document.getElementById('sortFindings');
+
+            if (searchInput) searchInput.addEventListener('input', filterAndSortFindings);
+            if (severityFilter) severityFilter.addEventListener('change', filterAndSortFindings);
+            if (categoryFilter) categoryFilter.addEventListener('change', filterAndSortFindings);
+            if (sortSelect) sortSelect.addEventListener('change', filterAndSortFindings);
+        });
+
+        async function runAnalysis() {
+            const loadingSection = document.getElementById('loadingSection');
+            const summarySection = document.getElementById('summarySection');
+            const contentSection = document.getElementById('contentSection');
+            const statusEl = document.getElementById('analysisStatus');
+
+            loadingSection.style.display = 'block';
+            summarySection.style.display = 'none';
+            contentSection.style.display = 'none';
+            statusEl.textContent = '';
+
+            try {
+                const response = await fetch('/api/permission-analysis/comprehensive', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': window.REAL_ORG_ID || ''
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Analysis failed');
+                }
+
+                analysisData = result.data;
+                displayResults(analysisData);
+
+                statusEl.textContent = '✓ Analysis completed';
+                statusEl.className = 'ms-3 text-success';
+
+            } catch (error) {
+                console.error('Analysis failed:', error);
+                alert(`Analysis failed: ${error.message}`);
+                statusEl.textContent = '✗ Analysis failed';
+                statusEl.className = 'ms-3 text-danger';
+            } finally {
+                loadingSection.style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            displaySummary(data);
+            displayFindings(data);
+            displayPhase2Data();
+            displayProfiles(data);
+            displayConsolidation(data);
+            displayMigration(data);
+            updateTabBadges(data);
+
+            document.getElementById('summarySection').style.display = 'flex';
+            document.getElementById('contentSection').style.display = 'block';
+        }
+
+        function displaySummary(data) {
+            const exec = data.executiveSummary || {};
+
+            document.getElementById('totalProfiles').textContent = exec.totalProfiles || 0;
+            document.getElementById('securityIssues').textContent = exec.securityFindings || 0;
+            document.getElementById('outlierProfiles').textContent = exec.profilesRequiringMigration || 0;
+            document.getElementById('consolidationOps').textContent = exec.consolidationOpportunities || 0;
+        }
+
+        function displayFindings(data) {
+            allFindings = (data.security && data.security.findings) || [];
+            const content = document.getElementById('findingsContent');
+            const generateAllBtn = document.getElementById('generateAllPlansBtn');
+            const controlsDiv = document.getElementById('findingsControls');
+            const categoryFilter = document.getElementById('categoryFilter');
+
+            if (allFindings.length === 0) {
+                content.innerHTML = '<p class="text-muted">No critical security findings detected.</p>';
+                if (generateAllBtn) generateAllBtn.style.display = 'none';
+                if (controlsDiv) controlsDiv.style.display = 'none';
+                return;
+            }
+
+            // Show "Generate All" button and controls
+            if (generateAllBtn) generateAllBtn.style.display = 'inline-block';
+            if (controlsDiv) controlsDiv.style.display = 'block';
+
+            // Populate category dropdown
+            const categories = [...new Set(allFindings.map(f => f.category || 'Unknown'))];
+            categoryFilter.innerHTML = '<option value="">All Categories</option>' +
+                categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+
+            // Initial render with no filters
+            filterAndSortFindings();
+        }
+
+        function filterAndSortFindings() {
+            const content = document.getElementById('findingsContent');
+            const searchInput = document.getElementById('findingsSearch');
+            const severityFilter = document.getElementById('severityFilter');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const sortSelect = document.getElementById('sortFindings');
+
+            let filtered = [...allFindings];
+
+            // Apply search filter
+            const searchTerm = searchInput?.value.toLowerCase() || '';
+            if (searchTerm) {
+                filtered = filtered.filter(f =>
+                    (f.component || '').toLowerCase().includes(searchTerm) ||
+                    (f.profileName || '').toLowerCase().includes(searchTerm) ||
+                    (f.description || '').toLowerCase().includes(searchTerm) ||
+                    (f.category || '').toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Apply severity filter
+            const severity = severityFilter?.value || '';
+            if (severity) {
+                filtered = filtered.filter(f => (f.severity || 'medium') === severity);
+            }
+
+            // Apply category filter
+            const category = categoryFilter?.value || '';
+            if (category) {
+                filtered = filtered.filter(f => (f.category || 'Unknown') === category);
+            }
+
+            // Apply sorting
+            const sortBy = sortSelect?.value || 'severity';
+            const severityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'severity') {
+                    return (severityOrder[a.severity || 'medium'] || 2) - (severityOrder[b.severity || 'medium'] || 2);
+                } else if (sortBy === 'users') {
+                    return (b.details?.userCount || 0) - (a.details?.userCount || 0);
+                } else if (sortBy === 'category') {
+                    return (a.category || '').localeCompare(b.category || '');
+                }
+                return 0;
+            });
+
+            // Render filtered/sorted findings
+            content.innerHTML = filtered.map((finding, index) => {
+                const severity = finding.severity || 'medium';
+                const badgeClass = severity === 'critical' ? 'badge-critical' :
+                                  severity === 'high' ? 'badge-high' :
+                                  severity === 'medium' ? 'badge-medium' : 'badge-low';
+
+                const userCount = finding.details?.userCount || 0;
+                const category = finding.category || 'unknown';
+
+                return `
+                    <div class="finding-card ${severity} card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-2">
+                                        <code>${escapeHtml(finding.component || finding.profileName)}</code>
+                                        <span class="badge ${badgeClass} ms-2">${severity.toUpperCase()}</span>
+                                        <span class="badge bg-info ms-1">${escapeHtml(category)}</span>
+                                    </h6>
+                                    <p class="mb-2 text-muted">
+                                        <strong>${userCount}</strong> users affected
+                                    </p>
+                                    <p class="mb-0">${escapeHtml(finding.description || 'No description')}</p>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary" onclick="showAIAdvice('finding', ${index})">
+                                    <i class="bi bi-robot"></i> AI Advice
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayProfiles(data) {
+            const content = document.getElementById('profilesContent');
+            const membership = data.profileMembership || {};
+
+            // Combine all profile categories
+            const allProfiles = [
+                ...(membership.zeroUserProfiles || []).map(p => ({...p, category: 'Zero Users', isOutlier: true})),
+                ...(membership.lowUserProfiles || []).map(p => ({...p, category: '1-2 Users', isOutlier: true})),
+                ...(membership.standardProfiles || []).map(p => ({...p, category: 'Standard Profile'})),
+                ...(membership.activeProfiles || []).map(p => ({...p, category: 'Active Profile'}))
+            ];
+
+            if (allProfiles.length === 0) {
+                content.innerHTML = '<p class="text-muted">No profile data available.</p>';
+                return;
+            }
+
+            content.innerHTML = allProfiles.map(profile => `
+                <div class="profile-card ${profile.isOutlier ? 'outlier' : ''}">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6>${escapeHtml(profile.profileName || profile.name)}</h6>
+                            <p class="text-muted mb-0">
+                                <strong>${profile.userCount || 0}</strong> users | ${profile.category}
+                                ${profile.isOutlier ? ' | <span class="text-warning">Consolidation Target</span>' : ''}
+                            </p>
+                        </div>
+                        ${profile.isOutlier ? `
+                            <button class="btn btn-sm btn-outline-primary" onclick="showProfileDetail('${escapeHtml(profile.profileName || profile.name)}')">
+                                <i class="bi bi-info-circle"></i> Details
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayConsolidation(data) {
+            const content = document.getElementById('consolidationContent');
+            const recommendations = data.consolidationRecommendations || [];
+
+            if (recommendations.length === 0) {
+                content.innerHTML = '<p class="text-muted">No consolidation opportunities found.</p>';
+                return;
+            }
+
+            content.innerHTML = recommendations.map((rec, index) => `
+                <div class="recommendation-card">
+                    <h6><i class="bi bi-lightbulb"></i> ${escapeHtml(rec.action || rec.description || 'Consolidation Opportunity')}</h6>
+                    <p class="mb-2"><strong>Priority:</strong> <span class="badge badge-${rec.priority || 'medium'}">${(rec.priority || 'medium').toUpperCase()}</span></p>
+                    <p class="mb-2"><strong>Recommendation:</strong> ${escapeHtml(rec.recommendation || rec.reason || 'N/A')}</p>
+                    ${rec.targets && rec.targets.length > 0 ? `
+                        <p class="mb-2"><strong>Target Profiles:</strong> ${rec.targets.map(t => `<code>${escapeHtml(t)}</code>`).join(', ')}</p>
+                    ` : ''}
+                    ${rec.estimatedSavings ? `
+                        <p class="mb-2"><strong>Estimated Savings:</strong> ${rec.estimatedSavings}</p>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function displayMigration(data) {
+            const content = document.getElementById('migrationContent');
+            const roadmap = data.migrationRoadmap || {};
+            const phases = roadmap.phases || [];
+
+            if (phases.length === 0) {
+                content.innerHTML = '<p class="text-muted">No migration roadmap available.</p>';
+                return;
+            }
+
+            content.innerHTML = phases.map((phase, phaseIndex) => `
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="bi bi-calendar-check"></i> ${escapeHtml(phase.phase || `Phase ${phaseIndex + 1}`)}</h6>
+                        <small class="text-muted">${escapeHtml(phase.timeframe || 'TBD')}</small>
+                    </div>
+                    <div class="card-body">
+                        ${phase.tasks && phase.tasks.length > 0 ? `
+                            <ul class="list-group list-group-flush">
+                                ${phase.tasks.map(task => `
+                                    <li class="list-group-item">
+                                        <i class="bi bi-check-circle text-primary"></i> ${escapeHtml(task)}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        ` : '<p class="text-muted">No tasks defined</p>'}
+                    </div>
+                </div>
+            `).join('');
+
+            // Add recommended next steps if available
+            if (data.recommendedNextSteps && data.recommendedNextSteps.length > 0) {
+                content.innerHTML += `
+                    <div class="card mt-4 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0"><i class="bi bi-star"></i> Recommended Next Steps</h6>
+                        </div>
+                        <div class="card-body">
+                            <ol>
+                                ${data.recommendedNextSteps.map(step => `
+                                    <li class="mb-2">
+                                        <strong>[${step.priority}]</strong> ${escapeHtml(step.action)}
+                                        <br><small class="text-muted">Effort: ${step.effort}</small>
+                                    </li>
+                                `).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function displayPhase2Data() {
+            const content = document.getElementById('phase2Content');
+
+            try {
+                const response = await fetch('/api/permission-analysis/phase2-context', {
+                    headers: {
+                        'X-Org-Id': window.REAL_ORG_ID || ''
+                    }
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    content.innerHTML = `<div class="alert alert-warning">${escapeHtml(result.error || 'Phase 2 analysis not available')}</div>`;
+                    return;
+                }
+
+                phase2Data = result.data;
+                const cacheAgeMinutes = result.cacheAge ? Math.floor(result.cacheAge / 60) : 0;
+
+                content.innerHTML = `
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-info-circle"></i> <strong>Cached Analysis</strong> - Generated ${cacheAgeMinutes} minutes ago
+                        <button class="btn btn-sm btn-outline-primary float-end" onclick="displayPhase2Data()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
+
+                    ${phase2Data.jaccardMetadata ? `
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-diagram-3"></i> User Similarity (Jaccard Analysis)</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <h4 class="text-primary">${phase2Data.jaccardMetadata.totalUsers || 0}</h4>
+                                        <p class="text-muted mb-0">Active Users Analyzed</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4 class="text-info">${(phase2Data.jaccardMetadata.totalComparisons || 0).toLocaleString()}</h4>
+                                        <p class="text-muted mb-0">Total Comparisons</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4 class="text-success">${(phase2Data.jaccardMetadata.highSimilarityPairs || 0).toLocaleString()}</h4>
+                                        <p class="text-muted mb-0">High-Similarity Pairs</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4 class="text-warning">${(phase2Data.jaccardMetadata.threshold || 0) * 100}%</h4>
+                                        <p class="text-muted mb-0">Similarity Threshold</p>
+                                    </div>
+                                </div>
+                                ${phase2Data.jaccardMetadata.avgSimilarity !== undefined ? `
+                                    <hr>
+                                    <p class="mb-0"><strong>Average Similarity:</strong> ${(phase2Data.jaccardMetadata.avgSimilarity * 100).toFixed(1)}%</p>
+                                ` : ''}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${phase2Data.affinityMetadata ? `
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-link-45deg"></i> Permission Affinity Analysis</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <h4 class="text-primary">${phase2Data.affinityMetadata.totalPermissions || 0}</h4>
+                                        <p class="text-muted mb-0">Permissions Analyzed</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4 class="text-info">${(phase2Data.affinityMetadata.totalPairs || 0).toLocaleString()}</h4>
+                                        <p class="text-muted mb-0">Total Pairs Analyzed</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4 class="text-success">${phase2Data.affinityMetadata.strongAffinityPairs || 0}</h4>
+                                        <p class="text-muted mb-0">Strong Affinity Pairs</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4 class="text-warning">${(phase2Data.affinityMetadata.threshold || 0) * 100}%</h4>
+                                        <p class="text-muted mb-0">Affinity Threshold</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${phase2Data.clusters && phase2Data.clusters.length > 0 ? `
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-people-fill"></i> User Clusters (${phase2Data.clusters.length})</h6>
+                            </div>
+                            <div class="card-body">
+                                ${phase2Data.clusters.map((cluster, idx) => `
+                                    <div class="border rounded p-3 mb-2">
+                                        <h6>Cluster ${idx + 1} (${cluster.users?.length || 0} users)</h6>
+                                        <p class="mb-0 text-muted">Average similarity: ${((cluster.avgSimilarity || 0) * 100).toFixed(1)}%</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="alert alert-secondary">
+                            <i class="bi bi-info-circle"></i> No user clusters identified with current threshold
+                        </div>
+                    `}
+
+                    ${phase2Data.affinityGroups && phase2Data.affinityGroups.length > 0 ? `
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="bi bi-collection"></i> Permission Affinity Groups (${phase2Data.affinityGroups.length})</h6>
+                            </div>
+                            <div class="card-body">
+                                ${phase2Data.affinityGroups.map((group, idx) => `
+                                    <div class="border rounded p-3 mb-2">
+                                        <h6>Group ${idx + 1} (${group.permissions?.length || 0} permissions)</h6>
+                                        <p class="mb-0 text-muted">Average affinity: ${((group.avgAffinity || 0) * 100).toFixed(1)}%</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="alert alert-secondary">
+                            <i class="bi bi-info-circle"></i> No permission affinity groups identified with current threshold
+                        </div>
+                    `}
+                `;
+
+            } catch (error) {
+                console.error('Failed to load Phase 2 data:', error);
+                content.innerHTML = `<div class="alert alert-danger">Failed to load Phase 2 analysis: ${error.message}</div>`;
+            }
+        }
+
+        async function showAIAdvice(type, index) {
+            aiModal.show();
+
+            const modalBody = document.getElementById('aiModalBody');
+            modalBody.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-3">Generating AI-powered remediation plan...</p>
+                </div>
+            `;
+
+            try {
+                const findings = (analysisData.security && analysisData.security.findings) || [];
+                const finding = findings[index];
+
+                if (!finding) {
+                    throw new Error('Finding not found');
+                }
+
+                // Call AI recommendation endpoint with the finding
+                const response = await fetch('/api/permission-analysis/ai-recommendations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': window.REAL_ORG_ID || ''
+                    },
+                    body: JSON.stringify(finding)
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to get recommendations');
+                }
+
+                // Store AI recommendation in global state
+                const findingId = finding.component || finding.profileName || `finding_${index}`;
+                aiRecommendations[findingId] = {
+                    finding: finding,
+                    plan: result.data,
+                    generatedAt: new Date().toISOString(),
+                    index: index
+                };
+
+                displayAIRecommendations(result.data, finding);
+                updateAIRemediationTab();
+
+            } catch (error) {
+                console.error('AI advice failed:', error);
+                modalBody.innerHTML = `<div class="alert alert-danger">Failed to load AI recommendations: ${error.message}</div>`;
+            }
+        }
+
+        function displayAIRecommendations(data, finding) {
+            const modalBody = document.getElementById('aiModalBody');
+            const userCount = finding.details?.userCount || 0;
+
+            modalBody.innerHTML = `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6>Profile: <code>${escapeHtml(finding.profileName || finding.component)}</code></h6>
+                        <p><strong>Users:</strong> ${userCount} | <strong>Severity:</strong> ${escapeHtml((finding.severity || 'unknown').toUpperCase())}</p>
+                        <p class="mb-0"><small class="text-muted">${escapeHtml(finding.description || '')}</small></p>
+                    </div>
+                </div>
+
+                ${data.rootCause ? `
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-search"></i> Root Cause Analysis</h6>
+                        </div>
+                        <div class="card-body">
+                            <p>${escapeHtml(data.rootCause)}</p>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${data.riskAssessment ? `
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-shield-exclamation"></i> Risk Assessment</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Security Risk:</strong> <span class="badge badge-${data.riskAssessment.securityRisk}">${escapeHtml(data.riskAssessment.securityRisk.toUpperCase())}</span></p>
+                                    <p><strong>Change Risk:</strong> <span class="badge badge-${data.riskAssessment.changeRisk}">${escapeHtml(data.riskAssessment.changeRisk.toUpperCase())}</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Impact Radius:</strong> ${data.riskAssessment.impactRadius} users</p>
+                                    <p><strong>Estimated Effort:</strong> ${escapeHtml(data.riskAssessment.estimatedEffort)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${data.quickWins && data.quickWins.length > 0 ? `
+                    <div class="card mb-3">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="bi bi-lightning-charge"></i> Quick Wins</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul>
+                                ${data.quickWins.map(win => `<li>${escapeHtml(win)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${data.steps && data.steps.length > 0 ? `
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-list-check"></i> Remediation Steps</h6>
+                        </div>
+                        <div class="card-body">
+                            ${data.steps.map((step, idx) => `
+                                <div class="card mb-2">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <strong>Step ${step.order || (idx + 1)}: ${escapeHtml(step.action)}</strong>
+                                        ${step.params && step.params.jaccardSimilarity !== undefined ? `
+                                            <span class="badge bg-info">Jaccard: ${(step.params.jaccardSimilarity * 100).toFixed(0)}%</span>
+                                        ` : ''}
+                                    </div>
+                                    <div class="card-body">
+                                        ${step.params ? `<p><strong>Parameters:</strong> <pre style="max-height: 200px; overflow-y: auto;">${escapeHtml(JSON.stringify(step.params, null, 2))}</pre></p>` : ''}
+                                        ${step.validation ? `<p><strong>✅ Validation:</strong> ${escapeHtml(step.validation)}</p>` : ''}
+                                        ${step.rollback ? `<p><strong>↩️ Rollback:</strong> ${escapeHtml(step.rollback)}</p>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${data.longTermStrategy ? `
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-compass"></i> Long-Term Strategy</h6>
+                        </div>
+                        <div class="card-body">
+                            <p>${escapeHtml(data.longTermStrategy)}</p>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${data.preventionStrategy ? `
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-shield-check"></i> Prevention Strategy</h6>
+                        </div>
+                        <div class="card-body">
+                            <p>${escapeHtml(data.preventionStrategy)}</p>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${data.actualPermissions ? `
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-database"></i> Enriched Permission Data</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Users:</strong> ${(data.actualPermissions.users || []).length}</p>
+                                    <p><strong>Profile Object Perms:</strong> ${(data.actualPermissions.profileObjectPermissions || []).length}</p>
+                                    <p><strong>Profile Field Perms:</strong> ${(data.actualPermissions.profileFieldPermissions || []).length}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>PS Object Perms:</strong> ${(data.actualPermissions.permissionSetObjectPermissions || []).length}</p>
+                                    <p><strong>PS Field Perms:</strong> ${(data.actualPermissions.permissionSetFieldPermissions || []).length}</p>
+                                    <p><strong>Assigned PSs:</strong> ${(data.actualPermissions.assignedPermissionSetIds || []).length}</p>
+                                </div>
+                            </div>
+                            <p class="mb-0 mt-2"><small class="text-success">✓ AI analyzed actual permission data from database</small></p>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function showProfileDetail(profileName) {
+            alert(`Profile details for: ${profileName}\n\nFull profile analysis coming soon...`);
+        }
+
+        function showConsolidationPlan(index) {
+            const consolidation = analysisData.consolidation || {};
+            const recommendations = consolidation.consolidationRecommendations || [];
+            const rec = recommendations[index];
+
+            alert(`Consolidation Plan:\n\n${rec.recommendation}\n\nImplementation details coming soon...`);
+        }
+
+        function updateAIRemediationTab() {
+            const content = document.getElementById('aiRemediationContent');
+            const exportJSONBtn = document.getElementById('exportAIPlansJSON');
+            const exportCSVBtn = document.getElementById('exportAIPlansCSV');
+            const badge = document.getElementById('aiRemediationBadge');
+
+            const planCount = Object.keys(aiRecommendations).length;
+
+            if (planCount === 0) {
+                content.innerHTML = '<p class="text-muted">No AI remediation plans generated yet. Click "AI Advice" on any finding to generate a plan.</p>';
+                exportJSONBtn.style.display = 'none';
+                exportCSVBtn.style.display = 'none';
+                badge.style.display = 'none';
+                return;
+            }
+
+            // Show export buttons and badge
+            exportJSONBtn.style.display = 'inline-block';
+            exportCSVBtn.style.display = 'inline-block';
+            badge.style.display = 'inline-block';
+            badge.textContent = planCount;
+
+            // Render all AI plans
+            content.innerHTML = Object.entries(aiRecommendations).map(([id, rec]) => {
+                const finding = rec.finding;
+                const plan = rec.plan;
+                const severity = finding.severity || 'medium';
+                const badgeClass = severity === 'critical' ? 'badge-critical' :
+                                   severity === 'high' ? 'badge-high' :
+                                   severity === 'medium' ? 'badge-medium' : 'badge-low';
+
+                return `
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <code>${escapeHtml(finding.component || finding.profileName)}</code>
+                                        <span class="badge ${badgeClass} ms-2">${severity.toUpperCase()}</span>
+                                    </h6>
+                                    <small class="text-muted">${escapeHtml(finding.description || '')}</small>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="togglePlan('${id}')">
+                                    <i class="bi bi-chevron-down" id="icon_${id}"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body collapse" id="plan_${id}">
+                            ${plan.steps && plan.steps.length > 0 ? `
+                                <h6><i class="bi bi-list-check"></i> Remediation Steps (${plan.steps.length})</h6>
+                                ${plan.steps.map((step, idx) => `
+                                    <div class="card mb-2">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <strong>Step ${step.order || (idx + 1)}: ${escapeHtml(step.action)}</strong>
+                                            ${step.params && step.params.jaccardSimilarity !== undefined ? `
+                                                <span class="badge bg-info">Jaccard: ${(step.params.jaccardSimilarity * 100).toFixed(0)}%</span>
+                                            ` : ''}
+                                        </div>
+                                        <div class="card-body">
+                                            ${step.params ? `<p><strong>Parameters:</strong> <pre style="max-height: 200px; overflow-y: auto;">${escapeHtml(JSON.stringify(step.params, null, 2))}</pre></p>` : ''}
+                                            ${step.validation ? `<p><strong>✅ Validation:</strong> ${escapeHtml(step.validation)}</p>` : ''}
+                                            ${step.rollback ? `<p><strong>↩️ Rollback:</strong> ${escapeHtml(step.rollback)}</p>` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            ` : ''}
+
+                            ${plan.quickWins && plan.quickWins.length > 0 ? `
+                                <h6 class="mt-3"><i class="bi bi-lightning-charge"></i> Quick Wins</h6>
+                                <ul>
+                                    ${plan.quickWins.map(win => `<li>${escapeHtml(win)}</li>`).join('')}
+                                </ul>
+                            ` : ''}
+
+                            ${plan.riskAssessment ? `
+                                <h6 class="mt-3"><i class="bi bi-shield-exclamation"></i> Risk Assessment</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Security Risk:</strong> <span class="badge badge-${plan.riskAssessment.securityRisk}">${escapeHtml(plan.riskAssessment.securityRisk.toUpperCase())}</span></p>
+                                        <p><strong>Change Risk:</strong> <span class="badge badge-${plan.riskAssessment.changeRisk}">${escapeHtml(plan.riskAssessment.changeRisk.toUpperCase())}</span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Impact Radius:</strong> ${plan.riskAssessment.impactRadius} users</p>
+                                        <p><strong>Estimated Effort:</strong> ${escapeHtml(plan.riskAssessment.estimatedEffort)}</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <hr>
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> Generated: ${new Date(rec.generatedAt).toLocaleString()}
+                                ${plan.model ? ` | <i class="bi bi-robot"></i> Model: ${plan.model}` : ''}
+                                ${plan.tokensUsed ? ` | <i class="bi bi-cpu"></i> Tokens: ${plan.tokensUsed}` : ''}
+                                ${plan.executionTimeMs ? ` | <i class="bi bi-speedometer"></i> ${plan.executionTimeMs}ms` : ''}
+                            </small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function togglePlan(id) {
+            const planDiv = document.getElementById(`plan_${id}`);
+            const icon = document.getElementById(`icon_${id}`);
+
+            if (planDiv.classList.contains('show')) {
+                planDiv.classList.remove('show');
+                icon.classList.remove('bi-chevron-up');
+                icon.classList.add('bi-chevron-down');
+            } else {
+                planDiv.classList.add('show');
+                icon.classList.remove('bi-chevron-down');
+                icon.classList.add('bi-chevron-up');
+            }
+        }
+
+        function exportAIPlans(format = 'json') {
+            if (Object.keys(aiRecommendations).length === 0) {
+                alert('No AI plans to export');
+                return;
+            }
+
+            const dateStr = new Date().toISOString().split('T')[0];
+
+            if (format === 'json') {
+                const exportData = {
+                    exportedAt: new Date().toISOString(),
+                    orgId: window.REAL_ORG_ID || '',
+                    totalPlans: Object.keys(aiRecommendations).length,
+                    plans: aiRecommendations
+                };
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai-remediation-plans-${dateStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+            } else if (format === 'csv') {
+                const rows = [];
+                rows.push(['Finding', 'Severity', 'Category', 'Users Affected', 'Steps Count', 'Quick Wins', 'Security Risk', 'Change Risk', 'Effort', 'Generated At']);
+
+                Object.entries(aiRecommendations).forEach(([id, rec]) => {
+                    const finding = rec.finding;
+                    const plan = rec.plan;
+
+                    rows.push([
+                        finding.component || finding.profileName || '',
+                        finding.severity || '',
+                        finding.category || '',
+                        finding.details?.userCount || 0,
+                        plan.steps?.length || 0,
+                        plan.quickWins?.length || 0,
+                        plan.riskAssessment?.securityRisk || '',
+                        plan.riskAssessment?.changeRisk || '',
+                        plan.riskAssessment?.estimatedEffort || '',
+                        new Date(rec.generatedAt).toLocaleString()
+                    ]);
+                });
+
+                const csvContent = rows.map(row =>
+                    row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+                ).join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai-remediation-plans-${dateStr}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        async function generateAllAIPlans() {
+            const findings = (analysisData.security && analysisData.security.findings) || [];
+            if (findings.length === 0) {
+                alert('No findings to generate plans for');
+                return;
+            }
+
+            const btn = document.getElementById('generateAllPlansBtn');
+            const progress = document.getElementById('bulkGenerationProgress');
+            const progressBar = document.getElementById('bulkProgressBar');
+            const progressText = document.getElementById('bulkProgressText');
+
+            // Disable button and show progress
+            btn.disabled = true;
+            progress.style.display = 'block';
+
+            let completed = 0;
+            const total = findings.length;
+
+            for (let i = 0; i < findings.length; i++) {
+                const finding = findings[i];
+                const findingId = finding.component || finding.profileName || `finding_${i}`;
+
+                // Skip if already generated
+                if (aiRecommendations[findingId]) {
+                    completed++;
+                    const percent = Math.round((completed / total) * 100);
+                    progressBar.style.width = `${percent}%`;
+                    progressText.textContent = `${completed}/${total}`;
+                    continue;
+                }
+
+                try {
+                    const response = await fetch('/api/permission-analysis/ai-recommendations', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Org-Id': window.REAL_ORG_ID || ''
+                        },
+                        body: JSON.stringify(finding)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        aiRecommendations[findingId] = {
+                            finding: finding,
+                            plan: result.data,
+                            generatedAt: new Date().toISOString(),
+                            index: i
+                        };
+                    }
+                } catch (error) {
+                    console.error(`Failed to generate plan for ${findingId}:`, error);
+                }
+
+                completed++;
+                const percent = Math.round((completed / total) * 100);
+                progressBar.style.width = `${percent}%`;
+                progressText.textContent = `${completed}/${total}`;
+            }
+
+            // Update AI Remediation tab
+            updateAIRemediationTab();
+
+            // Hide progress, re-enable button
+            setTimeout(() => {
+                progress.style.display = 'none';
+                btn.disabled = false;
+                progressBar.style.width = '0%';
+                alert(`Generated ${Object.keys(aiRecommendations).length} AI remediation plans`);
+            }, 500);
+        }
+
+        function updateTabBadges(data) {
+            const findingsBadge = document.getElementById('findingsBadge');
+            const findings = (data.security && data.security.findings) || [];
+
+            if (findings.length > 0) {
+                findingsBadge.textContent = findings.length;
+                findingsBadge.style.display = 'inline-block';
+            } else {
+                findingsBadge.style.display = 'none';
+            }
+
+            // AI Remediation badge updated in updateAIRemediationTab()
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

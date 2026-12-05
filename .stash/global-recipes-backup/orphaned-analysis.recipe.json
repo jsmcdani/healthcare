@@ -1,0 +1,164 @@
+{
+  "id": "orphaned-analysis",
+  "name": "Orphaned Fields Analysis",
+  "description": "Find unused/orphaned fields and components - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["objectFilter", "limit"],
+    "defaults": {
+      "limit": 100
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "orphaned:analysis:$orgId",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getOrphanedFields",
+      "step": "haven/orphanedFields",
+      "params": {
+        "orgId": "$orgId"
+      }
+    },
+    {
+      "id": "getFieldsWithNoPermissions",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_metadata_fields LET permCount = LENGTH(FOR fp IN org_@orgId_field_permissions FILTER fp.Field == CONCAT(f.objectName, '.', f.name) RETURN 1) FILTER permCount == 0 AND f.custom == true LIMIT @limit RETURN { name: f.name, object: f.objectName, type: f.type, custom: f.custom, reason: 'No permissions assigned' }",
+        "bindVars": {
+          "limit": "$limit"
+        }
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+    {
+      "id": "mergeOrphaned",
+      "step": "compute/merge",
+      "params": {
+        "sources": ["$getOrphanedFields.fields", "$getFieldsWithNoPermissions"],
+        "strategy": "concat"
+      },
+      "dependsOn": ["getOrphanedFields", "getFieldsWithNoPermissions"]
+    },
+    {
+      "id": "aggregateByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeOrphaned",
+        "groupBy": "object",
+        "metrics": {
+          "orphanedCount": "count"
+        }
+      },
+      "dependsOn": ["mergeOrphaned"]
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeOrphaned",
+        "metrics": {
+          "totalOrphaned": "count",
+          "uniqueObjects": "countDistinct:object"
+        }
+      },
+      "dependsOn": ["mergeOrphaned"]
+    },
+    {
+      "id": "getTopObjects",
+      "step": "compute/top",
+      "params": {
+        "data": "$aggregateByObject",
+        "n": 10,
+        "by": "orphanedCount"
+      },
+      "dependsOn": ["aggregateByObject"]
+    },
+    {
+      "id": "formatTable",
+      "step": "format/table",
+      "params": {
+        "data": "$mergeOrphaned",
+        "columns": [
+          { "field": "object", "header": "Object", "width": 120 },
+          { "field": "name", "header": "Field Name", "width": 180 },
+          { "field": "type", "header": "Type", "width": 80 },
+          { "field": "reason", "header": "Reason", "width": 150 }
+        ]
+      },
+      "dependsOn": ["mergeOrphaned"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "orphaned:analysis:$orgId",
+        "value": {
+          "stats": "$calculateStats",
+          "byObject": "$aggregateByObject",
+          "topObjects": "$getTopObjects",
+          "orphanedFields": "$formatTable"
+        },
+        "ttl": 3600
+      },
+      "dependsOn": ["calculateStats", "aggregateByObject", "getTopObjects", "formatTable"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "stats": "$calculateStats",
+      "byObject": "$aggregateByObject",
+      "topObjects": "$getTopObjects",
+      "orphanedFields": "$formatTable"
+    },
+    "uiConfig": {
+      "primaryView": "table",
+      "title": "Orphaned Fields Analysis",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Overview"
+        },
+        {
+          "type": "cards",
+          "data": "$getTopObjects",
+          "title": "Objects with Most Orphaned Fields"
+        },
+        {
+          "type": "table",
+          "data": "$formatTable",
+          "title": "Orphaned Fields"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "condition": "$calculateStats.totalOrphaned > 20",
+        "intent": "cmd:debt",
+        "label": "View full technical debt summary"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

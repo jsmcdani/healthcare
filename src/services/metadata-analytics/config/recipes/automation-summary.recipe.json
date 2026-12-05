@@ -1,0 +1,165 @@
+{
+  "id": "automation-summary",
+  "name": "Automation Summary",
+  "description": "Overview of all automation: workflows, flows, process builders - STATIC (no LLM)",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["objectFilter", "activeOnly"],
+    "defaults": {
+      "activeOnly": false
+    }
+  },
+
+  "steps": [
+    {
+      "id": "checkCache",
+      "step": "cache/get",
+      "params": {
+        "key": "automation:summary:$orgId:$activeOnly",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "returnCached",
+      "returnIf": "$checkCache != null",
+      "params": {
+        "data": "$checkCache"
+      }
+    },
+    {
+      "id": "getWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules RETURN { type: 'WorkflowRule', id: w._key, name: w.name, object: w.objectName || w.TableEnumOrId, active: w.active, hasActions: LENGTH(w.actions || []) > 0 }",
+        "bindVars": {}
+      }
+    },
+    {
+      "id": "getFlows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows RETURN { type: 'Flow', id: f._key, name: f.label || f.fullName, object: f.start.object, active: f.status == 'Active', processType: f.processType }",
+        "bindVars": {}
+      },
+      "parallel": true
+    },
+    {
+      "id": "mergeAutomation",
+      "step": "compute/merge",
+      "params": {
+        "sources": ["$getWorkflows", "$getFlows"],
+        "strategy": "concat"
+      },
+      "dependsOn": ["getWorkflows", "getFlows"]
+    },
+    {
+      "id": "aggregateByType",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAutomation",
+        "groupBy": "type",
+        "metrics": {
+          "total": "count",
+          "active": "countWhere:active"
+        }
+      },
+      "dependsOn": ["mergeAutomation"]
+    },
+    {
+      "id": "aggregateByObject",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAutomation",
+        "groupBy": "object",
+        "metrics": {
+          "total": "count",
+          "active": "countWhere:active"
+        }
+      },
+      "dependsOn": ["mergeAutomation"]
+    },
+    {
+      "id": "calculateStats",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$mergeAutomation",
+        "metrics": {
+          "totalAutomations": "count",
+          "activeAutomations": "countWhere:active",
+          "uniqueObjects": "countDistinct:object"
+        }
+      },
+      "dependsOn": ["mergeAutomation"]
+    },
+    {
+      "id": "getTopObjects",
+      "step": "compute/top",
+      "params": {
+        "data": "$aggregateByObject",
+        "n": 10,
+        "by": "total"
+      },
+      "dependsOn": ["aggregateByObject"]
+    },
+    {
+      "id": "cacheResult",
+      "step": "cache/set",
+      "params": {
+        "key": "automation:summary:$orgId:$activeOnly",
+        "value": {
+          "stats": "$calculateStats",
+          "byType": "$aggregateByType",
+          "byObject": "$aggregateByObject",
+          "topObjects": "$getTopObjects"
+        },
+        "ttl": 3600
+      },
+      "dependsOn": ["calculateStats", "aggregateByType", "aggregateByObject", "getTopObjects"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "stats": "$calculateStats",
+      "byType": "$aggregateByType",
+      "byObject": "$aggregateByObject",
+      "topObjects": "$getTopObjects"
+    },
+    "uiConfig": {
+      "primaryView": "summary",
+      "title": "Automation Overview",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$calculateStats",
+          "title": "Totals"
+        },
+        {
+          "type": "cards",
+          "data": "$aggregateByType",
+          "title": "By Type"
+        },
+        {
+          "type": "cards",
+          "data": "$getTopObjects",
+          "title": "Top Objects by Automation Count"
+        }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "cmd:workflow",
+        "label": "View workflow rules detail"
+      },
+      {
+        "intent": "analyze:coupling",
+        "label": "Find highly coupled automations"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

@@ -1,0 +1,181 @@
+/* Agent Conversation Interface Styles */
+
+.conversation-container {
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.timeline-container {
+    height: 100vh;
+    overflow-y: auto;
+    background-color: #f8f9fa;
+}
+
+/* Timeline Styles */
+.timeline-steps {
+    position: relative;
+}
+
+.timeline-step {
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.timeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 40px;
+    bottom: -8px;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.step-indicator {
+    position: relative;
+    z-index: 1;
+}
+
+.service-calls {
+    background-color: #f8f9ff;
+    border: 1px solid #e7ecf7;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+.service-call-item {
+    margin-bottom: 4px;
+    display: block;
+}
+
+/* Conversation Messages */
+.conversation-messages {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 1rem 0;
+}
+
+.agent-message, .user-message {
+    animation: messageSlide 0.3s ease-out;
+}
+
+@keyframes messageSlide {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.agent-message .message-content {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-left: 0;
+    max-width: 85%;
+}
+
+.user-message .message-content {
+    display: inline-block;
+    background-color: #0d6efd;
+    color: white;
+    border-radius: 12px;
+    padding: 8px 12px;
+    max-width: 60%;
+}
+
+.decision-message {
+    border: 2px solid #0d6efd;
+    border-radius: 12px;
+    padding: 16px;
+    background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+}
+
+.choice-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.choice-buttons .btn {
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.choice-buttons .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.progress-message .message-content {
+    background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%);
+    border-left: 4px solid #2196f3;
+}
+
+.completion-message .message-content {
+    background: linear-gradient(135deg, #e8f5e8 0%, #ffffff 100%);
+    border-left: 4px solid #4caf50;
+}
+
+/* Avatar Styles */
+.avatar {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Processing State */
+.spinner-border {
+    width: 2rem;
+    height: 2rem;
+}
+
+/* Service Selection */
+.service-selection {
+    border: 2px solid #0d6efd;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .conversation-container,
+    .timeline-container {
+        height: 50vh;
+    }
+    
+    .choice-buttons {
+        flex-direction: column;
+    }
+    
+    .choice-buttons .btn {
+        width: 100%;
+    }
+}
+
+/* Scrollbar Styling */
+.conversation-container::-webkit-scrollbar,
+.timeline-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.conversation-container::-webkit-scrollbar-track,
+.timeline-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.conversation-container::-webkit-scrollbar-thumb,
+.timeline-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.conversation-container::-webkit-scrollbar-thumb:hover,
+.timeline-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}

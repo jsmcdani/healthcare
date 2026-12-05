@@ -1,0 +1,77 @@
+{
+  "id": "recordtype-portability",
+  "name": "RecordTypeId Portability Analysis",
+  "description": "Find flows with hardcoded RecordTypeIds that will break when deployed across orgs",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["flowApiName"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "scanFlows",
+      "step": "recordTypeOptimizer/scan",
+      "params": {
+        "orgId": "$orgId"
+      }
+    }
+  ],
+
+  "output": {
+    "data": {
+      "totalFlows": "$scanFlows.totalFlows",
+      "flowsWithIssues": "$scanFlows.flowsWithIssues",
+      "totalIssues": "$scanFlows.totalIssues",
+      "byFlow": "$scanFlows.byFlow",
+      "bestPractice": "Use $RecordType.Object.DeveloperName formulas instead of hardcoded RecordTypeIds (012xxx) for portable deployments"
+    },
+    "uiConfig": {
+      "primaryView": "recordtype-portability",
+      "title": "RecordTypeId Portability Issues",
+      "sections": [
+        {
+          "type": "alert",
+          "data": "$scanFlows.flowsWithIssues",
+          "title": "Deployment Risk",
+          "alertType": "error",
+          "condition": "$scanFlows.flowsWithIssues > 0",
+          "message": "Flows with hardcoded RecordTypeIds will fail when deployed to different orgs"
+        },
+        {
+          "type": "counter",
+          "data": "$scanFlows.totalFlows",
+          "title": "Flows Scanned"
+        },
+        {
+          "type": "counter",
+          "data": "$scanFlows.flowsWithIssues",
+          "title": "Flows at Risk",
+          "alertType": "error",
+          "condition": "$scanFlows.flowsWithIssues > 0"
+        },
+        {
+          "type": "counter",
+          "data": "$scanFlows.totalIssues",
+          "title": "Total Issues"
+        },
+        {
+          "type": "table",
+          "data": "$scanFlows.byFlow",
+          "title": "Flows with Hardcoded RecordTypeIds",
+          "columns": ["apiName", "issueCount"],
+          "actions": ["analyzeRecordType", "optimizeRecordType"]
+        }
+      ]
+    },
+    "suggestions": [
+      { "intent": "flow:recordtype-optimize", "label": "Auto-fix selected flow" },
+      { "intent": "flow:optimize", "label": "Full optimization analysis" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 300
+}

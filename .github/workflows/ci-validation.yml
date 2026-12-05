@@ -1,0 +1,187 @@
+name: CI Validation
+
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'fix/**', 'refactor/**']
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'package.json'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    name: Validate Code Quality
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: JavaScript Syntax Check
+        run: |
+          echo "🔍 Checking JavaScript syntax..."
+
+          # Find all JS files in src (excluding node_modules)
+          ERRORS=0
+          while IFS= read -r file; do
+            if ! node -c "$file" 2>/dev/null; then
+              echo "❌ Syntax error in: $file"
+              ERRORS=$((ERRORS + 1))
+            fi
+          done < <(find src -name "*.js" -type f)
+
+          if [ $ERRORS -gt 0 ]; then
+            echo "❌ Found $ERRORS syntax errors"
+            exit 1
+          fi
+
+          echo "✅ All JavaScript files have valid syntax"
+
+      - name: Architecture Compliance Check
+        run: |
+          echo "🏗️ Running architecture compliance check..."
+
+          # Build compliance registries from source of truth
+          npm run compliance:build
+
+
+          # Run the compliance check script
+          SKIP_SESSION_CHECK=1 node scripts/pre-commit-check.js
+
+          if [ $? -ne 0 ]; then
+            echo "❌ Architecture compliance check failed"
+            echo "See ARCHITECTURE_COMPLIANCE.md for rules"
+            exit 1
+          fi
+
+          echo "✅ Architecture compliance check passed"
+
+      - name: Unit Tests
+        run: |
+          echo "🧪 Running unit tests..."
+          npm run test:unit 2>&1 || echo "No unit tests configured or tests failed"
+
+      - name: Recipe Validation
+        run: |
+          echo "📋 Validating recipe files..."
+
+          ERRORS=0
+
+          # Check all recipe JSON files are valid
+          while IFS= read -r file; do
+            if ! node -e "JSON.parse(require('fs').readFileSync('$file'))" 2>/dev/null; then
+              echo "❌ Invalid JSON in: $file"
+              ERRORS=$((ERRORS + 1))
+            else
+              # Check required fields
+              RECIPE=$(node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync('$file'))))")
+
+              if ! echo "$RECIPE" | node -e "const r=JSON.parse(require('fs').readFileSync('/dev/stdin').toString()); if(!r.id) process.exit(1)"; then
+                echo "❌ Missing 'id' in: $file"
+                ERRORS=$((ERRORS + 1))
+              fi
+            fi
+          done < <(find src -name "*.recipe.json" -type f)
+
+          if [ $ERRORS -gt 0 ]; then
+            echo "❌ Found $ERRORS recipe validation errors"
+            exit 1
+          fi
+
+          echo "✅ All recipe files are valid"
+
+      - name: Check for Debug Code
+        run: |
+          echo "🐛 Checking for debug code..."
+
+          # Check for console.log (allow in logger.js and test files)
+          DEBUG_LOGS=$(grep -r "console\.log" src/ --include="*.js" \
+            | grep -v "logger.js" \
+            | grep -v "\.test\.js" \
+            | grep -v "// DEBUG" \
+            | head -20 || echo "")
+
+          if [ -n "$DEBUG_LOGS" ]; then
+            echo "⚠️ Found console.log statements (review for production):"
+            echo "$DEBUG_LOGS"
+            # Warning only, not blocking
+          fi
+
+          # Check for debugger statements (blocking)
+          DEBUGGERS=$(grep -r "debugger" src/ --include="*.js" || echo "")
+
+          if [ -n "$DEBUGGERS" ]; then
+            echo "❌ Found debugger statements - remove before commit:"
+            echo "$DEBUGGERS"
+            exit 1
+          fi
+
+          echo "✅ No blocking debug code found"
+
+      - name: Security Patterns Check
+        run: |
+          echo "🔒 Checking security patterns..."
+
+          ERRORS=0
+
+          # Check for hardcoded org IDs in source
+          HARDCODED_ORGS=$(grep -r -E "['\"]00D[a-zA-Z0-9]{15}['\"]" src/ \
+            --include="*.js" \
+            | grep -v "test-" \
+            | grep -v ".test.js" || echo "")
+
+          if [ -n "$HARDCODED_ORGS" ]; then
+            echo "❌ Hardcoded org IDs found in source code:"
+            echo "$HARDCODED_ORGS"
+            ERRORS=$((ERRORS + 1))
+          fi
+
+          # Check for potential secrets
+          POTENTIAL_SECRETS=$(grep -r -E "(password|secret|apikey|api_key)\s*[:=]\s*['\"][^'\"]{20,}['\"]" src/ \
+            --include="*.js" \
+            | grep -v "process.env" \
+            | grep -v "config\." \
+            | head -10 || echo "")
+
+          if [ -n "$POTENTIAL_SECRETS" ]; then
+            echo "⚠️ Potential hardcoded secrets (review):"
+            echo "$POTENTIAL_SECRETS"
+            # Warning only for now
+          fi
+
+          if [ $ERRORS -gt 0 ]; then
+            exit 1
+          fi
+
+          echo "✅ Security patterns check passed"
+
+      - name: Generate Validation Report
+        if: always()
+        run: |
+          echo "## CI Validation Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Syntax Check | ${{ job.status == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Architecture Compliance | ${{ job.status == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Recipe Validation | ${{ job.status == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Security Patterns | ${{ job.status == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit**: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Branch**: ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,112 @@
+{
+  "id": "llm-reasoning",
+  "name": "Complex Question Answering",
+  "description": "Uses LLM to answer complex questions that don't match predefined intents",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId", "question"],
+    "optional": ["context"],
+    "defaults": {}
+  },
+
+  "steps": [
+    {
+      "id": "gatherContext",
+      "step": "cache/get",
+      "params": {
+        "key": "org:context:$orgId",
+        "layer": "L2"
+      }
+    },
+    {
+      "id": "getOrgSummary",
+      "step": "haven/query",
+      "params": {
+        "aql": "LET objects = (FOR o IN org_@orgId_objects RETURN o.name) LET fields = (FOR f IN org_@orgId_fields COLLECT object = f.objectName WITH COUNT INTO cnt RETURN { object, fieldCount: cnt }) LET workflows = (FOR w IN org_@orgId_workflow_rules RETURN 1) RETURN { objectCount: LENGTH(objects), objects: SLICE(objects, 0, 10), fieldSummary: fields, workflowCount: LENGTH(workflows) }",
+        "bindVars": { "orgId": "$orgId" }
+      },
+      "condition": "$gatherContext == null"
+    },
+    {
+      "id": "determineDataNeeds",
+      "step": "llm/classify",
+      "params": {
+        "input": "$question",
+        "schema": "ClaudeIntentClassificationSchema",
+        "context": {
+          "availableData": ["objects", "fields", "workflows", "flows", "apexClasses", "permissionSets", "profiles"],
+          "orgSummary": "$getOrgSummary"
+        }
+      },
+      "dependsOn": ["getOrgSummary"]
+    },
+    {
+      "id": "fetchRelevantData",
+      "step": "haven/query",
+      "params": {
+        "aql": "$determineDataNeeds.suggestedQuery",
+        "bindVars": { "orgId": "$orgId" }
+      },
+      "condition": "$determineDataNeeds.suggestedQuery != null",
+      "dependsOn": ["determineDataNeeds"],
+      "onError": "skip"
+    },
+    {
+      "id": "answerQuestion",
+      "step": "llm/answer",
+      "params": {
+        "question": "$question",
+        "context": {
+          "orgSummary": "$getOrgSummary",
+          "relevantData": "$fetchRelevantData",
+          "additionalContext": "$context"
+        },
+        "schema": "ClaudeAnswerSchema"
+      },
+      "dependsOn": ["fetchRelevantData"]
+    },
+    {
+      "id": "suggestFollowUps",
+      "step": "llm/classify",
+      "params": {
+        "input": "Based on the question '$question' and answer, suggest relevant follow-up intents",
+        "schema": "ClaudeIntentClassificationSchema",
+        "context": {
+          "answer": "$answerQuestion",
+          "availableIntents": ["discover:objects", "discover:fields", "analyze:field-risk", "analyze:security", "impact:change"]
+        }
+      },
+      "dependsOn": ["answerQuestion"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "answer": "$answerQuestion.answer",
+      "confidence": "$answerQuestion.confidence",
+      "dataSources": "$answerQuestion.data_used",
+      "followUpQuestions": "$answerQuestion.follow_up_questions"
+    },
+    "uiConfig": {
+      "primaryView": "detailed",
+      "title": "Answer",
+      "sections": [
+        {
+          "type": "summary",
+          "data": "$answerQuestion",
+          "title": "Response"
+        },
+        {
+          "type": "list",
+          "data": "$answerQuestion.follow_up_questions",
+          "title": "You might also ask..."
+        }
+      ]
+    },
+    "suggestions": "$suggestFollowUps"
+  },
+
+  "cacheable": false,
+  "ttl": 0
+}

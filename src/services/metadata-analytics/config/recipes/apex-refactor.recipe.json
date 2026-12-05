@@ -1,0 +1,150 @@
+{
+  "id": "apex-refactor",
+  "name": "Apex Refactoring Plan",
+  "description": "Analyze Apex code quality and generate prioritized refactoring plan with effort estimates",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["minApiVersion", "maxClasses"],
+    "defaults": {
+      "minApiVersion": 50,
+      "maxClasses": 30
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getOutdatedApex",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes FILTER TO_NUMBER(a.apiVersion) < @minVersion SORT a.apiVersion ASC LIMIT 20 RETURN { name: a.name, apiVersion: a.apiVersion, length: LENGTH(a.body), issue: 'outdated_api', severity: TO_NUMBER(a.apiVersion) < 40 ? 'critical' : 'medium' }",
+        "bindVars": { "minVersion": "$minApiVersion" }
+      },
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getLargeClasses",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes FILTER LENGTH(a.body) > 10000 SORT LENGTH(a.body) DESC LIMIT 15 RETURN { name: a.name, apiVersion: a.apiVersion, lineCount: FLOOR(LENGTH(a.body) / 50), issue: 'large_class', severity: LENGTH(a.body) > 30000 ? 'high' : 'medium' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getClassesWithoutTests",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes FILTER a.name NOT LIKE '%Test%' AND a.name NOT LIKE '%test%' AND a.name NOT LIKE '%Mock%' LET hasTest = LENGTH(FOR t IN org_@orgId_apex_classes FILTER t.name LIKE CONCAT(a.name, '%Test%') RETURN 1) > 0 FILTER hasTest == false LIMIT 15 RETURN { name: a.name, apiVersion: a.apiVersion, issue: 'no_test_class', severity: 'high' }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getTriggers",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR t IN org_@orgId_apex_triggers RETURN { name: t.name, object: t.objectName, apiVersion: t.apiVersion, status: t.status }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getApexStats",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR a IN org_@orgId_apex_classes COLLECT WITH COUNT INTO total LET avgSize = AVG(FOR a2 IN org_@orgId_apex_classes RETURN LENGTH(a2.body)) RETURN { totalClasses: total, avgClassSize: avgSize }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": [{ "totalClasses": 0, "avgClassSize": 0 }]
+    },
+
+    {
+      "id": "calculateCodeDebt",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getOutdatedApex.length", "weight": 0.35, "max": 20 },
+          { "value": "$getLargeClasses.length", "weight": 0.25, "max": 15 },
+          { "value": "$getClassesWithoutTests.length", "weight": 0.25, "max": 15 },
+          { "value": "$getTriggers.length", "weight": 0.15, "max": 20 }
+        ]
+      },
+      "dependsOn": ["getOutdatedApex", "getLargeClasses", "getClassesWithoutTests", "getTriggers"]
+    },
+
+    {
+      "id": "generateRefactoringPlan",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "outdatedApex": "$getOutdatedApex",
+          "largeClasses": "$getLargeClasses",
+          "untested": "$getClassesWithoutTests",
+          "triggers": "$getTriggers",
+          "stats": "$getApexStats",
+          "codeDebt": "$calculateCodeDebt"
+        },
+        "context": "You are a Salesforce developer creating an APEX REFACTORING PLAN. Prioritize based on:\n\n## PRIORITY ORDER:\n1. **P1 - Security Risk**: Outdated API versions (< v40) - security vulnerabilities\n2. **P2 - Stability Risk**: Large classes (>500 lines) - maintainability issues\n3. **P3 - Quality Risk**: Missing test classes - deployment blockers\n4. **P4 - Technical Debt**: General cleanup\n\n## FOR EACH ITEM:\n1. **Priority**: P1/P2/P3/P4\n2. **Class Name**: Exact name\n3. **Issue**: What's wrong\n4. **Impact**: Why it matters\n5. **Refactoring Steps**: Specific actions\n6. **Effort**: Hours estimate\n7. **Testing Required**: What tests to write/update\n8. **Rollback**: How to revert\n\n## OUTPUT:\nPrioritized list of refactoring tasks. Group by priority level.\n\nInclude:\n- API version upgrade strategy (batch update approach)\n- Large class decomposition recommendations\n- Test class creation templates\n- Trigger framework recommendations if multiple triggers exist",
+        "maxRecommendations": 15
+      },
+      "dependsOn": ["calculateCodeDebt"]
+    },
+
+    {
+      "id": "generateSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "outdatedCount": "$getOutdatedApex.length",
+          "largeCount": "$getLargeClasses.length",
+          "untestedCount": "$getClassesWithoutTests.length",
+          "triggerCount": "$getTriggers.length",
+          "codeDebt": "$calculateCodeDebt"
+        },
+        "question": "Generate a 3-sentence Apex code health summary. Include: overall quality score, biggest risk, and sprint-sized recommendation (what can be done in 2 weeks)."
+      },
+      "dependsOn": ["calculateCodeDebt"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateSummary",
+      "codeDebtScore": "$calculateCodeDebt",
+      "stats": "$getApexStats",
+      "issues": {
+        "outdatedApex": "$getOutdatedApex",
+        "largeClasses": "$getLargeClasses",
+        "untestedClasses": "$getClassesWithoutTests",
+        "triggers": "$getTriggers"
+      },
+      "refactoringPlan": "$generateRefactoringPlan"
+    },
+    "uiConfig": {
+      "primaryView": "apex-refactor",
+      "title": "Apex Refactoring Plan"
+    },
+    "suggestions": [
+      { "intent": "analyze:hypothesis", "label": "Check impact of class change" },
+      { "intent": "cmd:action-plan", "label": "Full action plan" }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 1800
+}

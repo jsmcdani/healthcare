@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Complete valid Flow that replicates workflow rule functionality including field updates, emails, tasks, and scheduled actions</description>
+    <environments>Default</environments>
+    <interviewLabel>Account Workflow Conversion Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Account Workflow Conversion Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    
+    <!-- Variables -->
+    <variables>
+        <name>varAccountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>$Record.Id</elementReference>
+        </value>
+    </variables>
+    
+    <!-- Formula for timestamp -->
+    <formulas>
+        <name>FormulaTimestamp</name>
+        <dataType>String</dataType>
+        <expression>TEXT(NOW())</expression>
+    </formulas>
+    
+    <!-- Formula for calculating days -->
+    <formulas>
+        <name>FormulaDaysFromNow</name>
+        <dataType>DateTime</dataType>
+        <expression>NOW() + 30</expression>
+    </formulas>
+    
+    <!-- Decision: Check Account Criteria -->
+    <decisions>
+        <name>Check_Account_Criteria</name>
+        <label>Check Account Criteria</label>
+        <locationX>182</locationX>
+        <locationY>335</locationY>
+        <defaultConnector>
+            <targetReference>Default_Path</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Action Needed</defaultConnectorLabel>
+        <rules>
+            <name>High_Value_Customer</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.AnnualRevenue</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>1000000</numberValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Customer</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_High_Value_Account</targetReference>
+            </connector>
+            <label>High Value Customer</label>
+        </rules>
+        <rules>
+            <name>New_Prospect</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Prospect</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Process_New_Prospect</targetReference>
+            </connector>
+            <label>New Prospect</label>
+        </rules>
+    </decisions>
+    
+    <!-- Record Update: High Value Account -->
+    <recordUpdates>
+        <name>Update_High_Value_Account</name>
+        <label>Update High Value Account</label>
+        <locationX>50</locationX>
+        <locationY>455</locationY>
+        <connector>
+            <targetReference>Send_High_Value_Alert</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>CustomerPriority__c</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Rating</field>
+            <value>
+                <stringValue>Hot</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>High value customer - Processed on {!FormulaTimestamp}</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    
+    <!-- Send Email Alert -->
+    <actionCalls>
+        <name>Send_High_Value_Alert</name>
+        <label>Send High Value Alert</label>
+        <locationX>50</locationX>
+        <locationY>575</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Create_Follow_Up_Task</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>A high value account has been identified:
+
+Account Name: {!$Record.Name}
+Annual Revenue: {!$Record.AnnualRevenue}
+Type: {!$Record.Type}
+
+Please review and take appropriate action.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <stringValue>{!$User.Email}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>High Value Account Alert: {!$Record.Name}</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+    
+    <!-- Create Task -->
+    <recordCreates>
+        <name>Create_Follow_Up_Task</name>
+        <label>Create Follow Up Task</label>
+        <locationX>50</locationX>
+        <locationY>695</locationY>
+        <connector>
+            <targetReference>Schedule_Future_Action</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Follow up with high value account</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <dateValue>{!$Flow.CurrentDate}</dateValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>This account has been identified as high value. Please follow up within 24 hours.</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+    
+    <!-- Scheduled Path for Time-Based Actions -->
+    <scheduledPaths>
+        <name>Schedule_Future_Action</name>
+        <label>Schedule Future Action</label>
+        <locationX>50</locationX>
+        <locationY>815</locationY>
+        <connector>
+            <targetReference>Send_Reminder_Email</targetReference>
+        </connector>
+        <offsetNumber>7</offsetNumber>
+        <offsetUnit>Days</offsetUnit>
+        <recordField>LastModifiedDate</recordField>
+        <timeSource>RecordField</timeSource>
+    </scheduledPaths>
+    
+    <!-- Send Reminder Email (Time-Based) -->
+    <actionCalls>
+        <name>Send_Reminder_Email</name>
+        <label>Send Reminder Email</label>
+        <locationX>50</locationX>
+        <locationY>935</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>Reminder: It has been 7 days since the high value account {!$Record.Name} was identified. Please ensure follow-up has occurred.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <stringValue>{!$Record.Owner.Email}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>7-Day Reminder: High Value Account {!$Record.Name}</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+    
+    <!-- Process New Prospect Path -->
+    <recordUpdates>
+        <name>Process_New_Prospect</name>
+        <label>Process New Prospect</label>
+        <locationX>314</locationX>
+        <locationY>455</locationY>
+        <connector>
+            <targetReference>Send_Outbound_Message</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Rating</field>
+            <value>
+                <stringValue>Warm</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>New prospect identified on {!FormulaTimestamp}</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    
+    <!-- Outbound Message Action -->
+    <actionCalls>
+        <name>Send_Outbound_Message</name>
+        <label>Send Outbound Message</label>
+        <locationX>314</locationX>
+        <locationY>575</locationY>
+        <actionName>ExternalService.SendWebhook</actionName>
+        <actionType>externalService</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>endpoint</name>
+            <value>
+                <stringValue>https://example.com/webhook/new-prospect</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <stringValue>{
+  "accountId": "{!$Record.Id}",
+  "accountName": "{!$Record.Name}",
+  "type": "{!$Record.Type}",
+  "timestamp": "{!FormulaTimestamp}",
+  "action": "NEW_PROSPECT"
+}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>method</name>
+            <value>
+                <stringValue>POST</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>headers</name>
+            <value>
+                <stringValue>Content-Type: application/json</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+    
+    <!-- Default Path (No Action) -->
+    <customErrors>
+        <name>Default_Path</name>
+        <label>Default Path - No Action</label>
+        <locationX>578</locationX>
+        <locationY>455</locationY>
+    </customErrors>
+    
+    <!-- Start element -->
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Account_Criteria</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>AnnualRevenue</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Account</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    
+    <status>Draft</status>
+</Flow>

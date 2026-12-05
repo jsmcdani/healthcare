@@ -1,0 +1,145 @@
+{
+  "appId": "permissions",
+  "version": "1.0.0",
+
+  "intents": [
+    {
+      "id": "perm:summary",
+      "description": "Overview of profiles and permission sets",
+      "triggers": ["/summary", "/overview", "/permissions"],
+      "patterns": [
+        { "regex": "(?:show|get).*(?:permission|profile|permset).*(?:summary|overview)?", "weight": 0.9 },
+        { "regex": "how\\s+many\\s+(?:profiles?|permission\\s+sets?|permsets?)", "weight": 0.9 },
+        { "regex": "(?:permission|profile)\\s+(?:summary|overview|status)", "weight": 0.85 }
+      ],
+      "recipe": "profile-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:profiles",
+      "description": "List all profiles with details",
+      "triggers": ["/profiles", "/profile-list"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*profiles?", "weight": 0.95 },
+        { "regex": "(?:all|our)\\s+profiles?", "weight": 0.85 }
+      ],
+      "recipe": "profile-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:exposure",
+      "description": "Permission exposure analysis with LLM recommendations",
+      "triggers": ["/exposure", "/risk", "/over-permissioned"],
+      "patterns": [
+        { "regex": "(?:permission|access)\\s+(?:exposure|risk)", "weight": 0.95 },
+        { "regex": "(?:over|too\\s+many).*permission", "weight": 0.9 },
+        { "regex": "(?:excessive|broad)\\s+(?:access|permission)", "weight": 0.85 }
+      ],
+      "recipe": "permissions-exposure",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:audit",
+      "description": "Security audit with risk analysis and remediation",
+      "triggers": ["/audit", "/security-audit", "/security"],
+      "patterns": [
+        { "regex": "(?:security|permission)\\s+audit", "weight": 0.95 },
+        { "regex": "(?:run|perform|do).*security.*(?:audit|check)", "weight": 0.9 },
+        { "regex": "(?:audit|check)\\s+(?:security|permissions?)", "weight": 0.9 }
+      ],
+      "recipe": "security-audit",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:pii",
+      "description": "PII and sensitive data exposure with compliance risk",
+      "triggers": ["/pii", "/sensitive", "/compliance"],
+      "patterns": [
+        { "regex": "(?:pii|sensitive\\s+data|personal\\s+data)\\s+(?:exposure|access)?", "weight": 0.95 },
+        { "regex": "(?:gdpr|ccpa|hipaa|compliance)\\s+(?:risk|audit)?", "weight": 0.9 },
+        { "regex": "who.*(?:access|see).*(?:sensitive|pii|personal)", "weight": 0.85 }
+      ],
+      "recipe": "compliance-risk",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:compare",
+      "description": "Compare two profiles or permission sets",
+      "triggers": ["/compare"],
+      "patterns": [
+        { "regex": "compare\\s+(.+?)\\s+(?:and|to|with|vs)\\s+(.+)", "weight": 0.95, "groups": { "profile1": 1, "profile2": 2 } },
+        { "regex": "(?:diff|difference)\\s+between\\s+(.+?)\\s+and\\s+(.+)", "weight": 0.9, "groups": { "profile1": 1, "profile2": 2 } }
+      ],
+      "recipe": "profile-compare",
+      "confidenceThreshold": 0.85,
+      "entities": {
+        "profile1": { "type": "string", "required": true, "extractFrom": "pattern" },
+        "profile2": { "type": "string", "required": true, "extractFrom": "pattern" }
+      }
+    },
+    {
+      "id": "perm:sharing",
+      "description": "Sharing rules and OWD analysis",
+      "triggers": ["/sharing", "/owd", "/sharing-rules"],
+      "patterns": [
+        { "regex": "sharing\\s+(?:rules?|model|settings?)", "weight": 0.95 },
+        { "regex": "(?:owd|org-?wide\\s+defaults?)", "weight": 0.95 },
+        { "regex": "(?:record|data)\\s+(?:sharing|access)", "weight": 0.85 }
+      ],
+      "recipe": "sharing-analysis",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:inactive-users",
+      "description": "Find inactive users in workflows and automations",
+      "triggers": ["/inactive-users", "/inactive", "/users"],
+      "patterns": [
+        { "regex": "inactive\\s+users?", "weight": 0.95 },
+        { "regex": "(?:find|show).*inactive.*users?", "weight": 0.9 },
+        { "regex": "users?.*(?:workflows?|automation)", "weight": 0.85 }
+      ],
+      "recipe": "inactive-users",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:user-cleanup",
+      "description": "Generate user cleanup action plan",
+      "triggers": ["/user-cleanup", "/cleanup-users"],
+      "patterns": [
+        { "regex": "user\\s+cleanup", "weight": 0.95 },
+        { "regex": "clean\\s+up\\s+users?", "weight": 0.9 },
+        { "regex": "remove.*inactive.*users?", "weight": 0.85 }
+      ],
+      "recipe": "user-cleanup-plan",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:security-fix",
+      "description": "Security fix recommendations with remediation",
+      "triggers": ["/fix", "/security-fix", "/remediate"],
+      "patterns": [
+        { "regex": "(?:fix|remediate)\\s+security", "weight": 0.95 },
+        { "regex": "security\\s+(?:fix|remediation|recommendations?)", "weight": 0.9 },
+        { "regex": "how\\s+to\\s+fix\\s+(?:security|permission)", "weight": 0.85 }
+      ],
+      "recipe": "security-fix",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "perm:help",
+      "description": "Available commands in Permissions app",
+      "triggers": ["/help", "/commands", "/?"],
+      "patterns": [
+        { "regex": "(?:what|show|list).*(?:can\\s+you\\s+do|commands?|help)", "weight": 0.9 },
+        { "regex": "help", "weight": 0.8 }
+      ],
+      "recipe": "show-help",
+      "confidenceThreshold": 0.8
+    }
+  ],
+
+  "fallback": {
+    "message": "I specialize in permission and security analysis with AI-powered recommendations. Try commands like /summary, /audit, /pii, /exposure, or /inactive-users. Type /help for all available commands.",
+    "suggestions": ["/summary", "/audit", "/pii", "/help"]
+  }
+}

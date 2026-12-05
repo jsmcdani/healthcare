@@ -1,0 +1,191 @@
+**CRITICAL: Generate ONLY valid deployable Salesforce Flow XML. Return ONLY the XML, no other text.**
+
+Transform workflow to Flow:
+{{workflowData}}
+
+**Generate this EXACT Record-Triggered Flow structure with values from the JSON above:**
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <label>[USE name FROM JSON]</label>
+    <environments>Default</environments>
+    <interviewLabel>[USE name FROM JSON] {!$Flow.CurrentDateTime}</interviewLabel>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>ObjectType</name>
+        <value>
+            <stringValue>[USE TableEnumOrId FROM JSON]</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+**IMPORTANT: Generate ONE recordUpdates element for EACH action in the Metadata.actions array:**
+
+[FOR EACH ACTION IN Metadata.actions array, generate this structure:]
+    <recordUpdates>
+        <name>[ACTION NAME - use action.name from JSON]</name>
+        <label>[ACTION NAME - use action.name from JSON]</label>
+        <locationX>[176 for first action, 376 for second, 576 for third, etc.]</locationX>
+        <locationY>335</locationY>
+        [IF action.type is "FieldUpdate":]
+        <inputAssignments>
+            <field>[CROSS-OBJECT FIELD MAPPING FOR RECORD UPDATES:
+                - IF updating fields on the trigger object: use field name without prefix
+                - IF updating fields on related object: use field name without prefix
+                - Examples:
+                  * "Case.Status" field update → "Status" (remove prefix, reference handled by inputReference)
+                  * "Priority__c" field update → "Priority__c" (no prefix to remove)
+                  * "Account.Rating" field update → "Rating" (remove prefix)]</field>
+            <value>
+                <stringValue>[DETERMINE VALUE FROM ACTION NAME OR CONTEXT]</stringValue>
+            </value>
+        </inputAssignments>
+        [END IF]
+        <inputReference>[SMART INPUT REFERENCE:
+            - IF updating same object as trigger: $Record
+            - IF updating related object: $Record.[RelationshipName]Id
+            - Examples:
+              * EmailMessage updating EmailMessage fields → $Record
+              * EmailMessage updating Case fields → $Record.CaseId  
+              * Opportunity updating Account fields → $Record.AccountId
+              * Lead updating Lead fields → $Record]</inputReference>
+    </recordUpdates>
+
+**CRITICAL: For Time-Dependent Actions - Generate Helper Field Updates:**
+[IF Metadata.workflowTimeTriggers array exists and has items:]
+[FOR EACH TRIGGER IN Metadata.workflowTimeTriggers:]
+    <recordUpdates>
+        <name>Set_Cleanup_Date_for_Time_Actions</name>
+        <label>Set Cleanup Date for Time Actions</label>
+        <locationX>[776 + (INDEX * 200)]</locationX>
+        <locationY>335</locationY>
+        <inputAssignments>
+            <field>Cleanup_Date__c</field>
+            <value>
+                <elementReference>TODAY() + [CONVERT timeLength to days: Hours=timeLength/24, Days=timeLength, Minutes=timeLength/1440]</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Cleanup_Required__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+[END FOR]
+
+**CRITICAL: For Email Alert actions (type="Alert"), generate actionCalls elements BEFORE recordUpdates:**
+[IF ANY action has type="Alert", add actionCalls sections at the top after <Flow> opening:]
+[FOR EACH ACTION where type="Alert":]
+    <actionCalls>
+        <name>[ACTION NAME from action.name]</name>
+        <label>[ACTION NAME from action.name]</label>
+        <locationX>[50 for first alert, 250 for second, etc.]</locationX>
+        <locationY>134</locationY>
+        <actionName>[ACTION NAME from action.name]</actionName>
+        <actionType>emailAlert</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>SObjectRowId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+**CRITICAL: Handle Time-Dependent Actions (workflowTimeTriggers) with Salesforce Best Practices:**
+[IF Metadata.workflowTimeTriggers array exists and has items:]
+
+<!-- ARCHITECTURAL GUIDANCE FOR TIME-DEPENDENT ACTIONS:
+     Original workflow had time-dependent actions that require a separate Scheduled Flow.
+     
+     Time-dependent actions found:
+     [FOR EACH TRIGGER IN Metadata.workflowTimeTriggers:]
+     - After [TRIGGER.timeLength] [TRIGGER.workflowTimeTriggerUnit]: 
+       [FOR EACH ACTION IN TRIGGER.actions:]
+       * [ACTION.name] ([ACTION.type])
+       [END FOR]
+     [END FOR]
+     
+     RECOMMENDED IMPLEMENTATION:
+     1. This Record-Triggered Flow handles immediate actions only
+     2. Create a separate Scheduled Flow for time-dependent actions:
+        - Schedule: Run daily at 2:00 AM
+        - Query: Find records needing cleanup based on date fields
+        - Process: Execute the time-dependent field updates and alerts
+        
+     SUGGESTED HELPER FIELDS TO ADD:
+     [FOR EACH TRIGGER IN Metadata.workflowTimeTriggers:]
+     - Cleanup_Date__c (Date) = TODAY() + [TRIGGER.timeLength in days]
+     - Cleanup_Required__c (Boolean) = true
+     [END FOR]
+     
+     This approach follows Salesforce best practices for time-dependent workflows.
+-->
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>[FIRST ACTION NAME - reference first action whether recordUpdate or actionCall]</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        
+**CRITICAL DECISION: Choose criteria type based on JSON structure:**
+
+[IF Metadata.criteriaItems array has items, use CRITERIA-BASED approach:]
+        <filterLogic>and</filterLogic>
+[FOR EACH CRITERIA ITEM IN Metadata.criteriaItems array:]
+        <filters>
+            <field>[SMART FIELD MAPPING FOR FILTERS:
+                - IF field starts with same object as TableEnumOrId (e.g., "EmailMessage.Incoming" when TableEnumOrId="EmailMessage"): REMOVE prefix → "Incoming"
+                - IF field starts with different object (e.g., "Case.Status" when TableEnumOrId="EmailMessage"): KEEP relationship prefix → "Case.Status" 
+                - Examples: 
+                  * "EmailMessage.Incoming" → "Incoming" (same object)
+                  * "Case.Status" → "Case.Status" (cross-object - keep prefix)
+                  * "Lead.Status" when object is "Lead" → "Status" (same object)
+                  * "Account.Name" when object is "Opportunity" → "Account.Name" (cross-object - keep prefix)]</field>
+            <operator>[MAP criteriaItem.operation TO FLOW OPERATOR:
+                "equals" → "EqualTo"
+                "greaterThan" → "GreaterThan" 
+                "greaterOrEqual" → "GreaterThanOrEqualTo"
+                "lessThan" → "LessThan"
+                "lessOrEqual" → "LessThanOrEqualTo"
+                "notEqual" → "NotEqualTo"
+                "contains" → "Contains"
+            ]</operator>
+            <value>
+                <stringValue>[USE criteriaItem.value FROM JSON]</stringValue>
+            </value>
+        </filters>
+
+[IF Metadata.formula exists and has content, use FORMULA-BASED approach instead:]
+        <filterFormula>[CONVERT Metadata.formula FROM WORKFLOW TO FLOW SYNTAX:
+            - Keep OR(), AND() functions
+            - Convert ISPICKVAL(field, 'value') → {!$Record.field} = 'value'  
+            - Convert ISNEW() → {!$Record.Id} = null
+            - Convert ISCHANGED(field) → {!$Record.field} <> {!$Record.field__prior}
+            - Keep field references as {!$Record.FieldName}
+        ]</filterFormula>
+        <object>[USE TableEnumOrId FROM JSON]</object>
+        <recordTriggerType>[MAP triggerType FROM JSON TO FLOW TRIGGER:
+            "onCreateOnly" → "Create"
+            "onAllChanges" → "CreateAndUpdate" 
+            "onCreateOrTriggeringUpdate" → "CreateAndUpdate"
+        ]</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

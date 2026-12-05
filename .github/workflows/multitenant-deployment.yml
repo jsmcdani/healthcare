@@ -1,0 +1,328 @@
+name: Multi-Tenant Platform Deployment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'docker-compose.yml'
+      - 'Dockerfile'
+      - 'package.json'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Deployment action'
+        required: true
+        type: choice
+        options:
+          - 'deploy-platform'
+          - 'add-customer'
+          - 'platform-health'
+        default: 'deploy-platform'
+      customer_name:
+        description: 'Customer name (for add-customer action)'
+        required: false
+        type: string
+      force_deploy:
+        description: 'Force deployment even with warnings'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  GCP_PROJECT: servops
+  GCP_ZONE: us-central1-a
+  VM_NAME: mcp-servops-vm1
+  DOCKER_IMAGE: jsmcdani/servient-platform
+  DATA_IMAGE: jsmcdani/mcp-data
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    outputs:
+      security_status: ${{ steps.audit.outputs.status }}
+      critical_issues: ${{ steps.audit.outputs.critical_issues }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Multi-Tenant Security Audit
+        id: audit
+        run: |
+          echo "🔒 Running multi-tenant security audit..."
+
+          # Check for hardcoded secrets
+          HARDCODED_SECRETS=$(grep -r -E "(password|secret|key|token)\s*[:=]\s*['\"][^'\"]{8,}['\"]" src/ || echo "")
+
+          # Check for subdomain injection vulnerabilities
+          SUBDOMAIN_VULNS=$(grep -r -E "(req\.headers\[.*subdomain.*\])" src/ | grep -v "X-Org-Subdomain" || echo "")
+
+          # Check for org isolation bypasses
+          ORG_BYPASSES=$(grep -r -E "collection\s*\(\s*['\"][^'\"]*['\"]" src/ | grep -v "org_" || echo "")
+
+          # Rate limiting configuration check
+          RATE_LIMIT_CONFIG=$(grep -r -E "limit_req_zone|rate.*limit" . || echo "")
+
+          CRITICAL_COUNT=0
+          ISSUES=""
+
+          if [ -n "$HARDCODED_SECRETS" ]; then
+            CRITICAL_COUNT=$((CRITICAL_COUNT + 1))
+            ISSUES="${ISSUES}Hardcoded secrets detected; "
+          fi
+
+          if [ -n "$SUBDOMAIN_VULNS" ]; then
+            CRITICAL_COUNT=$((CRITICAL_COUNT + 1))
+            ISSUES="${ISSUES}Subdomain injection vulnerabilities; "
+          fi
+
+          if [ -n "$ORG_BYPASSES" ]; then
+            CRITICAL_COUNT=$((CRITICAL_COUNT + 1))
+            ISSUES="${ISSUES}Org isolation bypasses detected; "
+          fi
+
+          if [ -z "$RATE_LIMIT_CONFIG" ]; then
+            CRITICAL_COUNT=$((CRITICAL_COUNT + 1))
+            ISSUES="${ISSUES}Rate limiting not configured; "
+          fi
+
+          if [ $CRITICAL_COUNT -gt 0 ]; then
+            echo "status=CRITICAL" >> $GITHUB_OUTPUT
+            echo "critical_issues=$CRITICAL_COUNT" >> $GITHUB_OUTPUT
+            echo "❌ CRITICAL: $CRITICAL_COUNT multi-tenant security issues found: $ISSUES"
+          else
+            echo "status=SECURE" >> $GITHUB_OUTPUT
+            echo "critical_issues=0" >> $GITHUB_OUTPUT
+            echo "✅ Multi-tenant security audit passed"
+          fi
+
+  deploy-platform:
+    needs: security-audit
+    runs-on: ubuntu-latest
+    if: |
+      (github.event_name == 'push' || github.event.inputs.action == 'deploy-platform') &&
+      (needs.security-audit.outputs.security_status == 'SECURE' || github.event.inputs.force_deploy == 'true')
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and Push Multi-Tenant Containers
+        run: |
+          TAG="v$(date +%Y.%m.%d-%H%M%S)"
+          echo "Building multi-tenant platform $DOCKER_IMAGE:$TAG"
+
+          # Build application container
+          docker build -t $DOCKER_IMAGE:$TAG -t $DOCKER_IMAGE:latest .
+          docker push $DOCKER_IMAGE:$TAG
+          docker push $DOCKER_IMAGE:latest
+
+          echo "DOCKER_TAG=$TAG" >> $GITHUB_ENV
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Deploy Multi-Tenant Platform
+        run: |
+          echo "🚀 Deploying multi-tenant platform..."
+
+          gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE << 'EOF'
+          set -e
+
+          echo "=== Multi-Tenant Platform Deployment ==="
+
+          # Update containers
+          cd /opt/mcp
+          sudo docker-compose pull app
+
+          # Graceful restart with zero downtime
+          sudo docker-compose up -d --no-deps app
+
+          # Wait for application to start
+          echo "Waiting for platform to start..."
+          sleep 45
+
+          # Health check
+          if curl -f -s http://localhost:3001/health > /dev/null; then
+            echo "✅ Multi-tenant platform deployment successful"
+          else
+            echo "❌ Platform health check failed"
+            exit 1
+          fi
+
+          # Test subdomain routing
+          if curl -f -s -H "Host: test.app.yourdomain.com" http://localhost/health > /dev/null; then
+            echo "✅ Subdomain routing functional"
+          else
+            echo "⚠️ Subdomain routing test failed (may need DNS configuration)"
+          fi
+
+          echo "=== Deployment Complete ==="
+          EOF
+
+      - name: Platform Health Verification
+        run: |
+          echo "🔍 Running platform health verification..."
+
+          # Test main health endpoint
+          HEALTH_STATUS=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s http://localhost:3001/health" || echo "FAILED")
+
+          # Test admin API endpoints
+          ADMIN_API=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s -o /dev/null -w '%{http_code}' http://localhost:3001/api/admin/organizations" || echo "000")
+
+          # Test nginx routing
+          NGINX_STATUS=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s -o /dev/null -w '%{http_code}' http://localhost/health" || echo "000")
+
+          if [[ "$HEALTH_STATUS" == *"healthy"* ]]; then
+            echo "✅ Application health check passed"
+          else
+            echo "❌ Application health check failed"
+            exit 1
+          fi
+
+          if [ "$ADMIN_API" = "200" ] || [ "$ADMIN_API" = "401" ]; then
+            echo "✅ Admin API endpoints responding"
+          else
+            echo "❌ Admin API endpoints not responding (status: $ADMIN_API)"
+            exit 1
+          fi
+
+          if [ "$NGINX_STATUS" = "200" ]; then
+            echo "✅ Nginx routing functional"
+          else
+            echo "⚠️ Nginx routing test returned status: $NGINX_STATUS"
+          fi
+
+  add-customer:
+    needs: security-audit
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'add-customer' && github.event.inputs.customer_name != ''
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Add Customer to Platform
+        run: |
+          CUSTOMER_NAME="${{ github.event.inputs.customer_name }}"
+
+          echo "👤 Adding customer: $CUSTOMER_NAME"
+
+          # Validate customer name
+          if [[ ! "$CUSTOMER_NAME" =~ ^[a-z0-9-]+$ ]]; then
+            echo "❌ Customer name must be lowercase a-z, 0-9, and hyphens only"
+            exit 1
+          fi
+
+          # Copy and execute add-customer script
+          gcloud compute scp add-customer.sh ubuntu@$VM_NAME:/tmp/add-customer.sh --zone=$GCP_ZONE
+          gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "chmod +x /tmp/add-customer.sh && /tmp/add-customer.sh $CUSTOMER_NAME"
+
+          echo "✅ Customer $CUSTOMER_NAME added successfully"
+
+      - name: Customer Addition Summary
+        run: |
+          CUSTOMER_NAME="${{ github.event.inputs.customer_name }}"
+          STATIC_IP=$(gcloud compute addresses describe ip-servops-vm1 --region us-central1 --format='value(address)' 2>/dev/null || echo 'STATIC_IP')
+
+          echo "## 👤 Customer Added Successfully" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Customer**: $CUSTOMER_NAME" >> $GITHUB_STEP_SUMMARY
+          echo "**Domain**: $CUSTOMER_NAME.app.yourdomain.com" >> $GITHUB_STEP_SUMMARY
+          echo "**Status**: Active" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### DNS Configuration Required" >> $GITHUB_STEP_SUMMARY
+          echo "Ensure wildcard DNS is configured:" >> $GITHUB_STEP_SUMMARY
+          echo "- **Type**: A" >> $GITHUB_STEP_SUMMARY
+          echo "- **Name**: *.app" >> $GITHUB_STEP_SUMMARY
+          echo "- **Value**: $STATIC_IP" >> $GITHUB_STEP_SUMMARY
+          echo "- **TTL**: 3600" >> $GITHUB_STEP_SUMMARY
+
+  platform-health:
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'platform-health'
+
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Multi-Tenant Platform Health Check
+        run: |
+          echo "🏥 Running multi-tenant platform health check..."
+
+          # VM Health
+          VM_STATUS=$(gcloud compute instances describe $VM_NAME --zone=$GCP_ZONE --format="value(status)" || echo "UNKNOWN")
+
+          # Application Health
+          APP_HEALTH=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s http://localhost:3001/health" || echo "UNHEALTHY")
+
+          # Nginx Proxy Health
+          NGINX_HEALTH=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s -o /dev/null -w '%{http_code}' http://localhost/health" || echo "000")
+
+          # Container Status
+          CONTAINER_STATUS=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "cd /opt/mcp && sudo docker-compose ps --format table" || echo "UNKNOWN")
+
+          # Multi-tenant specific checks
+          ORG_COUNT=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "curl -s http://localhost:3001/api/admin/organizations | jq length" 2>/dev/null || echo "0")
+
+          # Resource usage
+          DISK_USAGE=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "df -h /opt | tail -1 | awk '{print \$5}'" || echo "UNKNOWN")
+          MEMORY_USAGE=$(gcloud compute ssh ubuntu@$VM_NAME --zone=$GCP_ZONE --command "free -m | awk 'NR==2{printf \"%.0f%%\", \$3*100/\$2}'" || echo "UNKNOWN")
+
+          echo "## 🏥 Multi-Tenant Platform Health Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**VM Status**: $VM_STATUS" >> $GITHUB_STEP_SUMMARY
+          echo "**Application Health**: $(echo $APP_HEALTH | grep -o 'healthy' || echo 'UNHEALTHY')" >> $GITHUB_STEP_SUMMARY
+          echo "**Nginx Proxy**: $([ "$NGINX_HEALTH" = "200" ] && echo 'HEALTHY' || echo 'UNHEALTHY')" >> $GITHUB_STEP_SUMMARY
+          echo "**Active Organizations**: $ORG_COUNT" >> $GITHUB_STEP_SUMMARY
+          echo "**Disk Usage**: $DISK_USAGE" >> $GITHUB_STEP_SUMMARY
+          echo "**Memory Usage**: $MEMORY_USAGE" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Container Status" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "$CONTAINER_STATUS" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+  notify-failure:
+    needs: [security-audit, deploy-platform, add-customer]
+    runs-on: ubuntu-latest
+    if: failure()
+
+    steps:
+      - name: Notify Deployment Failure
+        run: |
+          echo "🚨 MULTI-TENANT DEPLOYMENT FAILED" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Security Status**: ${{ needs.security-audit.outputs.security_status }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Critical Issues**: ${{ needs.security-audit.outputs.critical_issues }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Action**: ${{ github.event.inputs.action || 'push deployment' }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Action Required**: Review workflow logs and address issues before retrying deployment." >> $GITHUB_STEP_SUMMARY

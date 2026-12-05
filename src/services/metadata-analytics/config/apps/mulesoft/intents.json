@@ -1,0 +1,104 @@
+{
+  "appId": "mulesoft",
+  "version": "1.0.0",
+
+  "intents": [
+    {
+      "id": "mule:summary",
+      "description": "Integration overview with all connected systems",
+      "triggers": ["/summary", "/overview", "/integrations"],
+      "patterns": [
+        { "regex": "(?:integration|connected\\s+app).*(?:summary|overview)", "weight": 0.95 },
+        { "regex": "(?:what|show).*(?:integration|connected)", "weight": 0.9 },
+        { "regex": "(?:external|outbound).*(?:summary|overview)", "weight": 0.85 }
+      ],
+      "recipe": "connected-apps",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "mule:apps",
+      "description": "List connected apps",
+      "triggers": ["/apps", "/connected-apps"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*connected\\s+apps?", "weight": 0.95 },
+        { "regex": "(?:what|which).*apps?.*connected", "weight": 0.9 },
+        { "regex": "(?:oauth|api)\\s+apps?", "weight": 0.85 }
+      ],
+      "recipe": "connected-apps",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "mule:credentials",
+      "description": "List named credentials",
+      "triggers": ["/credentials", "/named-credentials"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*(?:named\\s+)?credentials?", "weight": 0.95 },
+        { "regex": "(?:external|api)\\s+(?:credentials?|auth)", "weight": 0.9 }
+      ],
+      "recipe": "mule-credentials",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "mule:services",
+      "description": "List external services",
+      "triggers": ["/services", "/external-services"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*external\\s+services?", "weight": 0.95 },
+        { "regex": "(?:api|rest|soap)\\s+services?", "weight": 0.9 }
+      ],
+      "recipe": "mule-services",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "mule:security-audit",
+      "description": "Security audit of connected apps and credentials",
+      "triggers": ["/audit", "/security-audit", "/security"],
+      "patterns": [
+        { "regex": "(?:security|integration)\\s+audit", "weight": 0.95 },
+        { "regex": "(?:audit|check).*(?:connected|integration)", "weight": 0.9 },
+        { "regex": "(?:risk|exposure).*(?:app|integration)", "weight": 0.85 }
+      ],
+      "recipe": "security-audit",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "mule:apex-code",
+      "description": "Apex code with HTTP callouts",
+      "triggers": ["/callouts", "/http", "/apex-callouts"],
+      "patterns": [
+        { "regex": "(?:http|api)\\s+callouts?", "weight": 0.95 },
+        { "regex": "(?:apex|code).*(?:callout|http)", "weight": 0.9 },
+        { "regex": "(?:external|remote)\\s+(?:calls?|requests?)", "weight": 0.85 }
+      ],
+      "recipe": "apex-code-quality",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "mule:automation",
+      "description": "Automation with external integrations",
+      "triggers": ["/automation", "/flows"],
+      "patterns": [
+        { "regex": "automation.*(?:integration|external)", "weight": 0.9 },
+        { "regex": "flows?.*(?:callout|external)", "weight": 0.85 }
+      ],
+      "recipe": "automation-summary",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "mule:help",
+      "description": "Available commands in MuleSoft app",
+      "triggers": ["/help", "/commands", "/?"],
+      "patterns": [
+        { "regex": "(?:what|show|list).*(?:can\\s+you\\s+do|commands?|help)", "weight": 0.9 },
+        { "regex": "help", "weight": 0.8 }
+      ],
+      "recipe": "show-help",
+      "confidenceThreshold": 0.8
+    }
+  ],
+
+  "fallback": {
+    "message": "I specialize in integration and connected app analysis. Try commands like /summary, /apps, /credentials, /services, or /security-audit. Type /help for all available commands.",
+    "suggestions": ["/summary", "/apps", "/credentials", "/help"]
+  }
+}

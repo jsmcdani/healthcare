@@ -1,0 +1,61 @@
+{
+  "id": "isv:generate-data-mapping",
+  "name": "Generate Data Mapping",
+  "description": "Generate data mapping from data description with function chaining",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["dataDescription"],
+    "optional": ["motif", "platform", "orgId"],
+    "defaults": {
+      "platform": "salesforce"
+    }
+  },
+
+  "steps": [
+    {
+      "id": "generateDataMapping",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVDataMappingSchema",
+        "data": {
+          "dataDescription": "$dataDescription",
+          "appContext": "$motif.name",
+          "platform": "$platform"
+        },
+        "systemPrompt": "You are an expert at data modeling for enterprise applications. Given a data description, generate a platform-agnostic data mapping. For Salesforce platform, map to standard/custom objects. Include key fields and relationships between entities. Identify the primary entity that the app focuses on.",
+        "temperature": 0.3,
+        "maxTokens": 2000
+      }
+    },
+    {
+      "id": "generateDataSuggestions",
+      "step": "llm/analyze",
+      "params": {
+        "schema": "ISVDataSuggestionsSchema",
+        "data": {
+          "entities": "$generateDataMapping.entities",
+          "primaryEntity": "$generateDataMapping.primaryEntity",
+          "dataDescription": "$dataDescription"
+        },
+        "systemPrompt": "Suggest additional fields, relationships, or derived fields that would be valuable for this data model. Consider common business requirements and best practices.",
+        "temperature": 0.5,
+        "maxTokens": 500
+      },
+      "dependsOn": ["generateDataMapping"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "dataMapping": "$generateDataMapping",
+      "suggestions": "$generateDataSuggestions"
+    },
+    "uiConfig": {
+      "primaryView": "json-preview",
+      "title": "Data Mapping"
+    }
+  },
+
+  "cacheable": false
+}

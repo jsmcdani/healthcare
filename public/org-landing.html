@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servient Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .container-landing {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .landing-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+        .landing-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .landing-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .org-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+        .org-card:hover {
+            transform: translateY(-5px);
+        }
+        .org-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        .org-id {
+            font-size: 0.9rem;
+            color: #666;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 1rem;
+        }
+        .org-health {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .health-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .health-green { background-color: #28a745; }
+        .health-yellow { background-color: #ffc107; }
+        .health-red { background-color: #dc3545; }
+        .btn-enter {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-enter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .loading-spinner {
+            text-align: center;
+            color: white;
+            padding: 3rem;
+        }
+        .error-message {
+            background: #dc3545;
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-landing">
+        <div class="landing-header">
+            <h1><i class="bi bi-robot"></i> Org Agent</h1>
+            <p>Your intelligent Salesforce organization assistant</p>
+        </div>
+
+        <div id="orgList" class="loading-spinner">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Loading organization...</p>
+        </div>
+    </div>
+
+    <script>
+        async function loadOrganization() {
+            try {
+                // Get org context from business registry
+                const orgResponse = await fetch('/api/org/context');
+                const orgData = await orgResponse.json();
+
+                if (!orgData.success || !orgData.data || !orgData.data.orgId) {
+                    throw new Error('No organization context available');
+                }
+
+                // Get all orgs for URL/session lookup
+                const allOrgs = (orgData.data.allOrgs || []).filter(o =>
+                    typeof o.orgId === 'string' && o.orgId.startsWith('00D')
+                );
+
+                // PRIORITY: URL param > sessionStorage > API default
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlOrgId = urlParams.get('orgId');
+                const savedOrgId = sessionStorage.getItem('selectedOrgId');
+
+                let orgId = orgData.data.orgId;
+                let selectedOrg = null;
+
+                if (urlOrgId) {
+                    selectedOrg = allOrgs.find(o => o.orgId === urlOrgId);
+                    if (selectedOrg) {
+                        orgId = urlOrgId;
+                        sessionStorage.setItem('selectedOrgId', urlOrgId);
+                    }
+                } else if (savedOrgId) {
+                    selectedOrg = allOrgs.find(o => o.orgId === savedOrgId);
+                    if (selectedOrg) {
+                        orgId = savedOrgId;
+                    }
+                }
+
+                // Get org details from OrgRegistry (included in /api/org/context response)
+                let orgDetails = null;
+                let orgName = 'Organization';
+                let customerName = null;
+                let customerId = orgId;
+
+                // Use selected org's details if available, otherwise use default response details
+                const registryOrg = selectedOrg || orgData.data.orgDetails;
+
+                if (registryOrg) {
+                    // Use customer name from registry
+                    customerName = registryOrg.customerName || registryOrg.orgName || null;
+                    orgName = customerName || registryOrg.orgId || orgId;
+                    customerId = registryOrg.orgId || orgId;
+
+                    orgDetails = {
+                        orgName: orgName,
+                        customerName: customerName,
+                        customerId: customerId,
+                        type: registryOrg.type || 'inbound',
+                        connectionType: registryOrg.connectionType,
+                        isActive: registryOrg.isActive !== false
+                    };
+
+                    console.log('✅ Using org details from OrgRegistry:', orgDetails);
+                } else {
+                    console.warn('⚠️ No org details from OrgRegistry, using defaults');
+                    orgDetails = {
+                        orgName: orgId,
+                        customerName: null,
+                        customerId: orgId,
+                        type: 'unknown',
+                        isActive: true
+                    };
+                }
+
+                // Get services availability
+                const servicesResponse = await fetch('/api/services/available', {
+                    headers: {
+                        'X-Org-Id': orgId
+                    }
+                });
+                const servicesData = await servicesResponse.json();
+
+                // Determine health status based on services
+                let healthStatus = 'green';
+                let healthText = 'System Ready';
+                let serviceCount = 0;
+
+                if (servicesData.success && servicesData.data) {
+                    const availableServices = servicesData.data.filter(s => s.available);
+                    serviceCount = availableServices.length;
+
+                    if (serviceCount === 0) {
+                        healthStatus = 'yellow';
+                        healthText = 'Services initializing';
+                    } else {
+                        healthText = `${serviceCount} services active`;
+                    }
+                }
+
+                // Display the org with full details
+                displayOrganization(orgId, orgName, orgDetails, healthStatus, healthText, serviceCount);
+
+            } catch (error) {
+                console.error('Failed to load organization:', error);
+                document.getElementById('orgList').innerHTML = `
+                    <div class="error-message">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <p class="mb-0">Failed to load organization: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayOrganization(orgId, orgName, orgDetails, healthStatus, healthText, serviceCount) {
+            const orgListEl = document.getElementById('orgList');
+
+            // Build customer banner if available
+            let bannerHtml = '';
+            if (orgDetails && orgDetails.customerName) {
+                bannerHtml = `
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                padding: 1rem;
+                                border-radius: 10px 10px 0 0;
+                                color: white;
+                                text-align: center;
+                                margin: -2rem -2rem 1rem -2rem;">
+                        <h5 class="mb-0"><i class="bi bi-star-fill"></i> ${escapeHtml(orgDetails.customerName)}</h5>
+                    </div>
+                `;
+            }
+
+            // Build status details
+            let statusDetails = '';
+            if (orgDetails) {
+                const status = orgDetails.isActive ?
+                    '<span class="badge bg-success">Active</span>' :
+                    '<span class="badge bg-secondary">Inactive</span>';
+
+                const type = orgDetails.type || 'Production';
+
+                statusDetails = `
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                        <div>
+                            <small class="text-muted">Status:</small><br>
+                            ${status}
+                        </div>
+                        <div>
+                            <small class="text-muted">Type:</small><br>
+                            <span class="badge bg-info">${escapeHtml(type)}</span>
+                        </div>
+                        ${serviceCount > 0 ? `
+                        <div>
+                            <small class="text-muted">Services:</small><br>
+                            <span class="badge bg-primary">${serviceCount} active</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            orgListEl.innerHTML = `
+                <div class="org-card">
+                    ${bannerHtml}
+                    <div class="org-name">
+                        <i class="bi bi-building"></i> ${escapeHtml(orgName)}
+                    </div>
+                    <div class="org-id">${escapeHtml(orgId)}</div>
+                    ${statusDetails}
+                    <div class="org-health">
+                        <div class="health-indicator health-${healthStatus}"></div>
+                        <span>${healthText}</span>
+                    </div>
+                    <button class="btn btn-enter" onclick="enterOrganization('${escapeHtml(orgId)}')">
+                        Enter Platform <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function enterOrganization(orgId) {
+            // Store org context and redirect to main app
+            localStorage.setItem('selectedOrgId', orgId);
+            window.location.href = '/index.html';
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Load on page ready
+        document.addEventListener('DOMContentLoaded', loadOrganization);
+    </script>
+</body>
+</html>

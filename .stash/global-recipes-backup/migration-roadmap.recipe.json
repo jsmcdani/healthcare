@@ -1,0 +1,228 @@
+{
+  "id": "migration-roadmap",
+  "name": "Workflow to Flow Migration Roadmap",
+  "description": "Generate a prioritized migration plan for converting workflows to flows with risk assessment",
+  "version": "1.0.0",
+
+  "input": {
+    "required": ["orgId"],
+    "optional": ["targetObject", "maxWorkflows"],
+    "defaults": {
+      "maxWorkflows": 50
+    }
+  },
+
+  "steps": [
+    {
+      "id": "getWorkflowsByObject",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules COLLECT obj = w.TableEnumOrId WITH COUNT INTO cnt SORT cnt DESC RETURN { object: obj, workflowCount: cnt, priority: cnt > 50 ? 'critical' : cnt > 20 ? 'high' : cnt > 10 ? 'medium' : 'low' }",
+        "bindVars": {}
+      },
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getWorkflowDetails",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules SORT w.TableEnumOrId, w.fullName LIMIT @limit RETURN { name: w.fullName, object: w.TableEnumOrId, active: w.Active, description: w.description, hasFieldUpdates: w.actions != null, hasTasks: w.workflowTaskAssignments != null, hasAlerts: w.alerts != null, hasOutboundMessages: w.outboundMessages != null }",
+        "bindVars": {
+          "limit": "$maxWorkflows"
+        }
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getActiveWorkflows",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR w IN org_@orgId_workflow_rules FILTER w.Active == true COLLECT obj = w.TableEnumOrId WITH COUNT INTO cnt RETURN { object: obj, activeCount: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "getFlowCount",
+      "step": "haven/query",
+      "params": {
+        "aql": "FOR f IN org_@orgId_flows COLLECT obj = f.triggerObject WITH COUNT INTO cnt RETURN { object: obj, flowCount: cnt }",
+        "bindVars": {}
+      },
+      "parallel": true,
+      "onError": "default",
+      "defaultValue": []
+    },
+
+    {
+      "id": "calculateMigrationScope",
+      "step": "compute/aggregate",
+      "params": {
+        "data": "$getWorkflowDetails",
+        "groupBy": "object",
+        "metrics": {
+          "count": "count"
+        }
+      },
+      "dependsOn": ["getWorkflowDetails"]
+    },
+
+    {
+      "id": "calculateMigrationRisk",
+      "step": "compute/riskScore",
+      "params": {
+        "factors": [
+          { "value": "$getWorkflowsByObject.length", "weight": 0.3, "max": 30 },
+          { "value": "$getWorkflowDetails.length", "weight": 0.4, "max": 100 },
+          { "value": "$getActiveWorkflows.length", "weight": 0.3, "max": 20 }
+        ]
+      },
+      "dependsOn": ["getWorkflowsByObject", "getWorkflowDetails", "getActiveWorkflows"]
+    },
+
+    {
+      "id": "generateMigrationRoadmap",
+      "step": "llm/recommend",
+      "params": {
+        "data": {
+          "workflowsByObject": "$getWorkflowsByObject",
+          "workflowDetails": "$getWorkflowDetails",
+          "activeWorkflows": "$getActiveWorkflows",
+          "existingFlows": "$getFlowCount",
+          "migrationRisk": "$calculateMigrationRisk"
+        },
+        "context": "You are a Salesforce architect creating a WORKFLOW TO FLOW MIGRATION ROADMAP. Salesforce is retiring Process Builder and Workflow Rules - migration to Flow is required.\n\n## MIGRATION PHASES:\n- **Phase 1 (Month 1-2)**: Simple workflows - field updates only, single criteria\n- **Phase 2 (Month 3-4)**: Medium complexity - multiple actions, time-based workflows\n- **Phase 3 (Month 5-6)**: Complex - outbound messages, cross-object, heavy automation\n- **Phase 4 (Month 7+)**: Consolidation - merge related workflows into single flows\n\n## FOR EACH OBJECT PROVIDE:\n1. **Object Name**\n2. **Workflow Count**: Total and active\n3. **Migration Priority**: P1/P2/P3 based on business criticality\n4. **Complexity Rating**: Simple/Medium/Complex\n5. **Recommended Phase**: Which phase to migrate\n6. **Consolidation Opportunity**: Can multiple workflows become 1 flow?\n7. **Risk Factors**: What could go wrong\n8. **Estimated Effort**: Hours per workflow\n\n## OUTPUT:\nCreate a phased migration roadmap organized by phase, starting with highest priority objects.\n\nFocus on objects with the most workflows first (from the data).",
+        "maxRecommendations": 20
+      },
+      "dependsOn": ["calculateMigrationRisk"]
+    },
+
+    {
+      "id": "generatePhaseOneDetails",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "roadmap": "$generateMigrationRoadmap",
+          "workflowDetails": "$getWorkflowDetails"
+        },
+        "question": "Create a DETAILED PHASE 1 MIGRATION PLAN for the simple workflows:\n\n## PHASE 1 EXECUTION GUIDE\n\n### Week 1: Setup\n- [ ] Create migration sandbox\n- [ ] Document current workflow behavior\n- [ ] Identify test cases for each workflow\n\n### Week 2-3: Build Flows\nFor each Phase 1 workflow:\n| Workflow Name | New Flow Name | Key Criteria | Actions to Replicate |\n|---------------|---------------|--------------|----------------------|\n\n### Week 4: Testing\n- [ ] Test each flow with sample records\n- [ ] Compare results with workflow behavior\n- [ ] UAT sign-off checklist\n\n### Week 5: Cutover\n- [ ] Deactivate workflows (list specific names)\n- [ ] Activate flows\n- [ ] Monitor for 48 hours\n\nBe specific with workflow names from the data."
+      },
+      "dependsOn": ["generateMigrationRoadmap"]
+    },
+
+    {
+      "id": "generateTestingStrategy",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "workflowDetails": "$getWorkflowDetails",
+          "roadmap": "$generateMigrationRoadmap"
+        },
+        "question": "Create a TESTING STRATEGY for validating migrated flows:\n\n## TESTING APPROACH\n\n### Unit Testing (per flow)\n- Test case template for each action type:\n  - Field Updates: [how to verify]\n  - Email Alerts: [how to verify]\n  - Tasks: [how to verify]\n  - Outbound Messages: [how to verify]\n\n### Integration Testing\n- Cross-object scenarios to test\n- Time-based workflow verification method\n- Bulk data test (200+ records)\n\n### UAT Checklist\n- [ ] Business process 1: [scenario]\n- [ ] Business process 2: [scenario]\n- [ ] Edge case: [scenario]\n\n### Comparison Testing\n- How to run workflow and flow side-by-side\n- Data comparison queries\n\nProvide specific test scenarios based on the workflow actions in the data."
+      },
+      "dependsOn": ["generateMigrationRoadmap"]
+    },
+
+    {
+      "id": "generateRollbackProcedures",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "roadmap": "$generateMigrationRoadmap",
+          "activeWorkflows": "$getActiveWorkflows"
+        },
+        "question": "Create ROLLBACK PROCEDURES for the migration:\n\n## ROLLBACK PLAN\n\n### Pre-Migration Backup\n- [ ] Export all workflow metadata (provide SFDX command)\n- [ ] Document active/inactive status of each workflow\n- [ ] Snapshot of current automation behavior\n\n### Rollback Triggers (when to rollback)\n- Critical: [specific symptoms]\n- Warning: [specific symptoms]\n- Monitor: [specific symptoms]\n\n### Rollback Steps (per phase)\n1. Deactivate new flows (list commands)\n2. Reactivate original workflows (list names)\n3. Verify automation is working\n4. Communicate to stakeholders\n\n### Recovery Time Estimate\n- Phase 1 rollback: X hours\n- Phase 2 rollback: X hours\n- Full rollback: X hours\n\nInclude specific Salesforce CLI commands where applicable."
+      },
+      "dependsOn": ["generateMigrationRoadmap"]
+    },
+
+    {
+      "id": "generateCutoverChecklist",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "roadmap": "$generateMigrationRoadmap",
+          "phaseOneDetails": "$generatePhaseOneDetails",
+          "testingStrategy": "$generateTestingStrategy",
+          "rollbackProcedures": "$generateRollbackProcedures"
+        },
+        "question": "Create a GO-LIVE CUTOVER CHECKLIST for Phase 1:\n\n## CUTOVER CHECKLIST - PHASE 1\n\n### T-7 Days\n- [ ] Final UAT complete\n- [ ] Rollback plan reviewed\n- [ ] Stakeholder sign-off obtained\n\n### T-1 Day\n- [ ] Final sandbox refresh (if needed)\n- [ ] Communication sent to users\n- [ ] Support team briefed\n\n### Cutover Day (in order)\n- [ ] Start: [time] - Begin maintenance window\n- [ ] Step 1: Deactivate workflows (list them)\n- [ ] Step 2: Activate flows (list them)\n- [ ] Step 3: Smoke test each flow\n- [ ] Step 4: End maintenance window\n- [ ] Step 5: Monitor dashboard\n\n### T+1 Day\n- [ ] Review automation logs\n- [ ] Check for errors\n- [ ] Stakeholder confirmation\n\n### Success Criteria\n- [ ] All X flows running without errors\n- [ ] No automation gaps identified\n- [ ] Business processes verified\n\nMake this print-ready for the deployment team."
+      },
+      "dependsOn": ["generatePhaseOneDetails", "generateTestingStrategy", "generateRollbackProcedures"]
+    },
+
+    {
+      "id": "generateExecutiveSummary",
+      "step": "llm/analyze",
+      "params": {
+        "data": {
+          "totalObjects": "$getWorkflowsByObject.length",
+          "totalWorkflows": "$getWorkflowDetails.length",
+          "activeWorkflows": "$getActiveWorkflows",
+          "existingFlows": "$getFlowCount.length",
+          "roadmap": "$generateMigrationRoadmap"
+        },
+        "question": "Generate a 4-5 sentence executive summary of the workflow to flow migration. Include: total workflows to migrate, number of phases, estimated timeline, Phase 1 scope, and biggest risk. Format for a stakeholder presentation."
+      },
+      "dependsOn": ["getWorkflowsByObject", "getWorkflowDetails", "getActiveWorkflows", "generateMigrationRoadmap"]
+    }
+  ],
+
+  "output": {
+    "data": {
+      "summary": "$generateExecutiveSummary",
+      "migrationRisk": "$calculateMigrationRisk",
+      "scope": {
+        "totalObjects": "$getWorkflowsByObject.length",
+        "totalWorkflows": "$getWorkflowDetails.length",
+        "objectBreakdown": "$getWorkflowsByObject",
+        "activeWorkflows": "$getActiveWorkflows",
+        "existingFlows": "$getFlowCount"
+      },
+      "roadmap": "$generateMigrationRoadmap",
+      "phaseOne": {
+        "details": "$generatePhaseOneDetails",
+        "testingStrategy": "$generateTestingStrategy",
+        "rollbackProcedures": "$generateRollbackProcedures",
+        "cutoverChecklist": "$generateCutoverChecklist"
+      }
+    },
+    "uiConfig": {
+      "primaryView": "migration-roadmap",
+      "title": "Workflow to Flow Migration Roadmap",
+      "sections": [
+        { "id": "summary", "title": "Executive Summary", "field": "summary" },
+        { "id": "roadmap", "title": "Phased Roadmap", "field": "roadmap" },
+        { "id": "phase1", "title": "Phase 1 Execution Plan", "field": "phaseOne.details" },
+        { "id": "testing", "title": "Testing Strategy", "field": "phaseOne.testingStrategy" },
+        { "id": "cutover", "title": "Cutover Checklist", "field": "phaseOne.cutoverChecklist" },
+        { "id": "rollback", "title": "Rollback Procedures", "field": "phaseOne.rollbackProcedures" }
+      ]
+    },
+    "suggestions": [
+      {
+        "intent": "analyze:hypothesis",
+        "label": "Check impact of specific workflow"
+      },
+      {
+        "intent": "cmd:action-plan",
+        "label": "Full action plan"
+      },
+      {
+        "intent": "cmd:quick-wins",
+        "label": "Quick wins first"
+      }
+    ]
+  },
+
+  "cacheable": true,
+  "ttl": 3600
+}

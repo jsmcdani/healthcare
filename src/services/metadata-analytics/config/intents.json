@@ -1,0 +1,2113 @@
+{
+  "version": "1.0.0",
+  "intents": [
+    {
+      "id": "cmd:help",
+      "description": "Show available commands and capabilities",
+      "tier": "1",
+      "triggers": ["/help", "/h", "/?", "/commands"],
+      "patterns": [
+        { "regex": "(?:what|show|list).*(?:can\\s+you\\s+do|commands?|capabilities)", "weight": 0.9 },
+        { "regex": "(?:help|how\\s+do\\s+i)", "weight": 0.85 },
+        { "regex": "what.*available", "weight": 0.8 }
+      ],
+      "recipe": "show-help",
+      "confidenceThreshold": 0.8
+    },
+    {
+      "id": "cmd:debt",
+      "description": "Technical debt summary overview",
+      "tier": "1",
+      "triggers": ["/debt", "/debt-summary", "/technical-debt", "/td"],
+      "patterns": [
+        { "regex": "(?:show|what|get).*(?:technical\\s+)?debt", "weight": 0.9 },
+        { "regex": "debt\\s+(?:summary|overview|report)", "weight": 0.9 },
+        { "regex": "(?:how\\s+much|what).*debt", "weight": 0.85 }
+      ],
+      "recipe": "debt-summary",
+      "modeRecipes": {
+        "homogeneous": "debt-summary-cross-org",
+        "acquisition": "debt-summary-acquisition"
+      },
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:status",
+      "description": "System and org status",
+      "tier": "1",
+      "triggers": ["/status", "/health", "/info"],
+      "patterns": [
+        { "regex": "(?:show|what|get).*(?:system\\s+)?status", "weight": 0.9 },
+        { "regex": "(?:is\\s+the\\s+)?system\\s+(?:healthy|up|running)", "weight": 0.85 }
+      ],
+      "recipe": "system-status",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:workflow",
+      "description": "Workflow rules summary",
+      "tier": "1",
+      "triggers": ["/workflow", "/workflows", "/wf", "/workflow-summary"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*workflow", "weight": 0.9 },
+        { "regex": "workflow\\s+(?:summary|rules|overview)", "weight": 0.9 },
+        { "regex": "(?:how\\s+many|count).*workflow", "weight": 0.9 },
+        { "regex": "(?:what|which).*workflow", "weight": 0.85 }
+      ],
+      "recipe": "workflow-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:automation",
+      "description": "All automation overview (workflows, flows, etc.)",
+      "tier": "1",
+      "triggers": ["/automation", "/automations", "/auto", "/flows"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*automation", "weight": 0.9 },
+        { "regex": "automation\\s+(?:summary|overview)", "weight": 0.9 },
+        { "regex": "(?:all|total).*automation", "weight": 0.85 }
+      ],
+      "recipe": "automation-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:action-plan",
+      "description": "Prioritized technical debt action plan with effort estimates",
+      "tier": "1",
+      "triggers": ["/action-plan", "/plan", "/fix-plan", "/remediation-plan", "/todo"],
+      "recipe": "action-plan",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "cmd:quick-wins",
+      "description": "Quick wins - high impact, low effort fixes under 1 hour",
+      "tier": "1",
+      "triggers": ["/quick-wins", "/quickwins", "/easy-wins", "/low-hanging-fruit", "/quick"],
+      "recipe": "quick-wins",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "cmd:migration",
+      "description": "Workflow to Flow migration roadmap with phased plan",
+      "tier": "1",
+      "triggers": ["/migration", "/migrate", "/workflow-to-flow", "/flow-migration", "/roadmap"],
+      "recipe": "migration-roadmap",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "cmd:profiles",
+      "description": "Profiles and permission sets summary",
+      "tier": "1",
+      "triggers": ["/profiles", "/permissions", "/permsets", "/perm"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*(?:profiles?|permission\\s+sets?)", "weight": 0.9 },
+        { "regex": "(?:how\\s+many|count).*(?:profiles?|permission\\s+sets?)", "weight": 0.9 },
+        { "regex": "(?:profiles?|permsets?)\\s+(?:summary|overview)", "weight": 0.85 }
+      ],
+      "recipe": "profile-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:labels",
+      "description": "Find fields where labels don't match API names",
+      "tier": "1",
+      "triggers": ["/labels", "/label-mismatch", "/mismatches", "/naming"],
+      "patterns": [
+        { "regex": "(?:show|find|get).*label.*mismatch", "weight": 0.9 },
+        { "regex": "(?:fields?|labels?).*(?:don't|dont|do\\s+not)\\s+match", "weight": 0.9 },
+        { "regex": "label.*(?:issues?|problems?)", "weight": 0.85 }
+      ],
+      "recipe": "label-mismatch",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:security",
+      "description": "Security and permission audit",
+      "tier": "1",
+      "triggers": ["/security", "/audit", "/security-audit"],
+      "patterns": [
+        { "regex": "(?:show|run|get).*security.*(?:audit|analysis)?", "weight": 0.9 },
+        { "regex": "(?:security|permission)\\s+(?:audit|review|check)", "weight": 0.9 },
+        { "regex": "(?:who|what).*access.*(?:sensitive|critical)", "weight": 0.85 }
+      ],
+      "recipe": "security-audit",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:coupling",
+      "description": "High coupling analysis - fields with many dependencies",
+      "tier": "1",
+      "triggers": ["/coupling", "/high-coupling", "/dependencies"],
+      "patterns": [
+        { "regex": "(?:show|find|get).*(?:high\\s+)?coupling", "weight": 0.9 },
+        { "regex": "(?:fields?|components?).*(?:many|most)\\s+dependencies", "weight": 0.85 },
+        { "regex": "(?:tightly|highly)\\s+coupled", "weight": 0.85 }
+      ],
+      "recipe": "coupling-analysis",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:apex",
+      "description": "Apex code quality analysis",
+      "tier": "1",
+      "triggers": ["/apex", "/code-quality", "/apex-quality"],
+      "patterns": [
+        { "regex": "(?:show|get).*apex.*(?:quality|summary)?", "weight": 0.9 },
+        { "regex": "apex\\s+(?:classes|triggers|code)", "weight": 0.9 },
+        { "regex": "(?:code|apex)\\s+quality", "weight": 0.9 },
+        { "regex": "(?:how\\s+many|count).*(?:apex|triggers?|classes)", "weight": 0.85 }
+      ],
+      "recipe": "apex-code-quality",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:validations",
+      "description": "Validation rules summary",
+      "tier": "1",
+      "triggers": ["/validations", "/vr", "/validation-rules"],
+      "patterns": [
+        { "regex": "(?:show|list|get).*validation\\s+rules?", "weight": 0.9 },
+        { "regex": "(?:how\\s+many|count).*validation", "weight": 0.9 },
+        { "regex": "validation.*(?:summary|overview)", "weight": 0.85 }
+      ],
+      "recipe": "validation-rules-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:hotspots",
+      "description": "Risk cluster view - hotspot fields and dependencies",
+      "tier": "1",
+      "triggers": ["/hotspots", "/risk", "/risk-clusters"],
+      "recipe": "risk-cluster-view",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "cmd:inventory",
+      "description": "Full metadata inventory",
+      "tier": "1",
+      "triggers": ["/inventory", "/full-inventory", "/all-metadata"],
+      "recipe": "full-inventory",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "cmd:apps",
+      "description": "Connected apps and integrations",
+      "tier": "1",
+      "triggers": ["/apps", "/connected-apps", "/integrations", "/mulesoft"],
+      "recipe": "connected-apps",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "discover:objects",
+      "description": "List or count objects in the org",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "how\\s+many\\s+(custom\\s+)?objects?",
+          "groups": { "type": 1 },
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:list|show|get)\\s+(?:all\\s+)?(custom\\s+)?objects?",
+          "groups": { "type": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "what\\s+objects?\\s+(?:do\\s+)?(?:i|we)\\s+have",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "count\\s+(?:all\\s+)?(custom\\s+)?objects?",
+          "groups": { "type": 1 },
+          "weight": 0.90
+        }
+      ],
+      "entities": {
+        "type": {
+          "type": "enum",
+          "required": false,
+          "values": ["custom", "standard", "all"],
+          "default": "all",
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "object-inventory",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "discover:fields",
+      "description": "List fields on an object",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "how\\s+many\\s+fields?\\s+(?:on|in|for)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:list|show)\\s+fields?\\s+(?:on|in|for)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(\\w+)\\s+fields?",
+          "groups": { "object": 1 },
+          "weight": 0.70
+        }
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "field-inventory",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "discover:automation",
+      "description": "List or count automation in the org",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "how\\s+many\\s+(?:automations?|flows?|workflows?|process\\s+builders?)",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:list|show|get)\\s+(?:all\\s+)?(?:automations?|flows?|workflows?)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "what\\s+(?:automations?|flows?)\\s+(?:do\\s+)?(?:i|we)\\s+have",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "automation\\s+(?:summary|overview|count)",
+          "groups": {},
+          "weight": 0.90
+        }
+      ],
+      "examples": [
+        "show me all automations",
+        "how many flows do we have",
+        "list all workflow rules",
+        "automation overview"
+      ],
+      "recipe": "automation-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "discover:profiles",
+      "description": "List profiles and permission sets",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "how\\s+many\\s+(?:profiles?|permission\\s+sets?|permsets?)",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:list|show|get)\\s+(?:all\\s+)?(?:profiles?|permission\\s+sets?|permsets?)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:profile|permission\\s+set)\\s+(?:summary|overview|list)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show me all profiles",
+        "how many permission sets",
+        "list profiles and permission sets"
+      ],
+      "recipe": "profile-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:field-risk",
+      "description": "Analyze field-level risks and issues",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|find|analyze)\\s+(?:risky|risk|problematic)\\s+fields?(?:\\s+(?:on|in|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "field\\s+(?:sprawl|risk|issues?)(?:\\s+(?:on|in|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:show|find)\\s+field\\s+sprawl(?:\\s+(?:on|in|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        }
+      ],
+      "examples": [
+        "which fields are causing problems",
+        "show me field issues",
+        "what fields should I clean up",
+        "field technical debt"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "field-risk-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:formulas",
+      "description": "Analyze complex formulas",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|find|list)\\s+(?:complex|complicated|nested)\\s+formulas?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "formula\\s+(?:complexity|depth|chain|dependencies)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:deep|nested)\\s+formula",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "examples": [
+        "show me complex formulas",
+        "what formulas are hard to maintain",
+        "deeply nested formulas"
+      ],
+      "recipe": "formula-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "cmd:security",
+      "description": "Security and permission audit",
+      "tier": "1",
+      "triggers": ["/security", "/security-audit", "/audit"],
+      "recipe": "security-audit",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "analyze:security",
+      "description": "Security and permission analysis",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:security|permission)\\s+(?:audit|analysis|check|review)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "who\\s+(?:has|can)\\s+access\\s+to\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:show|find)\\s+(?:permission|access)\\s+(?:exposure|risk)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:permission|access)\\s+exposure",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "check my security settings",
+        "permission exposure analysis",
+        "who can see sensitive data",
+        "audit access controls"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        },
+        "profile": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "llm"
+        }
+      },
+      "recipe": "security-audit",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "cmd:coupling",
+      "description": "Show high coupling analysis - fields and components with many dependencies",
+      "tier": "1",
+      "triggers": ["/coupling", "/high-coupling", "/coupled"],
+      "recipe": "coupling-analysis",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "analyze:coupling",
+      "description": "Find highly coupled components",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:high|tight)\\s+coupling",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:show|find)\\s+(?:coupled|dependent)\\s+(?:components?|fields?|objects?)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "what\\s+has\\s+(?:many|lots\\s+of)\\s+dependencies",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "recipe": "coupling-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:orphaned",
+      "description": "Find orphaned/unused components",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:orphaned|unused|dead)\\s+(?:fields?|components?)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:show|find)\\s+(?:orphaned|unused)\\s+(?:fields?|code)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "what\\s+(?:is|are)\\s+not\\s+(?:used|referenced)",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "recipe": "orphaned-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "compare:objects",
+      "description": "Compare two objects",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "compare\\s+(\\w+)\\s+(?:and|to|with|vs)\\s+(\\w+)",
+          "groups": { "objectA": 1, "objectB": 2 },
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:difference|diff)\\s+between\\s+(\\w+)\\s+and\\s+(\\w+)",
+          "groups": { "objectA": 1, "objectB": 2 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(\\w+)\\s+vs\\s+(\\w+)",
+          "groups": { "objectA": 1, "objectB": 2 },
+          "weight": 0.85
+        }
+      ],
+      "entities": {
+        "objectA": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        },
+        "objectB": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "object-compare",
+      "confidenceThreshold": 0.90
+    },
+    {
+      "id": "impact:change",
+      "description": "Analyze impact of a change",
+      "tier": "3",
+      "patterns": [
+        {
+          "regex": "(?:what|who)\\s+(?:will\\s+)?(?:be\\s+)?(?:affected|impacted)\\s+if",
+          "groups": {},
+          "weight": 0.80
+        },
+        {
+          "regex": "(?:impact|blast\\s+radius)\\s+(?:of|for)\\s+(?:changing|deleting|modifying)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "what\\s+(?:breaks|depends\\s+on)\\s+(?:if|when)",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "examples": [
+        "impact of changing this field",
+        "what breaks if I delete this",
+        "blast radius of this change",
+        "downstream dependencies"
+      ],
+      "entities": {
+        "target": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "llm"
+        },
+        "changeType": {
+          "type": "enum",
+          "values": ["modify", "delete", "rename"],
+          "default": "modify",
+          "extractFrom": "llm"
+        }
+      },
+      "recipe": "impact-analysis",
+      "confidenceThreshold": 0.75
+    },
+    {
+      "id": "analyze:object-automation",
+      "description": "What automation exists on a specific object",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:what|which)\\s+(?:automation|workflows?|flows?|triggers?)\\s+(?:exist|are|is)\\s+(?:on|for|in)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:automation|workflows?|flows?)\\s+(?:on|for)\\s+(\\w+)\\s+(?:object)?",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(\\w+)\\s+(?:object)?\\s+(?:automation|workflows?|flows?)",
+          "groups": { "object": 1 },
+          "weight": 0.80
+        },
+        {
+          "regex": "(?:show|list|get)\\s+(?:all\\s+)?(?:automation|workflows?|flows?)\\s+(?:on|for)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        }
+      ],
+      "examples": [
+        "what automation is on Lead",
+        "show workflows on Account",
+        "Lead object automation",
+        "flows for Opportunity"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "object-automation",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:org-overview",
+      "description": "High-level org summary and overview",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:org|organization)\\s+(?:summary|overview|health|status)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:give|show)\\s+(?:me\\s+)?(?:an?\\s+)?(?:overview|summary)\\s+(?:of\\s+)?(?:the\\s+)?(?:org)?",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "summarize\\s+(?:the\\s+)?(?:org|metadata)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "what(?:'s|\\s+is)\\s+in\\s+(?:this|the|my)\\s+org",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "give me an overview",
+        "summarize the org",
+        "org health check",
+        "what's in this org"
+      ],
+      "recipe": "system-status",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:cleanup",
+      "description": "What needs to be cleaned up or fixed",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "what\\s+(?:needs|should\\s+(?:i|we))\\s+(?:cleanup|clean\\s+up|fix|address)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:show|find)\\s+(?:me\\s+)?(?:things?|stuff|items?)\\s+to\\s+(?:cleanup|fix)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:cleanup|technical\\s+debt)\\s+(?:recommendations?|suggestions?)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:where|what)\\s+(?:should|can)\\s+(?:i|we)\\s+(?:start|focus)\\s+(?:cleaning|fixing)?",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "examples": [
+        "what needs cleanup",
+        "what should I fix first",
+        "cleanup recommendations",
+        "where should I start"
+      ],
+      "recipe": "debt-summary",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "cmd:validation",
+      "description": "Show validation rules summary",
+      "tier": "1",
+      "triggers": ["/validation", "/validations", "/vr"],
+      "recipe": "validation-rules-summary",
+      "confidenceThreshold": 1.0,
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "args",
+          "description": "Optional object to filter (e.g., Lead)"
+        }
+      }
+    },
+    {
+      "id": "discover:validation-rules",
+      "description": "List validation rules",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|get)\\s+(?:all\\s+)?validation\\s+rules?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "how\\s+many\\s+validation\\s+rules?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "validation\\s+rules?\\s+(?:on|for)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show validation rules",
+        "validation rules on Account",
+        "how many validation rules"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "validation-rules-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:apex",
+      "description": "Show Apex code quality summary",
+      "tier": "1",
+      "triggers": ["/apex", "/apex-code", "/code-quality"],
+      "recipe": "apex-code-quality",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "cmd:triggers",
+      "description": "Show Apex triggers summary",
+      "tier": "1",
+      "triggers": ["/triggers", "/trigger"],
+      "recipe": "apex-summary",
+      "confidenceThreshold": 1.0,
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "args",
+          "description": "Optional object to filter (e.g., Account)"
+        }
+      }
+    },
+    {
+      "id": "discover:apex",
+      "description": "List Apex triggers and classes",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|get)\\s+(?:all\\s+)?(?:apex\\s+)?triggers?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "how\\s+many\\s+(?:apex\\s+)?triggers?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:apex|trigger)\\s+(?:summary|overview|list)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show triggers",
+        "apex triggers on Account",
+        "how many triggers"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "apex-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:busiest-objects",
+      "description": "Which objects have the most automation/complexity",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:which|what)\\s+objects?\\s+(?:have|has)\\s+(?:the\\s+)?most\\s+(?:automation|workflows?|flows?|complexity)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:busiest|most\\s+complex|most\\s+automated)\\s+objects?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "objects?\\s+(?:with|by)\\s+most\\s+(?:automation|activity)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "which objects have the most automation",
+        "busiest objects",
+        "most complex objects"
+      ],
+      "recipe": "automation-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "cmd:blast",
+      "description": "Show blast radius analysis for a field - what would break if deleted",
+      "tier": "1",
+      "triggers": ["/blast", "/blast-radius", "/impact"],
+      "recipe": "blast-radius",
+      "confidenceThreshold": 1.0,
+      "entities": {
+        "component": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "args",
+          "description": "The field or object to analyze (e.g., Lead.Status, Account)"
+        }
+      }
+    },
+    {
+      "id": "analyze:blast-radius",
+      "description": "What would be affected if I change/delete something",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:what|which)\\s+(?:would|will)\\s+(?:break|be\\s+affected|be\\s+impacted)\\s+if\\s+(?:i|we)\\s+(?:delete|remove|change|modify)\\s+(.+)",
+          "groups": { "target": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "blast\\s+radius\\s+(?:for|of)\\s+(.+)",
+          "groups": { "target": 1 },
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:impact|dependencies)\\s+(?:of|for)\\s+(?:deleting|removing|changing)\\s+(.+)",
+          "groups": { "target": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "what\\s+(?:depends|relies)\\s+on\\s+(.+)",
+          "groups": { "target": 1 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "what would break if I delete Lead.Status",
+        "blast radius for Account.Name",
+        "what depends on this field",
+        "impact of removing Lead.Rating"
+      ],
+      "entities": {
+        "target": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "blast-radius",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "cmd:hotspots",
+      "description": "Show risk cluster graph with hotspot fields and their connections",
+      "tier": "1",
+      "triggers": ["/hotspots", "/clusters", "/risk-clusters", "/risk"],
+      "recipe": "risk-cluster-view",
+      "confidenceThreshold": 1.0
+    },
+    {
+      "id": "view:risk-clusters",
+      "description": "View risk cluster graph showing hotspot fields connected through shared automations",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|view|display)\\s+(?:me\\s+)?(?:risk|problem)\\s+cluster(?:s)?",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "where\\s+are\\s+(?:my|the)\\s+(?:problem|risk)\\s+(?:areas|clusters|hotspots)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:hotspot|risk)\\s+(?:cluster\\s+)?graph",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:show|view)\\s+(?:me\\s+)?(?:how\\s+)?hotspots?\\s+(?:are\\s+)?connect(?:ed)?",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "what\\s+(?:are|is)\\s+(?:connected|related)\\s+(?:to\\s+)?(?:my|the)\\s+problem(?:s)?",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "examples": [
+        "show me risk clusters",
+        "where are my problem areas",
+        "view hotspot cluster graph",
+        "how are hotspots connected",
+        "show risk cluster visualization"
+      ],
+      "recipe": "risk-cluster-view",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "cmd:impact",
+      "description": "Show field impact graph with all dependencies",
+      "tier": "1",
+      "triggers": ["/impact", "/impact-graph", "/field-impact"],
+      "recipe": "field-impact-graph",
+      "confidenceThreshold": 1.0,
+      "entities": {
+        "field": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "args",
+          "description": "The field to analyze (e.g., Lead.Status)"
+        }
+      }
+    },
+    {
+      "id": "view:field-impact-graph",
+      "description": "View the impact graph for a specific field showing all dependencies",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|view|display)\\s+(?:me\\s+)?(?:impact\\s+)?graph\\s+(?:for|of)\\s+(.+)",
+          "groups": { "field": 1 },
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:visualize|graph)\\s+(?:the\\s+)?(?:impact|dependencies)\\s+(?:of|for)\\s+(.+)",
+          "groups": { "field": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:show|view)\\s+(?:me\\s+)?what\\s+(?:depends|relies)\\s+on\\s+(.+)\\s+(?:as\\s+)?(?:a\\s+)?graph",
+          "groups": { "field": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:field\\s+)?impact\\s+graph\\s+(?:for\\s+)?(.+)",
+          "groups": { "field": 1 },
+          "weight": 0.90
+        }
+      ],
+      "examples": [
+        "show me impact graph for Lead.Status",
+        "visualize dependencies of Account.Name",
+        "view field impact graph for Opportunity.StageName",
+        "graph what depends on Contact.Email"
+      ],
+      "entities": {
+        "field": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "field-impact-graph",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:metadata-changes",
+      "description": "What changed in metadata recently",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "what\\s+(?:has\\s+)?changed\\s+(?:since|in\\s+the\\s+last|recently)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:recent|latest)\\s+(?:metadata\\s+)?changes?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:show|list)\\s+(?:me\\s+)?(?:metadata\\s+)?changes?\\s+(?:since|from|in)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:metadata|config)\\s+(?:drift|diff|changes)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "what changed since last week",
+        "recent metadata changes",
+        "show me config drift",
+        "what's different from production"
+      ],
+      "recipe": "metadata-changes",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:permissions-exposure",
+      "description": "Who has access to sensitive fields or objects",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "who\\s+(?:has|can)\\s+(?:access|see|view|edit)\\s+(.+)",
+          "groups": { "target": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:permission|access)\\s+(?:to|for)\\s+(.+)",
+          "groups": { "target": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:show|find)\\s+(?:who\\s+)?(?:has\\s+)?access\\s+to\\s+(.+)",
+          "groups": { "target": 1 },
+          "weight": 0.90
+        }
+      ],
+      "examples": [
+        "who can see SSN",
+        "who has access to Account.Revenue",
+        "permission exposure for Lead",
+        "who can edit Contact.Email"
+      ],
+      "entities": {
+        "target": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "permissions-exposure",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:compliance-risk",
+      "description": "Find PII exposure and compliance risks",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:find|show|identify)\\s+(?:pii|sensitive\\s+data|personal\\s+data)\\s+(?:exposure|risk)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:compliance|gdpr|ccpa|hipaa)\\s+(?:risk|exposure|audit)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:sensitive|pii)\\s+fields?\\s+(?:exposure|access)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:who\\s+can\\s+see|exposure\\s+of)\\s+(?:sensitive|pii|personal)\\s+(?:data|fields?)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "find PII exposure",
+        "compliance risk audit",
+        "sensitive data access",
+        "GDPR exposure analysis"
+      ],
+      "recipe": "compliance-risk",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:inactive-users",
+      "description": "Find inactive users who still have automation references",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|find|list)\\s+(?:me\\s+)?inactive\\s+users?",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:users?|owners?)\\s+(?:who\\s+)?(?:are\\s+)?(?:inactive|deactivated|disabled)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:automation|workflows?)\\s+(?:referencing|using|with)\\s+inactive\\s+users?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:who|which\\s+users?)\\s+(?:are\\s+)?no\\s+longer\\s+active",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "find inactive users",
+        "show users who are no longer active",
+        "automation using inactive users",
+        "deactivated user references"
+      ],
+      "recipe": "inactive-users",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:apex-code",
+      "description": "Analyze Apex code quality and test coverage",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:apex|code)\\s+(?:quality|coverage|test\\s+coverage)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:show|check)\\s+(?:apex\\s+)?test\\s+coverage",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:classes|code)\\s+(?:without|lacking|missing)\\s+tests?",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "soql\\s+(?:in\\s+)?(?:loops?|for\\s+loops?)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:governor\\s+)?limits?\\s+(?:issues?|risks?|violations?)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "check apex test coverage",
+        "code quality analysis",
+        "find SOQL in loops",
+        "governor limit risks"
+      ],
+      "recipe": "apex-code-quality",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:sharing-rules",
+      "description": "Analyze sharing rules and record access",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|analyze)\\s+sharing\\s+rules?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:who\\s+)?(?:has|can\\s+(?:see|access))\\s+(?:record|data)\\s+access(?:\\s+(?:to|on)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:sharing\\s+)?model\\s+(?:for|on)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.80
+        },
+        {
+          "regex": "(?:owd|org-wide\\s+defaults?)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show sharing rules on Account",
+        "who has record access",
+        "sharing model for Lead",
+        "org-wide defaults"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "sharing-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:duplicate-automation",
+      "description": "Find duplicate or redundant automation",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:duplicate|redundant|overlapping)\\s+(?:automation|workflows?|flows?|rules?)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:find|show)\\s+(?:duplicate|redundant)\\s+(?:automation|rules?)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:automation|rules?)\\s+(?:doing|that\\s+do)\\s+(?:the\\s+)?same\\s+thing",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:conflicting|overlapping)\\s+(?:automation|triggers?)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "find duplicate automation",
+        "redundant workflows",
+        "overlapping rules",
+        "automation doing the same thing"
+      ],
+      "recipe": "duplicate-automation",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:scheduled-jobs",
+      "description": "Analyze scheduled jobs and batch processes",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|find)\\s+(?:scheduled|batch)\\s+(?:jobs?|processes?|classes?|apex)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:what|which)\\s+(?:batch|scheduled)\\s+(?:jobs?|processes?)\\s+(?:are\\s+)?running",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:scheduled|cron)\\s+(?:jobs?|apex|processes?)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show scheduled jobs",
+        "list batch processes",
+        "what scheduled apex is running"
+      ],
+      "recipe": "scheduled-jobs",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "compare:profiles",
+      "description": "Compare permissions between profiles or permission sets",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "compare\\s+(?:profile|permission\\s+set|permset)s?\\s+(.+?)\\s+(?:and|to|with|vs)\\s+(.+)",
+          "groups": { "profile1": 1, "profile2": 2 },
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:difference|diff)\\s+between\\s+(.+?)\\s+(?:and|profile)\\s+(.+?)\\s+(?:profiles?|permission)?",
+          "groups": { "profile1": 1, "profile2": 2 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(.+)\\s+vs\\s+(.+)\\s+(?:permissions?|profile)",
+          "groups": { "profile1": 1, "profile2": 2 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "compare Admin vs Standard User profiles",
+        "difference between Sales and Marketing profiles",
+        "Admin vs Standard permissions"
+      ],
+      "entities": {
+        "profile1": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        },
+        "profile2": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "profile-compare",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:page-layouts",
+      "description": "Analyze page layouts and record types",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|analyze)\\s+(?:page\\s+)?layouts?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:record\\s+types?)(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:which|what)\\s+(?:layouts?|record\\s+types?)\\s+(?:are\\s+)?(?:on|for|used\\s+by)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show page layouts on Lead",
+        "record types for Opportunity",
+        "what layouts are on Account"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "layout-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:connected-apps",
+      "description": "Analyze connected apps and integrations",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|find)\\s+(?:connected\\s+apps?|integrations?|named\\s+credentials?)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:what|which)\\s+(?:apps?|integrations?|systems?)\\s+(?:are\\s+)?connected",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:integration|api)\\s+(?:overview|summary|status)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "external\\s+(?:systems?|integrations?|connections?)",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "examples": [
+        "show connected apps",
+        "list integrations",
+        "what systems are connected",
+        "named credentials"
+      ],
+      "recipe": "connected-apps",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:picklists",
+      "description": "Analyze picklist values and usage",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|analyze)\\s+(?:picklist|picklist\\s+values?)(?:\\s+(?:on|for)\\s+(\\w+\\.\\w+|\\w+))?",
+          "groups": { "field": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:global\\s+)?(?:value\\s+sets?|picklists?)(?:\\s+(?:usage|analysis))?",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:unused|obsolete)\\s+picklist\\s+values?",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show picklist values on Lead.Status",
+        "global value sets",
+        "unused picklist values"
+      ],
+      "entities": {
+        "field": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "picklist-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "discover:reports",
+      "description": "Find reports and dashboards",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|find)\\s+(?:reports?|dashboards?)(?:\\s+(?:using|on|for|referencing)\\s+(.+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:reports?|dashboards?)\\s+(?:using|referencing|based\\s+on)\\s+(.+)",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "how\\s+many\\s+(?:reports?|dashboards?)",
+          "groups": {},
+          "weight": 0.90
+        }
+      ],
+      "examples": [
+        "show reports using Lead",
+        "dashboards referencing Opportunity",
+        "how many reports"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "reports-summary",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:lightning-components",
+      "description": "Analyze Lightning components and Aura/LWC",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|find)\\s+(?:lightning\\s+)?(?:components?|lwc|aura)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:lwc|lightning\\s+web\\s+components?)(?:\\s+(?:summary|list|overview))?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:aura|lightning)\\s+(?:bundles?|components?)(?:\\s+(?:summary|list))?",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show lightning components",
+        "list LWC",
+        "aura bundles"
+      ],
+      "recipe": "lightning-summary",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:prioritize",
+      "description": "What to prioritize or fix first",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "what\\s+(?:should\\s+)?(?:i|we)\\s+(?:fix|prioritize|address|tackle)\\s+first",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:top|most\\s+)?(?:critical|important|urgent)\\s+(?:issues?|problems?|debt|cleanup)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:prioritized?|ranked?)\\s+(?:list\\s+of\\s+)?(?:issues?|problems?|debt)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:where|what)\\s+(?:do\\s+)?(?:i|we)\\s+start",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "what should I fix first",
+        "most critical issues",
+        "prioritized cleanup list",
+        "where do I start"
+      ],
+      "recipe": "prioritized-debt",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:optimization",
+      "description": "Performance and optimization recommendations",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:how\\s+can\\s+(?:i|we)|ways?\\s+to)\\s+(?:improve|optimize|speed\\s+up)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:performance|optimization)\\s+(?:recommendations?|suggestions?|tips?)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:make|run)\\s+(?:it\\s+)?faster",
+          "groups": {},
+          "weight": 0.80
+        },
+        {
+          "regex": "(?:slow|performance)\\s+(?:queries?|processes?|automation)",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "how can I improve performance",
+        "optimization recommendations",
+        "slow queries",
+        "make automation faster"
+      ],
+      "recipe": "optimization-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:hardcoded-ids",
+      "description": "Find hardcoded IDs in automation",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:find|show)\\s+(?:hardcoded|hard-coded|static)\\s+ids?",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:automation|code|flows?)\\s+(?:with|using)\\s+(?:hardcoded|hard-coded)\\s+ids?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:hardcoded|static)\\s+(?:user|record|profile)\\s+ids?",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "find hardcoded IDs",
+        "flows with hardcoded IDs",
+        "static user IDs in automation"
+      ],
+      "recipe": "hardcoded-ids",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:data-model",
+      "description": "Analyze data model and relationships",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|analyze)\\s+(?:the\\s+)?data\\s+model",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:object\\s+)?relationships?(?:\\s+(?:for|on)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:what|which)\\s+objects?\\s+(?:are\\s+)?related\\s+to\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:master-detail|lookup)\\s+relationships?",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show the data model",
+        "relationships for Account",
+        "what objects are related to Lead",
+        "master-detail relationships"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "data-model-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:role-hierarchy",
+      "description": "Analyze role hierarchy and access",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|analyze)\\s+role\\s+hierarchy",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:role|reporting)\\s+structure",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:who\\s+)?reports?\\s+to\\s+(?:whom|who)",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "examples": [
+        "show role hierarchy",
+        "role structure",
+        "who reports to whom"
+      ],
+      "recipe": "role-hierarchy",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:field-usage",
+      "description": "Analyze field usage and population rates",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:field\\s+)?(?:usage|population|populated)\\s+(?:rates?|statistics|stats)(?:\\s+(?:for|on)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:which|what)\\s+fields?\\s+(?:are\\s+)?(?:never\\s+)?(?:used|populated|empty)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:empty|null|blank)\\s+fields?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "field usage on Account",
+        "which fields are never used",
+        "empty fields on Lead"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "field-usage-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "discover:custom-metadata",
+      "description": "List custom metadata types and custom settings",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list)\\s+custom\\s+(?:metadata\\s+types?|settings?)",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:custom\\s+)?(?:metadata\\s+types?|settings?)(?:\\s+(?:list|overview))?",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:cmdt|cmt|custom\\s+mdt)",
+          "groups": {},
+          "weight": 0.80
+        }
+      ],
+      "examples": [
+        "show custom metadata types",
+        "list custom settings",
+        "CMDT overview"
+      ],
+      "recipe": "custom-metadata-summary",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:workflow-consolidation",
+      "description": "Find workflows that can be consolidated into flows",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:workflows?|rules?)\\s+(?:to\\s+)?(?:consolidate|combine|merge)(?:\\s+into\\s+flows?)?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:consolidate|migrate)\\s+workflows?\\s+to\\s+flows?",
+          "groups": {},
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:similar|related)\\s+workflows?\\s+(?:on|for)\\s+(\\w+)",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "workflows to consolidate",
+        "migrate workflows to flows",
+        "similar workflows on Lead"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "workflow-consolidation",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:api-limits",
+      "description": "Check API limits and usage",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:check|show)\\s+(?:api\\s+)?limits?(?:\\s+(?:usage|status))?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:api|governor)\\s+(?:limit|usage)(?:\\s+(?:check|status|overview))?",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:how\\s+close\\s+(?:are\\s+we\\s+)?to|approaching)\\s+(?:api\\s+)?limits?",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "check API limits",
+        "governor limit usage",
+        "how close to limits"
+      ],
+      "recipe": "api-limits",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:email-templates",
+      "description": "Analyze email templates and alerts",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:show|list|find)\\s+(?:email\\s+)?(?:templates?|alerts?)(?:\\s+(?:using|referencing)\\s+(.+))?",
+          "groups": { "object": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:email|workflow)\\s+alerts?(?:\\s+(?:on|for)\\s+(\\w+))?",
+          "groups": { "object": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:unused|obsolete)\\s+(?:email\\s+)?templates?",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "show email templates",
+        "workflow alerts on Lead",
+        "unused templates"
+      ],
+      "entities": {
+        "object": {
+          "type": "string",
+          "required": false,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "email-analysis",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "discover:all-metadata",
+      "description": "Full metadata inventory",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:full|complete|comprehensive)\\s+(?:metadata\\s+)?(?:inventory|catalog|list)",
+          "groups": {},
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:all|everything)\\s+(?:in\\s+)?(?:the\\s+)?(?:org|metadata)",
+          "groups": {},
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:metadata\\s+)?(?:catalog|inventory)\\s+(?:for\\s+)?(?:the\\s+)?org",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "full metadata inventory",
+        "everything in the org",
+        "complete catalog"
+      ],
+      "recipe": "full-inventory",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "search:metadata",
+      "description": "Search across all metadata",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "(?:search|find)\\s+(?:for\\s+)?['\"]?(.+?)['\"]?\\s+(?:in\\s+)?(?:metadata|org|everywhere)",
+          "groups": { "searchTerm": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:where\\s+is|find)\\s+['\"]?(.+?)['\"]?\\s+(?:used|referenced)",
+          "groups": { "searchTerm": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:references?\\s+to|usage\\s+of)\\s+['\"]?(.+?)['\"]?",
+          "groups": { "searchTerm": 1 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "search for 'Lead.Status' in metadata",
+        "where is AccountId used",
+        "references to Email field"
+      ],
+      "entities": {
+        "searchTerm": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "metadata-search",
+      "confidenceThreshold": 0.80
+    },
+    {
+      "id": "analyze:history-changes",
+      "description": "Historical change analysis over time",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "what\\s+(?:has\\s+)?changed\\s+(?:in\\s+the\\s+)?(?:last|past)\\s+(\\d+)\\s+(days?|weeks?|months?)",
+          "groups": { "amount": 1, "unit": 2 },
+          "weight": 0.95
+        },
+        {
+          "regex": "(?:changes?|drift)\\s+(?:over|in)\\s+(?:the\\s+)?(?:last|past)\\s+(\\d+)\\s+(days?|weeks?|months?)",
+          "groups": { "amount": 1, "unit": 2 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:history|timeline)\\s+of\\s+changes?",
+          "groups": {},
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "what changed in the last 30 days",
+        "changes over the past week",
+        "history of changes"
+      ],
+      "entities": {
+        "amount": {
+          "type": "number",
+          "required": false,
+          "default": 7,
+          "extractFrom": "pattern"
+        },
+        "unit": {
+          "type": "string",
+          "required": false,
+          "default": "days",
+          "extractFrom": "pattern"
+        }
+      },
+      "recipe": "change-history",
+      "confidenceThreshold": 0.85
+    },
+    {
+      "id": "analyze:hypothesis",
+      "description": "Comprehensive what-if scenario analysis with blast radius and remediation",
+      "tier": "2",
+      "patterns": [
+        {
+          "regex": "what\\s+(?:would\\s+)?happen\\s+if\\s+(?:i|we)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.95
+        },
+        {
+          "regex": "what\\s+if\\s+(?:i|we)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:can|could)\\s+(?:i|we)\\s+(?:safely\\s+)?(?:delete|remove|rename|change|modify|deprecate)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:impact|blast\\s*radius|consequences?|dependencies)\\s+(?:of|for)?\\s*(?:deleting|removing|changing|renaming)?\\s*(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:simulate|hypothetical|analyze\\s+impact|check\\s+impact)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "is\\s+it\\s+safe\\s+to\\s+(?:delete|remove|change|modify|rename|deprecate)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.90
+        },
+        {
+          "regex": "(?:what|who|which\\s+\\w+)\\s+(?:uses?|references?|depends?\\s+on|needs?)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.88
+        },
+        {
+          "regex": "what\\s+(?:would\\s+)?breaks?\\s+if\\s+(?:i|we)?\\s*(?:delete|remove|change)?\\s*(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.92
+        },
+        {
+          "regex": "(?:find|show|list|get)\\s+(?:all\\s+)?(?:references?|dependencies|usages?)\\s+(?:to|for|of)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.92
+        },
+        {
+          "regex": "(?:delete|remove|change|modify|rename)\\s+([\\w.]+)\\s+(?:safe|ok|impact|risk)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.85
+        },
+        {
+          "regex": "(?:safe|ok)\\s+to\\s+(?:delete|remove|change)\\s+(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.88
+        },
+        {
+          "regex": "(?:check|analyze|assess)\\s+(?:if\\s+)?(?:safe|risk|impact)\\s+(?:to\\s+)?(?:delete|remove|change)?\\s*(.+)",
+          "groups": { "hypothesis": 1 },
+          "weight": 0.85
+        }
+      ],
+      "examples": [
+        "what would happen if I delete Lead.Rating__c",
+        "what if we remove the Sales profile",
+        "can I safely delete this field",
+        "is it safe to remove Account.OldField__c",
+        "impact of deleting Lead.Status field",
+        "blast radius of removing this workflow",
+        "what uses Lead.Industry field",
+        "who references Account.Type",
+        "what breaks if I delete Lead.Status",
+        "find all references to Opportunity.Amount",
+        "dependencies for Account.Industry",
+        "delete Lead.Rating safe?",
+        "show references to Contact.Email",
+        "check if safe to remove this validation rule"
+      ],
+      "entities": {
+        "hypothesis": {
+          "type": "string",
+          "required": true,
+          "extractFrom": "query",
+          "description": "The full hypothesis or change scenario"
+        }
+      },
+      "recipe": "hypothesis-comprehensive",
+      "confidenceThreshold": 0.70
+    },
+    {
+      "id": "complex:question",
+      "description": "Complex questions requiring LLM reasoning",
+      "tier": "4",
+      "recipe": "llm-reasoning",
+      "confidenceThreshold": 0.0
+    },
+    {
+      "id": "xorg:schema",
+      "description": "Cross-org schema comparison - compare object and field definitions between orgs",
+      "tier": "2",
+      "patterns": [
+        { "regex": "compare\\s+(?:schema|objects?|fields?)\\s+(?:between|across)\\s+orgs?", "weight": 0.95 },
+        { "regex": "(?:schema|field|object)\\s+(?:diff|drift|differences?)\\s+(?:between|across)", "weight": 0.90 },
+        { "regex": "what\\s+(?:schema|fields?|objects?)\\s+(?:are\\s+)?(?:different|missing)", "weight": 0.85 }
+      ],
+      "recipe": "schema-diff",
+      "confidenceThreshold": 0.85,
+      "requiresMultiOrg": true,
+      "entities": {
+        "orgIds": {
+          "type": "array",
+          "required": true,
+          "extractFrom": "context"
+        }
+      }
+    },
+    {
+      "id": "xorg:automation",
+      "description": "Cross-org automation comparison - compare flows, triggers, workflows between orgs",
+      "tier": "2",
+      "patterns": [
+        { "regex": "compare\\s+(?:automation|flows?|triggers?|workflows?)\\s+(?:between|across)\\s+orgs?", "weight": 0.95 },
+        { "regex": "(?:automation|flow|trigger)\\s+(?:diff|drift|differences?)\\s+(?:between|across)", "weight": 0.90 },
+        { "regex": "what\\s+(?:automation|flows?)\\s+(?:are\\s+)?(?:different|missing)", "weight": 0.85 }
+      ],
+      "recipe": "automation-diff",
+      "confidenceThreshold": 0.85,
+      "requiresMultiOrg": true,
+      "entities": {
+        "orgIds": {
+          "type": "array",
+          "required": true,
+          "extractFrom": "context"
+        }
+      }
+    },
+    {
+      "id": "xorg:permissions",
+      "description": "Cross-org permission comparison - compare profiles, permission sets, FLS between orgs",
+      "tier": "2",
+      "patterns": [
+        { "regex": "compare\\s+(?:permissions?|profiles?|permsets?)\\s+(?:between|across)\\s+orgs?", "weight": 0.95 },
+        { "regex": "(?:permission|profile|access)\\s+(?:diff|drift|differences?)\\s+(?:between|across)", "weight": 0.90 },
+        { "regex": "what\\s+(?:permissions?|access)\\s+(?:are\\s+)?(?:different|missing)", "weight": 0.85 }
+      ],
+      "recipe": "permission-diff",
+      "confidenceThreshold": 0.85,
+      "requiresMultiOrg": true,
+      "entities": {
+        "orgIds": {
+          "type": "array",
+          "required": true,
+          "extractFrom": "context"
+        }
+      }
+    }
+  ]
+}

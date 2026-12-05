@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Direct UI Test</title>
+</head>
+<body>
+    <h1>Testing Comprehensive API</h1>
+    <button id="testBtn">Run Test</button>
+    <div id="output"></div>
+
+    <script>
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            const output = document.getElementById('output');
+            output.innerHTML = '<p>Loading...</p>';
+
+            try {
+                console.log('Starting fetch...');
+                const response = await fetch('http://localhost:3001/api/permission-analysis/comprehensive', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Org-Id': window.REAL_ORG_ID || ''
+                    },
+                    body: JSON.stringify({})
+                });
+
+                console.log('Response received:', response.status);
+                const result = await response.json();
+                console.log('Result:', result);
+
+                if (result.success) {
+                    output.innerHTML = `
+                        <h2>SUCCESS!</h2>
+                        <pre>${JSON.stringify(result.data, null, 2).substring(0, 2000)}...</pre>
+                        <p>Total Profiles: ${result.data.executiveSummary.totalProfiles}</p>
+                        <p>Profile Membership Profiles: ${result.data.profileMembership?.profiles?.length || 'UNDEFINED'}</p>
+                        <p>Consolidation Recommendations: ${result.data.consolidation?.recommendations?.length || 'UNDEFINED'}</p>
+                        <p>Permission-Sets: ${result.data.permissionSetArchitecture?.psBricks?.length || 'UNDEFINED'}</p>
+                        <p>Security Findings: ${result.data.security?.findings?.length || 'UNDEFINED'}</p>
+                    `;
+                } else {
+                    output.innerHTML = '<p style="color:red;">Error: ' + result.error + '</p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                output.innerHTML = '<p style="color:red;">Error: ' + error.message + '</p>';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+# CAPABILITY_UI_V1_DESIGN.md
+
+## Purpose
+Deliver a Salesforce-native, zero-training **Capability UI** for OrgAgent that helps senior Salesforce Admins/Architects quickly understand *where they are*, *what they’re doing*, and *what to do next*—while preserving OrgAgent’s contract-first, data-driven architecture.
+
+This document is **pure design**: UX semantics, screen intent, interaction rules, and UI-edge data needs.  
+It does **not** prescribe framework, file structure, routing mechanics, component hierarchy, or implementation approach.
+
+---
+
+## Core User Promise
+OrgAgent analyzes **metadata only**.
+
+- No CRM business record values are accessed or displayed.
+- Explicitly allowed (safe exceptions):
+  - **Counts** (e.g., record volume for LDV sizing)
+  - **Classification flags** (e.g., potential PII/PHI indicators)
+- Never imply record-value inspection. Always reinforce “metadata only” when ambiguity is possible.
+
+---
+
+## Vocabulary and Mental Model
+### User-visible concepts
+- **Customer**: Account context.
+- **Org**: Environment context within a customer (Prod/Stage/Dev, etc.).
+- **Capability** (formerly “View”): A named, focused analysis that produces **findings + recommendations**.
+- **Target**: The metadata entity the capability is applied to (Flow, Field, Validation Rule, Apex, Object, etc.).
+- **Scope**: Snapshot/baseline/time window + optional filters.
+- **Session Objective**: The active combination of **Capability + Target + Scope**.
+
+### Internal concepts (not exposed as primary UI nouns)
+Motifs, recipes, intents, services, graph internals, transformers, LLM orchestration.
+
+These may exist behind the scenes; the UI speaks in Salesforce-native terms:
+Flows, Apex, Validation Rules, Formulas, Objects, Fields, Permissions, etc.
+
+---
+
+## Information Architecture
+Customer → Org → Capability → Target → Results → Take Action
+
+**Design intent:** Capabilities are “what you want to do,” Targets are “what you’re doing it to,” Scope is “which reality/time you’re in.”
+
+---
+
+## Design Principles
+1. **Zero training**: reads like Salesforce Setup, but more coherent.
+2. **Always oriented**: passes the “coffee + screenshare” test.
+3. **Stable structure**: consistent placement for navigation and context.
+4. **Progressive disclosure**: 2–3 primary actions; deeper power is discoverable.
+5. **Session continuity**: preserve the objective across navigation by default.
+6. **Contract-first**: UI renders from contracts; this doc defines the UX boundary.
+
+---
+
+## Orientation System
+There are two different orientation mechanisms. Both are required.
+
+### A) Breadcrumbs = Location
+Answer: “Where am I?”
+Format (when applicable):
+- `Customer ▸ Org ▸ Capability ▸ Target`
+- Target is omitted when not selected.
+
+Breadcrumb rules (design-level):
+- Customer crumb returns to Customer context landing.
+- Org crumb returns to Org-level landing (or Capability Gallery).
+- Capability crumb returns to capability root (clears target/results focus).
+- Target crumb returns to target “home” within current capability.
+
+### B) Chevron Stepper = Workflow Phase
+Answer: “What phase of the job am I in?”
+
+Stages (v1):
+1. Select Capability
+2. Select Target
+3. Review Results
+4. Take Action
+
+Rules:
+- Stepper state is derived from session objective state (capability selected, target selected, results present, action engaged).
+- Stepper should not become a “modal wizard.” It’s an orientation aid, not a constraint.
+
+---
+
+## Global Layout Contract (Implementation-Agnostic)
+The UI must maintain three stable zones (how you render them is up to MyFramework):
+
+1. **Persistent Header**
+   - Product identity
+   - Breadcrumbs (always)
+   - Scope indicators (snapshot/baseline/time) and health signals (drift/health)
+   - Optional primary utility action (label is product choice)
+
+2. **Persistent Left Rail**
+   - Used for switching context or capability without losing orientation
+   - Content emphasis can vary by screen, but structure feels consistent
+
+3. **Main Surface**
+   - Capability content, results, recommendations, and actions
+
+---
+
+## Capability Set (v1 user-facing names)
+Core set (recommended to foreground):
+- System Landscape
+- Automation Topology
+- Change Impact
+- Risk & Fragility
+- Technical Debt
+- Data Semantics & Protection
+
+Advanced capabilities may exist; v1 design supports “Core vs All” presentation without changing semantics.
+
+---
+
+## Screen Specifications
+
+### Screen A: Capability Gallery
+**Purpose**
+Help the user answer: “What do I want to do with this org’s metadata?”
+
+**Orientation requirements**
+- Breadcrumb: `Customer ▸ Org ▸ Capabilities`
+- Org identity obvious (Prod/Stage/Dev)
+- Scope indicators visible (snapshot/time mode)
+
+**Required elements**
+- Org selector (environments)
+- Time mode selector (Current / Compare / Last N days or equivalent)
+- Saved analyses/presets (optional but strongly recommended)
+- Capability search (name + description)
+- Core-only vs All toggle/pattern
+- Org summary strip (counts/signals)
+- Capability cards/grid/list
+
+**Capability card semantics**
+Each capability card includes:
+- Name
+- One-line “what it does”
+- Secondary line “what it includes”
+- Optional badges (e.g., “Good place to start”, “Suggested before releases”, “Compliance signals”)
+- Optional lightweight metrics (e.g., “Hotspots: 7”, “Risk items: 23”)
+- Primary action: Start/Open
+
+**Behavior rules**
+- Selecting a capability preserves org + scope context.
+- If a capability requires a target, entering it starts in “Select Target” state (not a confusing empty report).
+- Saved analyses open into a pre-defined session objective (capability/target/scope).
+
+---
+
+### Screen B: Capability Detail (General Pattern)
+All capability screens should follow a consistent reading order:
+
+1. Title (capability name)
+2. “This answers…” sentence (plain language)
+3. Context strip (when target exists)
+4. Primary actions row (2–3 max)
+5. Results area (table/list/graph)
+6. Recommendations / next steps
+7. Exports / sharing (if relevant)
+
+---
+
+### Screen C: Change Impact Capability (v1 detailed)
+**Purpose**
+Answer: “If I change/remove this metadata, what else is affected?”
+
+**Orientation requirements**
+- Breadcrumb: `Customer ▸ Org ▸ Change Impact ▸ Target` (Target only when selected)
+- Scope visible: snapshot + baseline (if applicable)
+
+**States**
+1) **No Target Selected**
+- Show a single, obvious target selector prompt.
+- Selecting a target transitions to Results state without losing scope.
+
+2) **Target Selected, Results Available**
+- Context strip shows:
+  - capability + target + org + scope
+  - explicit “metadata only” note
+- Primary actions (examples; labels are product choice):
+  - Explain impact
+  - Generate change summary
+  - Explore graph (see graph contract below)
+- Results master list (ranked):
+  - Type, Name, Impact description, Recommended action, Risk level
+- Detail/recommendations panel:
+  - Key points
+  - Recommended next steps
+  - Quick actions (export/share/jump to related capability)
+
+**Behavior rules**
+- Switching capability preserves target/scope when compatible.
+- If incompatible, the UI must:
+  - say why,
+  - and request a new target (no silent drops).
+- Selecting a different impacted item updates the recommendations context (without losing the overall session objective).
+
+---
+
+## Graph Exploration Contract (Design-Level)
+Graph exploration is a **navigation state**, not a modal trap.
+
+Requirements:
+- Preserves the same session objective (capability/target/scope).
+- Maintains breadcrumbs + scope visibility.
+- Provides an obvious “Back to results list” action.
+- Does not hide or replace orientation.
+
+Implementation method (route/tab/swap) is intentionally unspecified.
+
+---
+
+## Shareability and Export Contract
+### Share analysis
+There must be a user-accessible way to share the current session objective such that another user can restore:
+- Customer, Org, Capability, Target, Scope
+
+### Export report
+Export produces a stable, human-readable artifact that includes:
+- Header context (customer/org/capability/target/scope)
+- Top findings
+- Recommended next steps
+- Impact summary (at least the high-risk items)
+
+Format and transport are implementation choices.
+
+---
+
+## UX Boundary Data Needs (High Level)
+The UI must be able to render:
+
+- Customer context (id + name)
+- Org context (id + name + environment)
+- Scope context (snapshot + optional baseline + time mode + optional filters)
+- Capability definitions (key/name/description/core flag + optional badges/metrics)
+- Change Impact results (summary + ranked items + risk/compliance signals)
+- Graph data (optional, minimal nodes/edges with labels)
+
+This doc does not prescribe APIs. It specifies what must exist at the UI contract edge.
+
+---
+
+## Acceptance Criteria (Design-Level)
+A senior Salesforce Admin/Architect can:
+1) Select Org + Scope  
+2) Select Capability  
+3) Select Target  
+4) Review results + recommendations  
+5) Export/share  
+…without training or documentation.
+
+At any moment (screen share test), the UI shows:
+- Customer + Org + Capability (+ Target if selected)
+- Scope (snapshot/baseline/time)
+- Workflow phase (stepper)
+
+Switching capabilities does not lose the objective unless incompatibility is explicit and explained.
+
+
+A. Location Orientation (Breadcrumbs)
+Answers:
+
+“Where am I in the system?”
+
+Customer ▸ Org ▸ Capability ▸ Target
+
+This supports:
+
+screen sharing
+
+interruption recovery
+
+multi-user discussion
+
+trust
+
+B. Workflow Orientation (Stepper / Path)
+Answers:
+
+“What phase of thinking am I in?”
+
+Select Capability → Select Target → Review Results → Take Action
+
+This:
+
+reduces training
+
+matches Salesforce mental models
+
+gives confidence without enforcing a wizard
+
+4. Capabilities Are Questions, Not Screens
+A Capability is defined by the question it answers, not the UI it renders.
+
+Examples:
+
+System Landscape: “What exists here?”
+
+Change Impact: “If I change this, what else is affected?”
+
+Risk & Fragility: “Where is this system likely to fail?”
+
+Design consequence
+The same data, motifs, or recipes may appear in multiple capabilities.
+
+Overlap is expected and healthy.
+
+Capabilities do not “own” data — they project it differently.
+
+5. Targets Are Stable Anchors
+Targets are the anchors of user reasoning.
+
+Examples:
+
+Flow
+
+Field
+
+Validation Rule
+
+Apex
+
+Object
+
+Design rules
+Selecting a target should feel like “pinning” it.
+
+Switching capabilities should keep the target when compatible.
+
+Incompatibility must be explicit and explained.
+
+Silent target drops are forbidden.
+
+6. Metadata-Only Must Be Explicit and Trustworthy
+Because OrgAgent feels powerful, the UI must actively prevent misunderstanding.
+
+Always be clear:
+No business record values are accessed.
+
+Only metadata is analyzed.
+
+Allowed exceptions:
+
+counts (LDV sizing)
+
+classification signals (PII/PHI likelihood)
+
+This is not legal boilerplate — it’s a trust contract with Salesforce admins.
+
+7. Progressive Disclosure Is a Safety Mechanism
+OrgAgent has enormous depth. The UI must protect users from that depth unless they ask for it.
+
+Rules
+2–3 primary actions per capability, max.
+
+Advanced actions are discoverable, not dominant.
+
+Graph exploration is optional, never mandatory.
+
+Power should feel available, not imposed.
+
+This keeps the UI Salesforce‑native instead of “Google internal tool”.
+
+8. Graphs Are a Place, Not a Pop-Up
+Graph exploration is not:
+
+a modal
+
+a detour
+
+a separate app
+
+It is:
+
+Another way of looking at the same session objective.
+
+Design implication
+Graphs must preserve orientation and context.
+
+Entering/exiting graphs should feel reversible and safe.
+
+Users should never wonder “where did I go?”
+
+9. Saved Analyses Are Frozen Session Objectives
+Saved analyses are not reports.
+
+They are:
+
+Named, restorable session objectives.
+
+Which means they can encode:
+
+capability
+
+target
+
+scope
+
+filters
+
+baseline comparisons
+
+This aligns perfectly with your contract‑first, data‑driven architecture.
+
+10. The UI Is a Projection Layer, Not a Control Layer
+This is the most important distilled truth for Codex.
+
+The UI:
+
+does not drive the system
+
+does not invent meaning
+
+does not infer intent
+
+It projects:
+
+contracts
+
+findings
+
+recommendations
+
+confidence signals
+
+All intelligence already exists upstream.

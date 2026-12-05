@@ -1,0 +1,39 @@
+{
+  "appId": "labels",
+  "name": "Label Mismatch Analyst",
+  "version": "1.0.0",
+  "description": "Find and analyze fields where labels don't match API names, creating user confusion and maintenance challenges",
+
+  "capabilities": [
+    "Find fields with label/API name mismatches",
+    "Identify confusing field naming patterns",
+    "Analyze mismatch severity levels",
+    "Group mismatches by object",
+    "Prioritize fixes by impact",
+    "Generate label standardization recommendations",
+    "Track mismatch trends over time",
+    "Export mismatch reports"
+  ],
+
+  "limitations": [
+    "Cannot modify field labels",
+    "Cannot access translation workbench",
+    "Similarity matching is algorithmic (not semantic)",
+    "Custom label overrides not detected"
+  ],
+
+  "welcomeMessage": "I'm the Label Mismatch Analyst. I help you find fields where the label shown to users doesn't match the API name, which can cause confusion in reports and automation. Ask me to find mismatches or analyze naming patterns.",
+
+  "suggestedQueries": [
+    "Show label mismatches",
+    "Worst mismatches",
+    "Mismatches on Lead",
+    "Critical naming issues",
+    "Summary"
+  ],
+
+  "theme": {
+    "primaryColor": "#f39c12",
+    "icon": "label"
+  }
+}

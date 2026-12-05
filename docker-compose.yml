@@ -1,0 +1,114 @@
+﻿# Development Docker Compose - 3 containers
+# Usage: docker-compose up -d
+version: '3.8'
+
+services:
+  # Servient Platform Application
+  servient:
+    image: jsmcdani/servient-platform:latest
+    container_name: servient-app
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      HOST: 0.0.0.0
+      # Database connections using container names
+      ARANGO_URL: http://arangodb:8529
+      ARANGO_USERNAME: root
+      ARANGO_PASSWORD: servient123
+      ARANGO_DATABASE: servient
+      # Redis connection
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: servient123
+      # Container initialization
+      CONTAINER_INIT: true
+      ADMIN_EMAIL: admin@servient.local
+      ADMIN_PASSWORD: Admin123
+      # Load other env from file
+    env_file:
+      - .env
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./config:/app/config
+      - ./logs:/app/logs
+    depends_on:
+      arangodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - servient-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ArangoDB Database
+  arangodb:
+    image: arangodb:3.11
+    container_name: arangodb
+    ports:
+      - "8529:8529"
+    environment:
+      ARANGO_ROOT_PASSWORD: servient123
+    volumes:
+      - arangodb_data:/var/lib/arangodb3
+      - arangodb_apps_data:/var/lib/arangodb3-apps
+    restart: unless-stopped
+    networks:
+      - servient-network
+    healthcheck:
+      test: ["CMD", "arangosh", "--server.endpoint", "http://localhost:8529", "--server.username", "root", "--server.password", "servient123", "--javascript.execute-string", "db._version(); quit();"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - servient-network
+    command: redis-server --appendonly yes --requirepass servient123 --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "servient123", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  # Optional: Redis Commander (Redis GUI)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: servient-redis-gui
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - servient-network
+    profiles:
+      - tools
+
+volumes:
+  arangodb_data:
+  arangodb_apps_data:
+  redis_data:
+
+networks:
+  servient-network:
+    driver: bridge
